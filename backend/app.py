@@ -208,6 +208,15 @@ class App:
     # --- Tk thread ---
 
     def follow(self):
+        wait = 50
+        try:
+            self.update_windows()
+        except Exception:
+            logging.exception("windows")
+            wait = 1000
+        self.root.after(wait, self.follow)  # whatever happens, or the cover would never come back
+
+    def update_windows(self):
         """Keep the windows in step with what the watcher sees."""
         view, now = self.view, now_ms()
         state = rules.fresh(self.feed.state, now)
@@ -229,7 +238,6 @@ class App:
 
         if self.quit_at and (now >= self.quit_at or not state["locked_until"]):
             self.root.quit()
-        self.root.after(50, self.follow)
 
     def still_there(self, card):
         """Am I still on the page that this card is about?"""
@@ -426,6 +434,7 @@ class App:
 
         self.root = tk.Tk()
         self.root.withdraw()
+        self.root.report_callback_exception = lambda *error: logging.error("window", exc_info=error)
         self.overlay = Overlay(self.root, self.start_task, self.close_tab)
         self.follow()
         self.wait_for(server, open_dashboard)

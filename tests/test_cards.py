@@ -1,7 +1,7 @@
 """Which card is on screen when several want to be. A view is just a page name here."""
 import pytest
 
-from backend.cards import DISTRACTION, ENTRY, GROUP, LOCK, NUDGE, QUESTION, REMINDER, Card, Deck
+from backend.cards import DISTRACTION, ENTRY, GROUP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, Card, Deck
 
 HERE = lambda card: card.view == "page"
 
@@ -81,3 +81,10 @@ def test_the_cover_does_not_bring_back_cards_about_a_page(deck):
     show(deck, DISTRACTION)
     deck.hide()
     assert deck.next(lambda c: True) is None
+
+
+def test_a_change_comes_up_at_once_because_ada_says_it_aloud(deck):
+    assert show(deck, REMINDER) == REMINDER
+    assert show(deck, NOTICE) == NOTICE
+    deck.closed()
+    assert deck.next(lambda c: True).kind == REMINDER

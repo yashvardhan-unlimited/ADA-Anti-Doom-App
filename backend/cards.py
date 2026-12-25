@@ -5,7 +5,7 @@ LOCK, QUESTION, REMINDER, NOTICE, NUDGE = "lock", "question", "reminder", "notic
 DISTRACTION, UNSURE, GROUP, ENTRY = "distraction", "unsure", "group", "entry"
 
 # Lower goes first. QUESTION, REMINDER and NOTICE come from the planner.
-PRIORITY = {LOCK: 0, QUESTION: 1, REMINDER: 2, NOTICE: 2, NUDGE: 3, DISTRACTION: 4, UNSURE: 4, GROUP: 4, ENTRY: 4}
+PRIORITY = {LOCK: 0, QUESTION: 1, NOTICE: 2, REMINDER: 3, NUDGE: 4, DISTRACTION: 5, UNSURE: 5, GROUP: 5, ENTRY: 5}
 # These aren't about the page in front, so they wait for their turn. The others are pointless once I leave.
 KEEP = {QUESTION, REMINDER, NOTICE, NUDGE}
 
