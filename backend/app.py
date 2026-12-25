@@ -389,8 +389,15 @@ class App:
 
     # --- Start and stop ---
 
-    def run(self):
-        api = create_app(self.store, self.tracker, lambda: self.speak(self.voice.prepare), self.planner)
+    def forget(self):
+        self.voice.forget()
+        log = data_dir() / "ada.log"
+        if log.exists():
+            log.write_text("")  # ADA still has it open
+
+    def run(self, open_dashboard=False):
+        api = create_app(self.store, self.tracker, lambda: self.speak(self.voice.prepare), self.planner,
+                         on_forget=self.forget)
         config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()
@@ -409,6 +416,8 @@ class App:
         self.root.withdraw()
         self.overlay = Overlay(self.root, self.start_task, self.close_tab)
         self.follow()
+        if open_dashboard:
+            self.root.after(1000, webbrowser.open, DASHBOARD_URL)  # the server is ready by then
         try:
             self.root.mainloop()
         finally:
@@ -419,14 +428,15 @@ class App:
             server.should_exit = True
 
 
-def main():
+def main(open_dashboard=True):
     user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # real pixels at any display scaling
-    kernel32.CreateMutexW(None, False, "ADA-Anti-Doom-App")
+    kernel32.CreateMutexW(None, False, "ADA-Anti-Doom-App" + ("" if PORT == 8765 else f"-{PORT}"))
     if ctypes.get_last_error() == 183:  # ADA is already running
-        webbrowser.open(DASHBOARD_URL)
+        if open_dashboard:
+            webbrowser.open(DASHBOARD_URL)
         return
     folder = data_dir()
     folder.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=folder / "ada.log", level=logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s")
-    App().run()
+    App().run(open_dashboard)

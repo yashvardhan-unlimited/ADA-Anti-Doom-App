@@ -1,6 +1,7 @@
 """ADA's spoken lines. Each different line is made once and kept as a file, so repeats are instant and free."""
 import hashlib
 import logging
+import shutil
 import threading
 import time
 import winreg
@@ -98,6 +99,11 @@ class Voice:
 
     def say(self, text, language_code):
         self.run(self._say, text, language_code)
+
+    def forget(self):
+        """Delete every spoken line."""
+        with self.lock:
+            shutil.rmtree(self.folder, ignore_errors=True)
 
     def _say(self, text, language_code):
         path = self._file(text, language_code)

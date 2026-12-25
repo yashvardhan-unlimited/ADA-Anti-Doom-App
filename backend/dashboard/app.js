@@ -248,7 +248,40 @@ function fillSettings(s) {
   for (const days of ['weekday', 'weekend']) [$(days + '-from').value, $(days + '-to').value] = s[days];
 }
 
-show().then((s) => { if (s) fillSettings(s.settings); });
+// --- First run, starting with Windows, and deleting everything ---
+
+const setStartup = (on) => call('PUT', 'startup', { on });
+$('startup').onchange = () => setStartup($('startup').checked).catch(oops);
+
+$('welcome').oncancel = (e) => e.preventDefault();   // Escape would skip what ADA looks at
+$('welcome-form').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    if ($('welcome-key').value.trim()) await call('PUT', 'key', { key: $('welcome-key').value });
+    if ($('welcome-startup').checked) await setStartup(true);
+    await call('PUT', 'settings', { name: $('welcome-name').value, language: $('welcome-language').value });
+    $('welcome-key').value = '';
+    $('welcome').close();
+    start();
+    $('quick-text').focus();
+  } catch (error) {
+    $('welcome-error').textContent = error.message;
+  }
+};
+
+$('forget').onclick = () => $('forget-sure').showModal();
+$('forget-no').onclick = () => $('forget-sure').close();
+$('forget-yes').onclick = () => call('POST', 'forget').then(() => location.assign('/'), oops);
+
+function start() {
+  show().then((s) => {
+    if (!s) return;
+    fillSettings(s.settings);
+    $('startup').checked = s.startup;
+    if (s.new && !$('welcome').open) $('welcome').showModal();
+  });
+}
+start();
 setInterval(show, 1000);
 showToday();
 setInterval(showToday, 2000);

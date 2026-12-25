@@ -1,4 +1,5 @@
 """The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
+import os
 import time
 from pathlib import Path
 from typing import Annotated, Literal
@@ -9,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import credentials, rules, sarvam
+from . import credentials, rules, sarvam, startup
 from .focus.tracker import Tracker
 from .planner.api import add_routes
 from .planner.planner import Planner
@@ -18,7 +19,7 @@ from .sarvam import planner_llm, saaras
 from .timing import DEMO, LOCK_SECONDS
 from .videos import label_of
 
-PORT = 8765
+PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
 FILES = ("style.css", "app.js", "plan.js")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
@@ -43,6 +44,10 @@ class Key(BaseModel):
     key: str
 
 
+class Startup(BaseModel):
+    on: bool
+
+
 class Correction(BaseModel):
     study: bool
 
@@ -61,8 +66,8 @@ def get_settings(store):
 
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
-               transcribe=saaras.transcribe):
-    """on_change is called after I save my settings."""
+               transcribe=saaras.transcribe, on_forget=lambda: None):
+    """on_change is called after I save my settings, and on_forget after I delete my data."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -100,6 +105,8 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
             "settings": get_settings(store),
+            "new": store.get("settings") is None,  # the first run
+            "startup": startup.is_on(),
             "demo": DEMO,
             "lock_minutes": LOCK_SECONDS // 60,
             "has_key": bool(sarvam.read_key()),
@@ -128,6 +135,20 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             raise HTTPException(422, "That doesn't look like a key.")
         credentials.write(key)
         on_change()
+
+    @app.put("/api/startup")
+    def start_with_windows(choice: Startup):
+        startup.turn(choice.on)
+
+    @app.post("/api/forget")
+    def forget():
+        """Delete my data: timetable, history, voice files, log, settings, key, and starting with Windows."""
+        tracker.stop(time.time())
+        store.forget()
+        planner.forget()
+        credentials.delete()
+        startup.turn(False)
+        on_forget()
 
     @app.put("/api/videos/{video_id}")
     def correct_video(video_id: str, correction: Correction):

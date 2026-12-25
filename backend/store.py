@@ -48,6 +48,16 @@ class Store:
         with self.lock, self.db:
             self.db.execute("INSERT OR REPLACE INTO settings VALUES (?, ?)", (key, json.dumps(value)))
 
+    def forget(self):
+        """Delete everything except the scroll count, or deleting my data would open a locked feed."""
+        with self.lock:
+            with self.db:
+                self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
+                for table in ("videos", "sessions", "events", "tasks", "blocks", "undo"):
+                    self.db.execute(f"DELETE FROM {table}")
+            self.db.execute("VACUUM")  # so nothing is left behind in the file
+            self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
     def video(self, video_id):
         with self.lock:
             row = self.db.execute("SELECT * FROM videos WHERE id = ?", (video_id,)).fetchone()

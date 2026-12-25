@@ -86,6 +86,11 @@ class Planner:
             self._save(plan)
             self._set_current()
 
+    def forget(self):
+        """My data was deleted."""
+        with self.lock:
+            self.plan, self.gone, self.prepared = Plan(), [], set()
+
     # --- My changes ---
 
     def _check(self, task):

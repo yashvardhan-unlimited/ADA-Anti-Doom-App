@@ -1,3 +1,6 @@
-from backend.app import main
+import sys
 
-main()
+from backend.app import main
+from backend.startup import QUIET
+
+main(open_dashboard=QUIET not in sys.argv)

@@ -24,6 +24,27 @@
     </nav>
   </header>
   <p id="alert" role="alert" hidden></p>
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <form id="welcome-form" autocomplete="off">
+      <h2 id="welcome-title">Hello, I'm ADA</h2>
+      <p>I plan your day, notice when you drift, and bring you back.</p>
+      <div class="fields">
+        <label>What should I call you? <input id="welcome-name" maxlength="40" autocomplete="off"></label>
+        <label>I speak <select id="welcome-language"><option value="hinglish">Hinglish</option><option value="english">English</option></select></label>
+      </div>
+      <label>Sarvam API key (optional) <input id="welcome-key" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="soft">My voice, the video check and planning from words need it. <a href="https://indus.sarvam.ai/key-management" target="_blank" rel="noopener">Get a key from Sarvam</a>. Everything else works without one, and you can add it later in Settings.</p>
+      <label class="tick"><input id="welcome-startup" type="checkbox"> Start ADA when Windows starts</label>
+      <h2>What I look at</h2>
+      <ul class="plain">
+        <li>Which app or website is in front, to count Shorts and, while you study, your focus.</li>
+        <li>The title and channel of YouTube videos. Sarvam checks them only if you add a key, and never from incognito windows.</li>
+        <li>I never record what you type, and I never take screenshots. Your history stays on this laptop.</li>
+      </ul>
+      <p id="welcome-error" class="error" role="alert"></p>
+      <button>Let's start</button>
+    </form>
+  </dialog>
 
   <main>
     <section id="plan" role="tabpanel" aria-labelledby="tab-plan">
@@ -116,8 +137,13 @@
         <h2>Sarvam</h2>
         <label>Sarvam API key <input id="key" type="password" autocomplete="off" spellcheck="false"></label>
         <p id="key-state" class="soft"></p>
+        <p class="soft"><a href="https://indus.sarvam.ai/key-management" target="_blank" rel="noopener">Get a key from Sarvam</a></p>
         <button>Save key</button><span id="key-saved" class="soft" role="status"></span>
       </form>
+      <h2>This laptop</h2>
+      <label class="tick"><input id="startup" type="checkbox"> Start ADA when Windows starts</label>
+      <p class="soft">Your timetable, study history, videos and voice files are kept only on this laptop.</p>
+      <button id="forget" type="button" class="quiet">Delete my data</button>
     </section>
   </main>
 
@@ -132,6 +158,11 @@
       <button id="details-drop" type="button" class="quiet">Drop</button>
       <button id="details-drop-all" type="button" class="quiet">Drop every coming one</button>
     </div>
+  </dialog>
+  <dialog id="forget-sure" aria-labelledby="forget-title">
+    <h2 id="forget-title">Delete everything?</h2>
+    <p>This deletes your timetable, study history, videos, voice files, settings and Sarvam key from this laptop. It can't be undone. A locked Shorts feed stays locked.</p>
+    <div class="line"><button id="forget-yes" type="button">Delete it all</button><button id="forget-no" type="button" class="quiet">Keep it</button></div>
   </dialog>
   <dialog id="other" aria-labelledby="other-title">
     <form id="other-form" method="dialog">

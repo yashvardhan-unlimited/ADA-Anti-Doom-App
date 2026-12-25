@@ -115,6 +115,10 @@ li small { display: block; }
 li button { padding: 6px 10px; font-size: 14px; }
 li select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
 
+ul.plain { padding-left: 20px; list-style: disc; }
+ul.plain li { display: list-item; padding: 3px 0; border: 0; color: var(--soft); }
+a { color: var(--blue); }
+
 /* Focus */
 #numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 14px; margin: 16px 0 26px; }
 #numbers dt { color: var(--soft); font-size: 14px; }

@@ -29,12 +29,12 @@ def client(store):
 
 def test_status_of_a_new_install(client):
     status = client.get("/api/status", headers=ADA).json()
-    assert status.pop("has_key") in (True, False)
+    assert status.pop("has_key") in (True, False) and status.pop("startup") in (True, False)
     assert status == {
         "scrolls_left": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"]},
-        "demo": False, "lock_minutes": 60}
+        "new": True, "demo": False, "lock_minutes": 60}
 
 
 def test_settings_are_saved(client, store):
