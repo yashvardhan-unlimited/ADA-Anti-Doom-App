@@ -109,3 +109,11 @@ def test_saaras_gets_the_audio_with_its_type(monkeypatch):
     assert saaras.transcribe(b"sound", "audio/webm;codecs=opus") == "Kal DSA"
     assert sent["file"] == ("plan.webm", b"sound", "audio/webm")
     assert (sent["model"], sent["mode"]) == ("saaras:v4", "codemix") and sent["request_options"]["timeout_in_seconds"] <= 20
+
+
+@pytest.mark.parametrize("bad", [{"day": "0002-12-26"}, {"day": "9999-12-31"}, {"not_before": "1960-01-01T10:00"},
+                                 {"kind": "deadline", "due": "9999-12-31T10:00"}])
+def test_impossible_dates_are_refused(client, bad):  # the browser sends year 2 while I'm still typing 2026
+    assert add(client, {**DSA, **bad}).status_code == 422
+    if "day" in bad:
+        assert client.get(f"/api/plan?day={bad['day']}").status_code == 422

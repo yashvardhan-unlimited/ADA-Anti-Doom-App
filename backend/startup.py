@@ -23,6 +23,12 @@ def is_on():
         return False
 
 
+def refresh():
+    """ADA may have been moved to another folder since I turned this on."""
+    if is_on():
+        turn(True)
+
+
 def turn(on):
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN) as key:
         if on:

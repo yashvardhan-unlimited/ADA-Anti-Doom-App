@@ -1,4 +1,5 @@
 """ADA's spoken lines. Each different line is made once and kept as a file, so repeats are instant and free."""
+import ctypes
 import hashlib
 import logging
 import shutil
@@ -15,14 +16,27 @@ TOO_LATE_SECONDS = 15
 MIC_USE = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
 
 
+kernel32 = ctypes.WinDLL("kernel32")
+kernel32.GetTickCount64.restype = ctypes.c_ulonglong
+
+
+def _since_boot(filetime):
+    """Was this after Windows started? Windows counts in 100 ns since 1601."""
+    return filetime / 10**7 - 11644473600 > time.time() - kernel32.GetTickCount64() / 1000 - 60
+
+
 def mic_in_use(root=MIC_USE):
-    """Is any app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet."""
+    """Is any app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet.
+
+    After a power cut the 0 stays, so an older start doesn't count.
+    """
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root) as key:
             count = winreg.QueryInfoKey(key)[0]
             names = [winreg.EnumKey(key, n) for n in range(count)]
             try:
-                if winreg.QueryValueEx(key, "LastUsedTimeStop")[0] == 0:
+                stopped, started = (winreg.QueryValueEx(key, f"LastUsedTime{what}")[0] for what in ("Stop", "Start"))
+                if stopped == 0 and _since_boot(started):
                     return True
             except OSError:
                 pass  # a folder of apps, or an app that never used it
@@ -106,8 +120,8 @@ class Voice:
             shutil.rmtree(self.folder, ignore_errors=True)
 
     def _say(self, text, language_code):
-        path = self._file(text, language_code)
         asked = time.monotonic()
+        path = self._file(text, language_code)
         if path:
             with self.speaking:
                 # A line that had to wait too long is about something old, and nobody wants ADA in a call.

@@ -10,13 +10,14 @@ import time
 import tkinter as tk
 import webbrowser
 from ctypes import wintypes
+from logging.handlers import RotatingFileHandler
 from typing import NamedTuple
 
 import pystray
 import uvicorn
 from PIL import Image, ImageDraw, ImageFont
 
-from . import rules, sarvam
+from . import rules, sarvam, startup
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
@@ -248,10 +249,10 @@ class App:
     def show_planner_card(self, kind, data):
         view, planner = self.view, self.planner
         if kind == NOTICE:
-            undo = [("Undo", lambda: self.press(planner.undo, data["undo"]))]
+            undo = [("Undo", lambda: self.press(planner.undo, data["undo"]))] if data["undo"] else []
             why = data["why"][:1].upper() + data["why"][1:]
             by = f"Chosen by {data['by']}" if data["by"] else ""
-            self.overlay.show_card(view, "Your day changed", data["text"], "\n".join(filter(None, [why, by])), [("OK", lambda: None), *undo], PLANNER_SECONDS)
+            self.overlay.show_card(view, data.get("title", "Your day changed"), data["text"], "\n".join(filter(None, [why, by])), [("OK", lambda: None), *undo], PLANNER_SECONDS)
             return
         found = planner.question(data) if kind == QUESTION else planner.reminder(data)
         if not found:  # settled a moment ago
@@ -391,9 +392,20 @@ class App:
 
     def forget(self):
         self.voice.forget()
-        log = data_dir() / "ada.log"
-        if log.exists():
+        for log in data_dir().glob("ada.log*"):
             log.write_text("")  # ADA still has it open
+
+    def wait_for(self, server, open_dashboard, tries=100):
+        """Open the dashboard once it is there, or say why it isn't."""
+        if server.started:
+            if open_dashboard:
+                webbrowser.open(DASHBOARD_URL)
+        elif tries:
+            self.root.after(100, self.wait_for, server, open_dashboard, tries - 1)
+        else:
+            self.cards.put(Card(NOTICE, None, {
+                "title": "The dashboard can't open", "text": f"Another program uses port {PORT}.", "undo": None, "by": "",
+                "why": "The Shorts limit still works. Close that program, then quit ADA and start it again."}))
 
     def run(self, open_dashboard=False):
         api = create_app(self.store, self.tracker, lambda: self.speak(self.voice.prepare), self.planner,
@@ -416,8 +428,7 @@ class App:
         self.root.withdraw()
         self.overlay = Overlay(self.root, self.start_task, self.close_tab)
         self.follow()
-        if open_dashboard:
-            self.root.after(1000, webbrowser.open, DASHBOARD_URL)  # the server is ready by then
+        self.wait_for(server, open_dashboard)
         try:
             self.root.mainloop()
         finally:
@@ -437,6 +448,7 @@ def main(open_dashboard=True):
         return
     folder = data_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=folder / "ada.log", level=logging.WARNING,
-                        format="%(asctime)s %(levelname)s %(message)s")
+    log = RotatingFileHandler(folder / "ada.log", maxBytes=1_000_000, backupCount=1, encoding="utf-8")
+    logging.basicConfig(handlers=[log], level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+    startup.refresh()
     App().run(open_dashboard)

@@ -118,3 +118,10 @@ def test_a_bad_key_is_refused_without_repeating_it(client, body):
     r = client.put("/api/key", headers=ADA, json=body)
     assert r.status_code == 422 and credentials.read() == ""
     assert "sk_test" not in r.text and "in-a-key" not in r.text
+
+
+def test_no_other_page_can_show_the_dashboard_inside_itself(client):
+    for path in ("/", "/app.js", "/api/status"):
+        reply = client.get(path, headers=ADA)
+        assert reply.status_code == 200 and reply.headers["x-frame-options"] == "DENY"
+        assert reply.headers["cache-control"] == "no-cache"  # or a new ADA would show an old page

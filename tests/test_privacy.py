@@ -87,3 +87,15 @@ def test_demo_mode_changes_only_the_timings():
                                        env={**os.environ, **env}).stdout.split()
     assert run(ADA_DEMO="") == ["False", "3600", "300", "300"]
     assert run(ADA_DEMO="1") == ["True", "120", "30", "60"]
+
+
+def test_starting_with_windows_follows_ada_when_it_moves(mine, monkeypatch):
+    startup.refresh()
+    assert not startup.is_on()  # still my choice
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", r"C:\Downloads\ADA.exe")
+    startup.turn(True)
+    monkeypatch.setattr(sys, "executable", r"C:\Apps\ADA.exe")
+    startup.refresh()
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN) as key:
+        assert winreg.QueryValueEx(key, startup.NAME)[0] == r'"C:\Apps\ADA.exe" --startup'

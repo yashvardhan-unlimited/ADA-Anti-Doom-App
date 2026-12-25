@@ -1,7 +1,9 @@
 import threading
 import time
+import winreg
 
-from backend.voice import Voice, change_line, line, nudge_line, reminder_line
+from backend import voice as voice_module
+from backend.voice import Voice, change_line, line, mic_in_use, nudge_line, reminder_line
 
 
 def test_line_uses_my_name_and_task():
@@ -89,3 +91,36 @@ def test_two_lines_are_never_spoken_at_once(tmp_path):
     for thread in set(threading.enumerate()) - before:
         thread.join()
     assert most == [1, 1]
+
+
+def test_a_line_that_took_too_long_to_make_is_not_spoken(tmp_path, monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(voice_module.time, "monotonic", lambda: clock[0])
+
+    def slow(text, code):
+        clock[0] += 16
+        return b"RIFF"
+    v, played = voice(tmp_path, slow)
+    v.say("Hi", "en-IN")
+    assert played == []
+    v.say("Hi", "en-IN")  # it is ready now
+    assert len(played) == 1
+
+
+def test_a_call_that_ended_with_a_power_cut_does_not_silence_ada_for_good():
+    root = r"Software\ADA automated test microphone"
+    since_1601 = lambda moment: int((moment + 11644473600) * 10**7)
+
+    def used(start, stop):
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{root}\NonPackaged\C:#meet.exe") as key:
+            winreg.SetValueEx(key, "LastUsedTimeStart", 0, winreg.REG_QWORD, start)
+            winreg.SetValueEx(key, "LastUsedTimeStop", 0, winreg.REG_QWORD, stop)
+        return mic_in_use(root)
+    try:
+        now = time.time()
+        assert used(since_1601(now - 1), 0) is True
+        assert used(since_1601(now - 1), since_1601(now)) is False
+        assert used(since_1601(now - 400 * 86400), 0) is False  # before Windows started
+    finally:
+        for name in (rf"{root}\NonPackaged\C:#meet.exe", rf"{root}\NonPackaged", root):
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, name)

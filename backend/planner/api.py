@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from .. import sarvam
 from ..rules import clean_link
@@ -17,18 +17,29 @@ MOST_AUDIO = 5_000_000  # bytes
 _empty = BeforeValidator(lambda value: None if value == "" else value)  # an empty field in the browser
 
 
+def _this_century(value):
+    """Windows can't count with times before 1970, and nobody plans the year 9999."""
+    if value is not None and not 2020 <= value.year < 2100:
+        raise ValueError("not a year for a plan")
+    return value
+
+
+Day = Annotated[date, AfterValidator(_this_century)]
+Moment = Annotated[datetime | None, _empty, AfterValidator(_this_century)]
+
+
 class TaskForm(BaseModel):
     """A task the way I fill it in: local dates and times, and nothing about what ADA decided."""
     title: str = Field("", max_length=120)
     kind: Literal["moment", "session", "deadline"] = "session"
-    day: date
+    day: Day
     start: Annotated[time | None, _empty] = None
     minutes: Annotated[int | None, _empty] = Field(None, ge=0, le=6000)
-    due: Annotated[datetime | None, _empty] = None
+    due: Moment = None
     priority: Literal["high", "medium", "low"] = "medium"
     link: str = Field("", max_length=2000)
     notes: str = Field("", max_length=2000)
-    not_before: Annotated[datetime | None, _empty] = None
+    not_before: Moment = None
     repeat: Literal["never", "daily", "weekdays"] = "never"
 
     def task(self, hours):
@@ -51,7 +62,7 @@ class NewTasks(BaseModel):
 
 
 class Place(BaseModel):
-    day: date
+    day: Day
     up: bool | None = None
     before: str | None = None
 
@@ -92,7 +103,7 @@ def add_routes(app, planner, understand, transcribe):
         return JSONResponse({"detail": str(why)}, status_code=422)
 
     @app.get("/api/plan")
-    def look(day: date | None = None):
+    def look(day: Day | None = None):
         return planner.look(day)
 
     @app.post("/api/tasks")

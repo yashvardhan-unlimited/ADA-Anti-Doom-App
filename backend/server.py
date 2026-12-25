@@ -77,7 +77,10 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         # Another website can't send this header: the browser asks us for permission first, and we never give it.
         if request.url.path.startswith("/api/") and "x-ada-client" not in request.headers:
             return JSONResponse({"detail": "Missing X-ADA-Client header"}, status_code=403)
-        return await call_next(request)
+        reply = await call_next(request)
+        reply.headers["X-Frame-Options"] = "DENY"  # or a page could trick me into clicking on ADA inside it
+        reply.headers["Cache-Control"] = "no-cache"
+        return reply
 
     @app.exception_handler(RequestValidationError)
     async def refuse(request, error):
@@ -94,7 +97,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     def dashboard_file(name: str):
         if name not in FILES:
             raise HTTPException(404)
-        return FileResponse(DASHBOARD / name, headers={"Cache-Control": "no-cache"})
+        return FileResponse(DASHBOARD / name)
 
     @app.get("/api/status")
     def status():
