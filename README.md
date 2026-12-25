@@ -9,7 +9,7 @@ ADA is a **Windows app**. It limits YouTube Shorts to 3 scrolls in every browser
 - [x] Phase 1: Chrome extension with the 3-scroll lock (now an optional helper)
 - [x] Step 0: prove that Windows can read the page and block scrolling
 - [x] Phase 2A: the Windows app, with the 3-scroll lock for all browsers
-- [ ] Phase 2B: voice and video check (built, being tested)
+- [x] Phase 2B: voice and video check
 - [ ] Phase 3: focus tracker
 - [ ] Phase 4: planner agent
 - [ ] Phase 5: download and submission
