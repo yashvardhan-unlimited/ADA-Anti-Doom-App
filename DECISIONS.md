@@ -23,3 +23,12 @@ Choices I made while building without you. Each one is easy to change.
 ## Voice
 - **ADA is silent while any app uses the microphone.** Windows keeps a list of this, so calls in Meet, Zoom or Teams are covered.
 - **A line that waited more than 15 seconds is skipped.** It would be about something old.
+- **The recording stops at 28 seconds,** because Sarvam takes clips of up to 30.
+
+## Sarvam 105B
+- **Thinking is turned off (`reasoning_effort="none"`).** With thinking on, it sometimes used its whole answer to think and returned nothing. Without it, answers were right and took about 2 seconds.
+- **Quick add asks for plain JSON, not Sarvam's JSON schema mode.** That mode sometimes wrote endless blank lines.
+- **ADA works out which start times fit, and 105B chooses among them.** When it had to work out free time itself, it chose slots that were too short.
+- **105B may change another task only if the missed one needs its time.** Anything else it suggests is ignored.
+- **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Add.
+- **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
