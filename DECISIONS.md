@@ -32,3 +32,13 @@ Choices I made while building without you. Each one is easy to change.
 - **105B may change another task only if the missed one needs its time.** Anything else it suggests is ignored.
 - **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Add.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
+
+## First run, privacy and download
+- **The welcome form suggests Hinglish.** It is the point of the app. You can choose English there or later.
+- **ADA opens the dashboard when you start it, but not when Windows starts it.**
+- **"Delete my data" keeps the scroll count and a running lock.** Otherwise it would be a way around the lock. It doesn't touch a `.env` file, which you made yourself.
+- **Demo mode is `demo.bat` or `ADA_DEMO=1`.** Lock 2 minutes, answer 30 seconds, moment 2 minutes, breaks and "In 10 minutes" 1 minute.
+- **Without a key, nothing is sent to Sarvam at all,** and every call stops after 12 to 25 seconds in total.
+- **If port 8765 is taken, ADA says so and keeps the lock running.** Choosing another port by itself would break bookmarks.
+- **"Your day changed" comes before a reminder,** because ADA says it aloud at that moment. The reminder comes back after it.
+- **`ADA_PORT` exists only for testing,** so a test copy can run next to your own ADA.

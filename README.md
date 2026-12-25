@@ -105,6 +105,7 @@ Videos in incognito windows are never sent (in browsers set to English). Nothing
 
 - YouTube's on-screen arrows and touch swipes can't be blocked in advance. ADA covers and pauses the next Short instead.
 - While locked, the wheel doesn't scroll the comments under a Short.
+- ADA watches the window in front. Shorts in a second window beside it can still be scrolled with the wheel.
 - Only Chrome, Edge and Brave are supported, and only YouTube Shorts are limited. Reels count as a distraction but aren't locked.
 - You can always stop ADA. It helps you keep a promise to yourself, and doesn't lock you out of your laptop.
 - A spoken plan can be up to 28 seconds long.
@@ -133,4 +134,4 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 | `backend/sarvam/` | One small file for each Sarvam product, and the only place that uses the key |
 | `backend/dashboard/` | The page: plain HTML, CSS and JavaScript |
 
-`ADA_DATA_DIR` keeps test data apart from your own. `extension/` is an earlier Chrome extension with the same 3-scroll rule. ADA doesn't need it.
+`ADA_DATA_DIR` keeps test data apart from your own. [DECISIONS.md](DECISIONS.md) explains the choices, and [FLAWS.md](FLAWS.md) lists what is still wrong. `extension/` is an earlier Chrome extension with the same 3-scroll rule. ADA doesn't need it.

@@ -1,0 +1,37 @@
+# Flaws
+
+Found by using every screen, trying to break ADA, and reviewing it as a student, a judge and a strict code reviewer. Ranked by harm.
+
+## Fixed
+
+| # | Flaw | Harm | Test |
+|---|---|---|---|
+| 1 | Without a key, ADA still sent its spoken lines and video titles to Sarvam, which refused them | Privacy | `test_without_a_key_nothing_is_sent` |
+| 2 | One error while drawing a window stopped all of ADA's windows for good, including the lock's cover | Lock | `test_one_error_in_a_window_does_not_stop_the_others_for_good` |
+| 3 | A wrong key made ADA silent, and nothing said why | High | `test_the_dashboard_says_when_sarvam_refuses_my_key` |
+| 4 | A Sarvam reply that trickles in had no time limit, so "Reading your plan..." could stay for minutes | High | `test_a_reply_that_never_ends_is_given_up` |
+| 5 | A broken audio reply was kept as a voice file, so ADA stayed silent for that line for ever | High | `test_a_voice_reply_without_sound_is_an_error_and_is_not_kept` |
+| 6 | After a power cut during a call, ADA thought the call was still on and never spoke again | High | `test_a_call_that_ended_with_a_power_cut_...` |
+| 7 | Reordering could give my task's time to a deadline that doesn't fit anyway, or fail | High | `test_reordering_never_gives_my_time_...` |
+| 8 | ADA said "moved" aloud, but the card came up to 30 seconds later | Demo | `test_a_change_comes_up_at_once_...` |
+| 9 | If another program used port 8765, the dashboard didn't open and nothing said why | Medium | Checked with the real `ADA.exe` |
+| 10 | Start with Windows broke when `ADA.exe` was moved to another folder | Medium | `test_starting_with_windows_follows_ada_when_it_moves` |
+| 11 | In a short window, the dashboard opened scrolled down and hid the top | Medium | Checked in a browser |
+| 12 | Another website could show the dashboard inside itself and trick me into clicking | Security | `test_no_other_page_can_show_the_dashboard_inside_itself` |
+| 13 | A line that took more than 15 seconds to make was still spoken | Low | `test_a_line_that_took_too_long_...` |
+| 14 | Old "Moved to" notes stayed on other rows of the same deadline | Low | `test_only_the_block_that_moved_last_says_so` |
+| 15 | Dates such as year 2, sent while typing a year, gave an error | Low | `test_impossible_dates_are_refused` |
+| 16 | An answer about a task that hasn't started could change it | Low | `test_an_answer_about_something_that_has_not_started_...` |
+| 17 | The log file could grow without end | Low | None |
+
+## Still there
+
+| Flaw | Harm | Why it stays |
+|---|---|---|
+| Shorts in a window **beside** the one I'm using can be scrolled with the wheel. ADA counts only the window in front | Medium | My rule is to block input only while Shorts is in front |
+| In a browser that isn't in English, ADA can't recognise an incognito window, so its titles are treated like any others | Medium | The README says so. It needs the name in every language |
+| Adding a deadline that can't fit pushes flexible tasks to later days | Medium | It follows the rule "deadlines at risk first". ADA shows a warning, and Undo works |
+| Windows warns about an unknown publisher | Medium | A certificate costs money |
+| When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual | Low | ADA tries Sarvam first |
+| Changing the laptop's clock changes the lock | Low | ADA has no other clock when offline |
+| A task dropped in one window can still be renamed in a second one | Low | Nothing is lost |

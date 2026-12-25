@@ -4,19 +4,28 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 | Part | State |
 |---|---|
-| 0. Fixes | Done, pushed |
-| 1. Timetable | Done, tested in a headless browser and on a hidden desktop |
-| 2. Rearranging | Done, tested the same way |
+| 0. Fixes | Done |
+| 1. Timetable | Done |
+| 2. Rearranging | Done |
 | 3. Sarvam 105B | Done. Tested with mocks and live calls |
 | 4. Voice | Done. A spoken plan went through Chrome, Saaras and 105B once, live |
-| 5. Polish and download | Next |
-| Test rounds | To do |
+| 5. Polish and download | Done. The release is prepared but **not published** |
+| Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
-**Live Sarvam calls used:** 37 of 40. Use mocks from here on.
+**Next:** Yash tests by hand, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
 
-## Known problems
-- None written down yet.
+**Live Sarvam calls used:** 37 of 40, plus 8 requests that a test sent without a key and Sarvam refused. Use mocks from here on.
+
+## Not tested by a person or on the real desktop
+- Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
+- Your own Chrome profile, and a real call while ADA wants to speak
+- The Windows warning on another laptop
 
 ## How to test
 - `.venv\Scripts\python -m pytest` and `node --test`
-- Set `ADA_DATA_DIR` to an empty folder to try ADA without touching your real data.
+- Set `ADA_DATA_DIR` to an empty folder to try ADA without touching your real data, and `ADA_PORT` to run it next to your own ADA.
+
+## Publish the release
+1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA.exe`.
+2. Run `certutil -hashfile dist\ADA.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
+3. `gh release create v1.0.0 dist\ADA.exe --title "ADA 1.0" --notes-file docs\release-notes.md`
