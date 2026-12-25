@@ -15,7 +15,7 @@ from pydantic import BaseModel, BeforeValidator, Field
 from ..planner.rearrange import Choice
 from ..planner.schedule import (DEADLINE, MAX_MOVES, OPEN, PLANNED, RANK, SESSION, day_of, gaps, is_busy,
                                 missing, movable, smallest)
-from . import client, options
+from . import client, options, time_limit
 
 MODEL = "sarvam-105b"
 SECONDS = 15  # for one try. It usually takes 2
@@ -93,6 +93,7 @@ Example, if now is Monday, 2026-03-02, 15:00:
 {"title": "Uthna", "kind": "moment", "day": "2026-03-03", "start": "06:00", "minutes": null, "due_day": null, "due_time": null, "priority": null, "repeat": null}]}"""
 
 
+@time_limit(SECONDS + 5)
 def _ask(messages, **more):
     # "none" turns thinking off. None would leave it on, and then it can use up max_tokens without an answer.
     return client().chat.completions_v2(model=MODEL, messages=messages, max_tokens=4000, reasoning_effort="none",

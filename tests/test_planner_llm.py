@@ -88,10 +88,18 @@ def test_the_forms_can_be_sent_straight_to_the_timetable(model, tmp_path, monkey
     assert api.post("/api/tasks", json={"tasks": forms}).status_code == 200
 
 
-@pytest.mark.parametrize("key, words", [("", "needs a Sarvam key"), ("made-up", "couldn't help")])
-def test_without_a_key_or_an_answer_i_get_a_reason(model, tmp_path, monkeypatch, key, words):
+def refused(status):
+    error = RuntimeError("the key is in here")
+    error.status_code = status
+    return error
+
+
+@pytest.mark.parametrize("key, error, words", [
+    ("", TimeoutError(), "needs a Sarvam key"), ("made-up", TimeoutError(), "couldn't help"),
+    ("made-up", refused(403), "didn't accept your key"), ("made-up", refused(429), "credits")])
+def test_without_a_key_or_an_answer_i_get_a_reason(model, tmp_path, monkeypatch, key, error, words):
     monkeypatch.setattr("backend.sarvam.read_key", lambda: key)
-    model.replies = [TimeoutError()]
+    model.replies = [error]
     api = TestClient(create_app(Store(tmp_path)), base_url="http://127.0.0.1", headers={"X-ADA-Client": "t"})
     reply = api.post("/api/understand", json={"text": "DSA"})
     assert reply.status_code == 422 and words in reply.json()["detail"]

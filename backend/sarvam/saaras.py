@@ -1,7 +1,8 @@
 """Sarvam Saaras: writes down what I say."""
-from . import client, options
+from . import client, options, time_limit
 
 
+@time_limit(25)
 def transcribe(audio, kind="audio/webm"):
     """The spoken words, with English words in English and Hindi ones in Hindi script. At most 30 seconds.
 

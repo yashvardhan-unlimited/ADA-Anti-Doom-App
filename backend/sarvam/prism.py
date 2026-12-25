@@ -1,5 +1,5 @@
 """Sarvam Prism: is this video for studying?"""
-from . import client, options
+from . import client, options, time_limit
 
 QUESTION = {
     "type": "noul",
@@ -11,6 +11,7 @@ QUESTION = {
 }
 
 
+@time_limit(12)
 def study_probability(title, channel, task):
     """0 (distraction) to 1 (study). Raises if Sarvam can't be reached."""
     response = client().decisions.create(

@@ -21,3 +21,6 @@ backend/audio_cache/
 build/
 dist/
 *.spec
+
+# build output
+*.log

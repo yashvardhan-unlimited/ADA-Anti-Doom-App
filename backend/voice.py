@@ -124,6 +124,8 @@ class Voice:
                     self.folder.mkdir(parents=True, exist_ok=True)
                     path.with_suffix(".part").write_bytes(audio)
                     path.with_suffix(".part").replace(path)
+                except sarvam.NoKey:
+                    return None
                 except Exception as error:
                     logging.warning("Bulbul: %s", sarvam.describe(error))
                     return None

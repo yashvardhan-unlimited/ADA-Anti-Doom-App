@@ -12,6 +12,7 @@ STUDY_FROM, DISTRACTION_UP_TO = 0.70, 0.30
 SETTLE_SECONDS = 2     # after the address changes, the window shows the old title for a moment
 CHANNEL_SECONDS = 15   # how long to wait for the channel, which is hidden while an ad plays
 RETRY_SECONDS = 60
+NO_KEY_SECONDS = 5     # look again soon, because I may just have added one
 
 
 def video_id(url):
@@ -92,6 +93,8 @@ class Judge:
     def _check(self, video, title, channel, task, now):
         try:
             self.store.add_video(video, title, channel, self.ask(title, channel, task))
+        except sarvam.NoKey:
+            self.retry_at = now + NO_KEY_SECONDS
         except Exception as error:
             logging.warning("Prism: %s", sarvam.describe(error))
             self.retry_at = now + RETRY_SECONDS

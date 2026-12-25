@@ -1,5 +1,7 @@
 """The only place that knows the Sarvam key. Each product has one small file next to this one."""
+import functools
 import os
+import threading
 from functools import lru_cache
 from pathlib import Path
 
@@ -24,8 +26,15 @@ def read_key(env_file=ENV_FILE):
     return clean_key(key)
 
 
+class NoKey(Exception):
+    """ADA has no Sarvam key, so nothing may be sent."""
+
+
 def client():
-    return _client_for(read_key())
+    key = read_key()
+    if not key:
+        raise NoKey
+    return _client_for(key)
 
 
 @lru_cache(maxsize=1)  # a new key gets a new client
@@ -36,6 +45,39 @@ def _client_for(key):
 
 def options(seconds):
     return {"timeout_in_seconds": seconds, "max_retries": 0}
+
+
+def time_limit(seconds):
+    """Give up after this long in all. The SDK's own timeout starts again with every byte that arrives."""
+    def limited(call):
+        @functools.wraps(call)
+        def answer(*args, **more):
+            done, result, error = threading.Event(), [], []
+
+            def work():
+                try:
+                    result.append(call(*args, **more))
+                except Exception as why:
+                    error.append(why)
+                done.set()
+            threading.Thread(target=work, daemon=True).start()
+            if not done.wait(seconds):
+                raise TimeoutError
+            if error:
+                raise error[0]
+            return result[0]
+        return answer
+    return limited
+
+
+def refusal(error):
+    """What to tell me when a call failed."""
+    status = getattr(error, "status_code", None)
+    if status in (401, 403):
+        return "Sarvam didn't accept your key. Check it in Settings."
+    if status in (402, 429):
+        return "Sarvam says no for now. Your credits may be used up."
+    return "Sarvam couldn't help just now."
 
 
 def describe(error):

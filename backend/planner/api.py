@@ -85,7 +85,7 @@ def add_routes(app, planner, understand, transcribe):
             return job(*args)
         except Exception as error:
             logging.warning("%s: %s", what, sarvam.describe(error))
-            raise Refused("Sarvam couldn't help just now.") from None
+            raise Refused(sarvam.refusal(error)) from None
 
     @app.exception_handler(Refused)
     async def refused(request: Request, why: Refused):
