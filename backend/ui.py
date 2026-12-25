@@ -1,0 +1,111 @@
+"""ADA's two windows: the 5-second card, and the cover for a Short that isn't allowed.
+
+Neither one ever takes the focus, so the browser stays in front and typing elsewhere is never interrupted.
+"""
+import ctypes
+import time
+import tkinter as tk
+from ctypes import wintypes
+
+CARD_MS = 5000
+DARK, BOX, TEXT, SOFT, AMBER, GREY = "#101418", "#1b2229", "#f3f6f8", "#b9c4cd", "#ffb84d", "#333e48"
+
+user32 = ctypes.WinDLL("user32", use_last_error=True)
+user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
+user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
+user32.GetDpiForWindow.argtypes = [wintypes.HWND]
+GWL_EXSTYLE = -20
+NO_ACTIVATE, TOOL_WINDOW = 0x08000000, 0x00000080
+
+
+def clock(ms):
+    return time.strftime("%I:%M %p", time.localtime(ms / 1000)).lstrip("0")
+
+
+def open_window(root, scale, background, title, detail, task_title, buttons, centred):
+    """A borderless window on top of the others. It stays hidden until it is placed."""
+    px = lambda n: round(n * scale)
+    window = tk.Toplevel(root, bg=background)
+    window.withdraw()
+    window.overrideredirect(True)
+    window.attributes("-topmost", True)
+    window.title(title)
+
+    box = tk.Frame(window, bg=BOX, padx=px(22), pady=px(20))
+    if centred:
+        box.place(relx=0.5, rely=0.5, anchor="center")
+    else:
+        box.pack(fill="both", expand=True)
+    label = lambda text, colour, size, weight="normal": tk.Label(
+        box, text=text, bg=BOX, fg=colour, font=("Segoe UI", -px(size), weight),
+        anchor="w", justify="left", wraplength=px(360))
+    label(title, TEXT, 19, "bold").pack(fill="x", pady=(0, px(4)))
+    label(detail, SOFT, 15).pack(fill="x")
+    label(f"Next: {task_title}" if task_title else "No task set. Add one from ADA's dashboard.",
+          TEXT if task_title else SOFT, 15).pack(fill="x", pady=(0, px(16)))
+    row = tk.Frame(box, bg=BOX)
+    row.pack(fill="x")
+    for i, (text, command) in enumerate(buttons):
+        tk.Button(row, text=text, command=command, relief="flat", bd=0, cursor="hand2",
+                  bg=AMBER if i == 0 else GREY, fg="#241700" if i == 0 else TEXT,
+                  activebackground=AMBER if i == 0 else GREY, activeforeground="#241700" if i == 0 else TEXT,
+                  font=("Segoe UI", -px(15), "bold"), padx=px(14), pady=px(7)).pack(side="left", padx=(0, px(8)))
+
+    window.update_idletasks()
+    handle = int(window.wm_frame(), 16)
+    style = user32.GetWindowLongPtrW(handle, GWL_EXSTYLE)
+    user32.SetWindowLongPtrW(handle, GWL_EXSTYLE, style | NO_ACTIVATE | TOOL_WINDOW)
+    return window
+
+
+class Overlay:
+    """Call these from the Tk thread only."""
+
+    def __init__(self, root, on_start_task, on_close_tab):
+        self.root = root
+        self.on_start_task = on_start_task
+        self.on_close_tab = on_close_tab
+        self.card = self.cover = None
+        self.cover_area = None
+        self.card_timer = None
+
+    def hide_card(self):
+        if self.card:
+            self.root.after_cancel(self.card_timer)
+            self.card.destroy()
+            self.card = None
+
+    def hide_cover(self):
+        if self.cover:
+            self.cover.destroy()
+            self.cover = self.cover_area = None
+
+    def show_card(self, view, task_title, locked_until, left):
+        self.hide_card()
+        scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
+        if locked_until:
+            title, detail = "Feed locked", f"The Shorts feed opens again at {clock(locked_until)}."
+        else:
+            title, detail = "ADA here", f"You have {left} {'scroll' if left == 1 else 'scrolls'} left."
+        self.card = open_window(self.root, scale, BOX, title, detail, task_title, [
+            ("Start task", lambda: self.on_start_task(view.hwnd)), ("I need this video", self.hide_card)], False)
+        x1, y1, x2, _ = view.area
+        width = self.card.winfo_reqwidth()
+        self.card.geometry(f"+{(x1 + x2 - width) // 2}+{y1 + round(16 * scale)}")
+        self.card.deiconify()
+        self.card_timer = self.root.after(CARD_MS, self.hide_card)
+
+    def show_cover(self, view, task_title, locked_until):
+        """Cover the page. The tabs and the address bar stay usable, so I can always leave."""
+        self.hide_card()
+        if not self.cover:
+            scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
+            self.cover = open_window(
+                self.root, scale, DARK, "Feed locked", f"The Shorts feed opens again at {clock(locked_until)}.",
+                task_title, [("Back to my task", lambda: self.on_start_task(view.hwnd)),
+                             ("Close this tab", lambda: self.on_close_tab(view.hwnd))], True)
+        if view.area != self.cover_area:
+            x1, y1, x2, y2 = self.cover_area = view.area
+            self.cover.geometry(f"{x2 - x1}x{y2 - y1}+{x1}+{y1}")
+            self.cover.deiconify()
