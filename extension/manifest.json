@@ -4,11 +4,14 @@
   "version": "0.1.0",
   "description": "Locks the YouTube Shorts feed after 3 scrolls and points you back to your task.",
   "minimum_chrome_version": "120",
-  "permissions": [
-    "storage"
-  ],
-  "action": {
-    "default_title": "ADA",
-    "default_popup": "popup.html"
-  }
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "ADA", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["rules.js", "ui.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
 }
