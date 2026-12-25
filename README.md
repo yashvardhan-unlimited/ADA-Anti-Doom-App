@@ -10,7 +10,7 @@ ADA is a **Windows app**. It limits YouTube Shorts to 3 scrolls in every browser
 - [x] Step 0: prove that Windows can read the page and block scrolling
 - [x] Phase 2A: the Windows app, with the 3-scroll lock for all browsers
 - [x] Phase 2B: voice and video check
-- [ ] Phase 3: focus tracker
+- [ ] Phase 3: focus tracker (built, being tested)
 - [ ] Phase 4: planner agent
 - [ ] Phase 5: download and submission
 
@@ -35,6 +35,26 @@ These need a [Sarvam](https://www.sarvam.ai) API key. Copy `.env.example` to `.e
 - **Sarvam Prism** checks each YouTube video once. ADA stays quiet for study, shows a small card for a distraction, and asks you when it isn't sure. Your answer always wins, and you can change it on the dashboard.
 
 What is sent to Sarvam: the video's title and channel, your current task, and the line ADA speaks. Videos in incognito windows are never sent (in browsers set to English). Everything else stays in `%LOCALAPPDATA%\ADA` on your laptop.
+
+## Focus tracker
+
+Press **Start studying** on the dashboard or in the tray menu. Until you press **Stop studying**, ADA notes once per second which app or website is in front, its title, the video and whether it is playing, and how long ago you last touched the keyboard or mouse. It never records keys, screenshots or full web addresses. For incognito windows it saves no site, title or video. All of this stays on your laptop.
+
+| State | When |
+|---|---|
+| Studying | A study video or study website is in front |
+| Practising | A code editor, terminal, document or notes are in front |
+| Distracted | The Shorts feed, a distraction video, social media or a game. Starts immediately |
+| Break | Music or chat, for up to 5 minutes. After that it counts as distracted |
+| Away | No input for 5 minutes, unless a study video is playing. Those 5 minutes are removed from study time |
+
+- **Effective study** is studying plus practising.
+- **A focus streak** is effective time until you are distracted or away. A short break pauses it.
+- **Attention span** is the average streak.
+- **Recovery time** is the average time from a distraction back to study.
+- **Biggest distraction** is what ended the most streaks.
+
+If ADA doesn't know an app or website, it asks once. You can change any answer on the dashboard, and the time already counted is corrected too. If you pause a study video and drift for a minute, ADA reminds you, at most once every 10 minutes.
 
 ## The 3-scroll rule
 
