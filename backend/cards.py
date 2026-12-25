@@ -1,13 +1,13 @@
 """Decides which card is on screen when several want to be. Pure logic: ui.py does the drawing."""
 from typing import NamedTuple
 
-LOCK, QUESTION, REMINDER, NUDGE = "lock", "question", "reminder", "nudge"
+LOCK, QUESTION, REMINDER, NOTICE, NUDGE = "lock", "question", "reminder", "notice", "nudge"
 DISTRACTION, UNSURE, GROUP, ENTRY = "distraction", "unsure", "group", "entry"
 
-# Lower goes first. QUESTION and REMINDER come from the planner.
-PRIORITY = {LOCK: 0, QUESTION: 1, REMINDER: 2, NUDGE: 3, DISTRACTION: 4, UNSURE: 4, GROUP: 4, ENTRY: 4}
+# Lower goes first. QUESTION, REMINDER and NOTICE come from the planner.
+PRIORITY = {LOCK: 0, QUESTION: 1, REMINDER: 2, NOTICE: 2, NUDGE: 3, DISTRACTION: 4, UNSURE: 4, GROUP: 4, ENTRY: 4}
 # These aren't about the page in front, so they wait for their turn. The others are pointless once I leave.
-KEEP = {QUESTION, REMINDER, NUDGE}
+KEEP = {QUESTION, REMINDER, NOTICE, NUDGE}
 
 
 class Card(NamedTuple):
@@ -25,6 +25,8 @@ class Deck:
         if card.kind not in KEEP:  # only the newest card about a page matters
             self.waiting = [c for c in self.waiting
                             if c.kind in KEEP or PRIORITY[c.kind] != PRIORITY[card.kind]]
+        if card.kind == NOTICE:  # it says how the day looks now, so an older one is out of date
+            self.waiting = [c for c in self.waiting if c.kind != NOTICE]
         self.waiting.append(card)
 
     def closed(self):

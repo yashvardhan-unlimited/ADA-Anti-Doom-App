@@ -30,6 +30,10 @@ class Store:
             id INTEGER PRIMARY KEY, session INTEGER NOT NULL, start REAL NOT NULL, end REAL NOT NULL,
             app TEXT NOT NULL, site TEXT NOT NULL, title TEXT NOT NULL, video TEXT NOT NULL,
             shorts TEXT NOT NULL, playing INTEGER NOT NULL, idle INTEGER NOT NULL)""")
+        # The timetable. Each row holds one task, one block or one earlier timetable as JSON.
+        self.db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, place INTEGER NOT NULL, data TEXT NOT NULL)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS undo (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL)")
         self.db.execute("CREATE INDEX IF NOT EXISTS events_by_session ON events (session, start)")
         # ADA writes every second during a session. This keeps those writes cheap.
         self.db.execute("PRAGMA journal_mode = WAL")
@@ -102,3 +106,41 @@ class Store:
             rows = self.db.execute("""SELECT start, end, app, site, title, video, shorts, playing, idle
                 FROM events WHERE session = ? ORDER BY start, id""", (session,)).fetchall()
         return [Event(*row[:7], bool(row["playing"]), bool(row["idle"])) for row in rows]
+
+    # --- The timetable ---
+
+    def load_plan(self):
+        """(tasks in the order I added them, blocks), as dictionaries"""
+        with self.lock:
+            tasks = self.db.execute("SELECT data FROM tasks ORDER BY place").fetchall()
+            blocks = self.db.execute("SELECT data FROM blocks").fetchall()
+        return [json.loads(row[0]) for row in tasks], [json.loads(row[0]) for row in blocks]
+
+    def save_plan(self, tasks, blocks):
+        """Replaces the whole timetable at once, so it is never half saved."""
+        # ponytail: rewrites every row. Save only the changed ones if there are ever thousands of tasks.
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM tasks")
+            self.db.execute("DELETE FROM blocks")
+            self.db.executemany("INSERT INTO tasks VALUES (?, ?, ?)",
+                                [(t["id"], n, json.dumps(t)) for n, t in enumerate(tasks)])
+            self.db.executemany("INSERT INTO blocks VALUES (?, ?)", [(b["id"], json.dumps(b)) for b in blocks])
+
+    def push_undo(self, data, keep=20):
+        with self.lock, self.db:
+            row = self.db.execute("INSERT INTO undo (data) VALUES (?)", (json.dumps(data),)).lastrowid
+            self.db.execute("DELETE FROM undo WHERE id <= ?", (row - keep,))
+            return row
+
+    def pop_undo(self, row):
+        """The earlier timetable, if it is still the latest one."""
+        with self.lock, self.db:
+            last = self.db.execute("SELECT id, data FROM undo ORDER BY id DESC LIMIT 1").fetchone()
+            if not last or last["id"] != row:
+                return None
+            self.db.execute("DELETE FROM undo WHERE id = ?", (row,))
+            return json.loads(last["data"])
+
+    def last_undo(self):
+        with self.lock:
+            return self.db.execute("SELECT MAX(id) FROM undo").fetchone()[0]

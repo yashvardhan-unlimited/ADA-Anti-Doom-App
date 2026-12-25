@@ -3,14 +3,13 @@ import threading
 import time
 from dataclasses import asdict, dataclass, replace
 
+from ..timing import DRIFT_SECONDS, NUDGE_GAP_SECONDS
 from ..videos import STUDY, label_of
 from . import engine
 from .engine import AWAY_SECONDS, DISTRACTED, GAP_SECONDS, Event
 from .groups import group_of
 
 ASK_AFTER_SECONDS = 10
-DRIFT_SECONDS = 60
-NUDGE_GAP_SECONDS = 10 * 60
 
 
 @dataclass
@@ -132,6 +131,16 @@ class Tracker:
                 return None
             self.nudged_at = now
             return paused
+
+    def effective_between(self, start, end):
+        """Seconds of effective study in this stretch of time."""
+        with self.lock:
+            total = 0
+            for session in self.store.sessions_since(start):
+                for s in self._timeline(self.store.events(session)):
+                    if s.state in engine.EFFECTIVE:
+                        total += max(0, min(s.end, end) - max(s.start, start))
+            return total
 
     def today(self, now):
         """Everything the dashboard shows about today."""

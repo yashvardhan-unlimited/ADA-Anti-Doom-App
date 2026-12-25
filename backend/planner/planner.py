@@ -1,0 +1,499 @@
+"""Keeps my tasks and their times, reminds me, and rearranges the day when I miss something.
+
+schedule.py and rearrange.py decide. This file remembers, watches the clock and talks to the rest of ADA.
+"""
+import logging
+import threading
+import time
+from dataclasses import asdict, fields, replace
+
+from .. import background
+from ..cards import NOTICE, QUESTION, REMINDER
+from ..timing import (ANSWER_SECONDS, DEMO, MOMENT_SECONDS, MORE_SECONDS, PREPARE_SECONDS, SHORTEST_TASK,
+                      SNOOZE_SECONDS)
+from . import view
+from .rearrange import Broken, Change, miss, overdue, ready, rearrange, summary, when
+from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Block, Hours, Plan, Task,
+                       add_copies, as_day, day_of, missing, movable, new_id, own_order, settle,
+                       smallest, work_left)
+
+
+class Refused(Exception):
+    """Something I asked for that can't be done. The text is shown to me."""
+
+
+def _known(kind, data):
+    names = {f.name for f in fields(kind)}
+    return kind(**{k: v for k, v in data.items() if k in names})
+
+
+def pack(plan):
+    return {"tasks": [asdict(t) for t in plan.tasks.values()], "blocks": [asdict(b) for b in plan.blocks]}
+
+
+def unpack(tasks, blocks):
+    return Plan({t["id"]: _known(Task, t) for t in tasks}).with_block(*(_known(Block, b) for b in blocks))
+
+
+class Planner:
+    def __init__(self, store, tracker=None, clock=time.time, show=lambda kind, data: None, say=lambda *what: None,
+                 prepare=lambda *what: None, on_task=lambda: None, choose=None, run=background.run):
+        """show(kind, data) puts a card in the queue. say(kind, data) and prepare(kind, data) handle the voice.
+        on_task() is called when the current task changes. choose(plan, now, hours) asks the model for choices.
+        """
+        self.store, self.tracker, self.clock = store, tracker, clock
+        self.show, self.say, self.prepare, self.on_task, self.choose, self.run = show, say, prepare, on_task, choose, run
+        self.lock = threading.RLock()
+        self.plan = unpack(*store.load_plan())
+        self.thinking = False   # a rearrangement is on its way
+        self.prepared = set()   # blocks whose spoken reminder is ready
+        self.gone = []          # titles of moments missed since the last summary
+
+    # --- Saving ---
+
+    def hours(self):
+        s = self.store.get("settings", {})
+        base = Hours()
+        return Hours(tuple(s.get("weekday") or base.weekday), tuple(s.get("weekend") or base.weekend),
+                     s.get("gap", base.gap))
+
+    def _save(self, plan, undo=None, text="", by="", why=""):
+        """undo: the timetable to go back to. text: one line about what changed."""
+        if undo is not None:
+            row = self.store.push_undo(pack(undo))
+            self.store.set("plan_message", {"text": text, "undo": row, "by": by, "why": why})
+        self.plan = plan
+        self.store.save_plan(**pack(plan))
+
+    def message(self):
+        found = self.store.get("plan_message")
+        if not found:
+            return None
+        return {**found, "undo": found["undo"] if found["undo"] == self.store.last_undo() else None}
+
+    def undo(self, row):
+        """Go back to the timetable before the last change."""
+        with self.lock:
+            before = self.store.pop_undo(row)
+            if before is None:
+                raise Refused("Something else changed since then, so that can't be undone.")
+            plan, now = unpack(before["tasks"], before["blocks"]), self.clock()
+            # What has ended by now would be missed again at once, so I check those rows myself.
+            plan = plan.with_block(*(replace(b, state=CHECK) for b in plan.blocks
+                                     if b.state == PLANNED and b.end <= now and plan.tasks[b.task].kind != MOMENT))
+            self.store.set("plan_message", {"text": "The earlier timetable is back.", "undo": None, "by": ""})
+            self._save(plan)
+            self._set_current()
+
+    # --- My changes ---
+
+    def _check(self, task):
+        now = self.clock()
+        if not task.title:
+            raise Refused("Give the task a name.")
+        if task.kind == MOMENT and task.start is None:
+            raise Refused(f"What time is {task.title}?")
+        if task.kind == SESSION and not task.minutes:
+            raise Refused(f"How long will {task.title} take?")
+        if task.kind == DEADLINE and not task.due:
+            raise Refused(f"When is {task.title} due?")
+        if task.kind == DEADLINE and not task.minutes:
+            raise Refused(f"How much work does {task.title} need?")
+        if task.kind != MOMENT and task.minutes < SHORTEST_TASK:
+            raise Refused(f"{task.title} needs at least {SHORTEST_TASK} minutes.")
+        if task.kind == SESSION and task.minutes > 24 * 60:
+            raise Refused(f"{task.title} can't be longer than a day.")
+        if task.start is not None and task.start + task.minutes * 60 <= now - 60:
+            raise Refused(f"{task.title} would already be over. Choose a later time.")
+        if task.start is None and as_day(task.day) < day_of(now, self.hours()):
+            raise Refused("That day has passed.")
+        if task.due and task.due <= now:
+            raise Refused(f"The due time of {task.title} has passed.")
+        if task.due and task.not_before and task.not_before >= task.due:
+            raise Refused(f"{task.title} can't start after it's due.")
+
+    def _finish_change(self, plan, text, order=None, keep=None):
+        """Give everything a place, save, and say what happened."""
+        now, hours, before = self.clock(), self.hours(), self.plan
+        plan = settle(add_copies(plan, now, hours), now, hours, order, keep=keep)
+        self._save(plan, before, text(plan) if callable(text) else text)
+        self._set_current()
+
+    def _where(self, plan, task_id):
+        """'DSA: 5 PM', or why it has no time"""
+        now, hours, task = self.clock(), self.hours(), plan.tasks[task_id]
+        if missing(plan, task):
+            return f"No room for {task.title}. {view.no_room(plan, task, now, hours)}"
+        planned = plan.of(task_id, PLANNED)
+        return f"{task.title}: {when(planned[0].start, now, hours)}" if planned else f"{task.title} saved"
+
+    def add(self, tasks):
+        with self.lock:
+            for task in tasks:
+                self._check(task)
+            tasks = [replace(t, series=new_id() if t.repeat != "never" else "") for t in tasks]
+            where = lambda plan: ". ".join(self._where(plan, t.id).rstrip(".") for t in tasks[:3])
+            more = f" and {len(tasks) - 3} more" if len(tasks) > 3 else ""
+            self._finish_change(self.plan.with_task(*tasks), lambda plan: f"Added {where(plan)}{more}.")
+            return [t.id for t in tasks]
+
+    def _task(self, task_id):
+        if task_id not in self.plan.tasks:
+            raise Refused("That task is gone.")
+        return self.plan.tasks[task_id]
+
+    def _block(self, block_id):
+        found = [b for b in self.plan.blocks if b.id == block_id]
+        if not found:
+            raise Refused("That row is gone.")
+        return found[0]
+
+    def edit(self, task_id, new):
+        """new: a Task made from the form. Only its own fields count, not what ADA keeps about it."""
+        with self.lock:
+            old, plan, now = self._task(task_id), self.plan, self.clock()
+            if new.minutes == old.length:  # the form shows the shortened length
+                new = replace(new, minutes=old.minutes)
+            kept = replace(new, id=old.id, series=old.series, state=old.state, short=old.short, moves=old.moves,
+                           reason=old.reason, missed=old.missed, asking=old.asking)
+            when_fields = lambda t: (t.kind, t.day, t.minutes, t.start, t.due, t.not_before)
+            if when_fields(kept) == when_fields(old):
+                if not kept.title:
+                    raise Refused("Give the task a name.")
+                task = kept
+            else:
+                if old.state == DONE:
+                    raise Refused("It's done already. Untick it first.")
+                task = replace(kept, state=OPEN, short=None, moves=0, reason="", missed=False, asking=False)
+                self._check(task)
+                planned = plan.of(task_id, PLANNED)
+                only_length = when_fields(replace(task, minutes=0)) == when_fields(replace(old, minutes=0))
+                if planned and only_length and task.kind == SESSION:  # it stays where it is, and the others make room
+                    b = planned[0]
+                    plan = plan.with_block(replace(b, end=max(b.start + task.minutes * 60, now)))
+                else:
+                    plan = plan.without(lambda b: b.task == task_id and b.state != DONE)
+            if task.repeat != old.repeat:
+                plan, task = self._repeat_changed(plan, task)
+            self._finish_change(plan.with_task(task), lambda plan: f"Saved {self._where(plan, task_id).rstrip('.')}.",
+                                keep=task_id)
+
+    def _repeat_changed(self, plan, task):
+        """The later copies follow the new choice."""
+        later = {t.id for t in plan.tasks.values() if task.series and t.series == task.series and t.day > task.day}
+        plan = replace(plan, tasks={k: t for k, t in plan.tasks.items() if k not in later})
+        plan = plan.without(lambda b: b.task in later)
+        same = [replace(t, repeat="never", series="") for t in plan.tasks.values() if task.series and t.series == task.series]
+        return plan.with_task(*same), replace(task, series=new_id() if task.repeat != "never" else "")
+
+    def drop(self, task_id, coming=False):
+        """coming: also every later copy of a repeating task."""
+        with self.lock:
+            task = self._task(task_id)
+            gone = {task_id}
+            if coming and task.series:
+                gone |= {t.id for t in self.plan.tasks.values() if t.series == task.series and t.day >= task.day}
+            plan = self.plan.without(lambda b: b.task in gone and b.state != DONE)
+            stopped = {"repeat": "never"} if coming else {}
+            plan = plan.with_task(*(replace(plan.tasks[i], state=DROPPED, missed=False, asking=False, reason="Dropped by you",
+                                            **stopped) for i in gone))
+            if coming:
+                plan = plan.with_task(*(replace(t, repeat="never") for t in plan.tasks.values()
+                                        if task.series and t.series == task.series))
+            self._save(plan, self.plan, f"{task.title} dropped.")
+            self._set_current()
+
+    def restore(self, task_id):
+        with self.lock:
+            task, now, hours = self._task(task_id), self.clock(), self.hours()
+            if task.due and task.due <= now:
+                raise Refused(f"The due time of {task.title} has passed. Add it again with a new one.")
+            past = task.start is not None and task.start + task.minutes * 60 <= now
+            if past and task.kind == MOMENT:
+                raise Refused(f"The time of {task.title} has passed. Add it again with a new one.")
+            task = replace(task, state=OPEN, missed=False, asking=False, reason="", short=None, moves=0,
+                           start=None if past else task.start, day=max(task.day, day_of(now, hours).isoformat()))
+            self._finish_change(self.plan.with_task(task), lambda plan: f"Restored {self._where(plan, task_id).rstrip('.')}.")
+
+    def reorder(self, task_id, day, up=None, before=None):
+        """Move a flexible task up or down one place, or to just before another one."""
+        with self.lock:
+            now, hours = self.clock(), self.hours()
+            task = self._task(task_id)
+            here = {b.task for b in self.plan.blocks if movable(self.plan, b, now) and day_of(b.start, hours) == as_day(day)}
+            order = [t.id for t in own_order(self.plan) if t.id in here]
+            if task_id not in order:
+                raise Refused("It has a fixed time. Change its start instead." if task.fixed else "It can't move any more.")
+            place = order.index(task_id)
+            order.remove(task_id)
+            if up is not None:
+                place = max(0, place - 1) if up else place + 1
+            else:
+                place = order.index(before) if before in order else len(order)
+            order.insert(place, task_id)
+            first = lambda plan: plan.of(task_id, PLANNED)[0].start
+            self._finish_change(self.plan, lambda plan: (
+                f"{task.title} moved to {when(first(plan), now, hours)}." if first(plan) != first(self.plan)
+                else f"{task.title} doesn't fit {'earlier' if up else 'there'}."), order)
+
+    def tick_off(self, block_id, done=True):
+        with self.lock:
+            block, now, before = self._block(block_id), self.clock(), self.plan
+            task = before.tasks[block.task]
+            if done:
+                plan = before.with_block(replace(block, state=DONE))
+                task = replace(task, missed=False, asking=False)
+                if task.kind != DEADLINE or not work_left(plan, task):
+                    task = replace(task, state=DONE)
+                    plan = plan.without(lambda b: b.task == task.id and b.state in (PLANNED, CHECK))
+                elif task.state == MISSED:
+                    task = replace(task, state=OPEN)
+                self._save(plan.with_task(task), before, f"{task.title} done.")
+            else:
+                state = PLANNED if block.end > now or (task.kind == MOMENT and block.start > now) else CHECK
+                if task.kind == MOMENT and state == CHECK:
+                    self._save(before.with_block(replace(block, state=MISSED)).with_task(replace(task, state=MISSED)),
+                               before, f"{task.title} not done.")
+                else:
+                    plan = before.with_block(replace(block, state=state, asked=None)).with_task(replace(task, state=OPEN))
+                    self._finish_change(plan, f"{task.title} not done.")
+            self._set_current()
+
+    def finish(self, task_id):
+        """The whole deadline is done, also the work that was still planned."""
+        with self.lock:
+            task, before = self._task(task_id), self.plan
+            waiting = before.of(task_id, PLANNED, CHECK)
+            plan = before.without(lambda b: b in waiting)
+            if waiting:
+                plan = plan.with_block(replace(waiting[0], state=DONE))
+            self._save(plan.with_task(replace(task, state=DONE, missed=False, asking=False)), before, f"{task.title} done.")
+            self._set_current()
+
+    def replan(self):
+        """My free hours changed."""
+        with self.lock:
+            before = self.plan
+            plan = settle(before, self.clock(), self.hours())
+            if plan != before:
+                self._save(plan, before, "The timetable follows your new free hours.")
+                self._set_current()
+
+    # --- My answers ---
+
+    def answer(self, block_id, said):
+        """said: yes, more or no, to "Did you finish?" """
+        with self.lock:
+            block, now = self._block(block_id), self.clock()
+            if block.state not in (PLANNED, CHECK):
+                return
+            task = self.plan.tasks[block.task]
+            if said == "yes":
+                self.tick_off(block_id)
+            elif said == "more":
+                longer = replace(block, state=PLANNED, end=now + MORE_SECONDS, asked=None)
+                self._finish_change(self.plan.with_block(longer), f"More time for {task.title}, until {when(longer.end, now, self.hours())}.")
+            else:
+                self._save(miss(self.plan, block))
+                self._think()
+
+    def decide(self, task_id, choice):
+        """choice: now, smaller or drop, for a task that was moved too often."""
+        with self.lock:
+            task, now = self._task(task_id), self.clock()
+            if not task.asking:
+                return
+            if choice == "drop":
+                return self.drop(task_id)
+            fresh = replace(task, asking=False, missed=False, moves=0, reason="", start=None,
+                            day=max(task.day, day_of(now, self.hours()).isoformat()))
+            plan = self.plan
+            if choice == "smaller":
+                if task.kind == SESSION:
+                    fresh = replace(fresh, short=smallest(task))
+                else:  # half of the work that is left
+                    fresh = replace(fresh, minutes=task.minutes - work_left(plan, task) // 2)
+            else:
+                minutes = min(missing(plan, fresh), 90 if task.kind == DEADLINE else 24 * 60)
+                plan = plan.with_block(Block(task.id, now, now + minutes * 60))
+            self._finish_change(plan.with_task(fresh), lambda plan: f"{self._where(plan, task_id).rstrip('.')}.")
+
+    def snooze(self, block_id):
+        with self.lock:
+            block = self._block(block_id)
+            if block.state == PLANNED:
+                self._save(self.plan.with_block(replace(block, remind_at=self.clock() + SNOOZE_SECONDS, reminded=False)))
+
+    # --- The current task: the lock card, the voice and the video check all read it ---
+
+    def set_task(self, title, link):
+        """Work on something else, until the next block starts. An empty title goes back to the timetable."""
+        with self.lock:
+            self.store.set("task", {"title": title, "link": link, "by": "me" if title else "plan", "since": self.clock()})
+            self._set_current()
+        self.on_task()
+
+    def _set_current(self):
+        now, was = self.clock(), self.store.get("task", {})
+        block = view.current(self.plan, now)
+        if was.get("title") and was.get("by", "me") == "me":
+            if not block or not was.get("since", 0) < block.start <= now:
+                return
+        if block:
+            task = self.plan.tasks[block.task]
+            new = {"title": task.title, "link": task.link, "by": "plan"}
+        else:
+            new = {"title": "", "link": "", "by": "plan"}
+        if (was.get("title", ""), was.get("link", "")) != (new["title"], new["link"]) or was.get("by") != "plan":
+            self.store.set("task", new)
+            self.on_task()
+
+    # --- The clock ---
+
+    def tick(self):
+        """Called every second."""
+        with self.lock:
+            now, hours = self.clock(), self.hours()
+            plan = add_copies(self.plan, now, hours)
+            if plan is not self.plan:
+                plan = settle(plan, now, hours)
+            plan = self._remind(self._ended(plan, now), now)
+            if plan != self.plan:
+                self._save(plan)
+            self._set_current()
+            if self.gone or any(t.missed for t in plan.tasks.values()) or overdue(plan, now) is not plan:
+                self._think()
+
+    def _ended(self, plan, now):
+        """Ask about what has just ended, and decide about what I didn't answer."""
+        for b in plan.blocks:
+            task = plan.tasks[b.task]
+            if b.state != PLANNED or b.end > now or task.state != OPEN:
+                continue
+            if task.kind == MOMENT:
+                if now > (b.remind_at or b.start) + MOMENT_SECONDS:
+                    plan = miss(plan, b)
+                    self.gone.append(task.title)
+            elif b.asked is None and now - b.end <= ANSWER_SECONDS:
+                plan = plan.with_block(replace(b, asked=now))
+                self.show(QUESTION, b.id)
+            elif now - (b.asked or b.end) > ANSWER_SECONDS:
+                studied = self.tracker.effective_between(b.start, b.end) if self.tracker else 0
+                enough = studied >= (b.end - b.start) / 2
+                plan = plan.with_block(replace(b, state=CHECK)) if enough else miss(plan, b)
+        return plan
+
+    def _remind(self, plan, now):
+        for b in plan.blocks:
+            task, at = plan.tasks[b.task], b.remind_at or b.start
+            if b.state != PLANNED or b.reminded or task.state != OPEN or now < at - PREPARE_SECONDS:
+                continue
+            if not now < (at + MOMENT_SECONDS if task.kind == MOMENT else b.end):
+                continue
+            aloud = task.priority == "high" or task.kind == MOMENT
+            if now >= at:
+                plan = plan.with_block(replace(b, reminded=True))
+                self.show(REMINDER, b.id)
+                if aloud:
+                    self.say(REMINDER, task.title)
+            elif aloud and (b.id, at) not in self.prepared:
+                self.prepared.add((b.id, at))
+                self.prepare(REMINDER, task.title)
+        return plan
+
+    # --- Rearranging ---
+
+    def _think(self):
+        if not self.thinking:
+            self.thinking = True
+            self.run(self._rearrange)
+
+    def _rearrange(self):
+        """Off the clock's thread, because the model may take a while."""
+        try:
+            with self.lock:
+                before, now, hours = overdue(self.plan, self.clock()), self.clock(), self.hours()
+            choices = []
+            if self.choose and any(t.missed for t in ready(before, now, hours).tasks.values()):
+                try:
+                    choices = self.choose(before, now, hours)
+                except Exception as error:  # the rules in rearrange.py can do it alone
+                    logging.warning("Sarvam 105B: %s", type(error).__name__)
+            with self.lock:
+                self._apply(choices)
+        except Exception:
+            logging.exception("rearranging")
+            with self.lock:  # never try the same thing every second
+                self._save(self.plan.with_task(*(replace(t, missed=False, state=MISSED) for t in self.plan.tasks.values() if t.missed)))
+        finally:
+            self.thinking = False
+
+    def _apply(self, choices):
+        now, hours = self.clock(), self.hours()
+        before, still_open = self.plan, overdue(self.plan, now)
+        try:
+            plan, changes = rearrange(still_open, now, hours, choices)
+        except Broken:
+            logging.warning("Sarvam 105B broke a rule, so ADA decided")
+            choices = []
+            plan, changes = rearrange(still_open, now, hours)
+        late = [Change(t.id, "missed") for t in still_open.tasks.values() if t.state != before.tasks[t.id].state]
+        missed = [t for t in before.tasks.values() if t.missed]
+        lines = [f"{title} missed" for title in dict.fromkeys(self.gone)]
+        self.gone = []
+        known = {c.task for c in late + changes}
+        lines += [f"{t.title} missed" for t in missed if t.id not in known]
+        text = " ".join(filter(None, [summary(late + changes, plan, now, hours) if late + changes else "",
+                                      ". ".join(lines) + "." if lines else ""]))
+        if not text:
+            return
+        first = next((c for c in changes if c.kind in ("moved", "dropped", "shortened")), None)
+        why = plan.tasks[first.task].reason.partition(": ")[2] if first else ""
+        self._save(plan, self._as_it_was(before), text, "Sarvam 105B" if choices else "", why)
+        self._set_current()
+        if late + changes:
+            self.show(NOTICE, self.store.get("plan_message"))
+        if first:
+            at = when(first.start, now, hours) if first.start else ""
+            self.say(NOTICE, (first.kind, plan.tasks[first.task].title, at))
+        for c in changes:
+            if c.kind == "asking":
+                self.show(QUESTION, c.task)
+
+    @staticmethod
+    def _as_it_was(plan):
+        """The timetable to go back to. What was missed becomes "Check this", or it would be missed again at once."""
+        for t in plan.tasks.values():
+            if t.missed:
+                last = plan.of(t.id, MISSED)[-1:]
+                plan = plan.with_task(replace(t, missed=False)).with_block(*(replace(b, state=CHECK) for b in last))
+        return plan
+
+    # --- For the cards and the dashboard ---
+
+    def question(self, block_or_task):
+        """What to ask in a question card: ("finish", task, block), ("decide", task, None), or None if it's settled."""
+        with self.lock:
+            task = self.plan.tasks.get(block_or_task)
+            if task:
+                return ("decide", task, None) if task.asking and task.state == OPEN else None
+            for b in self.plan.blocks:
+                if b.id == block_or_task and b.state == PLANNED and b.asked and self.plan.tasks[b.task].state == OPEN:
+                    return "finish", self.plan.tasks[b.task], b
+        return None
+
+    def reminder(self, block_id):
+        """(task, block) while the reminder still makes sense, or else None."""
+        with self.lock:
+            for b in self.plan.blocks:
+                if b.id == block_id and b.state == PLANNED:
+                    task, now = self.plan.tasks[b.task], self.clock()
+                    until = b.start + MOMENT_SECONDS if task.kind == MOMENT else b.end
+                    return (task, b) if task.state == OPEN and now < until and not (b.remind_at or 0) > now else None
+        return None
+
+    def look(self, day=None):
+        with self.lock:
+            now, hours = self.clock(), self.hours()
+            found = view.day_view(self.plan, day or day_of(now, hours), now, hours)
+            return {**found, "message": self.message(), "now": now, "thinking": self.thinking, "demo": DEMO}
