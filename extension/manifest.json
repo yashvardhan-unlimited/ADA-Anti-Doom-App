@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "ADA: Anti Doom App",
+  "version": "0.1.0",
+  "description": "Locks the YouTube Shorts feed after 3 scrolls and points you back to your task.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "ADA",
+    "default_popup": "popup.html"
+  }
+}
