@@ -262,7 +262,7 @@ def explain(before, plan, changes, choices, now, hours):
             moved[task.id] = f"Moved to {when(change.start, now, hours)}: {why}"
             plan = plan.with_task(replace(task, moves=task.moves + 1, reason=moved[task.id]))
             old = {b.start for b in before.of(task.id, PLANNED)}
-            plan = plan.with_block(*(replace(b, moved=True) for b in plan.of(task.id, PLANNED) if b.start not in old))
+            plan = plan.with_block(*(replace(b, moved=b.start not in old) for b in plan.of(task.id, PLANNED)))
         elif change.kind == "shortened":
             why = given.get(task.id) or "the day is too full"
             both = f"{moved[task.id].split(':')[0]}, " if task.id in moved else ""

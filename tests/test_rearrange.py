@@ -4,8 +4,9 @@ from dataclasses import replace
 import pytest
 
 from backend.planner.rearrange import (Broken, Choice, advice, broken_rules, miss, overdue, rearrange, summary)
-from backend.planner.schedule import (DEADLINE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Hours, Plan, Task,
+from backend.planner.schedule import (DEADLINE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Hours, Plan, Task, day_of,
                                       missing, overlaps, settle)
+from backend.planner.view import rows
 from tests.test_schedule import HOURS, SAT, SUN, FRI, deadline, plan_of, session, t, times
 
 
@@ -221,3 +222,14 @@ def test_random_misses_never_break_a_rule(seed):
         assert not any(x.missed for x in plan.tasks.values())
         assert all(x.moves <= 3 for x in plan.tasks.values())
         summary(changes, plan, now, hours)
+
+
+def test_only_the_block_that_moved_last_says_so():
+    plan = plan_of(deadline("Notes", 180, due=t(SUN, "20:00")), session("DSA", 60))
+    first, second = plan.of("Notes", PLANNED)[:2]
+    plan, _ = after_missing(plan, "Notes", first.end)
+    plan, _ = after_missing(plan, "Notes", second.end)
+    moved = [b for b in plan.of("Notes", PLANNED) if b.moved]
+    assert len(moved) == 1 and plan.tasks["Notes"].moves == 2
+    notes = [r["note"] for r in rows(plan, day_of(moved[0].start, HOURS), second.end, HOURS)[0] if r["task"] == "Notes"]
+    assert sum(bool(note) for note in notes) == 1

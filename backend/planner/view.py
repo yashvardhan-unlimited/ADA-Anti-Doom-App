@@ -48,11 +48,13 @@ def rows(plan, day, now, hours):
     """(rows still to do, rows done) for one day, in order of time."""
     start, end = day_range(day, hours)
     blocks = [b for b in plan.blocks if start <= b.start < end and plan.tasks[b.task].state != DROPPED]
-    todo, done, ghosts = [], [], {}
+    todo, done, ghosts, said = [], [], {}, set()
     live = {b.task for b in blocks if b.state == PLANNED}
     for b in blocks:
         task = plan.tasks[b.task]
-        note = task.reason if b.moved or (task.short and b.state == PLANNED) else ""
+        says_why = b.moved or (task.short and b.state == PLANNED)
+        note = task.reason if says_why and b.task not in said else ""  # once, on the first block that moved
+        said |= {b.task} if note else set()
         if b.state == DONE:
             done.append(_row(plan, task, now, hours, b, "done", note))
         elif b.state == MISSED:

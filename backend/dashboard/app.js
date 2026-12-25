@@ -70,7 +70,7 @@ function showVideos(videos) {
 }
 
 const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
-const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const appName = (key) => key.replace(/\.exe$/, '');
 function length(seconds) {
   if (seconds === null) return 'None yet';
