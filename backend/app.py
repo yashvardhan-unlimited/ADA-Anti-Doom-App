@@ -18,21 +18,26 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import rules
 from .blocker import InputBlocker
-from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NUDGE, UNSURE, Card, Deck
+from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
 from .focus.groups import site_of
 from .focus.tracker import Tracker, position_text
+from .planner.planner import Planner
+from .planner.rearrange import clock as time_text
+from .planner.schedule import DEADLINE, MOMENT
 from .server import PORT, create_app, get_settings
 from .store import Store, data_dir
+from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS, minutes_text
 from .ui import Overlay, clock, next_line
 from .videos import Judge, clean_title, video_id
-from .voice import Voice, line, nudge_line
+from .voice import Voice, change_line, line, nudge_line, reminder_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
 QUIT_WAIT_MS = 2 * 60 * 1000
 CARD_SECONDS = 5
 QUESTION_SECONDS = 12  # a question needs longer than a notice
+PLANNER_SECONDS = 30   # I may be reading something when a task starts
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetForegroundWindow.restype = wintypes.HWND
@@ -68,6 +73,11 @@ class App:
         self.deck = Deck()
         self.judge = Judge(self.store)
         self.voice = Voice(data_dir() / "audio")
+        self.planner = Planner(
+            self.store, self.tracker, show=lambda kind, data: self.cards.put(Card(kind, None, data)),
+            say=lambda *what: self.speak_plan(self.voice.say, *what),
+            prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
+            on_task=lambda: self.speak(self.voice.prepare))
         self.quit_at = None
         self.stopping = threading.Event()
 
@@ -175,6 +185,20 @@ class App:
         if settings["voice"]:
             how(*words(settings, self.task_title()))
 
+    def speak_plan(self, how, kind, data):
+        words = reminder_line if kind == REMINDER else change_line
+        self.speak(how, lambda settings, task: words(settings, data))
+
+    # --- Planner thread ---
+
+    def keep_time(self):
+        while not self.stopping.wait(1):
+            try:
+                self.planner.tick()
+            except Exception:
+                logging.exception("planner")  # the lock must keep working without the planner
+                self.stopping.wait(30)
+
     # --- Tk thread ---
 
     def follow(self):
@@ -203,6 +227,10 @@ class App:
 
     def still_there(self, card):
         """Am I still on the page that this card is about?"""
+        if card.kind == QUESTION:
+            return self.planner.question(card.data) is not None
+        if card.kind == REMINDER:
+            return self.planner.reminder(card.data) is not None
         if card.kind in KEEP:
             return True
         kind, now, then = card.kind, self.view, card.view
@@ -212,7 +240,59 @@ class App:
             return now.key == then.key
         return now.on_shorts if kind in (LOCK, ENTRY) else now.video == then.video
 
+    def show_planner_card(self, kind, data):
+        view, planner = self.view, self.planner
+        if kind == NOTICE:
+            undo = [("Undo", lambda: self.press(planner.undo, data["undo"]))]
+            why = data["why"][:1].upper() + data["why"][1:]
+            by = f"Chosen by {data['by']}" if data["by"] else ""
+            self.overlay.show_card(view, "Your day changed", data["text"], "\n".join(filter(None, [why, by])), [("OK", lambda: None), *undo], PLANNER_SECONDS)
+            return
+        found = planner.question(data) if kind == QUESTION else planner.reminder(data)
+        if not found:  # settled a moment ago
+            return
+        if kind == REMINDER:
+            task, block = found
+            moment = task.kind == MOMENT
+            detail = time_text(block.start) if moment else f"{time_text(block.start)} to {time_text(block.end)}"
+            first = ("Done", lambda: self.begin(task, block)) if moment else ("Start", lambda: self.begin(task, block))
+            self.overlay.show_card(view, f"Time for {task.title}", detail, task.notes[:120], [
+                first, (f"In {minutes_text(SNOOZE_SECONDS)}", lambda: self.press(planner.snooze, block.id))], PLANNER_SECONDS)
+            return
+        what, task, block = found
+        if what == "decide":
+            answer = lambda choice: lambda: self.press(planner.decide, task.id, choice)
+            self.overlay.show_card(view, f"{task.title} keeps moving", "I moved it 3 times already.", "What should happen now?",
+                                   [("Do it now", answer("now")), ("Make it smaller", answer("smaller")),
+                                    ("Drop it", answer("drop"))], PLANNER_SECONDS)
+        else:
+            answer = lambda said: lambda: self.press(planner.answer, block.id, said)
+            part = "This part of the work" if task.kind == DEADLINE else "Planned for"
+            self.overlay.show_card(view, f"Did you finish {task.title}?",
+                                   f"{part}: {time_text(block.start)} to {time_text(block.end)}",
+                                   f"Still working: {minutes_text(MORE_SECONDS)} more.",
+                                   [("Yes", answer("yes")), ("Still working", answer("more")), ("No", answer("no"))],
+                                   min(2 * PLANNER_SECONDS, ANSWER_SECONDS))
+
+    def press(self, action, *args):
+        """A button of a planner card. The timetable may have changed since the card came up."""
+        try:
+            action(*args)
+        except Exception as why:
+            logging.warning("card: %s", type(why).__name__)
+
+    def begin(self, task, block):
+        if task.link:
+            webbrowser.open(task.link)
+        if task.kind == MOMENT:
+            self.press(self.planner.tick_off, block.id)
+        elif not self.tracker.session:
+            self.tracker.start(time.time())
+
     def show_card(self, kind, view, data, task, state):
+        if kind in (QUESTION, REMINDER, NOTICE):
+            self.show_planner_card(kind, data)
+            return
         start = ("Start task", lambda: self.start_task(view.hwnd))
         study = lambda: self.judge.correct(view.video, True)
         distraction = lambda: self.judge.correct(view.video, False)
@@ -305,13 +385,14 @@ class App:
     # --- Start and stop ---
 
     def run(self):
-        api = create_app(self.store, self.tracker, on_change=lambda: self.speak(self.voice.prepare))
+        api = create_app(self.store, self.tracker, lambda: self.speak(self.voice.prepare), self.planner)
         config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()
         self.speak(self.voice.prepare)
         watcher = threading.Thread(target=self.watch, daemon=True)
         watcher.start()
+        threading.Thread(target=self.keep_time, daemon=True).start()
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
             pystray.MenuItem("Open dashboard", lambda: webbrowser.open(DASHBOARD_URL), default=True),
