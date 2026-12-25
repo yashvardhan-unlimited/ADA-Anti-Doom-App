@@ -3,7 +3,10 @@ import json
 import os
 import sqlite3
 import threading
+from dataclasses import astuple
 from pathlib import Path
+
+from .focus.engine import Event
 
 
 def data_dir():
@@ -22,6 +25,15 @@ class Store:
         self.db.execute("""CREATE TABLE IF NOT EXISTS videos (
             id TEXT PRIMARY KEY, title TEXT NOT NULL, channel TEXT NOT NULL, study REAL NOT NULL,
             mine INTEGER, asked INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT (unixepoch()))""")
+        self.db.execute("CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL)")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS events (
+            id INTEGER PRIMARY KEY, session INTEGER NOT NULL, start REAL NOT NULL, end REAL NOT NULL,
+            app TEXT NOT NULL, site TEXT NOT NULL, title TEXT NOT NULL, video TEXT NOT NULL,
+            shorts TEXT NOT NULL, playing INTEGER NOT NULL, idle INTEGER NOT NULL)""")
+        self.db.execute("CREATE INDEX IF NOT EXISTS events_by_session ON events (session, start)")
+        # ADA writes every second during a session. This keeps those writes cheap.
+        self.db.execute("PRAGMA journal_mode = WAL")
+        self.db.execute("PRAGMA synchronous = NORMAL")
 
     def get(self, key, default=None):
         with self.lock:
@@ -54,3 +66,39 @@ class Store:
     def mark_asked(self, video_id):
         with self.lock, self.db:
             self.db.execute("UPDATE videos SET asked = 1 WHERE id = ?", (video_id,))
+
+    # --- Study sessions ---
+
+    def open_session(self, now):
+        with self.lock, self.db:
+            return self.db.execute("INSERT INTO sessions (start) VALUES (?)", (now,)).lastrowid
+
+    def close_session(self, session, now):
+        with self.lock, self.db:
+            self.db.execute("UPDATE sessions SET end = ? WHERE id = ?", (now, session))
+
+    def close_open_sessions(self):
+        with self.lock, self.db:
+            self.db.execute("""UPDATE sessions SET end = COALESCE(
+                (SELECT MAX(end) FROM events WHERE session = sessions.id), start) WHERE end IS NULL""")
+
+    def sessions_since(self, moment):
+        with self.lock:
+            return [row["id"] for row in self.db.execute(
+                "SELECT id FROM sessions WHERE end IS NULL OR end >= ? ORDER BY start", (moment,))]
+
+    def add_event(self, session, event):
+        with self.lock, self.db:
+            return self.db.execute(
+                "INSERT INTO events (session, start, end, app, site, title, video, shorts, playing, idle)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (session, *astuple(event))).lastrowid
+
+    def extend_event(self, row, end):
+        with self.lock, self.db:
+            self.db.execute("UPDATE events SET end = ? WHERE id = ?", (end, row))
+
+    def events(self, session):
+        with self.lock:
+            rows = self.db.execute("""SELECT start, end, app, site, title, video, shorts, playing, idle
+                FROM events WHERE session = ? ORDER BY start, id""", (session,)).fetchall()
+        return [Event(*row[:7], bool(row["playing"]), bool(row["idle"])) for row in rows]
