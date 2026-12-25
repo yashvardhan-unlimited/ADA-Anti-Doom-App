@@ -18,13 +18,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import rules
 from .blocker import InputBlocker
+from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NUDGE, UNSURE, Card, Deck
 from .feed import Decision, Feed
 from .focus.groups import site_of
 from .focus.tracker import Tracker, position_text
 from .server import PORT, create_app, get_settings
 from .store import Store, data_dir
 from .ui import Overlay, clock, next_line
-from .videos import DISTRACTION, UNSURE, Judge, clean_title, video_id
+from .videos import Judge, clean_title, video_id
 from .voice import Voice, line, nudge_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
@@ -53,8 +54,6 @@ class View(NamedTuple):
     key: str       # the app or website, as the focus tracker names it
 
 
-# The kinds of card, besides one for each label that needs one. SHORTS is for entering Shorts and for the lock.
-SHORTS, GROUP, NUDGE = "shorts", "group", "nudge"
 PRIVATE = "private window"
 
 
@@ -65,8 +64,8 @@ class App:
         self.blocker = InputBlocker()
         self.tracker = Tracker(self.store)
         self.view = None            # set by the watcher
-        self.cards = queue.Queue()  # filled by the watcher: (kind, view)
-        self.card_shown = None      # the (kind, view) on screen, or the last one that was
+        self.cards = queue.Queue()  # new cards from other threads, on their way to the deck
+        self.deck = Deck()
         self.judge = Judge(self.store)
         self.voice = Voice(data_dir() / "audio")
         self.quit_at = None
@@ -123,12 +122,12 @@ class App:
         self.tracker.record(now, self.windows.idle_seconds(), app, **fields)
 
         if view and not view.video and view.key != PRIVATE and self.tracker.should_ask(view.key, now):
-            self.cards.put((GROUP, view))
+            self.cards.put(Card(GROUP, view))
         paused = self.tracker.nudge(now, lambda title: self.media.progress(title)[0])
-        if paused and view:
-            self.paused = paused
-            self.cards.put((NUDGE, view))
-            self.speak(self.voice.say, self.nudge_text)
+        if paused:
+            self.cards.put(Card(NUDGE, view, paused))
+            where = position_text(paused.position)
+            self.speak(self.voice.say, lambda settings, task: nudge_line(settings, task, where))
 
     def look_at_page(self, hwnd, title, page):
         before = self.feed.state
@@ -147,10 +146,10 @@ class App:
         key = PRIVATE if self.reader.is_private(hwnd) else site_of(page.url)
         self.view = View(hwnd, page.area, on_shorts, decision.covered, video_id(page.url), clean_title(title), key)
         if decision.card:
-            self.cards.put((SHORTS, self.view))
+            self.cards.put(Card(LOCK if decision.locked else ENTRY, self.view))
         card = self.judge_video(page.tab, self.view, decision.direct)
         if card:
-            self.cards.put((card, self.view))
+            self.cards.put(Card(card, self.view))
         if decision.covered and time.monotonic() >= self.next_pause:
             self.next_pause = time.monotonic() + 0.5
             self.media.pause(title)
@@ -176,9 +175,6 @@ class App:
         if settings["voice"]:
             how(*words(settings, self.task_title()))
 
-    def nudge_text(self, settings, task):
-        return nudge_line(settings, task, position_text(self.paused.position))
-
     # --- Tk thread ---
 
     def follow(self):
@@ -186,34 +182,37 @@ class App:
         view, now = self.view, now_ms()
         state = rules.fresh(self.feed.state, now)
         task = self.task_title()
+        while not self.cards.empty():
+            self.deck.add(self.cards.get())
         if view and view.covered and state["locked_until"]:
+            self.deck.hide()
             self.overlay.show_cover(view, task, state["locked_until"])
         else:
             self.overlay.hide_cover()
-        if self.card_shown and not self.still_there(*self.card_shown):
-            self.overlay.hide_card()
-        while not self.cards.empty():
-            card = self.cards.get()
-            if self.still_there(*card):
-                self.card_shown = card
+            if not self.overlay.card:  # answered, or its time ran out
+                self.deck.closed()
+            card = self.deck.next(self.still_there)
+            if card:
                 self.show_card(*card, task, state)
+            elif not self.deck.showing:
+                self.overlay.hide_card()
 
         if self.quit_at and (now >= self.quit_at or not state["locked_until"]):
             self.root.quit()
         self.root.after(50, self.follow)
 
-    def still_there(self, kind, then):
+    def still_there(self, card):
         """Am I still on the page that this card is about?"""
-        now = self.view
-        if kind == NUDGE:  # about something I left, so it stays wherever I go
-            return bool(now)
+        if card.kind in KEEP:
+            return True
+        kind, now, then = card.kind, self.view, card.view
         if not now or now.hwnd != then.hwnd or now.covered:
             return False
         if kind == GROUP:
             return now.key == then.key
-        return now.on_shorts if kind == SHORTS else now.video == then.video
+        return now.on_shorts if kind in (LOCK, ENTRY) else now.video == then.video
 
-    def show_card(self, kind, view, task, state):
+    def show_card(self, kind, view, data, task, state):
         start = ("Start task", lambda: self.start_task(view.hwnd))
         study = lambda: self.judge.correct(view.video, True)
         distraction = lambda: self.judge.correct(view.video, False)
@@ -231,7 +230,7 @@ class App:
                                     ("Break", choose("break")), ("Distraction", choose("distraction"))],
                                    QUESTION_SECONDS)
         elif kind == NUDGE:
-            paused = self.paused
+            paused = data
             text, _ = nudge_line({"name": "", "language": "english"}, task, position_text(paused.position))
             link = f"https://www.youtube.com/watch?v={paused.video}&t={int(paused.position or 0)}s"
             self.overlay.show_card(view, "Ready to continue?", text.removesuffix(" Continue?"), paused.title,
@@ -306,7 +305,8 @@ class App:
     # --- Start and stop ---
 
     def run(self):
-        config = uvicorn.Config(create_app(self.store, self.tracker, on_change=lambda: self.speak(self.voice.prepare)), host="127.0.0.1", port=PORT, log_config=None)
+        api = create_app(self.store, self.tracker, on_change=lambda: self.speak(self.voice.prepare))
+        config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()
         self.speak(self.voice.prepare)

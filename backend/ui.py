@@ -15,12 +15,25 @@ user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
 user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
 user32.GetDpiForWindow.argtypes = [wintypes.HWND]
+user32.SystemParametersInfoW.argtypes = [wintypes.UINT, wintypes.UINT, ctypes.c_void_p, wintypes.UINT]
+SPI_GETWORKAREA = 0x0030
 GWL_EXSTYLE = -20
 NO_ACTIVATE, TOOL_WINDOW = 0x08000000, 0x00000080
 
 
 def clock(ms):
     return time.strftime("%I:%M %p", time.localtime(ms / 1000)).lstrip("0")
+
+
+def place_for(view):
+    """(area, scale) for a card: the window in front, or the main monitor if there is no usable window."""
+    if view:
+        x1, y1, x2, y2 = view.area
+        if x2 - x1 >= 200 and y2 - y1 >= 200:  # not the empty desktop or a minimised window
+            return view.area, (user32.GetDpiForWindow(view.hwnd) or 96) / 96
+    work = wintypes.RECT()  # the main monitor without the taskbar
+    user32.SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(work), 0)
+    return (work.left, work.top, work.right, work.bottom), user32.GetDpiForSystem() / 96
 
 
 def next_line(task_title):
@@ -87,7 +100,7 @@ class Overlay:
     def show_card(self, view, title, detail, note, buttons, seconds):
         """buttons = [(text, what to do)]. Every button also closes the card."""
         self.hide_card()
-        scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
+        (x1, y1, x2, _), scale = place_for(view)
 
         def then_close(command):
             def pressed():
@@ -97,7 +110,6 @@ class Overlay:
 
         self.card = open_window(self.root, scale, BOX, title, detail, note,
                                 [(text, then_close(command)) for text, command in buttons], False)
-        x1, y1, x2, _ = view.area
         width = self.card.winfo_reqwidth()
         self.card.geometry(f"+{(x1 + x2 - width) // 2}+{y1 + round(16 * scale)}")
         self.card.deiconify()
