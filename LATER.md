@@ -7,5 +7,7 @@ Not in this version:
 - Wake-up alarms
 - Sleep mode
 - Instagram blocking
-- Installing on all Chrome profiles
-- Packaged laptop app
+
+Only if the extension is approved on the Chrome Web Store:
+
+- An "Add to all Chrome accounts" button, using the `ExtensionInstallForcelist` policy with administrator approval. It needs a matching "Remove" button and must keep any existing policy entries.

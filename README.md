@@ -2,23 +2,31 @@
 
 ADA is a voice agent that plans my day, knows whether I'm studying or drifting, and brings me back in my own language. Built for the Sarvam Year-End Hackathon.
 
-**Status:** work in progress. Phase 1 is done: a Chrome extension that locks the YouTube Shorts feed after 3 scrolls.
+ADA is a **Windows app**. It limits YouTube Shorts to 3 scrolls in every browser account, including incognito, with nothing to add to Chrome.
 
-## Load the extension
+**Status:** work in progress.
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose the `extension` folder.
-3. Refresh any YouTube tabs that were already open.
+- [x] Phase 1: Chrome extension with the 3-scroll lock (now an optional helper)
+- [ ] Step 0: prove that Windows can read the page and block scrolling
+- [ ] Phase 2A: the Windows app, with the 3-scroll lock for all browsers
+- [ ] Phase 2B: voice and video check
+- [ ] Phase 3: focus tracker
+- [ ] Phase 4: planner agent
+- [ ] Phase 5: download and submission
 
-## How the lock works
+## The 3-scroll rule
 
 - The first Short is free. Each move to a new Short is 1 scroll, and going back to one already seen is free.
 - After 3 scrolls in 60 minutes, the feed locks for 60 minutes. The current Short still plays.
 - While locked, a Short opened from search or a link still plays, but it can't be scrolled on from.
 - Normal YouTube videos are not affected.
 
-## Run the tests
+## Optional: the Chrome extension
 
-```
-node --test
-```
+ADA doesn't need this. It applies the same rule inside one Chrome account only.
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and choose the `extension` folder.
+3. Refresh any YouTube tabs that were already open.
+
+Run its tests with `node --test`.
