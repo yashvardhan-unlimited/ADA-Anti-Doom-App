@@ -5,12 +5,13 @@ All times are in seconds.
 """
 from dataclasses import dataclass, replace
 
+from ..timing import BREAK_SECONDS
+
 STUDYING, PRACTISING, DISTRACTED = "studying", "practising", "distracted"
 BREAK, AWAY, UNSORTED = "break", "away", "unsorted"
 EFFECTIVE = (STUDYING, PRACTISING)
 
 AWAY_SECONDS = 5 * 60    # no input for this long means I'm away
-BREAK_SECONDS = 5 * 60   # a longer break is a distraction
 GAP_SECONDS = 10         # nothing was recorded for this long: the laptop was asleep
 
 GROUP_STATES = {"study": STUDYING, "practice": PRACTISING, "break": BREAK, "distraction": DISTRACTED}

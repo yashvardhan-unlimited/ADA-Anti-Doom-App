@@ -5,9 +5,11 @@ state = {"scrolls", "window_start", "locked_until", "seen"}   (times in millisec
 import re
 from urllib.parse import urlsplit
 
+from .timing import LOCK_SECONDS
+
 LIMIT = 3
 WINDOW_MS = 60 * 60 * 1000
-LOCK_MS = 60 * 60 * 1000
+LOCK_MS = LOCK_SECONDS * 1000
 EMPTY = {"scrolls": 0, "window_start": None, "locked_until": None, "seen": []}
 
 
