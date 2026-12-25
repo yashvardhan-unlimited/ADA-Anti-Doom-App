@@ -2,16 +2,37 @@
 import hashlib
 import logging
 import threading
+import time
+import winreg
 import winsound
 from pathlib import Path
 
 from . import background, sarvam
 from .sarvam import bulbul
 
+TOO_LATE_SECONDS = 15
+MIC_USE = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+
+
+def mic_in_use(root=MIC_USE):
+    """Is any app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root) as key:
+            count = winreg.QueryInfoKey(key)[0]
+            names = [winreg.EnumKey(key, n) for n in range(count)]
+            try:
+                if winreg.QueryValueEx(key, "LastUsedTimeStop")[0] == 0:
+                    return True
+            except OSError:
+                pass  # a folder of apps, or an app that never used it
+    except OSError:
+        return False
+    return any(mic_in_use(rf"{root}\{name}") for name in names)
+
 
 def line(settings, task):
     """(what ADA says when the feed locks, its language code)"""
-    name = settings["name"]
+    name, task = settings["name"], short(task)
     hello = f"{name}, " if name else ""
     if settings["language"] == "hinglish":
         # Bulbul reads Hindi best in its own script.
@@ -22,7 +43,7 @@ def line(settings, task):
 
 def nudge_line(settings, task, position):
     """What ADA says when I paused a study video and drifted. position = "12:40", or "" if it isn't known."""
-    name = settings["name"]
+    name, task = settings["name"], short(task)
     if settings["language"] == "hinglish":
         hello = f"{name}, आपने" if name else "आपने"
         where = f"{position} पर " if position else ""
@@ -32,14 +53,44 @@ def nudge_line(settings, task, position):
     return f"{hello} paused {task or 'your study video'}{where}. Continue?", "en-IN"
 
 
+def reminder_line(settings, title):
+    """What ADA says when an important task starts."""
+    title = short(title)
+    hello = f"{settings['name']}, " if settings["name"] else ""
+    if settings["language"] == "hinglish":
+        return f"{hello}{title} का time हो गया है।", "hi-IN"
+    return f"{hello}it's time for {title}.", "en-IN"
+
+
+def change_line(settings, change):
+    """What ADA says after rearranging. change = ("moved", "shortened" or "dropped", title, "8 PM")"""
+    kind, title, at = change
+    title = short(title)
+    hello = f"{settings['name']}, " if settings["name"] else ""
+    if settings["language"] == "hinglish":
+        rest = {"moved": f"{title} अब {at.replace('tomorrow', 'कल')} पर है।", "shortened": f"{title} को थोड़ा छोटा कर दिया है।",
+                "dropped": f"{title} को list से हटा दिया है।"}[kind]
+        return hello + rest, "hi-IN"
+    rest = {"moved": f"{title} moved to {at}.", "shortened": f"I made {title} shorter.",
+            "dropped": f"I dropped {title}."}[kind]
+    return hello + rest, "en-IN"
+
+
+def short(title, most=60):
+    """A long title without its end, so that ADA doesn't talk for ages."""
+    return title if len(title) <= most else title[:most].rsplit(" ", 1)[0]
+
+
 def play_file(path):
-    winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+    """Returns when the line has been spoken."""
+    winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_NODEFAULT)
 
 
 class Voice:
-    def __init__(self, folder, make=bulbul.speak, play=play_file, run=background.run):
-        self.folder, self.make, self.play, self.run = Path(folder), make, play, run
-        self.lock = threading.Lock()  # so the same line is never made twice at once
+    def __init__(self, folder, make=bulbul.speak, play=play_file, run=background.run, in_call=mic_in_use):
+        self.folder, self.make, self.play, self.run, self.in_call = Path(folder), make, play, run, in_call
+        self.lock = threading.Lock()      # so the same line is never made twice at once
+        self.speaking = threading.Lock()  # one line after the other
 
     def prepare(self, text, language_code):
         """Make the audio now, so that it can start at once later."""
@@ -50,8 +101,12 @@ class Voice:
 
     def _say(self, text, language_code):
         path = self._file(text, language_code)
+        asked = time.monotonic()
         if path:
-            self.play(path)
+            with self.speaking:
+                # A line that had to wait too long is about something old, and nobody wants ADA in a call.
+                if time.monotonic() - asked < TOO_LATE_SECONDS and not self.in_call():
+                    self.play(path)
 
     def _file(self, text, language_code):
         name = hashlib.sha256(f"{bulbul.SPEAKER}|{language_code}|{text}".encode()).hexdigest()[:24]

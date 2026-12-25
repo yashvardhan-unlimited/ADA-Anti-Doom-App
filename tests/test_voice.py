@@ -1,4 +1,7 @@
-from backend.voice import Voice, line, nudge_line
+import threading
+import time
+
+from backend.voice import Voice, change_line, line, nudge_line, reminder_line
 
 
 def test_line_uses_my_name_and_task():
@@ -23,9 +26,9 @@ def test_nudge_says_what_i_paused_and_where():
     assert code == "hi-IN" and "Micrograd" in text and "12:40" in text
 
 
-def voice(folder, make):
+def voice(folder, make, in_call=False):
     played = []
-    return Voice(folder, make=make, play=played.append, run=lambda job, *a: job(*a)), played
+    return Voice(folder, make=make, play=played.append, run=lambda job, *a: job(*a), in_call=lambda: in_call), played
 
 
 def test_same_line_is_made_once_and_played_each_time(tmp_path):
@@ -48,3 +51,41 @@ def test_failure_is_silent_and_leaves_no_file(tmp_path):
     v, played = voice(tmp_path, fail)
     v.say("Hi", "en-IN")
     assert played == [] and list(tmp_path.iterdir()) == []
+
+
+def test_reminders_and_changes_in_both_languages():
+    english, hinglish = {"name": "Yash", "language": "english"}, {"name": "Yash", "language": "hinglish"}
+    assert reminder_line(english, "DSA") == ("Yash, it's time for DSA.", "en-IN")
+    assert reminder_line(hinglish, "DSA") == ("Yash, DSA का time हो गया है।", "hi-IN")
+    assert change_line(english, ("moved", "DSA", "8 PM")) == ("Yash, DSA moved to 8 PM.", "en-IN")
+    assert change_line(hinglish, ("moved", "DSA", "tomorrow 8 PM")) == ("Yash, DSA अब कल 8 PM पर है।", "hi-IN")
+    for kind in ("shortened", "dropped"):
+        assert "DSA" in change_line(english, (kind, "DSA", ""))[0] and "DSA" in change_line(hinglish, (kind, "DSA", ""))[0]
+
+
+def test_a_long_title_is_cut_between_words():
+    title = "Micrograd " * 12
+    assert reminder_line({"name": "", "language": "english"}, title)[0] == "it's time for " + ("Micrograd " * 6).strip() + "."
+
+
+def test_ada_is_quiet_during_a_call(tmp_path):
+    v, played = voice(tmp_path, lambda text, code: b"RIFF", in_call=True)
+    v.say("Hi", "en-IN")
+    assert played == []
+
+
+def test_two_lines_are_never_spoken_at_once(tmp_path):
+    speaking, most = [], []
+
+    def play(path):
+        speaking.append(path)
+        most.append(len(speaking))
+        time.sleep(0.05)
+        speaking.remove(path)
+    v = Voice(tmp_path, make=lambda text, code: b"RIFF", play=play, in_call=lambda: False)
+    before = set(threading.enumerate())
+    v.say("One", "en-IN")
+    v.say("Two", "en-IN")
+    for thread in set(threading.enumerate()) - before:
+        thread.join()
+    assert most == [1, 1]
