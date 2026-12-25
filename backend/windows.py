@@ -100,6 +100,14 @@ class Page(NamedTuple):
     area: tuple    # left, top, right, bottom of the page on screen, without the browser's own bars
 
 
+def private_name(name):
+    """Is this the name of an incognito window? Only those have something in brackets after the browser's own name.
+
+    The word itself depends on the language: "Google Chrome (Incognito)", "Google Chrome (गुप्त)".
+    """
+    return bool(re.search(r"(Chrome|Edge|Brave)\s*\([^()]+\)$", name))
+
+
 class BrowserReader:
     """Reads the page in a Chrome, Edge or Brave window through UI Automation."""
 
@@ -178,13 +186,12 @@ class BrowserReader:
 
     def is_private(self, hwnd):
         """Is this an incognito, InPrivate or Private window? If I can't tell, the answer is yes."""
-        # ponytail: knows the English names only. Add others if ADA is used with a browser in another language.
         if hwnd not in self.privates:
             try:
                 name = self._find(hwnd, self.is_frame).CurrentName
             except (*UIA_ERRORS, AttributeError):
                 return True
-            self.privates[hwnd] = bool(re.search(r"\((Incognito|InPrivate|Private)\)$", name))
+            self.privates[hwnd] = private_name(name)
         return self.privates[hwnd]
 
     def in_text_box(self):

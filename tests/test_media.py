@@ -79,3 +79,12 @@ def test_progress_of_a_paused_and_a_playing_video():
 def test_progress_of_a_finished_or_another_video():
     assert progress("A", "A", PAUSED, 2998, 3000, 5)[2] is True
     assert progress("A", "B", PLAYING, 10, 3000, 5) == (False, None, False)
+
+
+@pytest.mark.parametrize("name, private", [  # as Chrome, Edge and Brave really name their windows
+    ("Example Domain - Google Chrome", False), ("Example Domain - Google Chrome (Incognito)", True),
+    ("Example Domain - Google Chrome (गुप्त)", True), ("Example Domain - Google Chrome (anonym)", True),
+    ("Example Domain - Microsoft Edge (InPrivate)", True), ("Example Domain - Brave (Private)", True),
+    ("A song (Official Video) - YouTube - Google Chrome", False), ("Maths - Google Chrome - Yash (college)", False)])
+def test_incognito_windows_are_recognised_in_every_language(name, private):
+    assert windows.private_name(name) is private

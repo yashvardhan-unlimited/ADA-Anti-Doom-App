@@ -97,7 +97,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
-Videos in incognito windows are never sent (in browsers set to English). Nothing is sent anywhere else, and there are no accounts or analytics.
+Videos in incognito windows are never sent. Nothing is sent anywhere else, and there are no accounts or analytics.
 
 **On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, voice files, settings and key. ADA starts with Windows only if you say so.
 
