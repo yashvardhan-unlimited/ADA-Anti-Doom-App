@@ -7,12 +7,25 @@ ADA is a **Windows app**. It limits YouTube Shorts to 3 scrolls in every browser
 **Status:** work in progress.
 
 - [x] Phase 1: Chrome extension with the 3-scroll lock (now an optional helper)
-- [ ] Step 0: prove that Windows can read the page and block scrolling
-- [ ] Phase 2A: the Windows app, with the 3-scroll lock for all browsers
+- [x] Step 0: prove that Windows can read the page and block scrolling
+- [ ] Phase 2A: the Windows app, with the 3-scroll lock for all browsers (built, being tested)
 - [ ] Phase 2B: voice and video check
 - [ ] Phase 3: focus tracker
 - [ ] Phase 4: planner agent
 - [ ] Phase 5: download and submission
+
+## Run ADA
+
+You need Windows 11 and Python 3.11 or later. Double-click `start.bat`. ADA then sits in the system tray, and its icon shows how many scrolls are left. Click the icon to open the dashboard and set your current task.
+
+To build the single-file app instead, run `scripts\build.bat`. It makes `dist\ADA.exe`.
+
+ADA works in Chrome, Edge and Brave. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only. It never records keys.
+
+Known limits:
+
+- YouTube's on-screen arrows and touch swipes can't be blocked in advance. ADA covers and pauses the next Short instead.
+- While locked, the wheel doesn't scroll the comments under a Short.
 
 ## The 3-scroll rule
 
@@ -29,4 +42,10 @@ ADA doesn't need this. It applies the same rule inside one Chrome account only.
 2. Click **Load unpacked** and choose the `extension` folder.
 3. Refresh any YouTube tabs that were already open.
 
-Run its tests with `node --test`.
+## Tests
+
+```
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+node --test
+```
