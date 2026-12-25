@@ -1,4 +1,4 @@
-"""ADA's two windows: the 5-second card, and the cover for a Short that isn't allowed.
+"""ADA's two windows: a card that goes away by itself, and the cover for a Short that isn't allowed.
 
 Neither one ever takes the focus, so the browser stays in front and typing elsewhere is never interrupted.
 """
@@ -7,7 +7,7 @@ import time
 import tkinter as tk
 from ctypes import wintypes
 
-CARD_MS = 5000
+NO_TASK = "No task set. Add one from ADA's dashboard."
 DARK, BOX, TEXT, SOFT, AMBER, GREY = "#101418", "#1b2229", "#f3f6f8", "#b9c4cd", "#ffb84d", "#333e48"
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -23,7 +23,11 @@ def clock(ms):
     return time.strftime("%I:%M %p", time.localtime(ms / 1000)).lstrip("0")
 
 
-def open_window(root, scale, background, title, detail, task_title, buttons, centred):
+def next_line(task_title):
+    return f"Next: {task_title}" if task_title else NO_TASK
+
+
+def open_window(root, scale, background, title, detail, note, buttons, centred):
     """A borderless window on top of the others. It stays hidden until it is placed."""
     px = lambda n: round(n * scale)
     window = tk.Toplevel(root, bg=background)
@@ -42,8 +46,7 @@ def open_window(root, scale, background, title, detail, task_title, buttons, cen
         anchor="w", justify="left", wraplength=px(360))
     label(title, TEXT, 19, "bold").pack(fill="x", pady=(0, px(4)))
     label(detail, SOFT, 15).pack(fill="x")
-    label(f"Next: {task_title}" if task_title else "No task set. Add one from ADA's dashboard.",
-          TEXT if task_title else SOFT, 15).pack(fill="x", pady=(0, px(16)))
+    label(note, SOFT if note == NO_TASK else TEXT, 15).pack(fill="x", pady=(0, px(16)))
     row = tk.Frame(box, bg=BOX)
     row.pack(fill="x")
     for i, (text, command) in enumerate(buttons):
@@ -81,20 +84,24 @@ class Overlay:
             self.cover.destroy()
             self.cover = self.cover_area = None
 
-    def show_card(self, view, task_title, locked_until, left):
+    def show_card(self, view, title, detail, note, buttons, seconds):
+        """buttons = [(text, what to do)]. Every button also closes the card."""
         self.hide_card()
         scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
-        if locked_until:
-            title, detail = "Feed locked", f"The Shorts feed opens again at {clock(locked_until)}."
-        else:
-            title, detail = "ADA here", f"You have {left} {'scroll' if left == 1 else 'scrolls'} left."
-        self.card = open_window(self.root, scale, BOX, title, detail, task_title, [
-            ("Start task", lambda: self.on_start_task(view.hwnd)), ("I need this video", self.hide_card)], False)
+
+        def then_close(command):
+            def pressed():
+                self.hide_card()
+                command()
+            return pressed
+
+        self.card = open_window(self.root, scale, BOX, title, detail, note,
+                                [(text, then_close(command)) for text, command in buttons], False)
         x1, y1, x2, _ = view.area
         width = self.card.winfo_reqwidth()
         self.card.geometry(f"+{(x1 + x2 - width) // 2}+{y1 + round(16 * scale)}")
         self.card.deiconify()
-        self.card_timer = self.root.after(CARD_MS, self.hide_card)
+        self.card_timer = self.root.after(seconds * 1000, self.hide_card)
 
     def show_cover(self, view, task_title, locked_until):
         """Cover the page. The tabs and the address bar stay usable, so I can always leave."""
@@ -103,7 +110,7 @@ class Overlay:
             scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
             self.cover = open_window(
                 self.root, scale, DARK, "Feed locked", f"The Shorts feed opens again at {clock(locked_until)}.",
-                task_title, [("Back to my task", lambda: self.on_start_task(view.hwnd)),
+                next_line(task_title), [("Back to my task", lambda: self.on_start_task(view.hwnd)),
                              ("Close this tab", lambda: self.on_close_tab(view.hwnd))], True)
         if view.area != self.cover_area:
             x1, y1, x2, y2 = self.cover_area = view.area

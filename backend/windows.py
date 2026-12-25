@@ -6,6 +6,7 @@ import sys
 sys.coinit_flags = 0  # lets COM work without a window loop. Must be set before comtypes is imported.
 
 import ctypes
+import re
 from ctypes import wintypes
 from typing import NamedTuple
 
@@ -80,6 +81,10 @@ class BrowserReader:
         self.is_page = by(UIA.UIA_AutomationIdPropertyId, "RootWebArea")
         self.is_front_tab = self.uia.CreateAndCondition(
             tab_class, by(UIA.UIA_SelectionItemIsSelectedPropertyId, True))
+        self.is_frame = self.uia.CreateOrCondition(
+            by(UIA.UIA_ClassNamePropertyId, "BrowserRootView"),
+            by(UIA.UIA_ClassNamePropertyId, "BraveBrowserRootView"))
+        self.privates = {}  # window -> is it an incognito window? This never changes for a window.
         self.boxes = {}   # window -> address bar. Finding an element is slow, reading it is fast.
         self.tabs = {}    # window -> selected tab
         self.typing = {}  # window -> Short ID in the address bar while I was typing there
@@ -141,6 +146,17 @@ class BrowserReader:
                 top = bar.bottom + (bar.bottom - bar.top) // 4
         return rect.left, top, rect.right, rect.bottom
 
+    def is_private(self, hwnd):
+        """Is this an incognito, InPrivate or Private window? If I can't tell, the answer is yes."""
+        # ponytail: knows the English names only. Add others if ADA is used with a browser in another language.
+        if hwnd not in self.privates:
+            try:
+                name = self._find(hwnd, self.is_frame).CurrentName
+            except (*UIA_ERRORS, AttributeError):
+                return True
+            self.privates[hwnd] = bool(re.search(r"\((Incognito|InPrivate|Private)\)$", name))
+        return self.privates[hwnd]
+
     def in_text_box(self):
         try:
             kind = self.uia.GetFocusedElement().CurrentControlType
@@ -160,12 +176,22 @@ class Media:
     def __init__(self):
         self.manager = MediaManager.request_async().get()
 
+    def _browser_sessions(self):
+        return [session for session in self.manager.get_sessions()
+                if any(name in session.source_app_user_model_id.lower() for name in self.BROWSER_APPS)]
+
+    def channel(self, video_title):
+        """Who made this video, or '' if it isn't the one playing. During an ad, Windows reports the ad."""
+        for session in self._browser_sessions():
+            info = session.try_get_media_properties_async().get()
+            if info.title and info.title.strip() == video_title:
+                return info.artist
+        return ""
+
     def pause(self, window_title):
         """Pause this window's video, and nothing else: music and calls in other tabs carry on."""
-        for session in self.manager.get_sessions():
+        for session in self._browser_sessions():
             if session.get_playback_info().playback_status != PlaybackStatus.PLAYING:
-                continue
-            if not any(name in session.source_app_user_model_id.lower() for name in self.BROWSER_APPS):
                 continue
             title = session.try_get_media_properties_async().get().title
             if title and (title in window_title or title == self.HIDDEN_TITLE):

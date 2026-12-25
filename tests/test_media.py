@@ -1,4 +1,4 @@
-"""Which media ADA pauses: only the covered Short, never music or calls."""
+"""Which media ADA pauses, and whose channel it reports."""
 from types import SimpleNamespace as Fake
 
 import pytest
@@ -35,3 +35,23 @@ def test_leaves_music_calls_and_other_apps_alone():
 
 def test_pauses_an_incognito_video_with_a_hidden_title():
     assert paused("Funny cat - YouTube", [("Chrome", "A site is playing media", PLAYING)]) == ["A site is playing media"]
+
+
+def channel(video_title, *playing):
+    """playing = (app, title, artist)"""
+    def session(app, title, artist):
+        return Fake(source_app_user_model_id=app,
+                    try_get_media_properties_async=lambda: Fake(get=lambda: Fake(title=title, artist=artist)))
+    media = object.__new__(windows.Media)
+    media.manager = Fake(get_sessions=lambda: [session(*p) for p in playing])
+    return media.channel(video_title)
+
+
+def test_channel_comes_from_the_matching_video():
+    assert channel("Neural networks", ("Spotify.exe", "Neural networks", "A band"),
+                   ("Chrome", "Lofi beats", "Lofi Girl"), ("Chrome", "Neural networks", "3Blue1Brown")) == "3Blue1Brown"
+
+
+def test_no_channel_during_an_ad_or_in_incognito():
+    assert channel("Neural networks", ("Chrome", "Buy this phone", "Phone Shop")) == ""
+    assert channel("Neural networks", ("Chrome", "A site is playing media", "")) == ""

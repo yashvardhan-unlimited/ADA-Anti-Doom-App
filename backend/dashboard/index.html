@@ -16,7 +16,18 @@
     button { padding: 10px 16px; border: 0; border-radius: 8px; background: #ffb84d; color: #241700;
       font: inherit; font-weight: 600; cursor: pointer; }
     :focus-visible { outline: 2px solid #ffb84d; outline-offset: 2px; }
-    #saved { margin-left: 10px; color: #b9c4cd; }
+    h2 { margin: 44px 0 14px; font-size: 17px; }
+    [role=status] { margin-left: 10px; color: #b9c4cd; }
+    select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid #44515d;
+      border-radius: 8px; background: #1b2229; color: #f3f6f8; font: inherit; }
+    label.tick { color: #f3f6f8; }
+    label.tick input { display: inline; width: auto; margin: 0 6px 0 0; accent-color: #ffb84d; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #2a343d; }
+    li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    li small { display: block; color: #b9c4cd; }
+    li button { padding: 6px 10px; background: #333e48; color: #f3f6f8; font-size: 14px; }
+    .soft { color: #b9c4cd; }
   </style>
 </head>
 <body>
@@ -28,10 +39,49 @@
     <label>Link (optional) <input id="link" placeholder="https://..." autocomplete="off"></label>
     <button>Save</button><span id="saved" role="status"></span>
   </form>
+
+  <h2>Recent videos</h2>
+  <ul id="videos"></ul>
+  <p id="no-videos" class="soft">Videos you open on YouTube appear here.</p>
+
+  <h2>Settings</h2>
+  <p id="no-key" class="soft" hidden>No Sarvam key found, so ADA's voice and video check are off.</p>
+  <form id="settings">
+    <label>Your name <input id="name" maxlength="40" autocomplete="off"></label>
+    <label>ADA speaks
+      <select id="language"><option value="english">English</option><option value="hinglish">Hinglish</option></select>
+    </label>
+    <label class="tick"><input id="voice" type="checkbox"> Speak when the feed locks</label>
+    <button>Save settings</button><span id="settings-saved" role="status"></span>
+  </form>
   <script>
     const $ = (id) => document.getElementById(id);
     const api = (path, options = {}) => fetch('/api/' + path, {
       ...options, headers: { 'X-ADA-Client': 'dashboard', 'Content-Type': 'application/json' } });
+
+    const put = (path, body) => api(path, { method: 'PUT', body: JSON.stringify(body) });
+
+    const LABELS = { study: 'Study', distraction: 'Distraction', unsure: 'Not sure' };
+    let videosShown;
+
+    function showVideos(videos) {
+      if (JSON.stringify(videos) === videosShown) return;   // don't rebuild a button while it is being pressed
+      videosShown = JSON.stringify(videos);
+      $('no-videos').hidden = videos.length > 0;
+      $('videos').replaceChildren(...videos.map((v) => {
+        const item = document.createElement('li');
+        const text = document.createElement('span');
+        const label = document.createElement('small');
+        label.textContent = LABELS[v.label];
+        text.append(v.title, label);
+        const study = v.label !== 'study';
+        const button = document.createElement('button');
+        button.textContent = study ? 'Mark as study' : 'Mark as distraction';
+        button.onclick = () => put('videos/' + v.id, { study }).then(show);
+        item.append(text, button);
+        return item;
+      }));
+    }
 
     async function show() {
       let s;
@@ -42,6 +92,8 @@
         $('detail').textContent = 'Start it again to see your scrolls.';
         return;
       }
+      showVideos(s.videos);
+      $('no-key').hidden = s.has_key;
       if (s.locked_until) {
         const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
         $('count').textContent = 'Feed locked';
@@ -56,8 +108,7 @@
     $('form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const r = await api('task', { method: 'PUT',
-          body: JSON.stringify({ title: $('title').value, link: $('link').value }) });
+        const r = await put('task', { title: $('title').value, link: $('link').value });
         if (r.ok) $('link').value = (await r.json()).link;
         $('saved').textContent = r.ok ? 'Saved' : "That link doesn't look right.";
       } catch {
@@ -65,7 +116,25 @@
       }
     });
 
-    show().then((s) => { if (s) { $('title').value = s.task.title; $('link').value = s.task.link; } });
+    $('settings').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const r = await put('settings', {
+          name: $('name').value, language: $('language').value, voice: $('voice').checked });
+        $('settings-saved').textContent = r.ok ? 'Saved' : 'Not saved.';
+      } catch {
+        $('settings-saved').textContent = 'Not saved. ADA is not running.';
+      }
+    });
+
+    show().then((s) => {
+      if (!s) return;
+      $('title').value = s.task.title;
+      $('link').value = s.task.link;
+      $('name').value = s.settings.name;
+      $('language').value = s.settings.language;
+      $('voice').checked = s.settings.voice;
+    });
     setInterval(show, 1000);
   </script>
 </body>
