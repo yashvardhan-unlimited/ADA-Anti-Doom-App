@@ -16,3 +16,8 @@ __pycache__/
 backend/audio_cache/
 *.wav
 *.mp3
+
+# packaged app
+build/
+dist/
+*.spec
