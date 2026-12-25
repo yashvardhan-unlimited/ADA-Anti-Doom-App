@@ -18,12 +18,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import rules
 from .blocker import InputBlocker
-from .feed import Feed
+from .feed import Decision, Feed
+from .focus.groups import site_of
+from .focus.tracker import Tracker, position_text
 from .server import PORT, create_app, get_settings
 from .store import Store, data_dir
 from .ui import Overlay, clock, next_line
 from .videos import DISTRACTION, UNSURE, Judge, clean_title, video_id
-from .voice import Voice, line
+from .voice import Voice, line, nudge_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
@@ -48,9 +50,12 @@ class View(NamedTuple):
     covered: bool
     video: str     # the YouTube video or Short on screen, or None
     title: str     # its title
+    key: str       # the app or website, as the focus tracker names it
 
 
-SHORTS = "shorts"  # the card for entering Shorts and for the lock. The others are named after their label.
+# The kinds of card, besides one for each label that needs one. SHORTS is for entering Shorts and for the lock.
+SHORTS, GROUP, NUDGE = "shorts", "group", "nudge"
+PRIVATE = "private window"
 
 
 class App:
@@ -58,7 +63,8 @@ class App:
         self.store = Store()
         self.feed = Feed(self.store.get("shorts"))
         self.blocker = InputBlocker()
-        self.view = None            # set by the watcher, None when no browser is in front
+        self.tracker = Tracker(self.store)
+        self.view = None            # set by the watcher
         self.cards = queue.Queue()  # filled by the watcher: (kind, view)
         self.card_shown = None      # the (kind, view) on screen, or the last one that was
         self.judge = Judge(self.store)
@@ -73,7 +79,7 @@ class App:
         self.windows = windows
         self.reader = windows.BrowserReader()
         self.media = windows.Media()
-        self.next_pause = 0.0
+        self.next_pause = self.next_record = 0.0
         while not self.stopping.wait(POLL_SECONDS):
             try:
                 self.look()
@@ -87,11 +93,44 @@ class App:
     def look(self):
         hwnd, app, title = self.windows.front_window()
         page = self.reader.read(hwnd) if app in self.windows.BROWSERS else None
-        if not page:
-            self.view = None
+        if page:
+            decision = self.look_at_page(hwnd, title, page)
+        else:
+            decision = Decision()
             self.blocker.release()
-            return
+            self.view = View(hwnd, self.windows.window_area(hwnd), False, False, None, "", app) if hwnd else None
 
+        if self.tracker.session and time.monotonic() >= self.next_record:
+            self.next_record = time.monotonic() + 1
+            try:
+                self.record(app, title, page, decision)
+            except Exception:
+                logging.exception("recording")  # the lock must keep working without the focus tracker
+
+    def record(self, app, window_title, page, decision):
+        """One second of a study session."""
+        now, view = time.time(), self.view
+        # A browser page I couldn't read might be an incognito one, so its title isn't saved.
+        fields = {"title": "" if app in self.windows.BROWSERS else window_title}
+        if page:
+            shorts = "" if not view.on_shorts else "direct" if decision.direct else "feed"
+            if view.key == PRIVATE:  # nothing that says what I watched
+                app, fields = PRIVATE, {"shorts": shorts}
+            else:
+                playing, position, finished = self.media.progress(view.title) if view.video else (False, None, False)
+                fields = {"site": view.key, "title": view.title or window_title, "video": view.video or "",
+                          "shorts": shorts, "playing": playing, "position": position, "finished": finished}
+        self.tracker.record(now, self.windows.idle_seconds(), app, **fields)
+
+        if view and not view.video and view.key != PRIVATE and self.tracker.should_ask(view.key, now):
+            self.cards.put((GROUP, view))
+        paused = self.tracker.nudge(now, lambda title: self.media.progress(title)[0])
+        if paused and view:
+            self.paused = paused
+            self.cards.put((NUDGE, view))
+            self.speak(self.voice.say, self.nudge_text)
+
+    def look_at_page(self, hwnd, title, page):
         before = self.feed.state
         decision = self.feed.see(page.tab, page.url, now_ms(), page.typed)
         if self.feed.state is not before:
@@ -105,7 +144,8 @@ class App:
             self.blocker.release()
 
         on_shorts = rules.short_id(page.url) is not None
-        self.view = View(hwnd, page.area, on_shorts, decision.covered, video_id(page.url), clean_title(title))
+        key = PRIVATE if self.reader.is_private(hwnd) else site_of(page.url)
+        self.view = View(hwnd, page.area, on_shorts, decision.covered, video_id(page.url), clean_title(title), key)
         if decision.card:
             self.cards.put((SHORTS, self.view))
         card = self.judge_video(page.tab, self.view, decision.direct)
@@ -114,11 +154,12 @@ class App:
         if decision.covered and time.monotonic() >= self.next_pause:
             self.next_pause = time.monotonic() + 0.5
             self.media.pause(title)
+        return decision
 
     def judge_video(self, tab, view, direct):
         """Check the video with Prism if it should be checked. Returns the card to show, or None."""
         wanted = view.video and not view.covered and (direct or not view.on_shorts)
-        if not wanted or self.reader.is_private(view.hwnd):  # incognito titles never leave this laptop
+        if not wanted or view.key == PRIVATE:  # incognito titles never leave this laptop
             self.judge.leave(tab)
             return None
         return self.judge.see(tab, view.video, view.title, lambda: self.media.channel(view.title),
@@ -129,11 +170,14 @@ class App:
     def task_title(self):
         return self.store.get("task", {}).get("title", "")
 
-    def speak(self, how):
+    def speak(self, how, words=line):
         """how = self.voice.say, or self.voice.prepare to have the line ready before it is needed."""
         settings = get_settings(self.store)
         if settings["voice"]:
-            how(*line(settings, self.task_title()))
+            how(*words(settings, self.task_title()))
+
+    def nudge_text(self, settings, task):
+        return nudge_line(settings, task, position_text(self.paused.position))
 
     # --- Tk thread ---
 
@@ -161,8 +205,12 @@ class App:
     def still_there(self, kind, then):
         """Am I still on the page that this card is about?"""
         now = self.view
+        if kind == NUDGE:  # about something I left, so it stays wherever I go
+            return bool(now)
         if not now or now.hwnd != then.hwnd or now.covered:
             return False
+        if kind == GROUP:
+            return now.key == then.key
         return now.on_shorts if kind == SHORTS else now.video == then.video
 
     def show_card(self, kind, view, task, state):
@@ -175,6 +223,20 @@ class App:
         elif kind == UNSURE:
             self.overlay.show_card(view, "Is this for study?", view.title, "I'll remember your answer.",
                                    [("Yes, study", study), ("No", distraction)], QUESTION_SECONDS)
+        elif kind == GROUP:
+            choose = lambda group: lambda: self.tracker.set_group(view.key, group)
+            self.overlay.show_card(view, f"What is {view.key.removesuffix('.exe')} for?", "I'll ask only once.",
+                                   "You can change it on the dashboard.",
+                                   [("Study", choose("study")), ("Practice", choose("practice")),
+                                    ("Break", choose("break")), ("Distraction", choose("distraction"))],
+                                   QUESTION_SECONDS)
+        elif kind == NUDGE:
+            paused = self.paused
+            text, _ = nudge_line({"name": "", "language": "english"}, task, position_text(paused.position))
+            link = f"https://www.youtube.com/watch?v={paused.video}&t={int(paused.position or 0)}s"
+            self.overlay.show_card(view, "Ready to continue?", text.removesuffix(" Continue?"), paused.title,
+                                   [("Continue", lambda: webbrowser.open(link)), ("Not now", lambda: None)],
+                                   QUESTION_SECONDS)
         else:
             left = rules.scrolls_left(state, now_ms())
             if state["locked_until"]:
@@ -215,6 +277,13 @@ class App:
         self.quit_at = self.quit_at or now_ms() + QUIT_WAIT_MS  # follow() quits at once if the feed isn't locked
         icon.update_menu()
 
+    def session_text(self, _item):
+        return "Stop studying" if self.tracker.session else "Start studying"
+
+    def toggle_session(self, icon, _item):
+        (self.tracker.stop if self.tracker.session else self.tracker.start)(time.time())
+        icon.update_menu()
+
     def draw_icon(self):
         locked = rules.is_locked(self.feed.state, now_ms())
         image = Image.new("RGBA", (64, 64))
@@ -229,15 +298,15 @@ class App:
         shown = None
         while not self.stopping.wait(1):
             text = self.status()
-            if text != shown:
-                shown = text
+            if (text, self.tracker.session) != shown:
+                shown = (text, self.tracker.session)
                 icon.icon, icon.title = self.draw_icon(), f"ADA: {text}"
                 icon.update_menu()
 
     # --- Start and stop ---
 
     def run(self):
-        config = uvicorn.Config(create_app(self.store, on_change=lambda: self.speak(self.voice.prepare)), host="127.0.0.1", port=PORT, log_config=None)
+        config = uvicorn.Config(create_app(self.store, self.tracker, on_change=lambda: self.speak(self.voice.prepare)), host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()
         self.speak(self.voice.prepare)
@@ -246,6 +315,7 @@ class App:
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
             pystray.MenuItem("Open dashboard", lambda: webbrowser.open(DASHBOARD_URL), default=True),
+            pystray.MenuItem(self.session_text, self.toggle_session),
             pystray.MenuItem(self.quit_text, self.ask_to_quit)))
         icon.run_detached(self.run_tray)
 
@@ -258,6 +328,7 @@ class App:
         finally:
             self.stopping.set()
             watcher.join(3)
+            self.tracker.stop(time.time())
             icon.stop()
             server.should_exit = True
 

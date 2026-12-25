@@ -28,6 +28,24 @@
     li small { display: block; color: #b9c4cd; }
     li button { padding: 6px 10px; background: #333e48; color: #f3f6f8; font-size: 14px; }
     .soft { color: #b9c4cd; }
+    #numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 18px 14px; margin: 22px 0; }
+    #numbers div:last-child { grid-column: span 2; }
+    #numbers dt { color: #b9c4cd; font-size: 14px; }
+    #numbers dd { margin: 0; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
+    /* The timeline: one labelled row for each state, so no state is told apart by its colour alone. */
+    .viz { --studying: #338ced; --practising: #00a888; --distracted: #e76624;
+      --break: #8a96a0; --away: #56626d; --unsorted: #56626d; }
+    .lane { display: grid; grid-template-columns: 84px 1fr; align-items: center; height: 26px; font-size: 14px; color: #b9c4cd; }
+    .track { position: relative; height: 14px; border-bottom: 1px solid #2a343d; }
+    .track i { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 3px; box-shadow: 0 0 0 1px #101418; }
+    .track i:hover, .track i:focus-visible { filter: brightness(1.25); }
+    .axis { display: flex; justify-content: space-between; margin-left: 84px; font-size: 13px; color: #b9c4cd; }
+    #tip { min-height: 1.5em; margin: 8px 0 0; font-size: 14px; }
+    details { margin-top: 6px; }
+    summary { cursor: pointer; color: #b9c4cd; }
+    table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 5px 8px 5px 0; text-align: left; border-bottom: 1px solid #2a343d; overflow-wrap: anywhere; }
+    li select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -40,6 +58,22 @@
     <button>Save</button><span id="saved" role="status"></span>
   </form>
 
+  <h2>Focus today</h2>
+  <button id="session">Start studying</button><span id="state" role="status"></span>
+  <dl id="numbers"></dl>
+  <div id="timeline" class="viz" hidden>
+    <div id="lanes"></div>
+    <div class="axis"><span id="from"></span><span id="to"></span></div>
+    <p id="tip" class="soft"></p>
+    <details><summary>Show as a list</summary>
+      <table><thead><tr><th>Time</th><th>State</th><th>On screen</th><th>Length</th></tr></thead><tbody id="rows"></tbody></table>
+    </details>
+  </div>
+  <div id="apps-part" hidden>
+    <h2>Apps and websites today</h2>
+    <ul id="apps"></ul>
+  </div>
+
   <h2>Recent videos</h2>
   <ul id="videos"></ul>
   <p id="no-videos" class="soft">Videos you open on YouTube appear here.</p>
@@ -51,7 +85,7 @@
     <label>ADA speaks
       <select id="language"><option value="english">English</option><option value="hinglish">Hinglish</option></select>
     </label>
-    <label class="tick"><input id="voice" type="checkbox"> Speak when the feed locks</label>
+    <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
     <button>Save settings</button><span id="settings-saved" role="status"></span>
   </form>
   <script>
@@ -82,6 +116,99 @@
         return item;
       }));
     }
+
+    const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
+    const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const appName = (key) => key.replace(/\.exe$/, '');
+    function length(seconds) {
+      if (seconds === null) return 'None yet';
+      if (seconds < 60) return `${Math.round(seconds)} s`;
+      const minutes = Math.round(seconds / 60);
+      return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+    }
+
+    const STATES = { studying: 'Studying', practising: 'Practising', distracted: 'Distracted',
+      break: 'Break', away: 'Away', unsorted: 'Not sorted' };
+    const GROUPS = { study: 'Study', practice: 'Practice', break: 'Break', distraction: 'Distraction' };
+    const TIP = 'Point at a bar to see what it was.';
+    let appsShown;
+
+    function showTimeline(segments) {
+      $('timeline').hidden = !segments.length;
+      if (!segments.length || $('lanes').matches(':hover, :focus-within')) return;   // don't move bars under the pointer
+      const start = segments[0].start;
+      const total = segments[segments.length - 1].end - start || 1;
+      const describe = (s) => `${STATES[s.state]}${s.what ? `, ${appName(s.what)}` : ''}: ` +
+        `${clock(s.start)}, ${length(s.end - s.start)}`;
+      $('lanes').replaceChildren(...Object.keys(STATES).filter((k) => segments.some((s) => s.state === k)).map((k) => {
+        const lane = make('div', '', { className: 'lane' });
+        const track = make('div', '', { className: 'track' });
+        for (const s of segments.filter((s) => s.state === k)) {
+          const bar = make('i', '', { tabIndex: 0 });
+          bar.setAttribute('role', 'img');
+          bar.setAttribute('aria-label', describe(s));
+          bar.style.cssText = `left:${(s.start - start) / total * 100}%;width:${(s.end - s.start) / total * 100}%;background:var(--${k})`;
+          bar.onpointerenter = bar.onfocus = () => { $('tip').textContent = describe(s); };
+          bar.onpointerleave = bar.onblur = () => { $('tip').textContent = TIP; };
+          track.append(bar);
+        }
+        lane.append(make('span', STATES[k]), track);
+        return lane;
+      }));
+      $('from').textContent = clock(start);
+      $('to').textContent = clock(start + total);
+      $('tip').textContent = TIP;
+      $('rows').replaceChildren(...segments.map((s) => {
+        const row = document.createElement('tr');
+        row.append(make('td', clock(s.start)), make('td', STATES[s.state]),
+          make('td', appName(s.what)), make('td', length(s.end - s.start)));
+        return row;
+      }));
+    }
+
+    function showApps(apps) {
+      $('apps-part').hidden = !apps.length;
+      if (JSON.stringify(apps) === appsShown) return;
+      appsShown = JSON.stringify(apps);
+      $('apps').replaceChildren(...apps.map((a) => {
+        const item = document.createElement('li');
+        const select = make('select', '');
+        select.setAttribute('aria-label', `Group of ${appName(a.key)}`);
+        if (!a.group) select.append(make('option', 'Not sorted', { value: '' }));
+        for (const [value, text] of Object.entries(GROUPS)) select.append(make('option', text, { value }));
+        select.value = a.group || '';
+        select.onchange = () => put('groups', { key: a.key, group: select.value }).then(showToday);
+        item.append(make('span', appName(a.key)), select);
+        return item;
+      }));
+    }
+
+    let sessionOn = false;
+    async function showToday() {
+      let t;
+      try {
+        t = await (await api('today')).json();
+      } catch {
+        return;   // show() already says that ADA isn't running
+      }
+      sessionOn = t.session;
+      $('session').textContent = sessionOn ? 'Stop studying' : 'Start studying';
+      $('state').textContent = sessionOn ? (STATES[t.state] || 'Starting...') : '';
+      const numbers = [['Effective study', t.effective ? length(t.effective) : 'None yet'],
+        ['Attention span', length(t.attention_span)], ['Longest streak', length(t.longest)],
+        ['Recovery time', length(t.recovery)],
+        ['Biggest distraction', t.biggest_distraction ? appName(t.biggest_distraction) : 'None yet']];
+      $('numbers').replaceChildren(...numbers.map(([name, value]) => {
+        const pair = document.createElement('div');
+        pair.append(make('dt', name), make('dd', value));
+        return pair;
+      }));
+      showTimeline(t.timeline.length ? t.timeline[t.timeline.length - 1] : []);
+      showApps(t.apps);
+    }
+
+    $('session').addEventListener('click', () =>
+      api('session', { method: 'POST', body: JSON.stringify({ on: !sessionOn }) }).then(showToday).catch(() => {}));
 
     async function show() {
       let s;
@@ -136,6 +263,8 @@
       $('voice').checked = s.settings.voice;
     });
     setInterval(show, 1000);
+    showToday();
+    setInterval(showToday, 2000);
   </script>
 </body>
 </html>

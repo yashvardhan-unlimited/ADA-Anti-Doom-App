@@ -20,6 +20,18 @@ def line(settings, task):
     return f"{hello}ADA here. {task + ' is waiting.' if task else 'The feed is locked.'}", "en-IN"
 
 
+def nudge_line(settings, task, position):
+    """What ADA says when I paused a study video and drifted. position = "12:40", or "" if it isn't known."""
+    name = settings["name"]
+    if settings["language"] == "hinglish":
+        hello = f"{name}, आपने" if name else "आपने"
+        where = f"{position} पर " if position else ""
+        return f"{hello} {task or 'अपना study video'} {where}रोका था। जारी रखें?", "hi-IN"
+    hello = f"{name}, you" if name else "You"
+    where = f" at {position}" if position else ""
+    return f"{hello} paused {task or 'your study video'}{where}. Continue?", "en-IN"
+
+
 def play_file(path):
     winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 

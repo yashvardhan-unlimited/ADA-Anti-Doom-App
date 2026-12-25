@@ -8,6 +8,7 @@ sys.coinit_flags = 0  # lets COM work without a window loop. Must be set before 
 import ctypes
 import re
 from ctypes import wintypes
+from datetime import datetime, timezone
 from typing import NamedTuple
 
 import comtypes
@@ -34,6 +35,9 @@ kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 dwmapi = ctypes.WinDLL("dwmapi")
 user32.GetForegroundWindow.restype = wintypes.HWND
 user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+kernel32.GetTickCount.restype = wintypes.DWORD
+user32.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+user32.FindWindowExW.restype = wintypes.HWND
 user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 kernel32.OpenProcess.restype = wintypes.HANDLE
 kernel32.QueryFullProcessImageNameW.argtypes = [
@@ -49,15 +53,44 @@ def front_window():
         return None, "", ""
     pid = wintypes.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    app = program_name(pid.value)
+    if app == "applicationframehost.exe":  # the frame around Store apps. The app itself is a window inside it.
+        inner = user32.FindWindowExW(hwnd, None, "Windows.UI.Core.CoreWindow", None)
+        if inner:
+            user32.GetWindowThreadProcessId(inner, ctypes.byref(pid))
+            app = program_name(pid.value)
+    title = ctypes.create_unicode_buffer(512)
+    user32.GetWindowTextW(hwnd, title, len(title))
+    return hwnd, app, title.value
+
+
+def program_name(pid):
+    """'code.exe', or '' if Windows won't say."""
     path = ctypes.create_unicode_buffer(1024)
     size = wintypes.DWORD(len(path))
-    process = kernel32.OpenProcess(0x1000, False, pid.value)  # PROCESS_QUERY_LIMITED_INFORMATION
+    process = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
     if process:
         kernel32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
         kernel32.CloseHandle(process)
-    title = ctypes.create_unicode_buffer(512)
-    user32.GetWindowTextW(hwnd, title, len(title))
-    return hwnd, path.value.rsplit("\\", 1)[-1].lower(), title.value
+    return path.value.rsplit("\\", 1)[-1].lower()
+
+
+def window_area(hwnd):
+    """The visible frame. GetWindowRect would include invisible borders that reach into the next monitor."""
+    rect = wintypes.RECT()
+    dwmapi.DwmGetWindowAttribute(hwnd, 9, ctypes.byref(rect), ctypes.sizeof(rect))
+    return rect.left, rect.top, rect.right, rect.bottom
+
+
+class LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+
+def idle_seconds():
+    """How long ago the last key or mouse input was. Windows gives only the time, not what it was."""
+    info = LASTINPUTINFO(cbSize=ctypes.sizeof(LASTINPUTINFO))
+    user32.GetLastInputInfo(ctypes.byref(info))
+    return ((kernel32.GetTickCount() - info.dwTime) & 0xFFFFFFFF) / 1000  # the counter wraps after 49 days
 
 
 class Page(NamedTuple):
@@ -136,15 +169,12 @@ class BrowserReader:
         return Page(tab, url, typed, self._area(hwnd, box))
 
     def _area(self, hwnd, box):
-        rect = wintypes.RECT()
-        # The visible frame. GetWindowRect would include invisible borders that reach into the next monitor.
-        dwmapi.DwmGetWindowAttribute(hwnd, 9, ctypes.byref(rect), ctypes.sizeof(rect))
-        top = rect.top
+        left, top, right, bottom = window_area(hwnd)
         if box and not box.CurrentIsOffscreen:
             bar = box.CurrentBoundingRectangle
-            if rect.top <= bar.top < bar.bottom < rect.bottom:  # not in full screen, where the bar is hidden
+            if top <= bar.top < bar.bottom < bottom:  # not in full screen, where the bar is hidden
                 top = bar.bottom + (bar.bottom - bar.top) // 4
-        return rect.left, top, rect.right, rect.bottom
+        return left, top, right, bottom
 
     def is_private(self, hwnd):
         """Is this an incognito, InPrivate or Private window? If I can't tell, the answer is yes."""
@@ -187,6 +217,20 @@ class Media:
             if info.title and info.title.strip() == video_title:
                 return info.artist
         return ""
+
+    def progress(self, video_title):
+        """(is it playing, seconds into the video or None, has it finished)"""
+        for session in self._browser_sessions():
+            title = session.try_get_media_properties_async().get().title
+            if not title or title.strip() != video_title:
+                continue
+            playing = session.get_playback_info().playback_status == PlaybackStatus.PLAYING
+            times = session.get_timeline_properties()
+            position, length = times.position.total_seconds(), times.end_time.total_seconds()
+            if playing:  # Windows hears the position only now and then, so add the time since
+                position += (datetime.now(timezone.utc) - times.last_updated_time).total_seconds()
+            return playing, position, length > 0 and position >= length - 10
+        return False, None, False
 
     def pause(self, window_title):
         """Pause this window's video, and nothing else: music and calls in other tabs carry on."""

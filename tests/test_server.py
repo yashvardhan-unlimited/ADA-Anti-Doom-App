@@ -69,3 +69,18 @@ def test_other_websites_get_no_permission_to_call(client):
 
 def test_dashboard_page_opens(client):
     assert "ADA" in client.get("/").text
+
+
+def test_a_study_session_can_be_started_and_stopped(client):
+    today = lambda: client.get("/api/today", headers=ADA).json()
+    assert today()["session"] is False
+    assert client.post("/api/session", headers=ADA, json={"on": True}).status_code == 200
+    assert today()["session"] is True
+    client.post("/api/session", headers=ADA, json={"on": False})
+    assert today()["session"] is False
+
+
+def test_an_app_can_be_put_in_a_group(client, store):
+    assert client.put("/api/groups", headers=ADA, json={"key": "mystery.exe", "group": "practice"}).status_code == 200
+    assert store.get("groups") == {"mystery.exe": "practice"}
+    assert client.put("/api/groups", headers=ADA, json={"key": "x", "group": "nonsense"}).status_code == 422

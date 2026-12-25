@@ -1,4 +1,4 @@
-from backend.voice import Voice, line
+from backend.voice import Voice, line, nudge_line
 
 
 def test_line_uses_my_name_and_task():
@@ -12,6 +12,15 @@ def test_line_without_name_or_task_still_makes_sense():
 def test_hinglish_line_uses_hindi():
     text, code = line({"name": "Yash", "language": "hinglish"}, "Micrograd")
     assert code == "hi-IN" and "Yash" in text and "Micrograd" in text
+
+
+def test_nudge_says_what_i_paused_and_where():
+    yash = {"name": "Yash", "language": "english"}
+    assert nudge_line(yash, "Micrograd", "12:40")[0] == "Yash, you paused Micrograd at 12:40. Continue?"
+    assert nudge_line(yash, "", "")[0] == "Yash, you paused your study video. Continue?"
+    assert nudge_line({**yash, "name": ""}, "Micrograd", "")[0] == "You paused Micrograd. Continue?"
+    text, code = nudge_line({"name": "Yash", "language": "hinglish"}, "Micrograd", "12:40")
+    assert code == "hi-IN" and "Micrograd" in text and "12:40" in text
 
 
 def voice(folder, make):

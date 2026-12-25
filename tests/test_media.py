@@ -55,3 +55,27 @@ def test_channel_comes_from_the_matching_video():
 def test_no_channel_during_an_ad_or_in_incognito():
     assert channel("Neural networks", ("Chrome", "Buy this phone", "Phone Shop")) == ""
     assert channel("Neural networks", ("Chrome", "A site is playing media", "")) == ""
+
+
+def progress(video_title, title, status, position, length, seconds_ago):
+    from datetime import datetime, timedelta, timezone
+    session = Fake(source_app_user_model_id="Chrome",
+                   get_playback_info=lambda: Fake(playback_status=status),
+                   get_timeline_properties=lambda: Fake(
+                       position=timedelta(seconds=position), end_time=timedelta(seconds=length),
+                       last_updated_time=datetime.now(timezone.utc) - timedelta(seconds=seconds_ago)),
+                   try_get_media_properties_async=lambda: Fake(get=lambda: Fake(title=title)))
+    media = object.__new__(windows.Media)
+    media.manager = Fake(get_sessions=lambda: [session])
+    return media.progress(video_title)
+
+
+def test_progress_of_a_paused_and_a_playing_video():
+    assert progress("A", "A", PAUSED, 760, 3000, 90) == (False, 760, False)
+    playing, position, finished = progress("A", "A", PLAYING, 760, 3000, 10)  # Windows last heard 10 s ago
+    assert playing and round(position) == 770 and not finished
+
+
+def test_progress_of_a_finished_or_another_video():
+    assert progress("A", "A", PAUSED, 2998, 3000, 5)[2] is True
+    assert progress("A", "B", PLAYING, 10, 3000, 5) == (False, None, False)

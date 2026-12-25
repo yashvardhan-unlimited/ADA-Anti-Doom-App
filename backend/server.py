@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import rules, sarvam
+from .focus.tracker import Tracker
 from .videos import label_of
 
 PORT = 8765
@@ -30,12 +31,22 @@ class Correction(BaseModel):
     study: bool
 
 
+class Session(BaseModel):
+    on: bool
+
+
+class AppGroup(BaseModel):
+    key: str = Field(min_length=1, max_length=200)
+    group: Literal["study", "practice", "break", "distraction"]
+
+
 def get_settings(store):
     return Settings(**store.get("settings", {})).model_dump()
 
 
-def create_app(store, on_change=lambda: None):
+def create_app(store, tracker=None, on_change=lambda: None):
     """on_change is called after I save my task or settings."""
+    tracker = tracker or Tracker(store)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -82,5 +93,17 @@ def create_app(store, on_change=lambda: None):
     @app.put("/api/videos/{video_id}")
     def correct_video(video_id: str, correction: Correction):
         store.correct_video(video_id, correction.study)
+
+    @app.get("/api/today")
+    def today():
+        return tracker.today(time.time())
+
+    @app.post("/api/session")
+    def session(session: Session):
+        (tracker.start if session.on else tracker.stop)(time.time())
+
+    @app.put("/api/groups")
+    def set_group(choice: AppGroup):
+        tracker.set_group(choice.key, choice.group)
 
     return app
