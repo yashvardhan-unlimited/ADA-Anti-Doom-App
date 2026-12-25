@@ -7,7 +7,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import NamedTuple
 
-from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MAX_MOVES, MISSED, MOMENT, OPEN, PLANNED, SESSION, STEP, Block,
+from .schedule import (CHECK, DEADLINE, DROPPED, MAX_MOVES, MISSED, MOMENT, OPEN, PLANNED, SESSION, STEP, Block,
                        allowed, day_of, gaps, is_busy, lacking, missing, movable, overlaps, settle,
                        smallest, work_left)
 

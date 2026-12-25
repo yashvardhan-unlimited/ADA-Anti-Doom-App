@@ -33,7 +33,7 @@ function openTab(tab, focus) {
     t.tabIndex = t === tab ? 0 : -1;
     $(t.getAttribute('aria-controls')).hidden = t !== tab;
   }
-  history.replaceState(null, '', '#' + tab.id.slice(4));
+  history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }
 tabs.forEach((tab, n) => {
@@ -43,7 +43,7 @@ tabs.forEach((tab, n) => {
     if (step) openTab(tabs[(n + step + tabs.length) % tabs.length], true);
   };
 });
-openTab($('tab-' + location.hash.slice(1)) || tabs[0]);
+openTab($('tab-' + location.hash.slice(2)) || tabs[0]);
 
 // --- Videos and focus ---
 
@@ -176,6 +176,8 @@ async function show() {
   }
   showVideos(s.videos);
   $('demo').hidden = !s.demo;
+  $('trouble').hidden = !s.trouble;
+  $('trouble').textContent = s.trouble && `${s.trouble} Until then, ADA can't speak, check videos or plan from words.`;
   $('key-state').textContent = s.has_key
     ? 'ADA has a key. Save another one to replace it.'
     : "No key yet, so ADA's voice, video check and planning from text are off. Windows keeps the key for you, and ADA never shows it.";

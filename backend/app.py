@@ -260,7 +260,8 @@ class App:
             undo = [("Undo", lambda: self.press(planner.undo, data["undo"]))] if data["undo"] else []
             why = data["why"][:1].upper() + data["why"][1:]
             by = f"Chosen by {data['by']}" if data["by"] else ""
-            self.overlay.show_card(view, data.get("title", "Your day changed"), data["text"], "\n".join(filter(None, [why, by])), [("OK", lambda: None), *undo], PLANNER_SECONDS)
+            self.overlay.show_card(view, data.get("title", "Your day changed"), data["text"],
+                                   "\n".join(filter(None, [why, by])), [("OK", lambda: None), *undo], PLANNER_SECONDS)
             return
         found = planner.question(data) if kind == QUESTION else planner.reminder(data)
         if not found:  # settled a moment ago

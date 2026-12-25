@@ -39,7 +39,7 @@ header { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 10px 20
 nav { display: flex; gap: 4px; }
 nav button { padding: 8px 14px; border-radius: 8px 8px 0 0; background: none; color: var(--soft); }
 nav button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -3px var(--amber); }
-#alert { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: #4a231c; }
+#alert, #trouble { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: #4a231c; }
 .link { padding: 0; background: none; color: var(--blue); font-weight: 400; text-decoration: underline; }
 
 /* Adding */

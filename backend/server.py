@@ -113,6 +113,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "demo": DEMO,
             "lock_minutes": LOCK_SECONDS // 60,
             "has_key": bool(sarvam.read_key()),
+            "trouble": sarvam.last["trouble"],
             "videos": [{"id": v["id"], "title": v["title"], "label": label_of(v)} for v in store.recent_videos()],
         }
 
@@ -137,6 +138,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         if not 10 <= len(key) <= 500 or any(c.isspace() for c in key):
             raise HTTPException(422, "That doesn't look like a key.")
         credentials.write(key)
+        sarvam.last["trouble"] = ""
         on_change()
 
     @app.put("/api/startup")
@@ -150,6 +152,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         store.forget()
         planner.forget()
         credentials.delete()
+        sarvam.last["trouble"] = ""
         startup.turn(False)
         on_forget()
 

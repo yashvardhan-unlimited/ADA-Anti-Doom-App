@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import credentials
+from backend import credentials, sarvam
 from backend.server import create_app
 from backend.store import Store
 
@@ -34,7 +34,7 @@ def test_status_of_a_new_install(client):
         "scrolls_left": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"]},
-        "new": True, "demo": False, "lock_minutes": 60}
+        "new": True, "demo": False, "lock_minutes": 60, "trouble": ""}
 
 
 def test_settings_are_saved(client, store):
@@ -125,3 +125,26 @@ def test_no_other_page_can_show_the_dashboard_inside_itself(client):
         reply = client.get(path, headers=ADA)
         assert reply.status_code == 200 and reply.headers["x-frame-options"] == "DENY"
         assert reply.headers["cache-control"] == "no-cache"  # or a new ADA would show an old page
+
+
+def test_the_dashboard_says_when_sarvam_refuses_my_key(client, monkeypatch):
+    trouble = lambda: client.get("/api/status", headers=ADA).json()["trouble"]
+
+    def refuse(status):
+        def call():
+            error = RuntimeError("the key is in here")
+            error.status_code = status
+            raise error
+        with pytest.raises(RuntimeError):
+            sarvam.time_limit(5)(call)()
+    assert trouble() == ""
+    refuse(403)
+    assert trouble() == "Sarvam didn't accept your key. Check it in Settings."
+    refuse(500)  # a passing problem says nothing about my key
+    assert "accept" in trouble()
+    assert client.put("/api/key", json={"key": "another-made-up-key"}, headers=ADA).status_code == 200
+    assert trouble() == ""
+    refuse(429)
+    assert "credits" in trouble()
+    sarvam.time_limit(5)(lambda: "an answer")()
+    assert trouble() == ""

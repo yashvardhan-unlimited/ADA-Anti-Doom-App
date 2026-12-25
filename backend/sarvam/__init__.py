@@ -47,6 +47,10 @@ def options(seconds):
     return {"timeout_in_seconds": seconds, "max_retries": 0}
 
 
+REFUSED = (401, 402, 403, 429)
+last = {"trouble": ""}  # why Sarvam refuses my key, for the dashboard. Otherwise ADA would just be silent.
+
+
 def time_limit(seconds):
     """Give up after this long in all. The SDK's own timeout starts again with every byte that arrives."""
     def limited(call):
@@ -64,7 +68,10 @@ def time_limit(seconds):
             if not done.wait(seconds):
                 raise TimeoutError
             if error:
+                if getattr(error[0], "status_code", None) in REFUSED:
+                    last["trouble"] = refusal(error[0])
                 raise error[0]
+            last["trouble"] = ""
             return result[0]
         return answer
     return limited
