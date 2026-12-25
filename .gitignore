@@ -1,0 +1,18 @@
+# secrets
+.env
+*.pem
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local data
+*.db
+*.db-*
+
+# generated audio
+backend/audio_cache/
+*.wav
+*.mp3
