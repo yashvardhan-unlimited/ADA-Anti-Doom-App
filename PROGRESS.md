@@ -26,6 +26,8 @@ For the next session: what is done, what is next, and what is known to be wrong.
 - Set `ADA_DATA_DIR` to an empty folder to try ADA without touching your real data, and `ADA_PORT` to run it next to your own ADA.
 
 ## Publish the release
+`dist\ADA.exe` on this laptop and the number in `docs\release-notes.md` already match. Do steps 1 and 2 only if the code changes.
+
 1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA.exe`.
 2. Run `certutil -hashfile dist\ADA.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
 3. `gh release create v1.0.0 dist\ADA.exe --title "ADA 1.0" --notes-file docs\release-notes.md`

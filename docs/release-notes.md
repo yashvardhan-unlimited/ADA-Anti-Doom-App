@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA.exe SHA256
 ```
 
-SHA-256: `SHA256_HERE`
+SHA-256: `7a77a3cdf24a4d61f73efa4545f34fa37bbbbb7c2118a0e460b3f3cb6dbcdb47`
 
 ### Try it in a few minutes
 
