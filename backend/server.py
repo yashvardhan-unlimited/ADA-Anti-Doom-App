@@ -1,13 +1,15 @@
 """The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
 import time
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import rules
+from . import rules, sarvam
+from .videos import label_of
 
 PORT = 8765
 DASHBOARD = Path(__file__).parent / "dashboard"
@@ -18,7 +20,22 @@ class Task(BaseModel):
     link: str = Field("", max_length=2000)
 
 
-def create_app(store):
+class Settings(BaseModel):
+    name: str = Field("", max_length=40)
+    language: Literal["english", "hinglish"] = "english"
+    voice: bool = True
+
+
+class Correction(BaseModel):
+    study: bool
+
+
+def get_settings(store):
+    return Settings(**store.get("settings", {})).model_dump()
+
+
+def create_app(store, on_change=lambda: None):
+    """on_change is called after I save my task or settings."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -42,6 +59,9 @@ def create_app(store):
             "scrolls_left": rules.scrolls_left(state, now),
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
+            "settings": get_settings(store),
+            "has_key": bool(sarvam.read_key()),
+            "videos": [{"id": v["id"], "title": v["title"], "label": label_of(v)} for v in store.recent_videos()],
         }
 
     @app.put("/api/task")
@@ -50,6 +70,17 @@ def create_app(store):
         if task.link.strip() and not link:
             raise HTTPException(422, "That link doesn't look right.")
         store.set("task", {"title": task.title.strip(), "link": link})
+        on_change()
         return {"link": link}
+
+    @app.put("/api/settings")
+    def set_settings(settings: Settings):
+        settings.name = settings.name.strip()
+        store.set("settings", settings.model_dump())
+        on_change()
+
+    @app.put("/api/videos/{video_id}")
+    def correct_video(video_id: str, correction: Correction):
+        store.correct_video(video_id, correction.study)
 
     return app

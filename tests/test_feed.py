@@ -92,3 +92,12 @@ def test_input_is_blocked_only_on_shorts_while_locked():
 def test_starts_from_a_saved_lock():
     feed = Feed(locked_feed().state)
     assert feed.see("t9", S + "x", T0 + 5000).locked
+
+
+def test_knows_which_shorts_were_opened_directly():
+    feed = Feed()
+    assert feed.see("t", S + "a", T0).direct
+    assert feed.see("t", S + "a", T0).direct
+    assert not feed.see("t", S + "b", T0).direct
+    feed.see("t2", "youtube.com/shorts/", T0)
+    assert not feed.see("t2", S + "x", T0).direct

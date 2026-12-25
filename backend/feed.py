@@ -9,6 +9,7 @@ class Decision(NamedTuple):
     block: bool = False    # swallow the wheel and feed keys
     covered: bool = False  # this Short isn't allowed: cover and pause it
     card: bool = False     # show the 5-second card
+    direct: bool = False   # I opened this Short myself, from search or a link
 
 
 class Feed:
@@ -16,6 +17,7 @@ class Feed:
         self.state = state
         # tab -> the Short that tab may show. Missing = not in Shorts, "" = came in through the bare feed.
         self.allowed = {}
+        self.direct = {}  # tab -> the Short I opened directly there
 
     def scrolls_left(self, now):
         return rules.scrolls_left(self.state, now)
@@ -26,6 +28,7 @@ class Feed:
         short = rules.short_id(url)
         if short is None:
             self.allowed.pop(tab, None)
+            self.direct.pop(tab, None)
             return Decision(locked=was_locked)
 
         allowed = None if typed else self.allowed.get(tab)
@@ -35,8 +38,10 @@ class Feed:
         elif short != allowed and not (was_locked and allowed is not None):
             self.state = rules.move(self.state, allowed, short, now)
             self.allowed[tab] = short
+            self.direct[tab] = short if allowed is None else None
             card = not allowed or rules.is_locked(self.state, now) != was_locked
 
         locked = rules.is_locked(self.state, now)
         covered = short != "" and short != self.allowed.get(tab)
-        return Decision(locked, block=locked, covered=covered, card=card)
+        direct = short != "" and short == self.direct.get(tab)
+        return Decision(locked, block=locked, covered=covered, card=card, direct=direct)

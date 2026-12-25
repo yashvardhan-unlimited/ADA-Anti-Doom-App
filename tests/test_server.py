@@ -17,9 +17,27 @@ def client(store):
     return TestClient(create_app(store), base_url="http://127.0.0.1:8765")
 
 
-def test_status_starts_unlocked(client):
-    assert client.get("/api/status", headers=ADA).json() == {
-        "scrolls_left": 3, "locked_until": None, "task": {"title": "", "link": ""}}
+def test_status_of_a_new_install(client):
+    status = client.get("/api/status", headers=ADA).json()
+    assert status.pop("has_key") in (True, False)
+    assert status == {
+        "scrolls_left": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
+        "settings": {"name": "", "language": "english", "voice": True}}
+
+
+def test_settings_are_saved(client, store):
+    new = {"name": "Yash", "language": "hinglish", "voice": False}
+    assert client.put("/api/settings", headers=ADA, json=new).status_code == 200
+    assert store.get("settings") == new
+    assert client.put("/api/settings", headers=ADA, json={**new, "language": "klingon"}).status_code == 422
+
+
+def test_a_label_can_be_corrected(client, store):
+    store.add_video("v1", "Beyonder vs Thor", "", 0.04)
+    video = client.get("/api/status", headers=ADA).json()["videos"][0]
+    assert (video["title"], video["label"]) == ("Beyonder vs Thor", "distraction")
+    assert client.put("/api/videos/v1", headers=ADA, json={"study": True}).status_code == 200
+    assert client.get("/api/status", headers=ADA).json()["videos"][0]["label"] == "study"
 
 
 def test_task_is_saved_with_a_safe_link(client, store):
