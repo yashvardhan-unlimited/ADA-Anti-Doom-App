@@ -1,7 +1,9 @@
 """Recording a session: what is written, and when ADA nudges."""
+import time
+
 import pytest
 
-from backend.focus.engine import DISTRACTED, PRACTISING, STUDYING
+from backend.focus.engine import DISTRACTED, PRACTISING, STUDYING, Event
 from backend.focus.tracker import Tracker, position_text
 from backend.store import Store
 
@@ -81,6 +83,17 @@ def test_a_session_left_open_is_closed_at_its_last_record(tracker, tmp_path):
     again = Tracker(Store(tmp_path))
     assert not again.today(T0 + 5000)["session"]
     assert again.today(T0 + 5000)["effective"] == 29
+
+
+def test_a_session_that_crosses_midnight_counts_only_the_new_day(tracker):
+    midnight = time.mktime((2026, 12, 26, 0, 0, 0, 0, 0, -1))
+    session = tracker.store.open_session(midnight - 3600)
+    tracker.store.add_event(session, Event(midnight - 3600, midnight + 600, "code.exe"))
+    tracker.store.close_session(session, midnight + 600)
+    assert tracker.today(midnight - 1)["effective"] == 4200   # still yesterday: the whole session
+    today = tracker.today(midnight + 900)
+    assert today["effective"] == 600
+    assert today["timeline"][0][0]["start"] == midnight
 
 
 # --- The nudge ---

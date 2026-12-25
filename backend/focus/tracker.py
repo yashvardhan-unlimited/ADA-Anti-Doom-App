@@ -1,7 +1,7 @@
 """Records what is in front during a study session, and answers questions about it."""
 import threading
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from ..videos import STUDY, label_of
 from . import engine
@@ -137,7 +137,9 @@ class Tracker:
         """Everything the dashboard shows about today."""
         midnight = time.mktime(time.localtime(now)[:3] + (0, 0, 0, 0, 0, -1))
         with self.lock:
-            days_events = [self.store.events(s) for s in self.store.sessions_since(midnight)]
+            # A session may have started yesterday. Only the part after midnight belongs to today.
+            days_events = [[replace(e, start=max(e.start, midnight)) for e in self.store.events(s) if e.end > midnight]
+                           for s in self.store.sessions_since(midnight)]
             timelines = [self._timeline(events) for events in days_events]
             keys = dict.fromkeys(e.site or e.app for events in days_events for e in events
                                  if not e.video and not e.shorts)
