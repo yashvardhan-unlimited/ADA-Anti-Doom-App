@@ -1,0 +1,63 @@
+"""ADA's scroll rules, the same as extension/rules.js. Pure functions: no Windows calls and no clock.
+
+state = {"scrolls", "window_start", "locked_until", "seen"}   (times in milliseconds)
+"""
+import re
+from urllib.parse import urlsplit
+
+LIMIT = 3
+WINDOW_MS = 60 * 60 * 1000
+LOCK_MS = 60 * 60 * 1000
+EMPTY = {"scrolls": 0, "window_start": None, "locked_until": None, "seen": []}
+
+
+def fresh(state, now):
+    """The state as it stands now: empty again once the lock or the window has run out."""
+    if not state or state["window_start"] is None:
+        return EMPTY
+    end = state["locked_until"] or state["window_start"] + WINDOW_MS
+    return state if now < end else EMPTY
+
+
+def is_locked(state, now):
+    return fresh(state, now)["locked_until"] is not None
+
+
+def scrolls_left(state, now):
+    return LIMIT - fresh(state, now)["scrolls"]
+
+
+def move(state, origin, to, now):
+    """I moved from Short `origin` to Short `to`. origin is None or "" if I didn't come from a Short."""
+    s = fresh(state, now)
+    if s["locked_until"] is not None or to in s["seen"]:
+        return s
+    if not origin:
+        return s if s["window_start"] is None else {**s, "seen": [*s["seen"], to]}
+    scrolls = s["scrolls"] + 1
+    return {
+        "scrolls": scrolls,
+        "window_start": s["window_start"] or now,
+        "locked_until": now + LOCK_MS if scrolls >= LIMIT else None,
+        "seen": list(dict.fromkeys([*s["seen"], origin, to])),
+    }
+
+
+def short_id(url):
+    """'youtube.com/shorts/abc' -> 'abc', 'youtube.com/shorts' (the bare feed) -> '', other pages -> None"""
+    match = re.match(r"(?:https?://)?(?:www\.|m\.)?youtube\.com/shorts(?:/([\w-]*))?/?(?:[?#]|$)", url)
+    return match and (match[1] or "")
+
+
+def clean_link(text):
+    """A safe http(s) link, or '' if the text isn't one."""
+    link = (text or "").strip()
+    if re.match(r"[a-z][a-z0-9+.-]*:", link, re.I) is None:
+        link = "https://" + link
+    try:
+        parts = urlsplit(link)
+        host = parts.hostname
+    except ValueError:
+        return ""
+    ok = parts.scheme in ("http", "https") and host and not re.search(r"\s", link)
+    return link if ok else ""
