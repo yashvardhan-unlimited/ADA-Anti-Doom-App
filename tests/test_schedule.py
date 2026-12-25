@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pytest
 
-from backend.planner.schedule import (CHECK, DEADLINE, DONE, DROPPED, MOMENT, PLANNED, SESSION, Block, Hours, Plan, Task,
+from backend.planner.schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, PLANNED, SESSION, Block, Hours, Plan, Task,
                                       add_copies, allowed, at, day_of, day_range, lacking, missing, overlaps, own_order,
                                       settle)
 
@@ -142,6 +142,12 @@ def test_a_fixed_session_pushes_flexible_ones_away():
     plan = plan_of(session("DSA", 60))
     plan = settle(plan.with_task(session("Class", 60, start=t(SAT, "10:30"))), t(SAT, "09:00"), HOURS)
     assert times(plan, "Class") == ["26 10:30-11:30"] and times(plan, "DSA") == ["26 11:40-12:40"]
+
+
+def test_a_missed_block_never_replaces_a_new_one_at_the_same_time():
+    plan = plan_of(session("DSA", 60))
+    plan = plan.with_block(replace(plan.of("DSA")[0], state=MISSED))
+    assert times(settle(plan, t(SAT, "09:00"), HOURS), "DSA") == ["26 10:00-11:00"]
 
 
 def test_overlapping_fixed_sessions_both_stay():

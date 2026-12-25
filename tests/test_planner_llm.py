@@ -1,0 +1,165 @@
+"""Sarvam 105B with a pretend client: no live calls here."""
+import json
+from datetime import datetime
+from types import SimpleNamespace as Fake
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.planner.rearrange import miss, rearrange
+from backend.planner.schedule import MOMENT, Task
+from backend.sarvam import planner_llm as llm
+from backend.server import create_app
+from backend.store import Store
+from tests.test_schedule import HOURS, SAT, SUN, deadline, plan_of, session, t, times
+
+NOW = t(SAT, "16:20")
+
+
+@pytest.fixture
+def model(monkeypatch):
+    """model.replies = what it answers, one after the other. model.asked = what it was sent."""
+    fake = Fake(replies=[], asked=[])
+
+    def completions_v2(**request):
+        fake.asked.append(request)
+        reply = fake.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        text, calls = (reply, None) if isinstance(reply, str) or reply is None else (None, [
+            Fake(function=Fake(name=name, arguments=json.dumps(given))) for name, given in reply])
+        return Fake(choices=[Fake(message=Fake(content=text, tool_calls=calls))])
+    monkeypatch.setattr(llm, "client", lambda: Fake(chat=Fake(completions_v2=completions_v2)))
+    return fake
+
+
+def tasks(*items):
+    return json.dumps({"tasks": list(items)})
+
+
+def test_a_plan_in_hinglish_becomes_forms_with_blanks_for_what_i_didnt_say(model):
+    model.replies = ["```json\n" + tasks(
+        {"title": "notes", "kind": "deadline", "due_day": SUN, "due_time": "18:00", "priority": "high", "minutes": None},
+        {"title": "DSA", "kind": "session", "day": SAT, "start": None, "minutes": 0}) + "\n```"]
+    notes, dsa = llm.understand("Kal 6 baje tak notes complete karne hai, high priority. Aaj DSA", NOW)
+    assert notes["title"] == "Notes"
+    assert (notes["due"], notes["priority"], notes["minutes"]) == (f"{SUN}T18:00", "high", None)
+    assert (dsa["day"], dsa["start"], dsa["minutes"], dsa["priority"]) == (SAT, "", None, "medium")
+    asked = model.asked[0]
+    assert "Saturday, 2026-12-26, 16:20, time zone UTC" in asked["messages"][1]["content"]
+    assert asked["model"] == "sarvam-105b" and asked["request_options"]["timeout_in_seconds"] <= 20
+    assert asked["reasoning_effort"] == "none"
+
+
+@pytest.mark.parametrize("given, day", [
+    ({"day": SAT, "start": "07:00"}, SUN),            # that time has passed today
+    ({"day": SAT, "start": "19:00"}, SAT),
+    ({"day": "2020-12-27", "start": "07:00"}, SUN),   # the model got the year wrong
+    ({"day": "2026-12-25"}, SAT), ({"day": None}, SAT), ({"day": ""}, SAT)])
+def test_plans_are_never_about_the_past(model, given, day):
+    model.replies = [tasks({"title": "Uthna", "kind": "moment", **given})]
+    assert llm.understand("x", NOW)[0]["day"] == day
+
+
+def test_a_due_day_without_a_time_lasts_until_the_end_of_the_day(model):
+    model.replies = [tasks({"title": "Notes", "kind": "deadline", "due_day": SUN})]
+    assert llm.understand("x", NOW)[0]["due"] == f"{SUN}T23:59"
+
+
+def test_a_bad_reply_is_tried_once_more(model):
+    model.replies = [None, tasks({"title": "DSA", "kind": "session"})]
+    assert llm.understand("DSA", NOW)[0]["title"] == "DSA" and len(model.asked) == 2
+
+
+@pytest.mark.parametrize("reply", ["", "I am a poem", "{", tasks({"title": "DSA", "kind": "nap"}), tasks({"kind": "session"})])
+def test_a_second_bad_reply_is_an_error(model, reply):
+    model.replies = [reply, reply]
+    with pytest.raises(ValueError):
+        llm.understand("DSA", NOW)
+    assert len(model.asked) == 2
+
+
+def test_the_forms_can_be_sent_straight_to_the_timetable(model, tmp_path, monkeypatch):
+    monkeypatch.setattr("backend.sarvam.read_key", lambda: "made-up")
+    model.replies = [tasks({"title": "DSA", "kind": "session", "minutes": 60, "repeat": "daily"})]
+    api = TestClient(create_app(Store(tmp_path)), base_url="http://127.0.0.1", headers={"X-ADA-Client": "t"})
+    forms = api.post("/api/understand", json={"text": "roz 1 ghanta DSA"}).json()["tasks"]
+    assert api.get("/api/plan").json()["dropped"] == [] and not api.get("/api/plan").json()["message"]  # nothing saved
+    assert api.post("/api/tasks", json={"tasks": forms}).status_code == 200
+
+
+@pytest.mark.parametrize("key, words", [("", "needs a Sarvam key"), ("made-up", "couldn't help")])
+def test_without_a_key_or_an_answer_i_get_a_reason(model, tmp_path, monkeypatch, key, words):
+    monkeypatch.setattr("backend.sarvam.read_key", lambda: key)
+    model.replies = [TimeoutError()]
+    api = TestClient(create_app(Store(tmp_path)), base_url="http://127.0.0.1", headers={"X-ADA-Client": "t"})
+    reply = api.post("/api/understand", json={"text": "DSA"})
+    assert reply.status_code == 422 and words in reply.json()["detail"]
+
+
+# --- Rearranging ---
+
+def evening():
+    """DSA was missed at 7:50 PM. Tonight only Reading's time would be long enough for it."""
+    plan = plan_of(session("DSA", 50, priority="high", not_before=t(SAT, "19:00")), session("ML", 60),
+                   session("Reading", 45, priority="low", not_before=t(SAT, "22:00")),
+                   session("Class", 60, start=t(SAT, "21:00")), now=t(SAT, "18:50"))
+    return miss(plan, plan.of("DSA")[0]), t(SAT, "20:05")
+
+
+def test_the_model_gets_only_starts_that_fit_and_no_fixed_tasks(model):
+    plan, now = evening()
+    model.replies = [[("move_task", {"task": "t1", "start": f"{SUN} 11:10", "reason": "The first free hour tomorrow."})]]
+    choices = llm.choose(plan, now, HOURS)
+    sent = json.loads(model.asked[0]["messages"][1]["content"])
+    assert [x["title"] for x in sent["missed"] + sent["others"]] == ["DSA", "ML", "Reading"]
+    assert sent["missed"][0]["starts"][0] == {"start": f"{SUN} 11:10"}
+    assert {"start": f"{SAT} 22:10", "needs": f"move_task t3 to {SUN} 11:10 or drop_task t3"} in sent["missed"][0]["starts"]
+    assert [tool["function"]["name"] for tool in model.asked[0]["tools"]] == ["move_task", "shorten_task", "drop_task"]
+    new, _ = rearrange(plan, now, HOURS, choices)
+    assert times(new, "DSA") == ["27 11:10-12:00"]
+    assert new.tasks["DSA"].reason == "Moved to tomorrow 11:10 AM: the first free hour tomorrow"
+
+
+def test_making_room_for_something_important(model):
+    plan, now = evening()
+    model.replies = [[("move_task", {"task": "t1", "start": f"{SAT} 22:10", "reason": "it matters more than Reading"}),
+                      ("drop_task", {"task": "t3", "reason": "least important"})]]
+    new, _ = rearrange(plan, now, HOURS, llm.choose(plan, now, HOURS))
+    assert times(new, "DSA") == ["26 22:10-23:00"] and new.tasks["Reading"].state == "dropped"
+
+
+def test_needless_changes_and_untrue_reasons_are_left_out(model):
+    plan, now = evening()
+    model.replies = [[("move_task", {"task": "t1", "start": f"{SUN} 11:10", "reason": "your notes are due first"}),
+                      ("move_task", {"task": "t2", "start": f"{SUN} 15:00", "reason": "why not"})]]
+    choices = llm.choose(plan, now, HOURS)
+    assert [(c.task, c.reason) for c in choices] == [("DSA", "")]
+
+
+@pytest.mark.parametrize("bad", [
+    None, "words only", [], [("fly_away", {"task": "t1"})], [("move_task", {"task": "t9", "start": f"{SUN} 11:10"})],
+    [("move_task", {"task": "t1", "start": "later"})], [("move_task", {"task": "t1"})],
+    [("move_task", {"task": "t2", "start": f"{SUN} 15:00"})]])
+def test_an_unusable_answer_is_tried_once_more_and_then_an_error(model, bad):
+    plan, now = evening()
+    model.replies = [bad, bad]
+    with pytest.raises((ValueError, KeyError, TypeError)):
+        llm.choose(plan, now, HOURS)
+    assert len(model.asked) == 2
+
+
+def test_missed_deadline_work_and_moments(model):
+    plan = plan_of(deadline("Notes", 120, t(SUN, "18:00")), Task("Call", MOMENT, SAT, start=t(SAT, "20:00"), id="Call"))
+    plan, now = miss(plan, plan.of("Notes")[0]), t(SAT, "11:05")
+    model.replies = [[("move_task", {"task": "t1", "start": f"{SAT} 12:20", "reason": "before it is due"})]]
+    choices = llm.choose(plan, now, HOURS)
+    sent = json.loads(model.asked[0]["messages"][1]["content"])
+    assert sent["missed"][0]["minutes"] == 60 and sent["missed"][0]["due"] == f"{SUN} 18:00" and sent["others"] == []
+    new, _ = rearrange(plan, now, HOURS, choices)
+    assert times(new, "Notes") == ["26 11:10-12:10", "26 12:20-13:20"]
+    assert datetime.fromtimestamp(choices[0].start).hour == 12
+
+
+def test_nothing_missed_asks_nothing(model):
+    assert llm.choose(plan_of(session("DSA")), NOW, HOURS) == [] and not model.asked

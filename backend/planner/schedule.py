@@ -314,7 +314,7 @@ def settle(plan, now, hours, order=None, auto=False, keep=None):
     """
     settled = _settle(plan, now, hours, order, auto, keep)
     # A block that ended up in the same place is still the same block.
-    before = {(b.task, b.start, b.end): b for b in plan.blocks}
+    before = {(b.task, b.start, b.end): b for b in plan.blocks if b.state == PLANNED}
     return replace(settled, blocks=tuple(before.get((b.task, b.start, b.end), b) if b.state == PLANNED else b
                                          for b in settled.blocks))
 
