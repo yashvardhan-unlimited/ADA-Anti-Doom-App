@@ -4,9 +4,12 @@ Not in this version:
 
 - Android app
 - Phone sync
-- Wake-up alarms
+- Instagram Reels limit
+- Black-and-white Shorts
 - Sleep mode
-- Instagram blocking
+- Alarms that wake a sleeping laptop
+- Google Calendar and Google Tasks sync
+- Subtasks
 
 Only if the extension is approved on the Chrome Web Store:
 
