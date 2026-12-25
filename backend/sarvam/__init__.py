@@ -3,24 +3,35 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+from .. import credentials
+
 ENV_FILE = Path(__file__).parents[2] / ".env"
 
 
+def clean_key(text):
+    """Without the spaces and quotes that come along when a key is pasted."""
+    return text.strip().strip("\"'").strip()
+
+
 def read_key(env_file=ENV_FILE):
-    """The key from the environment, or from .env. Spaces and quotes around it are ignored."""
-    key = os.environ.get("SARVAM_API_KEY", "")
+    """The key from Credential Manager, or else from the environment, or else from .env."""
+    key = credentials.read() or os.environ.get("SARVAM_API_KEY", "")
     if not key and env_file.exists():
         for line in env_file.read_text(encoding="utf-8-sig").splitlines():
             name, _, value = line.partition("=")
             if name.strip() == "SARVAM_API_KEY":
                 key = value
-    return key.strip().strip("\"'").strip()
+    return clean_key(key)
 
 
-@lru_cache(maxsize=1)
 def client():
+    return _client_for(read_key())
+
+
+@lru_cache(maxsize=1)  # a new key gets a new client
+def _client_for(key):
     from sarvamai import SarvamAI  # slow to import, so only when it is needed
-    return SarvamAI(api_subscription_key=read_key())
+    return SarvamAI(api_subscription_key=key)
 
 
 def options(seconds):

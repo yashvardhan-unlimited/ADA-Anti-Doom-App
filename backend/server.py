@@ -4,11 +4,12 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import rules, sarvam
+from . import credentials, rules, sarvam
 from .focus.tracker import Tracker
 from .videos import label_of
 
@@ -25,6 +26,10 @@ class Settings(BaseModel):
     name: str = Field("", max_length=40)
     language: Literal["english", "hinglish"] = "english"
     voice: bool = True
+
+
+class Key(BaseModel):
+    key: str
 
 
 class Correction(BaseModel):
@@ -55,6 +60,11 @@ def create_app(store, tracker=None, on_change=lambda: None):
         if request.url.path.startswith("/api/") and "x-ada-client" not in request.headers:
             return JSONResponse({"detail": "Missing X-ADA-Client header"}, status_code=403)
         return await call_next(request)
+
+    @app.exception_handler(RequestValidationError)
+    async def refuse(request, error):
+        # FastAPI's own message repeats what was sent, which could be the key.
+        return JSONResponse({"detail": "That doesn't look right."}, status_code=422)
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -88,6 +98,14 @@ def create_app(store, tracker=None, on_change=lambda: None):
     def set_settings(settings: Settings):
         settings.name = settings.name.strip()
         store.set("settings", settings.model_dump())
+        on_change()
+
+    @app.put("/api/key")
+    def set_key(body: Key):
+        key = sarvam.clean_key(body.key)
+        if not 10 <= len(key) <= 500 or any(c.isspace() for c in key):
+            raise HTTPException(422, "That doesn't look like a key.")
+        credentials.write(key)
         on_change()
 
     @app.put("/api/videos/{video_id}")

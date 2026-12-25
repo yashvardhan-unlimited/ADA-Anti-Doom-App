@@ -17,6 +17,7 @@
       font: inherit; font-weight: 600; cursor: pointer; }
     :focus-visible { outline: 2px solid #ffb84d; outline-offset: 2px; }
     h2 { margin: 44px 0 14px; font-size: 17px; }
+    #key-form { margin-top: 32px; }
     [role=status] { margin-left: 10px; color: #b9c4cd; }
     select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid #44515d;
       border-radius: 8px; background: #1b2229; color: #f3f6f8; font: inherit; }
@@ -79,7 +80,6 @@
   <p id="no-videos" class="soft">Videos you open on YouTube appear here.</p>
 
   <h2>Settings</h2>
-  <p id="no-key" class="soft" hidden>No Sarvam key found, so ADA's voice and video check are off.</p>
   <form id="settings">
     <label>Your name <input id="name" maxlength="40" autocomplete="off"></label>
     <label>ADA speaks
@@ -87,6 +87,11 @@
     </label>
     <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
     <button>Save settings</button><span id="settings-saved" role="status"></span>
+  </form>
+  <form id="key-form" autocomplete="off">
+    <label>Sarvam API key <input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+    <p id="key-state" class="soft"></p>
+    <button>Save key</button><span id="key-saved" role="status"></span>
   </form>
   <script>
     const $ = (id) => document.getElementById(id);
@@ -220,7 +225,9 @@
         return;
       }
       showVideos(s.videos);
-      $('no-key').hidden = s.has_key;
+      $('key-state').textContent = s.has_key
+        ? 'ADA has a key. Save another one to replace it.'
+        : "No key yet, so ADA's voice and video check are off. Windows keeps the key for you, and ADA never shows it.";
       if (s.locked_until) {
         const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
         $('count').textContent = 'Feed locked';
@@ -251,6 +258,18 @@
         $('settings-saved').textContent = r.ok ? 'Saved' : 'Not saved.';
       } catch {
         $('settings-saved').textContent = 'Not saved. ADA is not running.';
+      }
+    });
+
+    $('key-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const r = await put('key', { key: $('key').value });
+        if (r.ok) $('key').value = '';
+        $('key-saved').textContent = r.ok ? 'Saved' : "That doesn't look like a key.";
+        show();
+      } catch {
+        $('key-saved').textContent = 'Not saved. ADA is not running.';
       }
     });
 

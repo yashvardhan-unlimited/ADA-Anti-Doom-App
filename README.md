@@ -30,7 +30,9 @@ Known limits:
 
 ## Voice and video check
 
-These need a [Sarvam](https://www.sarvam.ai) API key. Copy `.env.example` to `.env`, put your key after `SARVAM_API_KEY=`, and restart ADA. To test the key, run `.venv\Scripts\python scripts\check_sarvam.py`. The 3-scroll lock works without a key.
+These need a [Sarvam](https://www.sarvam.ai) API key. Paste it under **Settings → Sarvam API key** on the dashboard. ADA keeps it in Windows Credential Manager and never shows it again. The 3-scroll lock works without a key.
+
+If you run ADA from source, a `SARVAM_API_KEY` environment variable or a `.env` file (copy `.env.example`) also works. ADA looks in Credential Manager first, then the environment, then `.env`. To test the key, run `.venv\Scripts\python scripts\check_sarvam.py`.
 
 - **Sarvam Bulbul** speaks when the feed locks, using your name and current task.
 - **Sarvam Prism** checks each YouTube video once. ADA stays quiet for study, shows a small card for a distraction, and asks you when it isn't sure. Your answer always wins, and you can change it on the dashboard.

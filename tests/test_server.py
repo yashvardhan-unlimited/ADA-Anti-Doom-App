@@ -1,10 +1,20 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from backend import credentials
 from backend.server import create_app
 from backend.store import Store
 
 ADA = {"X-ADA-Client": "dashboard"}
+
+
+@pytest.fixture(autouse=True)
+def test_credential(monkeypatch):
+    monkeypatch.setattr(credentials, "NAME", "ADA automated test")
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    credentials.delete()
+    yield
+    credentials.delete()
 
 
 @pytest.fixture
@@ -84,3 +94,21 @@ def test_an_app_can_be_put_in_a_group(client, store):
     assert client.put("/api/groups", headers=ADA, json={"key": "mystery.exe", "group": "practice"}).status_code == 200
     assert store.get("groups") == {"mystery.exe": "practice"}
     assert client.put("/api/groups", headers=ADA, json={"key": "x", "group": "nonsense"}).status_code == 422
+
+
+def test_key_can_be_saved_but_is_never_sent_back(client):
+    secret = "made-up-key-for-tests"
+    r = client.put("/api/key", headers=ADA, json={"key": f' "{secret}" '})
+    assert r.status_code == 200 and credentials.read() == secret
+    status = client.get("/api/status", headers=ADA)
+    assert status.json()["has_key"] is True
+    assert secret not in r.text + status.text
+
+
+@pytest.mark.parametrize("body", [
+    {"key": ""}, {"key": "short"}, {"key": "two words in-a-key"}, {"key": "x" * 1000},
+    {"key": ["made-up-key-for-tests"]}, "made-up-key-for-tests"])
+def test_a_bad_key_is_refused_without_repeating_it(client, body):
+    r = client.put("/api/key", headers=ADA, json=body)
+    assert r.status_code == 422 and credentials.read() == ""
+    assert "sk_test" not in r.text and "in-a-key" not in r.text
