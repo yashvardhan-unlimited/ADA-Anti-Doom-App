@@ -9,7 +9,7 @@ ADA is a **Windows app**. It limits YouTube Shorts to 3 scrolls in every browser
 - [x] Phase 1: Chrome extension with the 3-scroll lock (now an optional helper)
 - [x] Step 0: prove that Windows can read the page and block scrolling
 - [x] Phase 2A: the Windows app, with the 3-scroll lock for all browsers
-- [ ] Phase 2B: voice and video check
+- [ ] Phase 2B: voice and video check (built, being tested)
 - [ ] Phase 3: focus tracker
 - [ ] Phase 4: planner agent
 - [ ] Phase 5: download and submission
@@ -26,6 +26,15 @@ Known limits:
 
 - YouTube's on-screen arrows and touch swipes can't be blocked in advance. ADA covers and pauses the next Short instead.
 - While locked, the wheel doesn't scroll the comments under a Short.
+
+## Voice and video check
+
+These need a [Sarvam](https://www.sarvam.ai) API key. Copy `.env.example` to `.env`, put your key after `SARVAM_API_KEY=`, and restart ADA. To test the key, run `.venv\Scripts\python scripts\check_sarvam.py`. The 3-scroll lock works without a key.
+
+- **Sarvam Bulbul** speaks when the feed locks, using your name and current task.
+- **Sarvam Prism** checks each YouTube video once. ADA stays quiet for study, shows a small card for a distraction, and asks you when it isn't sure. Your answer always wins, and you can change it on the dashboard.
+
+What is sent to Sarvam: the video's title and channel, your current task, and the line ADA speaks. Videos in incognito windows are never sent (in browsers set to English). Everything else stays in `%LOCALAPPDATA%\ADA` on your laptop.
 
 ## The 3-scroll rule
 
