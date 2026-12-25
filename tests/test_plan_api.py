@@ -83,3 +83,29 @@ def test_new_free_hours_apply_at_once(client):
     add(client, DSA)
     client.put("/api/settings", json={"weekend": ["15:00", "23:00"]})
     assert rows(client)[0]["start"] == t(SAT, "15:00")
+
+
+def test_a_recording_becomes_text_and_is_not_kept(tmp_path, monkeypatch):
+    heard = []
+    api = TestClient(create_app(Store(tmp_path), transcribe=lambda audio, kind: heard.append((audio, kind)) or "Kal DSA"),
+                     base_url="http://127.0.0.1", headers=ADA)
+    say = lambda body, kind="audio/webm;codecs=opus": api.post("/api/hear", content=body, headers={"content-type": kind})
+    monkeypatch.setattr("backend.sarvam.read_key", lambda: "made-up")
+    assert say(b"sound").json() == {"text": "Kal DSA"} and heard == [(b"sound", "audio/webm;codecs=opus")]
+    assert [p.name for p in tmp_path.iterdir() if not p.name.startswith("ada.db")] == []
+    for wrong in (say(b""), say(b"x", "text/plain"), say(b"x" * 5_000_001)):
+        assert wrong.status_code == 422
+    monkeypatch.setattr("backend.sarvam.read_key", lambda: "")
+    assert "needs a Sarvam key" in say(b"sound").json()["detail"] and len(heard) == 1
+
+
+def test_saaras_gets_the_audio_with_its_type(monkeypatch):
+    from types import SimpleNamespace as Fake
+
+    from backend.sarvam import saaras
+    sent = {}
+    transcribe = lambda **request: sent.update(request) or Fake(transcript=" Kal DSA ")
+    monkeypatch.setattr(saaras, "client", lambda: Fake(speech_to_text=Fake(transcribe=transcribe)))
+    assert saaras.transcribe(b"sound", "audio/webm;codecs=opus") == "Kal DSA"
+    assert sent["file"] == ("plan.webm", b"sound", "audio/webm")
+    assert (sent["model"], sent["mode"]) == ("saaras:v4", "codemix") and sent["request_options"]["timeout_in_seconds"] <= 20

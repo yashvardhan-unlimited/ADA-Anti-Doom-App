@@ -16,7 +16,7 @@ import pystray
 import uvicorn
 from PIL import Image, ImageDraw, ImageFont
 
-from . import rules
+from . import rules, sarvam
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
@@ -25,6 +25,7 @@ from .focus.tracker import Tracker, position_text
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
+from .sarvam import planner_llm
 from .server import PORT, create_app, get_settings
 from .store import Store, data_dir
 from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS, minutes_text
@@ -77,7 +78,7 @@ class App:
             self.store, self.tracker, show=lambda kind, data: self.cards.put(Card(kind, None, data)),
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
-            on_task=lambda: self.speak(self.voice.prepare))
+            on_task=lambda: self.speak(self.voice.prepare), choose=self.choose)
         self.quit_at = None
         self.stopping = threading.Event()
 
@@ -188,6 +189,10 @@ class App:
     def speak_plan(self, how, kind, data):
         words = reminder_line if kind == REMINDER else change_line
         self.speak(how, lambda settings, task: words(settings, data))
+
+    @staticmethod
+    def choose(plan, now, hours):
+        return planner_llm.choose(plan, now, hours) if sarvam.read_key() else []
 
     # --- Planner thread ---
 

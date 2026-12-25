@@ -6,7 +6,8 @@ async function call(method, path, body) {
   let r;
   try {
     r = await fetch('/api/' + path, {
-      method, body: body && JSON.stringify(body), headers: { 'X-ADA-Client': 'dashboard', 'Content-Type': 'application/json' } });
+      method, body: body instanceof Blob ? body : body && JSON.stringify(body),
+      headers: { 'X-ADA-Client': 'dashboard', 'Content-Type': body instanceof Blob ? body.type : 'application/json' } });
   } catch {
     throw new Error('ADA is not running. Start it again.');
   }

@@ -1,15 +1,19 @@
 """The timetable's part of the dashboard API."""
+import logging
 from datetime import date, datetime, time
 from typing import Annotated, Literal
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, BeforeValidator, Field
 
+from .. import sarvam
 from ..rules import clean_link
 from .planner import Refused
 from .schedule import MOMENT, Task, at
 
+MOST_AUDIO = 5_000_000  # bytes
 _empty = BeforeValidator(lambda value: None if value == "" else value)  # an empty field in the browser
 
 
@@ -64,11 +68,25 @@ class Decision(BaseModel):
     choice: Literal["now", "smaller", "drop"]
 
 
+class Words(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+
+
 class Undo(BaseModel):
     id: int
 
 
-def add_routes(app, planner):
+def add_routes(app, planner, understand, transcribe):
+    """understand(text) -> filled-in forms. transcribe(audio, its type) -> text. Both ask Sarvam."""
+    def ask(what, job, *args):
+        if not sarvam.read_key():
+            raise Refused(f"{what} needs a Sarvam key. Add one in Settings.")
+        try:
+            return job(*args)
+        except Exception as error:
+            logging.warning("%s: %s", what, sarvam.describe(error))
+            raise Refused("Sarvam couldn't help just now.") from None
+
     @app.exception_handler(Refused)
     async def refused(request: Request, why: Refused):
         return JSONResponse({"detail": str(why)}, status_code=422)
@@ -80,6 +98,25 @@ def add_routes(app, planner):
     @app.post("/api/tasks")
     def add(new: NewTasks):
         return {"ids": planner.add([form.task(planner.hours()) for form in new.tasks])}
+
+    @app.post("/api/understand")
+    def read(words: Words):
+        """Nothing is saved here: I check the tasks first."""
+        return {"tasks": ask("Planning from text", understand, words.text)}
+
+    @app.post("/api/hear")
+    async def hear(request: Request):
+        """A recording of at most 30 seconds becomes text for the box. It is never saved."""
+        kind, audio = request.headers.get("content-type", ""), bytearray()
+        if not kind.startswith("audio/"):
+            raise Refused("That isn't a recording.")
+        async for part in request.stream():
+            audio += part
+            if len(audio) > MOST_AUDIO:
+                raise Refused("That recording is too long.")
+        if not audio:
+            raise Refused("I heard nothing. Try again.")
+        return {"text": await run_in_threadpool(ask, "Speaking your plan", transcribe, bytes(audio), kind)}
 
     @app.put("/api/tasks/{task_id}")
     def edit(task_id: str, form: TaskForm):

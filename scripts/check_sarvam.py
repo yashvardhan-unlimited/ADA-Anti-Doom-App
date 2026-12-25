@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from backend import sarvam
-from backend.sarvam import bulbul, prism
+from backend.sarvam import bulbul, planner_llm, prism, saaras
 
 
 def check(name, call):
@@ -28,5 +28,7 @@ if not sarvam.read_key():
 results = [
     check("Prism", lambda: f"study probability {prism.study_probability('Binary search in C++', '', ''):.2f}"),
     check("Bulbul", lambda: f"{len(bulbul.speak('Hi.', 'en-IN')):,} bytes of audio"),
+    check("105B", lambda: planner_llm.understand("Kal 6 baje tak notes, high priority")[0]),
+    check("Saaras", lambda: saaras.transcribe(bulbul.speak("Kal DSA padhna hai", "hi-IN"), "audio/wav")),
 ]
 sys.exit(not all(results))

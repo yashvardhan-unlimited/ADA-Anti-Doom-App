@@ -1,0 +1,17 @@
+"""Sarvam Saaras: writes down what I say."""
+from . import client, options
+
+
+def transcribe(audio, kind="audio/webm"):
+    """The spoken words, with English words in English and Hindi ones in Hindi script. At most 30 seconds.
+
+    The recording is only passed on, never saved. Raises if Sarvam can't be reached.
+    """
+    kind = kind.partition(";")[0]
+    response = client().speech_to_text.transcribe(
+        file=(f"plan.{kind.partition('/')[2]}", audio, kind),
+        model="saaras:v4",
+        mode="codemix",
+        request_options=options(20),
+    )
+    return response.transcript.strip()

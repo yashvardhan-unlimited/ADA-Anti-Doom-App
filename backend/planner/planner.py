@@ -8,6 +8,7 @@ import time
 from dataclasses import asdict, fields, replace
 
 from .. import background
+from ..sarvam import describe
 from ..cards import NOTICE, QUESTION, REMINDER
 from ..timing import (ANSWER_SECONDS, DEMO, MOMENT_SECONDS, MORE_SECONDS, PREPARE_SECONDS, SHORTEST_TASK,
                       SNOOZE_SECONDS)
@@ -418,7 +419,7 @@ class Planner:
                 try:
                     choices = self.choose(before, now, hours)
                 except Exception as error:  # the rules in rearrange.py can do it alone
-                    logging.warning("Sarvam 105B: %s", type(error).__name__)
+                    logging.warning("Sarvam 105B: %s", describe(error))
             with self.lock:
                 self._apply(choices)
         except Exception:

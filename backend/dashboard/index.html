@@ -31,6 +31,7 @@
         <label for="quick-text">What do you want to do?</label>
         <div class="line">
           <textarea id="quick-text" rows="1" maxlength="1000" placeholder="Aaj Micrograd 2 ghante, phir DSA. Kal 6 baje tak notes, high priority."></textarea>
+          <button id="speak" type="button" class="quiet" aria-label="Speak your plan">🎤 Speak</button>
           <button id="understand">Plan it</button>
           <button id="by-hand" type="button" class="quiet">Add by hand</button>
         </div>
@@ -144,6 +145,7 @@
     </form>
   </dialog>
 
+  <datalist id="lengths"><option>25m</option><option>45m</option><option>1h</option><option>1h 30m</option><option>2h</option><option>3h</option></datalist>
   <template id="task-form">
     <form class="task-form" novalidate>
       <label class="wide">Task <input name="title" maxlength="120" autocomplete="off"></label>
@@ -153,7 +155,7 @@
       <label data-for="session moment">Day <input name="day" type="date"></label>
       <label data-for="session moment"><span data-label>Start</span> <input name="start" type="time"></label>
       <label data-for="deadline">Due <input name="due" type="datetime-local"></label>
-      <label data-for="session deadline"><span data-label>Length</span> <input name="minutes" autocomplete="off" placeholder="1h 30m"></label>
+      <label data-for="session deadline"><span data-label>Length</span> <input name="minutes" autocomplete="off" placeholder="1h 30m" list="lengths"></label>
       <label>Priority <select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
       <details class="wide"><summary>Link, notes and repeat</summary>
         <div class="fields">

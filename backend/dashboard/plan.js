@@ -36,7 +36,7 @@ function taskForm(values) {
   const follow = () => {
     const kind = field.kind.value;
     for (const part of form.querySelectorAll('[data-for]')) part.hidden = !part.dataset.for.split(' ').includes(kind);
-    field.start.closest('label').querySelector('[data-label]').textContent = kind === 'moment' ? 'Time' : 'Start (or ADA picks)';
+    field.start.closest('label').querySelector('[data-label]').textContent = kind === 'moment' ? 'Time' : 'Start, if fixed';
     field.minutes.closest('label').querySelector('[data-label]').textContent = kind === 'deadline' ? 'Work needed' : 'Length';
   };
   field.kind.onchange = follow;
@@ -90,6 +90,50 @@ function clearDrafts() {
   showDrafts();
 }
 
+// --- Speaking a plan ---
+
+const MOST_SECONDS = 28;   // Sarvam takes clips of up to 30 seconds
+let recorder = null;
+
+$('speak').onclick = async () => {
+  if (recorder) { recorder.stop(); return; }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    $('quick-state').textContent = 'ADA needs the microphone for this. Allow it in the browser, or type your plan.';
+    return;
+  }
+  const parts = [];
+  let left = MOST_SECONDS;
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => parts.push(e.data);
+  const tellTime = () => { $('quick-state').textContent = `Listening... ${left} s left. Press Stop when you're done.`; };
+  const timer = setInterval(() => { left -= 1; tellTime(); if (left <= 0) recorder?.stop(); }, 1000);
+  recorder.onstop = async () => {
+    clearInterval(timer);
+    stream.getTracks().forEach((track) => track.stop());
+    const type = recorder.mimeType;
+    recorder = null;
+    $('speak').textContent = '🎤 Speak';
+    $('speak').disabled = true;
+    $('quick-state').textContent = 'Writing down what you said...';
+    try {
+      const { text } = await call('POST', 'hear', new Blob(parts, { type }));
+      $('quick-text').value = [$('quick-text').value.trim(), text].filter(Boolean).join(' ');
+      $('quick-state').textContent = text ? 'Change anything that is wrong, then press Plan it.' : 'I heard no words. Try again.';
+      $('quick-text').focus();
+    } catch (error) {
+      $('quick-state').textContent = `${error.message} You can type your plan instead.`;
+    } finally {
+      $('speak').disabled = false;
+    }
+  };
+  recorder.start();
+  $('speak').textContent = '■ Stop';
+  tellTime();
+};
+
 $('by-hand').onclick = () => {
   addDrafts([{ title: $('quick-text').value.trim().slice(0, 120) }]);
   $('draft-list').lastChild.form.elements.title.focus();
@@ -111,7 +155,28 @@ $('add-drafts').onclick = async () => {
     $('add-drafts').disabled = false;
   }
 };
-$('quick').onsubmit = (e) => { e.preventDefault(); $('by-hand').click(); };
+
+$('quick').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('quick-text').value.trim();
+  if (!text) { $('quick-text').focus(); return; }
+  $('understand').disabled = true;
+  $('quick-state').textContent = 'Reading your plan...';
+  try {
+    const { tasks } = await call('POST', 'understand', { text });
+    $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or add it by hand.';
+    addDrafts(tasks);
+    if (tasks.length) {
+      $('add-drafts').focus({ preventScroll: true });
+      $('drafts').scrollIntoView({ block: 'nearest' });
+    }
+  } catch (error) {
+    $('quick-state').textContent = `${error.message} You can fill it in by hand.`;
+    addDrafts([{ title: text.slice(0, 120) }]);
+  } finally {
+    $('understand').disabled = false;
+  }
+};
 $('quick-text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('quick').requestSubmit(); } };
 
 // --- The timetable ---

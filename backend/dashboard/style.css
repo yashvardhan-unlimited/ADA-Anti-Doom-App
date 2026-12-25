@@ -45,11 +45,15 @@ nav button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -3px va
 /* Adding */
 .quick { margin-top: 20px; }
 .quick label { margin-bottom: 4px; }
-.quick textarea { flex: 1 1 320px; width: auto; margin: 0; min-height: 44px; }
+.quick textarea { flex: 1 1 320px; width: auto; margin: 0; min-height: 44px; max-height: 200px; field-sizing: content; }
 .quick p { min-height: 1.5em; margin: 6px 0 0; }
 #drafts { margin: 8px 0 20px; padding: 4px 18px 18px; border: 1px solid var(--edge); border-radius: 12px; }
 #drafts h2 { margin-top: 12px; }
 .draft { position: relative; padding: 12px 0 0; border-top: 1px solid var(--line); }
+/* A whole draft on one line if there is room */
+.draft .task-form { grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); }
+.draft .task-form > .wide:first-child, .draft .task-form > [data-for=deadline] { grid-column: span 2; }
+.draft input, .draft select { padding: 8px; }
 .draft > button { position: absolute; top: 12px; right: 0; }
 #drafts > button { margin: 4px 6px 0 0; }
 .task-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 14px; }
@@ -139,4 +143,5 @@ li select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
   .days h2 { flex-basis: 100%; text-align: left; }
   .now { gap: 6px 22px; }
 }
-@media (max-width: 520px) { header { position: static; } nav button { padding: 8px 10px; } }
+@media (max-width: 520px) { .draft .task-form > .wide:first-child { grid-column: 1 / -1; }
+  header { position: static; } nav button { padding: 8px 10px; } }

@@ -14,6 +14,7 @@ from .focus.tracker import Tracker
 from .planner.api import add_routes
 from .planner.planner import Planner
 from .planner.schedule import Hours
+from .sarvam import planner_llm, saaras
 from .timing import DEMO, LOCK_SECONDS
 from .videos import label_of
 
@@ -59,7 +60,8 @@ def get_settings(store):
     return Settings(**store.get("settings", {})).model_dump()
 
 
-def create_app(store, tracker=None, on_change=lambda: None, planner=None):
+def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
+               transcribe=saaras.transcribe):
     """on_change is called after I save my settings."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
@@ -143,5 +145,5 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None):
     def set_group(choice: AppGroup):
         tracker.set_group(choice.key, choice.group)
 
-    add_routes(app, planner)
+    add_routes(app, planner, understand, transcribe)
     return app
