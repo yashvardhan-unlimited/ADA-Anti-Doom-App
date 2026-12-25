@@ -1,0 +1,55 @@
+"""The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
+import time
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from . import rules
+
+PORT = 8765
+DASHBOARD = Path(__file__).parent / "dashboard"
+
+
+class Task(BaseModel):
+    title: str = Field(max_length=80)
+    link: str = Field("", max_length=2000)
+
+
+def create_app(store):
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.middleware("http")
+    async def only_ada(request: Request, call_next):
+        # Another website can't send this header: the browser asks us for permission first, and we never give it.
+        if request.url.path.startswith("/api/") and "x-ada-client" not in request.headers:
+            return JSONResponse({"detail": "Missing X-ADA-Client header"}, status_code=403)
+        return await call_next(request)
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.get("/")
+    def dashboard():
+        return FileResponse(DASHBOARD / "index.html")
+
+    @app.get("/api/status")
+    def status():
+        now = int(time.time() * 1000)
+        state = store.get("shorts")
+        return {
+            "scrolls_left": rules.scrolls_left(state, now),
+            "locked_until": rules.fresh(state, now)["locked_until"],
+            "task": store.get("task", {"title": "", "link": ""}),
+        }
+
+    @app.put("/api/task")
+    def set_task(task: Task):
+        link = rules.clean_link(task.link)
+        if task.link.strip() and not link:
+            raise HTTPException(422, "That link doesn't look right.")
+        store.set("task", {"title": task.title.strip(), "link": link})
+        return {"link": link}
+
+    return app

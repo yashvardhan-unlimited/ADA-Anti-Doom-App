@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>ADA</title>
+  <style>
+    body { max-width: 440px; margin: 56px auto; padding: 0 20px; background: #101418; color: #f3f6f8;
+      font: 16px/1.5 "Segoe UI", Roboto, Arial, sans-serif; }
+    h1 { margin: 0 0 24px; font-size: 20px; }
+    #count { margin: 0; font-size: 30px; font-weight: 600; }
+    #detail { margin: 2px 0 32px; color: #b9c4cd; }
+    label { display: block; margin-bottom: 14px; color: #b9c4cd; }
+    input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px 12px;
+      border: 1px solid #44515d; border-radius: 8px; background: #1b2229; color: #f3f6f8; font: inherit; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; background: #ffb84d; color: #241700;
+      font: inherit; font-weight: 600; cursor: pointer; }
+    :focus-visible { outline: 2px solid #ffb84d; outline-offset: 2px; }
+    #saved { margin-left: 10px; color: #b9c4cd; }
+  </style>
+</head>
+<body>
+  <h1>ADA</h1>
+  <p id="count">...</p>
+  <p id="detail"></p>
+  <form id="form">
+    <label>Current task <input id="title" maxlength="80" placeholder="Micrograd" autocomplete="off"></label>
+    <label>Link (optional) <input id="link" placeholder="https://..." autocomplete="off"></label>
+    <button>Save</button><span id="saved" role="status"></span>
+  </form>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const api = (path, options = {}) => fetch('/api/' + path, {
+      ...options, headers: { 'X-ADA-Client': 'dashboard', 'Content-Type': 'application/json' } });
+
+    async function show() {
+      let s;
+      try {
+        s = await (await api('status')).json();
+      } catch {
+        $('count').textContent = 'ADA is not running';
+        $('detail').textContent = 'Start it again to see your scrolls.';
+        return;
+      }
+      if (s.locked_until) {
+        const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
+        $('count').textContent = 'Feed locked';
+        $('detail').textContent = `Unlocks in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      } else {
+        $('count').textContent = `${s.scrolls_left} ${s.scrolls_left === 1 ? 'scroll' : 'scrolls'} left`;
+        $('detail').textContent = 'After that, Shorts lock for 60 minutes in every browser.';
+      }
+      return s;
+    }
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const r = await api('task', { method: 'PUT',
+          body: JSON.stringify({ title: $('title').value, link: $('link').value }) });
+        if (r.ok) $('link').value = (await r.json()).link;
+        $('saved').textContent = r.ok ? 'Saved' : "That link doesn't look right.";
+      } catch {
+        $('saved').textContent = 'Not saved. ADA is not running.';
+      }
+    });
+
+    show().then((s) => { if (s) { $('title').value = s.task.title; $('link').value = s.task.link; } });
+    setInterval(show, 1000);
+  </script>
+</body>
+</html>
