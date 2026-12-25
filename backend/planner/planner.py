@@ -237,9 +237,10 @@ class Planner:
             else:
                 place = order.index(before) if before in order else len(order)
             order.insert(place, task_id)
-            first = lambda plan: plan.of(task_id, PLANNED)[0].start
+            first = lambda plan: next((b.start for b in plan.of(task_id, PLANNED)), None)
             self._finish_change(self.plan, lambda plan: (
-                f"{task.title} moved to {when(first(plan), now, hours)}." if first(plan) != first(self.plan)
+                self._where(plan, task_id) if first(plan) is None
+                else f"{task.title} moved to {when(first(plan), now, hours)}." if first(plan) != first(self.plan)
                 else f"{task.title} doesn't fit {'earlier' if up else 'there'}."), order)
 
     def tick_off(self, block_id, done=True):
@@ -291,9 +292,9 @@ class Planner:
         """said: yes, more or no, to "Did you finish?" """
         with self.lock:
             block, now = self._block(block_id), self.clock()
-            if block.state not in (PLANNED, CHECK):
-                return
             task = self.plan.tasks[block.task]
+            if block.state not in (PLANNED, CHECK) or block.start > now or task.kind == MOMENT:
+                return
             if said == "yes":
                 self.tick_off(block_id)
             elif said == "more":

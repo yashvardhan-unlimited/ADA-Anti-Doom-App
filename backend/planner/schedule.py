@@ -351,7 +351,7 @@ def _settle(plan, now, hours, order, auto, keep):
         own.sort(key=lambda t: wanted.get(t.id, len(wanted)))
         affected = set(order)
     cleared = plan.without(lambda b: b.task in affected and movable(plan, b, now))
-    waiting = [t for t in own if missing(cleared, t) and not locked(t.id)]
+    waiting = [t for t in own if missing(cleared, t) and not locked(t.id) and (order is None or t.id in affected)]
     for in_order in (True, False):
         tried = _place_all(cleared, waiting, hours, now, in_order)
         if not any(missing(tried, t) for t in waiting):

@@ -385,3 +385,12 @@ def test_effective_time_between_two_moments(tmp_path):
     store.add_event(tracker.session, Event(1000, 1600, "code.exe"))
     assert tracker.effective_between(1300, 2000) == 300
     assert tracker.effective_between(1700, 2000) == 0
+
+
+def test_an_answer_about_something_that_has_not_started_changes_nothing(world):
+    world.planner.add([Task("Wake up", MOMENT, SUN, start=t(SUN, "07:00"), id="Wake up"), session("A", 60)])
+    before = world.plan
+    for title in ("Wake up", "A"):
+        for said in ("more", "no"):
+            world.planner.answer(world.block(title).id, said)
+    assert world.plan == before

@@ -204,3 +204,10 @@ def test_random_days_never_break_the_basic_rules(seed):
         placed = sum(b.minutes for b in plan.of(task.id))
         assert placed + missing(plan, plan.tasks[task.id]) == task.minutes
     assert settle(plan, now, hours) == plan or lacking(plan)
+
+
+def test_reordering_never_gives_my_time_to_work_that_does_not_fit_anyway():
+    now = t(SAT, "09:00")
+    plan = plan_of(session("A", 60), session("B", 30), now=now).with_task(deadline("Huge", 3000, due=t(SUN, "20:00")))
+    new = settle(plan, now, HOURS, order=["B", "A"])
+    assert times(new, "B") == ["26 10:00-10:30"] and times(new, "A") == ["26 10:40-11:40"]
