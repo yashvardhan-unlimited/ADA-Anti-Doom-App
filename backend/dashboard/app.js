@@ -1,0 +1,253 @@
+// The top of the page, and the Focus, Videos and Settings tabs. plan.js has the timetable.
+const $ = (id) => document.getElementById(id);
+
+/** Ask ADA for something. Throws an Error with words I can read if it doesn't work. */
+async function call(method, path, body) {
+  let r;
+  try {
+    r = await fetch('/api/' + path, {
+      method, body: body && JSON.stringify(body), headers: { 'X-ADA-Client': 'dashboard', 'Content-Type': 'application/json' } });
+  } catch {
+    throw new Error('ADA is not running. Start it again.');
+  }
+  const answer = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(typeof answer?.detail === 'string' ? answer.detail : 'Something went wrong in ADA.');
+  return answer;
+}
+
+let alertTimer;
+function oops(error) {
+  $('alert').textContent = error.message;
+  $('alert').hidden = false;
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => { $('alert').hidden = true; }, 8000);
+}
+
+// --- Tabs ---
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function openTab(tab, focus) {
+  for (const t of tabs) {
+    t.setAttribute('aria-selected', t === tab);
+    t.tabIndex = t === tab ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = t !== tab;
+  }
+  history.replaceState(null, '', '#' + tab.id.slice(4));
+  if (focus) tab.focus();
+}
+tabs.forEach((tab, n) => {
+  tab.onclick = () => openTab(tab);
+  tab.onkeydown = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step) openTab(tabs[(n + step + tabs.length) % tabs.length], true);
+  };
+});
+openTab($('tab-' + location.hash.slice(1)) || tabs[0]);
+
+// --- Videos and focus ---
+
+const LABELS = { study: 'Study', distraction: 'Distraction', unsure: 'Not sure' };
+let videosShown;
+
+function showVideos(videos) {
+  if (JSON.stringify(videos) === videosShown) return;   // don't rebuild a button while it is being pressed
+  videosShown = JSON.stringify(videos);
+  $('no-videos').hidden = videos.length > 0;
+  $('videos').replaceChildren(...videos.map((v) => {
+    const item = document.createElement('li');
+    const text = document.createElement('span');
+    const label = document.createElement('small');
+    label.textContent = LABELS[v.label];
+    text.append(v.title, label);
+    const study = v.label !== 'study';
+    const button = document.createElement('button');
+    button.textContent = study ? 'Mark as study' : 'Mark as distraction';
+    button.onclick = () => call('PUT', 'videos/' + v.id, { study }).then(show, oops);
+    item.append(text, button);
+    return item;
+  }));
+}
+
+const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
+const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const appName = (key) => key.replace(/\.exe$/, '');
+function length(seconds) {
+  if (seconds === null) return 'None yet';
+  if (seconds < 60) return `${Math.round(seconds)} s`;
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+const STATES = { studying: 'Studying', practising: 'Practising', distracted: 'Distracted',
+  break: 'Break', away: 'Away', unsorted: 'Not sorted' };
+const GROUPS = { study: 'Study', practice: 'Practice', break: 'Break', distraction: 'Distraction' };
+const TIP = 'Point at a bar to see what it was.';
+let appsShown;
+
+function showTimeline(segments) {
+  $('timeline').hidden = !segments.length;
+  if (!segments.length || $('lanes').matches(':hover, :focus-within')) return;   // don't move bars under the pointer
+  const start = segments[0].start;
+  const total = segments[segments.length - 1].end - start || 1;
+  const describe = (s) => `${STATES[s.state]}${s.what ? `, ${appName(s.what)}` : ''}: ` +
+    `${clock(s.start)}, ${length(s.end - s.start)}`;
+  $('lanes').replaceChildren(...Object.keys(STATES).filter((k) => segments.some((s) => s.state === k)).map((k) => {
+    const lane = make('div', '', { className: 'lane' });
+    const track = make('div', '', { className: 'track' });
+    for (const s of segments.filter((s) => s.state === k)) {
+      const bar = make('i', '', { tabIndex: 0 });
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', describe(s));
+      bar.style.cssText = `left:${(s.start - start) / total * 100}%;width:${(s.end - s.start) / total * 100}%;background:var(--${k})`;
+      bar.onpointerenter = bar.onfocus = () => { $('tip').textContent = describe(s); };
+      bar.onpointerleave = bar.onblur = () => { $('tip').textContent = TIP; };
+      track.append(bar);
+    }
+    lane.append(make('span', STATES[k]), track);
+    return lane;
+  }));
+  $('from').textContent = clock(start);
+  $('to').textContent = clock(start + total);
+  $('tip').textContent = TIP;
+  $('rows').replaceChildren(...segments.map((s) => {
+    const row = document.createElement('tr');
+    row.append(make('td', clock(s.start)), make('td', STATES[s.state]),
+      make('td', appName(s.what)), make('td', length(s.end - s.start)));
+    return row;
+  }));
+}
+
+function showApps(apps) {
+  $('apps-part').hidden = !apps.length;
+  if (JSON.stringify(apps) === appsShown) return;
+  appsShown = JSON.stringify(apps);
+  $('apps').replaceChildren(...apps.map((a) => {
+    const item = document.createElement('li');
+    const select = make('select', '');
+    select.setAttribute('aria-label', `Group of ${appName(a.key)}`);
+    if (!a.group) select.append(make('option', 'Not sorted', { value: '' }));
+    for (const [value, text] of Object.entries(GROUPS)) select.append(make('option', text, { value }));
+    select.value = a.group || '';
+    select.onchange = () => call('PUT', 'groups', { key: a.key, group: select.value }).then(showToday, oops);
+    item.append(make('span', appName(a.key)), select);
+    return item;
+  }));
+}
+
+let sessionOn = false;
+async function showToday() {
+  let t;
+  try {
+    t = await call('GET', 'today');
+  } catch {
+    return;   // show() already says that ADA isn't running
+  }
+  sessionOn = t.session;
+  $('session').textContent = sessionOn ? 'Stop studying' : 'Start studying';
+  $('state').textContent = sessionOn ? (STATES[t.state] || 'Starting...') : 'Not studying';
+  $('state-detail').textContent = t.effective ? `${length(t.effective)} of effective study today` : 'No study time yet today';
+  const numbers = [['Effective study', t.effective ? length(t.effective) : 'None yet'],
+    ['Attention span', length(t.attention_span)], ['Longest streak', length(t.longest)],
+    ['Recovery time', length(t.recovery)],
+    ['Biggest distraction', t.biggest_distraction ? appName(t.biggest_distraction) : 'None yet']];
+  $('numbers').replaceChildren(...numbers.map(([name, value]) => {
+    const pair = document.createElement('div');
+    pair.append(make('dt', name), make('dd', value));
+    return pair;
+  }));
+  $('no-focus').hidden = t.timeline.length > 0;
+  showTimeline(t.timeline.length ? t.timeline[t.timeline.length - 1] : []);
+  showApps(t.apps);
+}
+
+$('session').onclick = () => call('POST', 'session', { on: !sessionOn }).then(showToday, oops);
+
+// --- The top of the page ---
+
+async function show() {
+  let s;
+  try {
+    s = await call('GET', 'status');
+  } catch {
+    $('count').textContent = 'ADA is not running';
+    $('detail').textContent = 'Start it again to see your day.';
+    return;
+  }
+  showVideos(s.videos);
+  $('demo').hidden = !s.demo;
+  $('key-state').textContent = s.has_key
+    ? 'ADA has a key. Save another one to replace it.'
+    : "No key yet, so ADA's voice, video check and planning from text are off. Windows keeps the key for you, and ADA never shows it.";
+  if (s.locked_until) {
+    const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
+    $('count').textContent = 'Feed locked';
+    $('detail').textContent = `Opens again in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  } else {
+    $('count').textContent = `${s.scrolls_left} ${s.scrolls_left === 1 ? 'scroll' : 'scrolls'} left`;
+    $('detail').textContent = `Then Shorts lock for ${s.lock_minutes} minutes`;
+  }
+  showTask(s.task);
+  return s;
+}
+
+let taskNow = { title: '', link: '' };
+function showTask(task) {
+  if ($('task').textContent && JSON.stringify(task) === JSON.stringify(taskNow)) return;
+  taskNow = task;
+  const mine = task.by === 'me' && task.title;
+  $('task').textContent = task.title || 'No task yet';
+  const other = make('button', mine ? 'Change' : task.title ? 'Work on something else' : 'Choose one', { type: 'button', className: 'link', id: 'work-on' });
+  other.onclick = () => {
+    $('other-task').value = mine ? task.title : '';
+    $('other-link').value = mine ? task.link : '';
+    $('other-error').textContent = '';
+    $('other-back').hidden = !mine;
+    $('other').showModal();
+  };
+  $('task-detail').replaceChildren(mine ? 'Until your next task starts. ' : '', other);
+}
+showTask({ title: '', link: '', by: 'plan' });
+
+const setTask = (title, link) => call('PUT', 'task', { title, link }).then(() => { $('other').close(); show(); },
+  (error) => { $('other-error').textContent = error.message; });
+$('other-form').onsubmit = (e) => {
+  e.preventDefault();
+  if ($('other-task').value.trim()) setTask($('other-task').value, $('other-link').value);
+  else $('other-error').textContent = 'What do you want to work on?';
+};
+$('other-back').onclick = () => setTask('', '');
+$('other-close').onclick = () => $('other').close();
+
+// --- Settings ---
+
+const saved = (id, text) => { $(id).textContent = text; setTimeout(() => { $(id).textContent = ''; }, 5000); };
+
+$('settings').onsubmit = (e) => {
+  e.preventDefault();
+  call('PUT', 'settings', {
+    name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
+    weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
+  }).then(() => saved('settings-saved', 'Saved'), (error) => saved('settings-saved', error.message));
+};
+
+$('key-form').onsubmit = (e) => {
+  e.preventDefault();
+  call('PUT', 'key', { key: $('key').value }).then(() => {
+    $('key').value = '';
+    saved('key-saved', 'Saved');
+    show();
+  }, (error) => saved('key-saved', error.message));
+};
+
+function fillSettings(s) {
+  $('name').value = s.name;
+  $('language').value = s.language;
+  $('voice').checked = s.voice;
+  $('gap').value = s.gap;
+  for (const days of ['weekday', 'weekend']) [$(days + '-from').value, $(days + '-to').value] = s[days];
+}
+
+show().then((s) => { if (s) fillSettings(s.settings); });
+setInterval(show, 1000);
+showToday();
+setInterval(showToday, 2000);

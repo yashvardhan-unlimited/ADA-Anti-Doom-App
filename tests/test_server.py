@@ -32,13 +32,18 @@ def test_status_of_a_new_install(client):
     assert status.pop("has_key") in (True, False)
     assert status == {
         "scrolls_left": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
-        "settings": {"name": "", "language": "english", "voice": True}}
+        "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
+                     "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"]},
+        "demo": False, "lock_minutes": 60}
 
 
 def test_settings_are_saved(client, store):
     new = {"name": "Yash", "language": "hinglish", "voice": False}
     assert client.put("/api/settings", headers=ADA, json=new).status_code == 200
-    assert store.get("settings") == new
+    saved = store.get("settings")
+    assert {key: saved[key] for key in new} == new
+    for wrong in ({"weekday": ["9", "23:00"]}, {"weekend": ["25:00", "23:00"]}, {"gap": -1}):
+        assert client.put("/api/settings", headers=ADA, json={**new, **wrong}).status_code == 422
     assert client.put("/api/settings", headers=ADA, json={**new, "language": "klingon"}).status_code == 422
 
 
@@ -52,7 +57,8 @@ def test_a_label_can_be_corrected(client, store):
 
 def test_task_is_saved_with_a_safe_link(client, store):
     assert client.put("/api/task", headers=ADA, json={"title": " Micrograd ", "link": "github.com/x"}).status_code == 200
-    assert store.get("task") == {"title": "Micrograd", "link": "https://github.com/x"}
+    task = store.get("task")
+    assert (task["title"], task["link"], task["by"]) == ("Micrograd", "https://github.com/x", "me")
 
 
 def test_unsafe_link_is_refused_and_nothing_is_saved(client, store):

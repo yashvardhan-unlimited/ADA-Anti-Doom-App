@@ -1,7 +1,7 @@
 """The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
 import time
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -11,14 +11,20 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import credentials, rules, sarvam
 from .focus.tracker import Tracker
+from .planner.api import add_routes
+from .planner.planner import Planner
+from .planner.schedule import Hours
+from .timing import DEMO, LOCK_SECONDS
 from .videos import label_of
 
 PORT = 8765
 DASHBOARD = Path(__file__).parent / "dashboard"
+FILES = ("style.css", "app.js", "plan.js")
+Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
 class Task(BaseModel):
-    title: str = Field(max_length=80)
+    title: str = Field(max_length=120)
     link: str = Field("", max_length=2000)
 
 
@@ -26,6 +32,10 @@ class Settings(BaseModel):
     name: str = Field("", max_length=40)
     language: Literal["english", "hinglish"] = "english"
     voice: bool = True
+    # My free hours, from and to. A "to" before the "from" is the next morning.
+    weekday: tuple[Clock, Clock] = Hours().weekday
+    weekend: tuple[Clock, Clock] = Hours().weekend
+    gap: int = Field(Hours().gap, ge=0, le=120)  # minutes between two blocks
 
 
 class Key(BaseModel):
@@ -49,9 +59,10 @@ def get_settings(store):
     return Settings(**store.get("settings", {})).model_dump()
 
 
-def create_app(store, tracker=None, on_change=lambda: None):
-    """on_change is called after I save my task or settings."""
+def create_app(store, tracker=None, on_change=lambda: None, planner=None):
+    """on_change is called after I save my settings."""
     tracker = tracker or Tracker(store)
+    planner = planner or Planner(store, tracker, on_task=on_change)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -72,6 +83,12 @@ def create_app(store, tracker=None, on_change=lambda: None):
     def dashboard():
         return FileResponse(DASHBOARD / "index.html")
 
+    @app.get("/{name}")
+    def dashboard_file(name: str):
+        if name not in FILES:
+            raise HTTPException(404)
+        return FileResponse(DASHBOARD / name, headers={"Cache-Control": "no-cache"})
+
     @app.get("/api/status")
     def status():
         now = int(time.time() * 1000)
@@ -81,6 +98,8 @@ def create_app(store, tracker=None, on_change=lambda: None):
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
             "settings": get_settings(store),
+            "demo": DEMO,
+            "lock_minutes": LOCK_SECONDS // 60,
             "has_key": bool(sarvam.read_key()),
             "videos": [{"id": v["id"], "title": v["title"], "label": label_of(v)} for v in store.recent_videos()],
         }
@@ -90,14 +109,14 @@ def create_app(store, tracker=None, on_change=lambda: None):
         link = rules.clean_link(task.link)
         if task.link.strip() and not link:
             raise HTTPException(422, "That link doesn't look right.")
-        store.set("task", {"title": task.title.strip(), "link": link})
-        on_change()
+        planner.set_task(task.title.strip(), link)
         return {"link": link}
 
     @app.put("/api/settings")
     def set_settings(settings: Settings):
         settings.name = settings.name.strip()
         store.set("settings", settings.model_dump())
+        planner.replan()
         on_change()
 
     @app.put("/api/key")
@@ -124,4 +143,5 @@ def create_app(store, tracker=None, on_change=lambda: None):
     def set_group(choice: AppGroup):
         tracker.set_group(choice.key, choice.group)
 
+    add_routes(app, planner)
     return app

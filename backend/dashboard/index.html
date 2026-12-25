@@ -2,288 +2,170 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ADA</title>
-  <style>
-    body { max-width: 440px; margin: 56px auto; padding: 0 20px; background: #101418; color: #f3f6f8;
-      font: 16px/1.5 "Segoe UI", Roboto, Arial, sans-serif; }
-    h1 { margin: 0 0 24px; font-size: 20px; }
-    #count { margin: 0; font-size: 30px; font-weight: 600; }
-    #detail { margin: 2px 0 32px; color: #b9c4cd; }
-    label { display: block; margin-bottom: 14px; color: #b9c4cd; }
-    input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px 12px;
-      border: 1px solid #44515d; border-radius: 8px; background: #1b2229; color: #f3f6f8; font: inherit; }
-    button { padding: 10px 16px; border: 0; border-radius: 8px; background: #ffb84d; color: #241700;
-      font: inherit; font-weight: 600; cursor: pointer; }
-    :focus-visible { outline: 2px solid #ffb84d; outline-offset: 2px; }
-    h2 { margin: 44px 0 14px; font-size: 17px; }
-    #key-form { margin-top: 32px; }
-    [role=status] { margin-left: 10px; color: #b9c4cd; }
-    select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid #44515d;
-      border-radius: 8px; background: #1b2229; color: #f3f6f8; font: inherit; }
-    label.tick { color: #f3f6f8; }
-    label.tick input { display: inline; width: auto; margin: 0 6px 0 0; accent-color: #ffb84d; }
-    ul { margin: 0; padding: 0; list-style: none; }
-    li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #2a343d; }
-    li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    li small { display: block; color: #b9c4cd; }
-    li button { padding: 6px 10px; background: #333e48; color: #f3f6f8; font-size: 14px; }
-    .soft { color: #b9c4cd; }
-    #numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 18px 14px; margin: 22px 0; }
-    #numbers div:last-child { grid-column: span 2; }
-    #numbers dt { color: #b9c4cd; font-size: 14px; }
-    #numbers dd { margin: 0; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
-    /* The timeline: one labelled row for each state, so no state is told apart by its colour alone. */
-    .viz { --studying: #338ced; --practising: #00a888; --distracted: #e76624;
-      --break: #8a96a0; --away: #56626d; --unsorted: #56626d; }
-    .lane { display: grid; grid-template-columns: 84px 1fr; align-items: center; height: 26px; font-size: 14px; color: #b9c4cd; }
-    .track { position: relative; height: 14px; border-bottom: 1px solid #2a343d; }
-    .track i { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 3px; box-shadow: 0 0 0 1px #101418; }
-    .track i:hover, .track i:focus-visible { filter: brightness(1.25); }
-    .axis { display: flex; justify-content: space-between; margin-left: 84px; font-size: 13px; color: #b9c4cd; }
-    #tip { min-height: 1.5em; margin: 8px 0 0; font-size: 14px; }
-    details { margin-top: 6px; }
-    summary { cursor: pointer; color: #b9c4cd; }
-    table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-    th, td { padding: 5px 8px 5px 0; text-align: left; border-bottom: 1px solid #2a343d; overflow-wrap: anywhere; }
-    li select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffb84d'/><text x='16' y='23' text-anchor='middle' font-family='Segoe UI,Arial' font-weight='700' font-size='20' fill='%23241700'>A</text></svg>">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>ADA</h1>
-  <p id="count">...</p>
-  <p id="detail"></p>
-  <form id="form">
-    <label>Current task <input id="title" maxlength="80" placeholder="Micrograd" autocomplete="off"></label>
-    <label>Link (optional) <input id="link" placeholder="https://..." autocomplete="off"></label>
-    <button>Save</button><span id="saved" role="status"></span>
-  </form>
+  <header>
+    <h1>ADA <span id="demo" hidden>Demo mode</span></h1>
+    <div class="now">
+      <p><strong id="count">...</strong><small id="detail"></small></p>
+      <p><strong id="state">Not studying</strong><small id="state-detail"></small></p>
+      <p class="task"><strong id="task">No task yet</strong><small id="task-detail"></small></p>
+      <button id="session" type="button">Start studying</button>
+    </div>
+    <nav role="tablist" aria-label="Pages">
+      <button role="tab" id="tab-plan" aria-controls="plan">Plan</button>
+      <button role="tab" id="tab-focus" aria-controls="focus">Focus</button>
+      <button role="tab" id="tab-videos" aria-controls="videos-page">Videos</button>
+      <button role="tab" id="tab-settings" aria-controls="settings-page">Settings</button>
+    </nav>
+  </header>
+  <p id="alert" role="alert" hidden></p>
 
-  <h2>Focus today</h2>
-  <button id="session">Start studying</button><span id="state" role="status"></span>
-  <dl id="numbers"></dl>
-  <div id="timeline" class="viz" hidden>
-    <div id="lanes"></div>
-    <div class="axis"><span id="from"></span><span id="to"></span></div>
-    <p id="tip" class="soft"></p>
-    <details><summary>Show as a list</summary>
-      <table><thead><tr><th>Time</th><th>State</th><th>On screen</th><th>Length</th></tr></thead><tbody id="rows"></tbody></table>
-    </details>
-  </div>
-  <div id="apps-part" hidden>
-    <h2>Apps and websites today</h2>
-    <ul id="apps"></ul>
-  </div>
+  <main>
+    <section id="plan" role="tabpanel" aria-labelledby="tab-plan">
+      <form id="quick" class="quick">
+        <label for="quick-text">What do you want to do?</label>
+        <div class="line">
+          <textarea id="quick-text" rows="1" maxlength="1000" placeholder="Aaj Micrograd 2 ghante, phir DSA. Kal 6 baje tak notes, high priority."></textarea>
+          <button id="understand">Plan it</button>
+          <button id="by-hand" type="button" class="quiet">Add by hand</button>
+        </div>
+        <p id="quick-state" class="soft" role="status"></p>
+      </form>
+      <div id="drafts" hidden>
+        <h2>Is this right?</h2>
+        <p class="soft">Nothing is saved until you press Add.</p>
+        <div id="draft-list"></div>
+        <button id="add-drafts" type="button">Add</button>
+        <button id="cancel-drafts" type="button" class="quiet">Cancel</button>
+      </div>
 
-  <h2>Recent videos</h2>
-  <ul id="videos"></ul>
-  <p id="no-videos" class="soft">Videos you open on YouTube appear here.</p>
+      <div id="message" class="message" hidden>
+        <span id="message-text" role="status"></span>
+        <button id="undo" type="button" class="quiet">Undo</button>
+      </div>
+      <ul id="warnings" class="warnings"></ul>
 
-  <h2>Settings</h2>
-  <form id="settings">
-    <label>Your name <input id="name" maxlength="40" autocomplete="off"></label>
-    <label>ADA speaks
-      <select id="language"><option value="english">English</option><option value="hinglish">Hinglish</option></select>
-    </label>
-    <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
-    <button>Save settings</button><span id="settings-saved" role="status"></span>
-  </form>
-  <form id="key-form" autocomplete="off">
-    <label>Sarvam API key <input id="key" type="password" autocomplete="off" spellcheck="false"></label>
-    <p id="key-state" class="soft"></p>
-    <button>Save key</button><span id="key-saved" role="status"></span>
-  </form>
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const api = (path, options = {}) => fetch('/api/' + path, {
-      ...options, headers: { 'X-ADA-Client': 'dashboard', 'Content-Type': 'application/json' } });
+      <div class="days">
+        <button id="day-today" type="button" class="quiet">Today</button>
+        <button id="day-tomorrow" type="button" class="quiet">Tomorrow</button>
+        <label class="soft">Date <input id="day" type="date"></label>
+        <h2 id="day-name"></h2>
+      </div>
+      <table id="table">
+        <thead><tr><th>#</th><th>Done</th><th>Task</th><th>Type</th><th>Start</th><th>Finish</th><th>Length</th>
+          <th>Priority</th><th>Status</th><th><span class="hidden">Change</span></th></tr></thead>
+        <tbody id="todo"></tbody>
+      </table>
+      <p id="empty" class="soft" hidden>Nothing planned. Type what you want to do in the box above.</p>
+      <details id="done-part" hidden><summary id="done-title"></summary><table><tbody id="done"></tbody></table></details>
+      <details id="dropped-part" hidden><summary id="dropped-title"></summary><ul id="dropped"></ul></details>
+    </section>
 
-    const put = (path, body) => api(path, { method: 'PUT', body: JSON.stringify(body) });
+    <section id="focus" role="tabpanel" aria-labelledby="tab-focus" hidden>
+      <h2>Focus today</h2>
+      <dl id="numbers"></dl>
+      <p id="no-focus" class="soft">Press Start studying. ADA then shows how your study time went.</p>
+      <div id="timeline" class="viz" hidden>
+        <div id="lanes"></div>
+        <div class="axis"><span id="from"></span><span id="to"></span></div>
+        <p id="tip" class="soft"></p>
+        <details><summary>Show as a list</summary>
+          <table><thead><tr><th>Time</th><th>State</th><th>On screen</th><th>Length</th></tr></thead><tbody id="rows"></tbody></table>
+        </details>
+      </div>
+      <div id="apps-part" hidden>
+        <h2>Apps and websites today</h2>
+        <ul id="apps"></ul>
+      </div>
+    </section>
 
-    const LABELS = { study: 'Study', distraction: 'Distraction', unsure: 'Not sure' };
-    let videosShown;
+    <section id="videos-page" role="tabpanel" aria-labelledby="tab-videos" hidden>
+      <h2>Recent videos</h2>
+      <ul id="videos"></ul>
+      <p id="no-videos" class="soft">Videos you open on YouTube appear here.</p>
+    </section>
 
-    function showVideos(videos) {
-      if (JSON.stringify(videos) === videosShown) return;   // don't rebuild a button while it is being pressed
-      videosShown = JSON.stringify(videos);
-      $('no-videos').hidden = videos.length > 0;
-      $('videos').replaceChildren(...videos.map((v) => {
-        const item = document.createElement('li');
-        const text = document.createElement('span');
-        const label = document.createElement('small');
-        label.textContent = LABELS[v.label];
-        text.append(v.title, label);
-        const study = v.label !== 'study';
-        const button = document.createElement('button');
-        button.textContent = study ? 'Mark as study' : 'Mark as distraction';
-        button.onclick = () => put('videos/' + v.id, { study }).then(show);
-        item.append(text, button);
-        return item;
-      }));
-    }
+    <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <form id="settings">
+        <h2>You</h2>
+        <div class="fields">
+          <label>Your name <input id="name" maxlength="40" autocomplete="off"></label>
+          <label>ADA speaks
+            <select id="language"><option value="english">English</option><option value="hinglish">Hinglish</option></select>
+          </label>
+        </div>
+        <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
+        <h2>Free time</h2>
+        <p class="soft">ADA plans only in these hours. They may go past midnight, such as 5 PM to 1 AM.</p>
+        <div class="fields">
+          <fieldset><legend>Monday to Friday</legend>
+            <label>From <input id="weekday-from" type="time" required></label><label>To <input id="weekday-to" type="time" required></label></fieldset>
+          <fieldset><legend>Saturday and Sunday</legend>
+            <label>From <input id="weekend-from" type="time" required></label><label>To <input id="weekend-to" type="time" required></label></fieldset>
+          <label>Minutes between tasks <input id="gap" type="number" min="0" max="120" required></label>
+        </div>
+        <button>Save settings</button><span id="settings-saved" class="soft" role="status"></span>
+      </form>
+      <form id="key-form" autocomplete="off">
+        <h2>Sarvam</h2>
+        <label>Sarvam API key <input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+        <p id="key-state" class="soft"></p>
+        <button>Save key</button><span id="key-saved" class="soft" role="status"></span>
+      </form>
+    </section>
+  </main>
 
-    const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
-    const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const appName = (key) => key.replace(/\.exe$/, '');
-    function length(seconds) {
-      if (seconds === null) return 'None yet';
-      if (seconds < 60) return `${Math.round(seconds)} s`;
-      const minutes = Math.round(seconds / 60);
-      return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-    }
+  <dialog id="details" aria-labelledby="details-title">
+    <h2 id="details-title">Task</h2>
+    <div id="details-form"></div>
+    <p id="details-error" class="error" role="alert"></p>
+    <div class="line">
+      <button id="details-save" type="button">Save</button>
+      <button id="details-close" type="button" class="quiet">Cancel</button>
+      <button id="details-finish" type="button" class="quiet">All the work is done</button>
+      <button id="details-drop" type="button" class="quiet">Drop</button>
+      <button id="details-drop-all" type="button" class="quiet">Drop every coming one</button>
+    </div>
+  </dialog>
+  <dialog id="other" aria-labelledby="other-title">
+    <form id="other-form" method="dialog">
+      <h2 id="other-title">Work on something else</h2>
+      <p class="soft">Until the next task on your timetable starts.</p>
+      <label>What? <input id="other-task" maxlength="120" autocomplete="off"></label>
+      <label>Link (optional) <input id="other-link" placeholder="https://..." autocomplete="off"></label>
+      <p id="other-error" class="error" role="alert"></p>
+      <div class="line"><button>Save</button><button id="other-close" type="button" class="quiet">Cancel</button>
+        <button id="other-back" type="button" class="quiet">Back to the timetable</button></div>
+    </form>
+  </dialog>
 
-    const STATES = { studying: 'Studying', practising: 'Practising', distracted: 'Distracted',
-      break: 'Break', away: 'Away', unsorted: 'Not sorted' };
-    const GROUPS = { study: 'Study', practice: 'Practice', break: 'Break', distraction: 'Distraction' };
-    const TIP = 'Point at a bar to see what it was.';
-    let appsShown;
-
-    function showTimeline(segments) {
-      $('timeline').hidden = !segments.length;
-      if (!segments.length || $('lanes').matches(':hover, :focus-within')) return;   // don't move bars under the pointer
-      const start = segments[0].start;
-      const total = segments[segments.length - 1].end - start || 1;
-      const describe = (s) => `${STATES[s.state]}${s.what ? `, ${appName(s.what)}` : ''}: ` +
-        `${clock(s.start)}, ${length(s.end - s.start)}`;
-      $('lanes').replaceChildren(...Object.keys(STATES).filter((k) => segments.some((s) => s.state === k)).map((k) => {
-        const lane = make('div', '', { className: 'lane' });
-        const track = make('div', '', { className: 'track' });
-        for (const s of segments.filter((s) => s.state === k)) {
-          const bar = make('i', '', { tabIndex: 0 });
-          bar.setAttribute('role', 'img');
-          bar.setAttribute('aria-label', describe(s));
-          bar.style.cssText = `left:${(s.start - start) / total * 100}%;width:${(s.end - s.start) / total * 100}%;background:var(--${k})`;
-          bar.onpointerenter = bar.onfocus = () => { $('tip').textContent = describe(s); };
-          bar.onpointerleave = bar.onblur = () => { $('tip').textContent = TIP; };
-          track.append(bar);
-        }
-        lane.append(make('span', STATES[k]), track);
-        return lane;
-      }));
-      $('from').textContent = clock(start);
-      $('to').textContent = clock(start + total);
-      $('tip').textContent = TIP;
-      $('rows').replaceChildren(...segments.map((s) => {
-        const row = document.createElement('tr');
-        row.append(make('td', clock(s.start)), make('td', STATES[s.state]),
-          make('td', appName(s.what)), make('td', length(s.end - s.start)));
-        return row;
-      }));
-    }
-
-    function showApps(apps) {
-      $('apps-part').hidden = !apps.length;
-      if (JSON.stringify(apps) === appsShown) return;
-      appsShown = JSON.stringify(apps);
-      $('apps').replaceChildren(...apps.map((a) => {
-        const item = document.createElement('li');
-        const select = make('select', '');
-        select.setAttribute('aria-label', `Group of ${appName(a.key)}`);
-        if (!a.group) select.append(make('option', 'Not sorted', { value: '' }));
-        for (const [value, text] of Object.entries(GROUPS)) select.append(make('option', text, { value }));
-        select.value = a.group || '';
-        select.onchange = () => put('groups', { key: a.key, group: select.value }).then(showToday);
-        item.append(make('span', appName(a.key)), select);
-        return item;
-      }));
-    }
-
-    let sessionOn = false;
-    async function showToday() {
-      let t;
-      try {
-        t = await (await api('today')).json();
-      } catch {
-        return;   // show() already says that ADA isn't running
-      }
-      sessionOn = t.session;
-      $('session').textContent = sessionOn ? 'Stop studying' : 'Start studying';
-      $('state').textContent = sessionOn ? (STATES[t.state] || 'Starting...') : '';
-      const numbers = [['Effective study', t.effective ? length(t.effective) : 'None yet'],
-        ['Attention span', length(t.attention_span)], ['Longest streak', length(t.longest)],
-        ['Recovery time', length(t.recovery)],
-        ['Biggest distraction', t.biggest_distraction ? appName(t.biggest_distraction) : 'None yet']];
-      $('numbers').replaceChildren(...numbers.map(([name, value]) => {
-        const pair = document.createElement('div');
-        pair.append(make('dt', name), make('dd', value));
-        return pair;
-      }));
-      showTimeline(t.timeline.length ? t.timeline[t.timeline.length - 1] : []);
-      showApps(t.apps);
-    }
-
-    $('session').addEventListener('click', () =>
-      api('session', { method: 'POST', body: JSON.stringify({ on: !sessionOn }) }).then(showToday).catch(() => {}));
-
-    async function show() {
-      let s;
-      try {
-        s = await (await api('status')).json();
-      } catch {
-        $('count').textContent = 'ADA is not running';
-        $('detail').textContent = 'Start it again to see your scrolls.';
-        return;
-      }
-      showVideos(s.videos);
-      $('key-state').textContent = s.has_key
-        ? 'ADA has a key. Save another one to replace it.'
-        : "No key yet, so ADA's voice and video check are off. Windows keeps the key for you, and ADA never shows it.";
-      if (s.locked_until) {
-        const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
-        $('count').textContent = 'Feed locked';
-        $('detail').textContent = `Unlocks in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-      } else {
-        $('count').textContent = `${s.scrolls_left} ${s.scrolls_left === 1 ? 'scroll' : 'scrolls'} left`;
-        $('detail').textContent = 'After that, Shorts lock for 60 minutes in every browser.';
-      }
-      return s;
-    }
-
-    $('form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const r = await put('task', { title: $('title').value, link: $('link').value });
-        if (r.ok) $('link').value = (await r.json()).link;
-        $('saved').textContent = r.ok ? 'Saved' : "That link doesn't look right.";
-      } catch {
-        $('saved').textContent = 'Not saved. ADA is not running.';
-      }
-    });
-
-    $('settings').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const r = await put('settings', {
-          name: $('name').value, language: $('language').value, voice: $('voice').checked });
-        $('settings-saved').textContent = r.ok ? 'Saved' : 'Not saved.';
-      } catch {
-        $('settings-saved').textContent = 'Not saved. ADA is not running.';
-      }
-    });
-
-    $('key-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const r = await put('key', { key: $('key').value });
-        if (r.ok) $('key').value = '';
-        $('key-saved').textContent = r.ok ? 'Saved' : "That doesn't look like a key.";
-        show();
-      } catch {
-        $('key-saved').textContent = 'Not saved. ADA is not running.';
-      }
-    });
-
-    show().then((s) => {
-      if (!s) return;
-      $('title').value = s.task.title;
-      $('link').value = s.task.link;
-      $('name').value = s.settings.name;
-      $('language').value = s.settings.language;
-      $('voice').checked = s.settings.voice;
-    });
-    setInterval(show, 1000);
-    showToday();
-    setInterval(showToday, 2000);
-  </script>
+  <template id="task-form">
+    <form class="task-form" novalidate>
+      <label class="wide">Task <input name="title" maxlength="120" autocomplete="off"></label>
+      <label>Type
+        <select name="kind"><option value="session">Session</option><option value="deadline">Deadline</option><option value="moment">Moment</option></select>
+      </label>
+      <label data-for="session moment">Day <input name="day" type="date"></label>
+      <label data-for="session moment"><span data-label>Start</span> <input name="start" type="time"></label>
+      <label data-for="deadline">Due <input name="due" type="datetime-local"></label>
+      <label data-for="session deadline"><span data-label>Length</span> <input name="minutes" autocomplete="off" placeholder="1h 30m"></label>
+      <label>Priority <select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+      <details class="wide"><summary>Link, notes and repeat</summary>
+        <div class="fields">
+          <label class="wide">Link <input name="link" placeholder="https://..." autocomplete="off"></label>
+          <label class="wide">Notes <textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+          <label data-for="session deadline">Don't start before <input name="not_before" type="datetime-local"></label>
+          <label data-for="session moment">Repeat <select name="repeat"><option value="never">Never</option><option value="daily">Every day</option><option value="weekdays">Monday to Friday</option></select></label>
+        </div>
+      </details>
+    </form>
+  </template>
+  <script src="app.js"></script>
+  <script src="plan.js"></script>
 </body>
 </html>
