@@ -17,7 +17,7 @@ import pystray
 import uvicorn
 from PIL import ImageDraw, ImageFont
 
-from . import logo, pet, rules, running, sarvam, startup, ui, window
+from . import logo, pet, pet_talk, rules, running, sarvam, startup, ui, window
 from .alarms import Alarms
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
@@ -27,12 +27,12 @@ from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .goals import Goals
-from .pet_window import Pet
+from .pet_window import Pet, is_fullscreen
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
 from .sarvam import planner_llm
-from .server import PORT, create_app, get_settings, lock_seconds
+from .server import PORT, create_app, get_robot, get_settings, lock_seconds
 from .store import Store, data_dir
 from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS, minutes_text
 from .ui import Overlay, clock, next_line
@@ -47,6 +47,7 @@ QUIT_WAIT_MS = 2 * 60 * 1000
 CARD_SECONDS = 5
 QUESTION_SECONDS = 12  # a question needs longer than a notice
 PLANNER_SECONDS = 30   # I may be reading something when a task starts
+HAPPY_SECONDS = 2
 PET_REST_SECONDS = 30  # after an error the robot stays away for so long
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -93,8 +94,15 @@ class App:
             self.store, self.tracker, show=self.show_plan,
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
-            on_task=lambda: self.speak(self.voice.prepare), choose=self.choose)
+            on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
         self.pet, self.pet_rest = None, 0.0  # the robot, and when it may come back after an error
+        self.happy_until = 0.0
+        self.was_locked = None    # None: ADA has just started, so the robot doesn't walk for an old lock
+        self.away = 0.0, False    # seconds without input, and if a video plays. From the watcher
+        self.page = ""            # what the robot was told to open, for ADA's window
+        self.helper = pet_talk.Helper(
+            self.planner, self.alarms, self.goals, self.tracker, self.screen, scrolls=self.status,
+            kind_of=lambda title: planner_llm.kind_of(title) if sarvam.read_key() else None)
         self.quit_at = None
         self.stopping = threading.Event()
         self.use_settings()
@@ -102,11 +110,17 @@ class App:
     def use_settings(self):
         settings = get_settings(self.store)
         self.feed.limit, self.feed.lock_ms = settings["scrolls"], lock_seconds(settings) * 1000
-        self.robot = settings["robot"] and self.store.get("settings") is not None  # first the welcome page
+        self.robot = get_robot(self.store)
+        self.robot["show"] &= self.store.get("settings") is not None  # first the welcome page
 
     def settings_changed(self):
         self.use_settings()
         self.speak(self.voice.prepare)
+        if self.pet and not self.store.get("pet"):
+            self.pet.lost = True
+
+    def cheer(self):
+        self.happy_until = time.monotonic() + HAPPY_SECONDS
 
     def scrolls_left(self):
         return self.feed.scrolls_left(now_ms())
@@ -131,8 +145,14 @@ class App:
                 self.stopping.wait(1)
         self.blocker.release()
 
+    def front_window(self):
+        """The app in front. While I type to the robot it is the app behind, or typing there would switch off the lock."""
+        found, robot = self.windows.front_window(), self.pet
+        over = robot and robot.stand_in
+        return self.windows.about(over[1]) if over and found[0] == over[0] else found
+
     def look(self):
-        hwnd, app, title = self.windows.front_window()
+        hwnd, app, title = self.front_window()
         if window.is_ours(hwnd):
             app = "ada.exe"  # also when it runs from source, as pythonw.exe
         page = self.reader.read(hwnd) if app in self.windows.BROWSERS else None
@@ -158,6 +178,7 @@ class App:
         """One second of screen time: only which app or website it was."""
         view, idle = self.view, self.windows.idle_seconds()
         playing = idle >= AWAY_SECONDS and bool(view and view.video) and self.media.progress(view.title)[0]
+        self.away = idle, playing
         self.screen.record(time.time(), idle, (view.key if view else "") or app, playing)
 
     def remind_of_goals(self):
@@ -243,7 +264,7 @@ class App:
         """Tk asked to close a tab. Only this thread can do that."""
         while not self.leaving.empty():
             hwnd, link = self.leaving.get()
-            if self.windows.front_window()[0] == hwnd:  # ADA's windows never take the focus. If I went elsewhere, do nothing
+            if self.front_window()[0] == hwnd:  # ADA's windows never take the focus. If I went elsewhere, do nothing
                 self.reader.close_tab(hwnd)
             if link:
                 webbrowser.open(link)
@@ -264,7 +285,7 @@ class App:
 
     def speak(self, how, words=line):
         """how = self.voice.say, or self.voice.prepare to have the line ready before it is needed."""
-        settings = get_settings(self.store)
+        settings = {**get_settings(self.store), "robot": self.robot["name"]}
         if settings["voice"]:
             how(*words(settings, self.task_title()))
 
@@ -310,7 +331,7 @@ class App:
     def follow(self):
         wait = 50
         try:
-            self.update_windows()
+            wait = self.update_windows() or wait
         except Exception:
             logging.exception("windows")
             wait = 1000
@@ -339,20 +360,33 @@ class App:
 
         if self.quit_at and (now >= self.quit_at or not state["locked_until"]):
             self.root.quit()
-        self.update_pet(task, state)
+        return self.update_pet(task, state)
 
     def update_pet(self, task, state):
-        """The robot. Whatever goes wrong here, the lock and the other windows go on."""
+        """The robot. Whatever goes wrong here, the lock and the other windows go on.
+
+        Returns in how many milliseconds it wants to move again."""
         if time.monotonic() < self.pet_rest:
             return
         try:
-            doing = pet.state_of(on=self.robot, covered=bool(self.overlay.cover or self.overlay.alarm))
-            if not self.pet:
+            robot, locked = self.pet, bool(state["locked_until"])
+            if robot and locked and self.was_locked is False:
+                robot.walk()
+            self.was_locked = locked
+            idle, playing = self.away
+            line, showing = self.voice.playing, self.deck.showing
+            doing = pet.state_of(
+                on=self.robot["show"], covered=bool(self.overlay.cover or self.overlay.alarm), walking=bool(robot and robot.walking),
+                line=line, working=sarvam.working() or bool(robot and robot.typing), happy=time.monotonic() < self.happy_until,
+                on_shorts=bool(self.view and self.view.on_shorts), distraction=bool(showing and showing.kind == DISTRACTION),
+                fullscreen=bool(robot) and is_fullscreen(robot.screen()), idle_seconds=idle, playing=playing)
+            if not robot:
                 if doing == pet.HIDDEN:
                     return
-                self.pet = Pet(self.root, lambda: self.store.get("pet"), lambda place: self.store.set("pet", place), self.pet_menu)
-            level = pet.battery(self.scrolls_left(), self.feed.limit, bool(state["locked_until"]))
-            self.pet.update(doing, level, task, self.overlay.card)
+                robot = self.pet = Pet(self.root, lambda: self.store.get("pet"), lambda place: self.store.set("pet", place),
+                                       self.helper, self.open_page, self.hide_pet)
+            level = pet.battery(self.scrolls_left(), self.feed.limit, locked)
+            return round(robot.update(doing, level, line, task, self.robot, self.overlay.card) * 1000)
         except Exception:
             logging.exception("robot")
             self.pet_rest = time.monotonic() + PET_REST_SECONDS
@@ -363,16 +397,18 @@ class App:
             except Exception:
                 logging.exception("closing the robot")
 
-    def pet_menu(self):
-        studying = self.tracker.session
-        return [("Open ADA", lambda: window.show(DASHBOARD_URL)),
-                ("Stop studying" if studying else "Start studying",
-                 lambda: (self.tracker.stop if studying else self.tracker.start)(time.time())),
-                ("Hide robot", self.hide_pet)]
+    def open_page(self, page):
+        """ADA's window asks for the page once per second."""
+        self.page = page
+        window.show(DASHBOARD_URL)
+
+    def wanted_page(self):
+        page, self.page = self.page, ""
+        return page
 
     def hide_pet(self):
-        """Settings can bring it back."""
-        self.store.set("settings", {**get_settings(self.store), "robot": False})
+        """The Bot page can bring it back."""
+        self.store.set("robot", {**get_robot(self.store), "show": False})
         self.use_settings()
 
     def still_there(self, card):
@@ -556,7 +592,8 @@ class App:
 
     def run(self, open_dashboard=False):
         api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
-                         on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals)
+                         on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
+                         wanted=self.wanted_page)
         config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()

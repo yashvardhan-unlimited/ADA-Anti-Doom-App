@@ -47,13 +47,13 @@ def mic_in_use(root=MIC_USE):
 
 def line(settings, task):
     """(what ADA says when the feed locks, its language code)"""
-    name, task = settings["name"], short(task)
+    name, task, me = settings["name"], short(task), settings.get("robot") or "ADA"
     hello = f"{name}, " if name else ""
     if settings["language"] == "hinglish":
         # Bulbul reads Hindi best in its own script.
         rest = f"{task} आपका इंतज़ार कर रहा है।" if task else "Shorts अभी के लिए बंद है।"
-        return f"{hello}ADA बोल रही हूँ। {rest}", "hi-IN"
-    return f"{hello}ADA here. {task + ' is waiting.' if task else 'The feed is locked.'}", "en-IN"
+        return f"{hello}{me} बोल रही हूँ। {rest}", "hi-IN"
+    return f"{hello}{me} here. {task + ' is waiting.' if task else 'The feed is locked.'}", "en-IN"
 
 
 def nudge_line(settings, task, position):

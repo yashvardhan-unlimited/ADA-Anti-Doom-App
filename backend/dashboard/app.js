@@ -172,8 +172,9 @@ async function show() {
   version = s.version;
   showVideos(s.videos);
   showRinging(s);
+  showRobot(s.robot, s.startup);
+  if (s.page) openTab($(`tab-${s.page}`));   // I asked the robot to open it
   $('demo').hidden = !s.demo;
-  $('robot').checked = s.settings.robot;   // its own menu can hide it
   $('trouble').hidden = !s.trouble;
   $('trouble').textContent = s.trouble && `${s.trouble} Until then, ADA can't speak, check videos or plan from words.`;
   $('key-state').textContent = s.has_key
@@ -234,7 +235,7 @@ $('settings').onsubmit = (e) => {
   const { elements } = $('settings');
   call('PUT', 'settings', {
     ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])), screen_time: $('screen-on').checked,
-    name: $('name').value, language: $('language').value, voice: $('voice').checked, robot: $('robot').checked, gap: Number($('gap').value),
+    name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
   }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; show(); }, (error) => saved('settings-saved', error.message));
 };
@@ -259,7 +260,6 @@ function fillSettings(s) {
   $('name').value = s.name;
   $('language').value = s.language;
   $('voice').checked = s.voice;
-  $('robot').checked = s.robot;
   $('gap').value = s.gap;
   for (const days of ['weekday', 'weekend']) [$(days + '-from').value, $(days + '-to').value] = s[days];
   $('settings-save').disabled = true;

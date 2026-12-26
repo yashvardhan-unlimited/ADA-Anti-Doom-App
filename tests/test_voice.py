@@ -12,6 +12,12 @@ def test_line_uses_my_name_and_task():
     assert line({"name": "Yash", "language": "english"}, "Micrograd") == ("Yash, ADA here. Micrograd is waiting.", "en-IN")
 
 
+def test_ada_speaks_with_the_name_of_my_robot():
+    me = {"name": "Yash", "robot": "Bolt"}
+    assert line({**me, "language": "english"}, "")[0] == "Yash, Bolt here. The feed is locked."
+    assert "Bolt बोल रही हूँ" in line({**me, "language": "hinglish"}, "")[0]
+
+
 def test_line_without_name_or_task_still_makes_sense():
     assert line({"name": "", "language": "english"}, "")[0] == "ADA here. The feed is locked."
 

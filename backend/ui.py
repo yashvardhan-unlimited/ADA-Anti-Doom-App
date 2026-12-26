@@ -12,11 +12,11 @@ from tkinter.font import Font
 from PIL import Image, ImageDraw, ImageTk
 
 from . import logo
+from .logo import CLEAR, DARK, MAIN
 from .timing import SNOOZE_SECONDS, minutes_text
 
 NO_TASK = "No task set. Add one from ADA's dashboard."
-DARK, BOX, TEXT, SOFT, MAIN = "#0b120f", "#141d19", "#eff4f1", "#abb9b2", "#3bd982"  # as in style.css
-CLEAR = "#010302"  # what is painted in this colour is see-through
+BOX, TEXT, SOFT = "#141d19", "#eff4f1", "#abb9b2"  # as in style.css
 SILVER = "#dfe7e3", "#5b6b64"
 # (fill, edge) as it is, and with the pointer on it
 FIRST_BUTTON = (("#168350", "#0a5933"), ("#6fe0a5", "#1f8a56")), (("#1b9a5f", "#0d6b3e"), ("#9af0c3", "#2aa56a"))

@@ -1,4 +1,6 @@
 """The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
+import base64
+import io
 import mimetypes
 import os
 import time
@@ -14,7 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
 from . import goals as my_goals
-from . import credentials, rules, sarvam, startup
+from . import credentials, pet, pet_art, rules, sarvam, startup
 from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .planner.api import add_routes
@@ -27,7 +29,7 @@ from .videos import label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "logo.svg")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "bot.js", "logo.svg")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -47,7 +49,17 @@ class Settings(BaseModel):
     scrolls: int = Field(rules.LIMIT, ge=1, le=20)  # Shorts before the feed locks
     lock_minutes: int = Field(60, ge=5, le=240)
     screen_time: bool = True
-    robot: bool = True
+
+
+class Robot(BaseModel):
+    """The Bot page. The robot's place is kept apart, because it changes whenever I drag it."""
+    show: bool = True
+    name: str = Field("ADA", max_length=20)
+    body: Literal[tuple(pet_art.BODIES)] = "steel"
+    glow: Literal[tuple(pet_art.GLOWS)] = "emerald"
+    eyes: Literal[pet_art.EYES] = "square"
+    hat: Literal[pet_art.HATS] = "arrow"
+    size: Literal[tuple(pet_art.SIZES)] = "normal"
 
 
 class Key(BaseModel):
@@ -75,14 +87,38 @@ def get_settings(store):
     return Settings(**store.get("settings", {})).model_dump()
 
 
+def get_robot(store):
+    return Robot(**store.get("robot", {})).model_dump()
+
+
+# What the Bot page shows: for each mood some pictures (pose, step, look, lid)
+MOODS = {"idle": [(pet.IDLE, 0, (x, 0), lid) for x, lid in ((0, 0), (0.5, 0), (1, 0), (0.5, 0), (0, 0), (0, 0.5), (0, 1), (0, 0.5),
+                                                             (-0.5, 0), (-1, 0), (-0.5, 0), (0, 0))],
+         "typing": [(pet.WORKING, n % 4, (0.7 - n * 0.2, 0.9), 0.15) for n in range(8)],
+         "talking": [(pet.TALKING, n, (0, 0), 0) for n in range(4)], "happy": [(pet.HAPPY, 0, (0, 0), 0)],
+         "suspicious": [(pet.SUSPICIOUS, 0, (x, 0), 0.55) for x in (-1, -1, -1, 1, 1, 1)],
+         "sleeping": [(pet.SLEEPING, n // 3, (0, 0), 0) for n in range(12)]}
+
+
+def picture(robot, mood, battery=15, k=8):
+    """The pictures of one mood, for the page to show one after the other."""
+    design, found = pet_art.Design(*(robot[part] for part in pet_art.Design._fields)), []
+    for pose, step, look, lid in MOODS[mood]:
+        file = io.BytesIO()
+        pet_art.see_through(pet_art.draw(design, battery, pose, step, k, look, lid)).save(file, "PNG")
+        found.append("data:image/png;base64," + base64.b64encode(file.getvalue()).decode())
+    return found
+
+
 def lock_seconds(settings):
     return LOCK_SECONDS if DEMO else settings["lock_minutes"] * 60
 
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of):
-    """on_change is called after I save my settings, and on_forget after I delete my data."""
+               kind_of=planner_llm.kind_of, wanted=lambda: ""):
+    """on_change is called after I save my settings, and on_forget after I delete my data.
+    wanted() -> the page that I asked the robot to open, once."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
     alarms = alarms or alarm_clock.Alarms(store)
@@ -131,6 +167,8 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
             "settings": settings,
+            "robot": get_robot(store),
+            "page": wanted(),
             "new": store.get("settings") is None,  # the first run
             "startup": startup.is_on(),
             "demo": DEMO,
@@ -155,6 +193,22 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         settings.name = settings.name.strip()
         store.set("settings", settings.model_dump())
         planner.replan()
+        on_change()
+
+    @app.put("/api/robot")
+    def set_robot(robot: Robot):
+        robot.name = " ".join(robot.name.split())
+        store.set("robot", robot.model_dump())
+        on_change()
+
+    @app.post("/api/robot/look")
+    def look_of(robot: Robot):
+        """Pictures of this design, before or after I choose it. Nothing is saved."""
+        return {mood: picture(robot.model_dump(), mood) for mood in MOODS}
+
+    @app.delete("/api/robot/place")
+    def robot_home():
+        store.set("pet", None)
         on_change()
 
     @app.put("/api/key")

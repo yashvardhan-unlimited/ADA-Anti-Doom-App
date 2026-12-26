@@ -7,6 +7,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).parents[1]
+DARK, MAIN = "#0b120f", "#3bd982"  # as in style.css
+CLEAR = "#010302"  # what is painted in this colour is see-through in a window
 # On a square of 100 by 100. The arrow is cut in two along its middle, and light falls on the left half.
 PLATE = [(18, 0), (100, 0), (100, 82), (82, 100), (0, 100), (0, 18)]
 LEFT = [(50, 8), (50, 36), (42, 59), (50, 59), (50, 71), (38, 71), (32, 90), (14, 90), (29, 48), (9, 58)]

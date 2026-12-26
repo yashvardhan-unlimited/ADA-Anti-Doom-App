@@ -35,8 +35,25 @@ def test_status_of_a_new_install(client):
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
-                     "screen_time": True, "robot": True},
-        "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": []}
+                     "screen_time": True},
+        "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": [], "page": "",
+        "robot": {"show": True, "name": "ADA", "body": "steel", "glow": "emerald", "eyes": "square", "hat": "arrow",
+                  "size": "normal"}}
+
+
+def test_my_robot(client, store):
+    mine = {"show": False, "name": "  Bolt   9 ", "body": "gold", "glow": "ice", "eyes": "round", "hat": "crown", "size": "large"}
+    store.set("pet", (5, 5))
+    assert client.put("/api/robot", headers=ADA, json=mine).status_code == 200
+    assert client.get("/api/status", headers=ADA).json()["robot"] == {**mine, "name": "Bolt 9"}
+    looks = client.post("/api/robot/look", headers=ADA, json=mine).json()
+    assert len(set(looks["typing"])) > 2 and all(p.startswith("data:image/png;base64,") for found in looks.values() for p in found)
+    assert client.delete("/api/robot/place", headers=ADA).status_code == 200 and store.get("pet") is None
+
+
+@pytest.mark.parametrize("wrong", [{"body": "pink"}, {"name": "x" * 21}, {"size": "huge"}])
+def test_a_robot_that_cannot_be_is_refused(client, store, wrong):
+    assert client.put("/api/robot", headers=ADA, json=wrong).status_code == 422 and store.get("robot") is None
 
 
 def test_settings_are_saved(client, store):

@@ -21,6 +21,7 @@
       <button role="tab" id="tab-tasks" aria-controls="tasks-page"><i aria-hidden="true">&#xE9D5;</i>All tasks</button>
       <button role="tab" id="tab-alarms" aria-controls="alarms-page"><i aria-hidden="true">&#xEA8F;</i>Alarms</button>
       <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
+      <button role="tab" id="tab-bot" aria-controls="bot-page"><i aria-hidden="true">&#xE99A;</i>Bot</button>
       <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings</button>
     </nav>
   </header>
@@ -167,6 +168,53 @@
       <ul id="videos"></ul>
     </section>
 
+    <section id="bot-page" role="tabpanel" aria-labelledby="tab-bot" hidden>
+      <div class="page-head"><h2>Bot</h2><p class="soft">A small robot that lives on your screen. Its battery shows how many scrolls you have left.</p></div>
+      <div class="bot">
+        <div class="panel stage">
+          <div class="screen"><img id="robot-picture" alt="Your robot" width="192" height="192"></div>
+          <h3 id="robot-called"></h3>
+          <div id="robot-moods" class="moods" role="group" aria-label="Show me the robot when it is"></div>
+        </div>
+        <form id="bot" class="panel" autocomplete="off">
+          <label class="tick"><input id="robot-show" type="checkbox"> Show the robot on my screen</label>
+          <label>Its name <input id="robot-name" maxlength="20" placeholder="ADA"></label>
+          <fieldset class="choices"><legend>Body</legend>
+            <label><input type="radio" name="body" value="steel"><span><b style="background:#a9b8b0"></b>Steel</span></label><label><input type="radio" name="body" value="emerald"><span><b style="background:#2f9c65"></b>Emerald</span></label><label><input type="radio" name="body" value="midnight"><span><b style="background:#4b607e"></b>Midnight</span></label><label><input type="radio" name="body" value="gold"><span><b style="background:#d3a53a"></b>Gold</span></label><label><input type="radio" name="body" value="crimson"><span><b style="background:#b8483c"></b>Crimson</span></label><label><input type="radio" name="body" value="violet"><span><b style="background:#8468bd"></b>Violet</span></label>
+          </fieldset>
+          <fieldset class="choices"><legend>Lights</legend>
+            <label><input type="radio" name="glow" value="emerald"><span><b style="background:#3bd982"></b>Emerald</span></label><label><input type="radio" name="glow" value="ice"><span><b style="background:#7fd4ff"></b>Ice</span></label><label><input type="radio" name="glow" value="amber"><span><b style="background:#ffc14d"></b>Amber</span></label><label><input type="radio" name="glow" value="pink"><span><b style="background:#ff8fc0"></b>Pink</span></label>
+          </fieldset>
+          <fieldset class="choices"><legend>Eyes</legend>
+            <label><input type="radio" name="eyes" value="square"><span>Square</span></label><label><input type="radio" name="eyes" value="round"><span>Round</span></label><label><input type="radio" name="eyes" value="glow"><span>Glow</span></label>
+          </fieldset>
+          <fieldset class="choices"><legend>On its head</legend>
+            <label><input type="radio" name="hat" value="arrow"><span>Arrow</span></label><label><input type="radio" name="hat" value="antenna"><span>Antenna</span></label><label><input type="radio" name="hat" value="crown"><span>Crown</span></label><label><input type="radio" name="hat" value="headphones"><span>Headphones</span></label><label><input type="radio" name="hat" value="none"><span>None</span></label>
+          </fieldset>
+          <fieldset class="choices"><legend>Size</legend>
+            <label><input type="radio" name="size" value="small"><span>Small</span></label><label><input type="radio" name="size" value="normal"><span>Normal</span></label><label><input type="radio" name="size" value="large"><span>Large</span></label>
+          </fieldset>
+          <button id="robot-home" type="button" class="quiet">Bring it back to its corner</button><span id="robot-saved" class="soft" role="status"></span>
+        </form>
+      </div>
+      <div class="panel">
+        <h3>Start with the laptop</h3>
+        <label class="tick"><input id="robot-startup" type="checkbox"> Start ADA and the robot when Windows starts</label>
+        <p class="soft">Only the robot appears. ADA's window stays closed until you open it.</p>
+      </div>
+      <div class="panel">
+        <h3>Use ADA without opening it</h3>
+        <p>Click the robot, type and press Enter. You can also tick off your next tasks there.</p>
+        <dl class="orders">
+          <div><dt>Add something</dt><dd>study DSA 5 to 7 pm</dd><dd>finish homework by 10 pm</dd><dd>wake me at 6:30</dd></div>
+          <div><dt>Change something</dt><dd>done DSA</dd><dd>delete homework</dd><dd>undo</dd></div>
+          <div><dt>Ask</dt><dd>what's next</dd><dd>scrolls left</dd><dd>screen time</dd></div>
+          <div><dt>Do</dt><dd>start studying</dd><dd>open alarms</dd><dd>goal: finish unit 3</dd></div>
+        </dl>
+        <p class="soft">When you share your screen, other people can see the robot, its task and its words. You can hide it here or in its panel.</p>
+      </div>
+    </section>
+
     <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <div class="page-head"><h2>Settings</h2></div>
       <form id="settings" class="panel">
@@ -189,7 +237,6 @@
           </label>
         </div>
         <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
-        <label class="tick"><input id="robot" type="checkbox"> Show the robot</label>
         <h3>Free time</h3>
         <p class="soft">ADA plans only in these hours. They may go past midnight, such as 5 PM to 1 AM.</p>
         <div class="fields">
@@ -305,5 +352,6 @@
   <script src="goals.js"></script>
   <script src="alarms.js"></script>
   <script src="screen.js"></script>
+  <script src="bot.js"></script>
 </body>
 </html>

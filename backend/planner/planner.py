@@ -38,12 +38,14 @@ def unpack(tasks, blocks):
 
 class Planner:
     def __init__(self, store, tracker=None, clock=time.time, show=lambda kind, data: None, say=lambda *what: None,
-                 prepare=lambda *what: None, on_task=lambda: None, choose=None, run=background.run):
+                 prepare=lambda *what: None, on_task=lambda: None, choose=None, run=background.run,
+                 on_done=lambda: None):
         """show(kind, data) puts a card in the queue. say(kind, data) and prepare(kind, data) handle the voice.
         on_task() is called when the current task changes. choose(plan, now, hours) asks the model for choices.
         """
         self.store, self.tracker, self.clock = store, tracker, clock
         self.show, self.say, self.prepare, self.on_task, self.choose, self.run = show, say, prepare, on_task, choose, run
+        self.on_done = on_done  # I ticked something off
         self.lock = threading.RLock()
         self.plan = unpack(*store.load_plan())
         self.thinking = False   # a rearrangement is on its way
@@ -273,6 +275,7 @@ class Planner:
                 elif task.state == MISSED:
                     task = replace(task, state=OPEN)
                 self._save(plan.with_task(task), before, f"{task.title} done.")
+                self.on_done()
             else:
                 state = PLANNED if block.end > now or (task.kind == MOMENT and block.start > now) else CHECK
                 if task.kind == MOMENT and state == CHECK:
@@ -295,6 +298,7 @@ class Planner:
                 plan = plan.with_block(replace(waiting[0], state=DONE))
             self._save(plan.with_task(replace(task, state=DONE, missed=False, asking=False,
                                               finished=self.clock())), before, f"{task.title} done.")
+            self.on_done()
             self._set_current()
 
     def reopen(self, task_id):

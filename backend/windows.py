@@ -49,8 +49,12 @@ dwmapi.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c
 
 def front_window():
     """(window handle, program name, window title) of the app in front."""
-    hwnd = user32.GetForegroundWindow()
-    if not hwnd:
+    return about(user32.GetForegroundWindow())
+
+
+def about(hwnd):
+    """The same for any window."""
+    if not hwnd or not user32.IsWindow(hwnd):
         return None, "", ""
     pid = wintypes.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))

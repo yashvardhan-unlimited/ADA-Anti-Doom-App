@@ -38,6 +38,11 @@ def is_ours(hwnd):
     return bool(user32.GetPropW(hwnd, APP_ID))
 
 
+def mark(hwnd):
+    """This window is ours too."""
+    user32.SetPropW(hwnd, APP_ID, 1)
+
+
 def find(url):
     """The window that shows this address, or None."""
     found = []

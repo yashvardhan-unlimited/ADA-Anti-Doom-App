@@ -394,3 +394,16 @@ def test_an_answer_about_something_that_has_not_started_changes_nothing(world):
         for said in ("more", "no"):
             world.planner.answer(world.block(title).id, said)
     assert world.plan == before
+
+
+def test_the_robot_hears_when_i_finish_something(world):
+    cheers = []
+    world.planner.on_done = lambda: cheers.append(1)
+    world.planner.add([session("DSA"), deadline("Notes", 120, t(SUN, "18:00"))])
+    world.planner.tick_off(world.block("DSA").id)
+    assert len(cheers) == 1
+    world.planner.tick_off(world.block("DSA").id, False)  # not done after all
+    assert len(cheers) == 1
+    world.planner.finish("Notes")
+    world.planner.finish("Notes")  # already done
+    assert len(cheers) == 2
