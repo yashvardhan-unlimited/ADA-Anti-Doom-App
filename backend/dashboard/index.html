@@ -98,6 +98,13 @@
             <button type="button" class="quiet">Aaj Micrograd 2 ghante, phir DSA. Kal tak assignment.</button>
             <button type="button" class="quiet">Gym at 7 am, OS revision for 2 hours, call Mom at 9 pm</button>
             <button type="button" class="quiet">Lab report by Friday 5 pm, 3 hours</button></p>
+          <button id="photo" type="button" class="link" aria-expanded="false" aria-controls="photo-part">Add my classes from a photo or PDF of the timetable</button>
+          <div id="photo-part" class="note" hidden>
+            <span><strong>The file goes to Sarvam,</strong> who reads it and keeps it for up to 8 days. It costs about ₹1 per page. ADA doesn't keep the file.
+              You check every class before it is saved.</span>
+            <button id="photo-choose" type="button">Choose a file</button>
+            <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Photo or PDF of the timetable" hidden>
+          </div>
           <p id="quick-state" class="soft" role="status"></p>
         </form>
         <div id="drafts" hidden>

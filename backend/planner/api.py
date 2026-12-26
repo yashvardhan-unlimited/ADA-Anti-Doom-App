@@ -1,5 +1,7 @@
 """The timetable's part of the dashboard API."""
+import io
 import logging
+import re
 from datetime import date, datetime, time
 from typing import Annotated, Literal
 
@@ -15,6 +17,9 @@ from .planner import Refused
 from .schedule import MOMENT, Task, at
 
 MOST_AUDIO = 5_000_000  # bytes
+MOST_FILE = 15_000_000
+MOST_PAGES = 3           # Sarvam wants money for each page
+LONGEST_SIDE = 3000      # pixels. Enough to read a timetable
 _empty = BeforeValidator(lambda value: None if value == "" else value)  # an empty field in the browser
 
 
@@ -60,7 +65,7 @@ class TaskForm(BaseModel):
 
 
 class NewTasks(BaseModel):
-    tasks: list[TaskForm] = Field(min_length=1, max_length=30)
+    tasks: list[TaskForm] = Field(min_length=1, max_length=60)  # as many as a week of classes
 
 
 class Place(BaseModel):
@@ -101,9 +106,37 @@ class Undo(BaseModel):
     id: int
 
 
-def add_routes(app, planner, understand, transcribe, kind_of):
+async def _receive(request, most, too_big):
+    """What the page sends, in memory only."""
+    data = bytearray()
+    async for part in request.stream():
+        data += part
+        if len(data) > most:
+            raise Refused(too_big)
+    return bytes(data)
+
+
+def for_sarvam(file):
+    """(the photo or PDF, its type), ready to send. A photo is drawn again, so its place and time don't go along."""
+    if file.startswith(b"%PDF"):
+        # ponytail: a PDF can hide its pages in a compressed part. Then only the price on the screen warns me
+        if len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", file)) > MOST_PAGES:
+            raise Refused(f"That PDF has more than {MOST_PAGES} pages. Choose one with only the timetable.")
+        return file, "application/pdf"
+    from PIL import Image, ImageOps  # here, because the website uses this file too and has no Pillow
+    try:
+        photo = ImageOps.exif_transpose(Image.open(io.BytesIO(file), formats=("JPEG", "PNG", "WEBP"))).convert("RGB")
+        photo.thumbnail((LONGEST_SIDE, LONGEST_SIDE))
+        out = io.BytesIO()
+        photo.save(out, "JPEG", quality=90)
+    except Exception:  # Pillow has many kinds of errors for a broken file
+        raise Refused("ADA can't open that. Choose a JPG, PNG or PDF.") from None
+    return out.getvalue(), "image/jpeg"
+
+
+def add_routes(app, planner, understand, transcribe, kind_of, read_timetable):
     """understand(text, day=...) -> filled-in forms. transcribe(audio, its type) -> text. kind_of(title) -> its type and usual time.
-    All three ask Sarvam."""
+    read_timetable(file, its type) -> forms. All of them ask Sarvam."""
     def ask(what, job, *args):
         if not sarvam.read_key():
             raise Refused(f"{what} needs a Sarvam key. Add one in Settings.")
@@ -154,16 +187,20 @@ def add_routes(app, planner, understand, transcribe, kind_of):
     @app.post("/api/hear")
     async def hear(request: Request):
         """A recording of at most 30 seconds becomes text for the box. It is never saved."""
-        kind, audio = request.headers.get("content-type", ""), bytearray()
+        kind = request.headers.get("content-type", "")
         if not kind.startswith("audio/"):
             raise Refused("That isn't a recording.")
-        async for part in request.stream():
-            audio += part
-            if len(audio) > MOST_AUDIO:
-                raise Refused("That recording is too long.")
+        audio = await _receive(request, MOST_AUDIO, "That recording is too long.")
         if not audio:
             raise Refused("I heard nothing. Try again.")
-        return {"text": await run_in_threadpool(ask, "Speaking your plan", transcribe, bytes(audio), kind)}
+        return {"text": await run_in_threadpool(ask, "Speaking your plan", transcribe, audio, kind)}
+
+    @app.post("/api/timetable")
+    async def timetable(request: Request):
+        """A photo or PDF of my classes becomes forms. Neither the file nor the classes are saved here."""
+        file = await _receive(request, MOST_FILE, "That file is too big. Choose one under 15 MB.")
+        ready = await run_in_threadpool(for_sarvam, file)
+        return {"tasks": await run_in_threadpool(ask, "Reading a timetable", read_timetable, *ready)}
 
     @app.put("/api/tasks/{task_id}")
     def edit(task_id: str, form: TaskForm):

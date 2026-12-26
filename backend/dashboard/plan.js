@@ -39,8 +39,10 @@ function taskForm(values) {
   const follow = () => {
     const reminder = field.reminder.checked;
     for (const part of form.querySelectorAll('[data-for=work]')) part.hidden = reminder;
-    form.querySelector('.hint').textContent = reminder ? '' : field.start.value ? 'ADA keeps this start time.'
-      : field.due_day.value ? 'No start time: ADA plans the work in your free time before the deadline.' : 'No start time: ADA finds a free one.';
+    const weekly = field.repeat.value === 'weekly' && field.day.value
+      ? `Every ${new Date(field.day.value + 'T12:00').toLocaleDateString('en', { weekday: 'long' })}. ` : '';
+    form.querySelector('.hint').textContent = weekly + (reminder ? '' : field.start.value ? 'ADA keeps this start time.'
+      : field.due_day.value ? 'No start time: ADA plans the work in your free time before the deadline.' : 'No start time: ADA finds a free one.');
   };
   form.querySelector('details').open = Boolean(values.link || values.not_before);
   form.oninput = (e) => { e.target.closest('label')?.classList.remove('wanted'); follow(); };
@@ -157,6 +159,33 @@ $('add-drafts').onclick = async () => {
     oops(error);
   } finally {
     $('add-drafts').disabled = false;
+  }
+};
+
+// --- My classes, from a photo or PDF ---
+
+$('photo').onclick = () => {
+  $('photo-part').hidden = !$('photo-part').hidden;
+  $('photo').setAttribute('aria-expanded', !$('photo-part').hidden);
+};
+$('photo-choose').onclick = () => $('photo-file').click();
+$('photo-file').onchange = async () => {
+  const [file] = $('photo-file').files;
+  $('photo-file').value = '';   // so that the same file can be chosen again
+  if (!file) return;
+  $('photo-choose').disabled = true;
+  $('quick-state').textContent = 'Sarvam is reading your timetable. This can take a minute...';
+  try {
+    const { tasks } = await call('POST', 'timetable', file);
+    $('quick-state').textContent = tasks.length ? 'Check the days and times with your timetable. Each class repeats every week.'
+      : 'I found no classes in that. Is the whole table in the picture, and sharp?';
+    if (tasks.length) $('photo').click();
+    addDrafts(tasks);
+    if (tasks.length) $('drafts').scrollIntoView({ block: 'nearest' });
+  } catch (error) {
+    $('quick-state').textContent = `${error.message} You can add your classes as lines and repeat them every week.`;
+  } finally {
+    $('photo-choose').disabled = false;
   }
 };
 
