@@ -3,7 +3,7 @@
 :root { --corner: bevel; --head: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", Roboto, Arial, sans-serif;
   --armour: linear-gradient(var(--plate), var(--plate-end)); --steel: linear-gradient(var(--text), var(--title)); }
 button, input, select, textarea, dialog, .joined, .composer, .panel, .viz, .note, .choices span, .sheet-box, .add-part, .goals section, .warnings li, .event,
-.tasks li, .cell, #now, #drafts, #week, #trouble, #ringing, #alarms li, #toasts > *, #demo { corner-shape: var(--corner); }
+.tasks li, .cell, #now, #drafts, #week, #trouble, #ringing, #alarms li, #toasts > *, #message, #demo { corner-shape: var(--corner); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { max-width: 1080px; margin: 0 auto; padding: 12px 20px 90px; background: radial-gradient(1000px 420px at 70% -120px, color-mix(in srgb, var(--aura) 35%, transparent), transparent) no-repeat fixed var(--bg); color: var(--text);
@@ -146,7 +146,16 @@ progress::-webkit-progress-value { background: linear-gradient(90deg, var(--plat
 .empty i { font-size: 36px; color: var(--field); }
 .empty h3 { margin: 12px 0 4px; color: var(--text); }
 
-/* What just happened, over the bottom of the page */
+/* What just happened: a box for 10 seconds, and then one small line. It stands beside the pages and covers nothing */
+#message { display: flex; gap: 2px 10px; align-items: center; margin: 8px 0; padding: 0 14px; border: 1px solid transparent; border-radius: 12px 2px; color: var(--soft); font-size: 13px; }
+#message p { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#message p::before { content: "Last change: "; }
+#message .ghost { display: none; padding: 4px 6px; }
+#message.new { padding: 10px 14px; border-color: var(--main); background: var(--lit); color: var(--text); font-size: 14px; }
+#message.new p { flex: 1; white-space: normal; overflow-wrap: anywhere; } #message.new p::before { content: none; }
+#message.new .link { font-weight: 600; } #message.new .ghost { display: block; }
+
+/* What went wrong, over the bottom of the page */
 #toasts { position: fixed; right: 20px; bottom: 20px; left: 20px; z-index: 5; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 #toasts > * { display: flex; gap: 16px; align-items: center; max-width: 620px; padding: 8px 8px 8px 18px; border: 1px solid var(--silver); border-radius: 12px 2px;
   background: var(--grey); box-shadow: 0 10px 32px var(--shadow); pointer-events: auto; animation: rise .18s ease-out; }
@@ -445,7 +454,9 @@ kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px soli
   nav button:hover { background: var(--bg); }
   nav button[aria-selected=true] { background: linear-gradient(90deg, var(--chosen), var(--box) 75%); box-shadow: inset 3px 0 var(--main); font-weight: 600; }
   nav button[aria-selected=true] i { color: var(--main); }
-  #now { order: 1; display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin: auto 0 0; padding: 14px; }
+  nav { margin-bottom: auto; }
+  #message { order: 1; flex-shrink: 0; margin: 0; } #message.new { flex-wrap: wrap; } #message.new p { flex-basis: 100%; max-height: 8.5em; overflow: auto; }
+  #now { order: 2; display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin: 0; padding: 14px; }
   #now .study { order: 1; } #now #session { order: 2; }
   #now .scrolls { padding-top: 12px; border-top: 1px solid var(--line); }
   #now.on .scrolls { border-color: var(--plate-rim); }

@@ -608,23 +608,23 @@ async function showPlan() {
   showDay();
 }
 
-// --- What just happened, at the bottom of the window ---
+// --- What just happened. It has its own place beside the pages, so it never covers anything ---
 
 const MESSAGE = { key: null, left: 0 };
 
 function showMessage({ message, thinking }) {
   const text = thinking ? 'ADA is rearranging your day...' : (message?.text || '') + (message?.by ? ` Chosen by ${message.by}.` : '');
   const key = text + message?.undo;
-  if (key !== MESSAGE.key) MESSAGE.left = text ? 12 : 0;
+  if (key !== MESSAGE.key) MESSAGE.left = text ? 10 : 0;
   MESSAGE.key = key;
-  $('message-text').textContent = text;
-  $('message').hidden = !MESSAGE.left;
+  $('message-text').textContent = $('message-text').title = text;
+  $('message').hidden = !text;
+  $('message').classList.toggle('new', MESSAGE.left > 0);
 }
-const hideMessage = () => { MESSAGE.left = 0; $('message').hidden = true; };
-$('message-close').onclick = hideMessage;
-setInterval(() => {   // it waits while I'm in another window, or point at it
-  if (MESSAGE.left && document.hasFocus() && !$('message').matches(':hover, :focus-within') && !--MESSAGE.left) hideMessage();
-}, 1000);
+/** After 10 seconds only a small line stays: "Last change: ... Undo" */
+const shrinkMessage = () => { MESSAGE.left = 0; $('message').classList.remove('new'); };
+$('message-close').onclick = shrinkMessage;
+setInterval(() => { if (MESSAGE.left && !--MESSAGE.left) shrinkMessage(); }, 1000);
 
 document.addEventListener('keydown', (e) => {
   if (!e.ctrlKey || e.shiftKey || e.altKey || document.querySelector('dialog[open]')) return;

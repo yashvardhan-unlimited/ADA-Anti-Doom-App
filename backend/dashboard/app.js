@@ -195,16 +195,20 @@ async function show() {
     $('detail').textContent = `Then Shorts and Reels lock for ${length(s.lock_minutes * 60)}`;
   }
   showTask(s.task);
+  // "Next: Micrograd, tomorrow 10 AM". Until something starts, that is the headline.
+  const waiting = s.next && !s.next.running && s.task.by !== 'me';
+  const line = s.next ? `Next: ${s.next.title}, ${s.next.when}` : '';
+  $('task').textContent = waiting ? line : s.task.title || 'No task yet';
+  $('next').textContent = waiting ? '' : line;
   return s;
 }
 
 let version, theme;   // of the ADA that gave me this page, and what it wears
 let taskNow = { title: '', link: '' };
 function showTask(task) {
-  if ($('task').textContent && JSON.stringify(task) === JSON.stringify(taskNow)) return;
+  if ($('task-detail').firstChild && JSON.stringify(task) === JSON.stringify(taskNow)) return;
   taskNow = task;
   const mine = task.by === 'me' && task.title;
-  $('task').textContent = task.title || 'No task yet';
   const other = make('button', mine ? 'Change' : task.title ? 'Work on something else' : 'Choose one', { type: 'button', className: 'link', id: 'work-on' });
   other.onclick = () => {
     $('other-task').value = mine ? task.title : '';

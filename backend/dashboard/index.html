@@ -11,8 +11,13 @@
 <body>
   <header>
     <h1>ADA <span id="demo" hidden>Demo mode</span></h1>
+    <div id="message" hidden>
+      <p id="message-text" role="status"></p>
+      <button id="undo" type="button" class="link" title="Ctrl+Z">Undo</button>
+      <button id="message-close" type="button" class="ghost" aria-label="Make this small"><i aria-hidden="true">&#xE711;</i></button>
+    </div>
     <div class="now" id="now">
-      <p class="task"><strong id="task">No task yet</strong><small id="task-detail"></small></p>
+      <p class="task"><strong id="task">No task yet</strong><small id="next"></small><small id="task-detail"></small></p>
       <p class="study"><strong id="state">Not studying</strong><small id="state-detail"></small></p>
       <button id="session" type="button">Start studying</button>
       <p class="scrolls"><span id="dots" aria-hidden="true"></span><strong id="count">...</strong><small id="detail"></small></p>
@@ -331,11 +336,6 @@
 
   <div id="toasts">
     <p id="alert" role="alert" hidden></p>
-    <div id="message" hidden>
-      <span id="message-text" role="status"></span>
-      <button id="undo" type="button" class="link" title="Ctrl+Z">Undo</button>
-      <button id="message-close" type="button" class="ghost" aria-label="Close"><i aria-hidden="true">&#xE711;</i></button>
-    </div>
   </div>
 
   <dialog id="delete" aria-labelledby="delete-title">
