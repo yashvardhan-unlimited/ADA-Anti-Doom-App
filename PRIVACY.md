@@ -9,10 +9,12 @@ ADA runs on your laptop and keeps what it knows there. There is no ADA account, 
 | The app or website in front, once per second | Screen time, the Guard, study sessions | The name and the times, 90 days. You can turn this off |
 | The titles of windows, only during a study session | Your study history | Until you delete it |
 | YouTube videos you open: title, channel | To tell a lesson from a distraction | Until you delete it |
-| Whether a video or music is playing | So a lecture doesn't count as "away" | Not kept |
-| When you last touched the keyboard or mouse | To know if you are there | Not kept |
+| Which app plays a video or music, or is paused | So a lecture doesn't count as "away", and for the robot's headphones. ADA never listens to the sound | Not kept |
+| When you last touched the keyboard or mouse | To know if you are there, and that you are typing. Windows gives only the time, not the key | Not kept |
 | Where the mouse is | The robot looks at it | Not kept |
-| Whether any app uses the microphone | So ADA doesn't talk into a call | Not kept |
+| Whether any app uses the microphone or shows your screen | So ADA doesn't talk into a call, and the robot hides | Not kept |
+| Whether the app in front is a reader, or an address ends in `.pdf` | The robot reads along. It doesn't look at the book's title or text | Not kept |
+| The laptop's battery, and whether it is plugged in | The robot shows it | Not kept |
 
 In an incognito window ADA keeps only "private window" and the time.
 

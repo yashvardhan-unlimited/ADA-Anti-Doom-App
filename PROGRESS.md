@@ -65,6 +65,21 @@ Plan:
 **Checked with:** 100 new tests, all browser checks, and the whole app on a hidden desktop: a damaged data file, the daily limit, a lock that fails again and again, a web server that dies, and windows that freeze. Installing over the older version, uninstalling a running ADA, and both answers about the data, with a test name. axe-core found no problem on any page in 8 theme and colour combinations and at 100% to 200%, and every control can be reached with the Tab key. GitHub ran all tests on Windows. No live calls.
 **Not tested:** a real download from GitHub, because no release exists yet. A real screen reader. A real disk failure.
 
+### Job 6: a robot that reacts to me, on `next`
+**Plan:**
+1. `pet.py`: one pure function, `react(signals)`: what it does, and what it wears. Every row and the order are tested.
+2. `pet_senses.py`: from the time of the last input, the mouse, the app in front and the media session to those signals. A pretend clock tests it. No keyboard hook.
+3. `pet_art.py`: keyboard, controller, popcorn, notebook, watch, flag, lamp and thumb. Headphones, glasses, cap and the power sign are layers of their own.
+4. `pet_moves.py`: a pose for each action, 2 or 3 variations, things that come up from below, and small slow movements while I study.
+5. `app.py`: the Guard's thread collects what is slow (music, spare time, power). The lock's thread only notes what it knows already.
+6. It hides in calls, while the screen is shared, and behind full-screen apps.
+7. Bot page: Lively, Calm or Still, every reaction to look at, and what it notices. `PRIVACY.md` too.
+8. `docs/robot-sheet.png`, two rounds of improving the drawings, the hidden desktop, CPU.
+
+**Done:** all 8 steps, and every row of the table.
+**Checked with:** all tests, two rounds on the drawings with seven costumes, and the whole app on a hidden desktop with pretend signals. Typing shows after about 0.5 s, music after 0.8 s, the greeting after 0.1 s. The whole app used 0.1 to 0.4% of the laptop's CPU in every reaction. Nothing of the signals was in the database. The lock, cover, Guard, alarms and planner still work. No live calls.
+**Not tested:** a real call, a real shared screen, a real full-screen game, Spotify itself, and a real PDF reader.
+
 ## Before that night
 
 | Part | State |

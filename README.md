@@ -140,21 +140,29 @@ Choose a time, a name, the days and one of 10 sounds. A window in the middle of 
 
 It lives above the taskbar. Drag it anywhere, and it remembers the place. Its battery shows how many scrolls you have left.
 
-| It | When |
+![Every reaction of the robot](docs/robot-sheet.png)
+
+| You | The robot |
 |---|---|
-| Turns its head and eyes to your mouse | Nothing special happens. Now and then it waves, stretches, looks around or tilts its head |
-| Types | You type, or Sarvam is working out a plan or your recording |
-| Purrs | You stroke its head with the mouse |
-| Jumps after the pointer | You move the mouse fast near it |
-| Dangles, and gets dizzy | You drag it, and shake it |
-| Shakes its head | You use up a scroll |
-| Reads a book | A study session is running |
-| Speaks, with the words in a bubble | ADA's voice is playing |
-| Narrows its eyes | Shorts or a distraction is in front |
-| Walks to the middle with an empty battery | The feed has just locked |
-| Jumps | You finish a task |
-| Sleeps | You have been away for 5 minutes and no video is playing |
-| Shows only its head | A film or game fills the screen |
+| Type | Taps on a tiny keyboard, faster when you are faster. After 10 minutes its eyes glow. When you stop, it stretches its fingers |
+| Play music | Puts on headphones and nods. It keeps them on while you type |
+| Read a PDF or a book | Puts on glasses and reads too |
+| Watch a lesson | Sits down with a notebook |
+| Watch a film | Eats popcorn. When a task is at risk, it looks at its watch |
+| Play a game | Holds a controller. Near your limit, it looks at the clock |
+| Scroll Shorts or Reels | Loses a bar of its battery each time, and looks more worried |
+| Get locked | Walks to the middle with an empty battery |
+| Switch apps more than 8 times in 2 minutes | Gets dizzy |
+| Do nothing | Yawns after 2 minutes and sleeps after 5, unless a video is playing |
+| Come back | Wakes up, blinks and waves |
+| Finish a task | Jumps. For a High priority task it raises a flag |
+| Study for 25 minutes without drifting | Shows a full battery and a thumbs up |
+| Plug in, or run low on battery | Shows a plug, or a low battery |
+| Work late, after your free hours | Wears a sleeping cap and holds a lamp |
+| Stroke its head | Purrs |
+| Drag it, and shake it | Dangles, and gets dizzy |
+
+It hides during calls, while you share your screen, and behind films and games in full screen. ADA can't notice every way of sharing a screen, so hide it yourself when it matters.
 
 **Click it and type what you want,** then press Enter:
 
@@ -165,7 +173,7 @@ It lives above the taskbar. Drag it anywhere, and it remembers the place. Its ba
 
 You can also tick off your next tasks there. The robot takes the keyboard only when you click into its text box, and gives it back afterwards. While you type there, a locked feed stays locked.
 
-The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cyclops, Panther, Captain, Thunder, Giant, Claws, Mercenary, Sorcerer, Titan, Trickster, Symbiote and Tree. They are ADA's own drawings, inspired by comic book heroes. ADA is a student project and isn't connected with or approved by Marvel or any other owner of those characters. You can also make your own from a costume, body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves, from calm to playful, its name, and its size from 50 to 250%. The page also hides it and starts it with Windows.
+The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cyclops, Panther, Captain, Thunder, Giant, Claws, Mercenary, Sorcerer, Titan, Trickster, Symbiote and Tree. They are ADA's own drawings, inspired by comic book heroes. ADA is a student project and isn't connected with or approved by Marvel or any other owner of those characters. You can also make your own from a costume, body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves (Lively, Calm or Still), its name, and its size from 50 to 250%. The page also hides it and starts it with Windows.
 
 ### Screen time
 
@@ -222,7 +230,7 @@ The short version. [PRIVACY.md](PRIVACY.md) has all of it.
 
 **ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It keeps the names of apps and websites with their times for 90 days, for your screen time. You can turn that off. It keeps titles only while you study.
 
-**ADA never** records what you type, takes screenshots or saves full web addresses. The robot reads only where the mouse is, when the last input was, and the words you type into its own box. It types along when there is input while the mouse rests, so scrolling can look like typing to it. Other people see the robot and its words when you share your screen. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
+**ADA never** records what you type, takes screenshots or saves full web addresses. The robot knows *that* you type only from the time of the last input, never which keys. It knows *that* music plays from Windows, and never listens. It reads the words you type into its own box. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
 
 **What is sent to Sarvam,** only if you add a key:
 
@@ -277,7 +285,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/store.py`, `backup.py` | The data, its versions and daily copies, and one file to take along |
 | `backend/health.py` | Starts crashed parts again, says what works, and writes the problem report |
 | `backend/updates.py`, `removal.py` | Looking for a newer ADA, and uninstalling |
-| `backend/pet.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
+| `backend/pet.py`, `pet_senses.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |

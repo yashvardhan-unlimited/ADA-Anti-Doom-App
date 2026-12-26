@@ -201,3 +201,13 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 | GPL 3.0 | Anyone may use it, but what they build from it must be open source too |
 
 For a student project, MIT is the usual choice. On GitHub: Add file → Create new file → name it `LICENSE` → Choose a license template. ADA's own files are yours to license. The heroes are inspired by characters that belong to Marvel, and no licence of yours changes that.
+
+### Job 6: a robot that reacts
+- **Typing is a guess from timing.** It takes 5 inputs in quick succession while the mouse rests. So clicks and the touchpad don't count, but a mouse wheel with steps can look like typing. It shows after about half a second, not 0.3, because one input alone could be a click.
+- **It hides behind full-screen apps** instead of showing its head, as your file asks. For films and games in a window you still see popcorn and the controller.
+- **Recording the screen isn't a call.** With OBS, the Snipping Tool, Clipchamp or the Game Bar, the robot stays and ADA speaks. Otherwise your demo video would have no robot.
+- **The names of the levels changed, not what is stored.** So the version on `main` can still open the same data.
+- **Asleep comes before "a task is at risk"** after 5 minutes without you. Nobody is there to see the watch.
+- **Reading, a film or a game come before typing,** so one message in between doesn't take the book away.
+- **Its battery shows your scrolls,** except for 5 seconds after 25 good minutes, when it glows full.
+- **App switches don't count** Alt+Tab, ADA's own windows or private windows.

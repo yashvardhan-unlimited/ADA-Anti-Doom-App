@@ -11,6 +11,7 @@ Not in this version:
 - The Guard for games played with a controller
 - Google Calendar and Google Tasks sync
 - Subtasks
+- The robot stands still when Windows' own "Animation effects" are off
 - Cards and the robot for screen readers. Windows' screen reader can't see them, because Tk doesn't describe its windows
 - Encrypting the data on the laptop
 

@@ -5,6 +5,7 @@
 ### New
 - **The Guard:** daily limits for social media, games and films, and a warning when no spare time is left for a task. It can be gentle, firm or strict.
 - **Ten more languages** for ADA's voice and cards: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
+- **The robot reacts to what you do:** typing, music, reading, lessons, films, games, scrolling, late nights and finished tasks. It moves little while you study.
 - **History** on the Screen time page: which app or website, from when to when.
 - **Health** in Settings: what works, and how to fix what doesn't.
 - **A daily limit for Sarvam calls,** and today's calls for each product.
@@ -17,6 +18,8 @@
 - Uninstalling stops ADA, removes the start entry, and asks whether to keep or delete your data.
 
 ### Changed
+- The robot hides during calls, while you share your screen, and behind full-screen apps. It used to show its head there.
+- The robot's movement is now Lively, Calm or Still.
 - "Backup" is now "Export and import".
 - "Delete my data" also deletes the daily copies.
 
