@@ -35,7 +35,7 @@ def test_status_of_a_new_install(client):
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
-                     "screen_time": True},
+                     "screen_time": True, "robot": True},
         "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": []}
 
 

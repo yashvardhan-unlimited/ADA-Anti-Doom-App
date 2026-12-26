@@ -47,6 +47,7 @@ class Settings(BaseModel):
     scrolls: int = Field(rules.LIMIT, ge=1, le=20)  # Shorts before the feed locks
     lock_minutes: int = Field(60, ge=5, le=240)
     screen_time: bool = True
+    robot: bool = True
 
 
 class Key(BaseModel):

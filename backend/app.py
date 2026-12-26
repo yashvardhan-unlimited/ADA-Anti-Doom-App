@@ -17,7 +17,7 @@ import pystray
 import uvicorn
 from PIL import ImageDraw, ImageFont
 
-from . import logo, rules, running, sarvam, startup, ui, window
+from . import logo, pet, rules, running, sarvam, startup, ui, window
 from .alarms import Alarms
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
@@ -27,6 +27,7 @@ from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .goals import Goals
+from .pet_window import Pet
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
@@ -46,6 +47,7 @@ QUIT_WAIT_MS = 2 * 60 * 1000
 CARD_SECONDS = 5
 QUESTION_SECONDS = 12  # a question needs longer than a notice
 PLANNER_SECONDS = 30   # I may be reading something when a task starts
+PET_REST_SECONDS = 30  # after an error the robot stays away for so long
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -92,6 +94,7 @@ class App:
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose)
+        self.pet, self.pet_rest = None, 0.0  # the robot, and when it may come back after an error
         self.quit_at = None
         self.stopping = threading.Event()
         self.use_settings()
@@ -99,6 +102,7 @@ class App:
     def use_settings(self):
         settings = get_settings(self.store)
         self.feed.limit, self.feed.lock_ms = settings["scrolls"], lock_seconds(settings) * 1000
+        self.robot = settings["robot"] and self.store.get("settings") is not None  # first the welcome page
 
     def settings_changed(self):
         self.use_settings()
@@ -335,6 +339,41 @@ class App:
 
         if self.quit_at and (now >= self.quit_at or not state["locked_until"]):
             self.root.quit()
+        self.update_pet(task, state)
+
+    def update_pet(self, task, state):
+        """The robot. Whatever goes wrong here, the lock and the other windows go on."""
+        if time.monotonic() < self.pet_rest:
+            return
+        try:
+            doing = pet.state_of(on=self.robot, covered=bool(self.overlay.cover or self.overlay.alarm))
+            if not self.pet:
+                if doing == pet.HIDDEN:
+                    return
+                self.pet = Pet(self.root, lambda: self.store.get("pet"), lambda place: self.store.set("pet", place), self.pet_menu)
+            level = pet.battery(self.scrolls_left(), self.feed.limit, bool(state["locked_until"]))
+            self.pet.update(doing, level, task, self.overlay.card)
+        except Exception:
+            logging.exception("robot")
+            self.pet_rest = time.monotonic() + PET_REST_SECONDS
+            broken, self.pet = self.pet, None
+            try:
+                if broken:
+                    broken.close()
+            except Exception:
+                logging.exception("closing the robot")
+
+    def pet_menu(self):
+        studying = self.tracker.session
+        return [("Open ADA", lambda: window.show(DASHBOARD_URL)),
+                ("Stop studying" if studying else "Start studying",
+                 lambda: (self.tracker.stop if studying else self.tracker.start)(time.time())),
+                ("Hide robot", self.hide_pet)]
+
+    def hide_pet(self):
+        """Settings can bring it back."""
+        self.store.set("settings", {**get_settings(self.store), "robot": False})
+        self.use_settings()
 
     def still_there(self, card):
         """Am I still on the page that this card is about?"""

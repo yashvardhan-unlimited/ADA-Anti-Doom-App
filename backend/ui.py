@@ -72,18 +72,28 @@ def panel(size, cut, fill, edge, behind):
     return image.resize(size, Image.LANCZOS)
 
 
-def open_window(root, scale, title, big, detail, note, buttons, cover=False):
-    """A borderless window on top of the others: the logo, then the words. It stays hidden until it is placed."""
-    px = lambda n: round(n * scale)
-    behind = DARK if cover else CLEAR
+def bare_window(root, title, behind=CLEAR):
+    """A borderless window on top of the others that never takes the focus. It stays hidden until it is placed."""
     window = tk.Toplevel(root, bg=behind)
     window.withdraw()
     window.overrideredirect(True)
     window.attributes("-topmost", True)
-    if not cover:
+    if behind == CLEAR:
         window.attributes("-transparentcolor", CLEAR)
     window.title(title)
     window.images = []  # Tk doesn't keep them alive by itself
+    window.update_idletasks()
+    handle = int(window.wm_frame(), 16)
+    style = user32.GetWindowLongPtrW(handle, GWL_EXSTYLE)
+    user32.SetWindowLongPtrW(handle, GWL_EXSTYLE, style | NO_ACTIVATE | TOOL_WINDOW)
+    return window
+
+
+def open_window(root, scale, title, big, detail, note, buttons, cover=False):
+    """A card: the logo, then the words."""
+    px = lambda n: round(n * scale)
+    behind = DARK if cover else CLEAR
+    window = bare_window(root, title, behind)
 
     def picture(image):
         window.images.append(ImageTk.PhotoImage(image, master=window))
@@ -134,10 +144,6 @@ def open_window(root, scale, title, big, detail, note, buttons, cover=False):
     frame.lower()
     window.bar = tk.Frame(card, bg=MAIN)  # the time that is left, on the lower edge
     window.show_left = lambda part: window.bar.place(x=2, y=size[1] - px(3) - 2, height=px(3), width=max(1, round((size[0] - px(20)) * part)))
-
-    handle = int(window.wm_frame(), 16)
-    style = user32.GetWindowLongPtrW(handle, GWL_EXSTYLE)
-    user32.SetWindowLongPtrW(handle, GWL_EXSTYLE, style | NO_ACTIVATE | TOOL_WINDOW)
     return window
 
 
