@@ -4,15 +4,15 @@ import time
 from datetime import date, timedelta
 
 from .engine import AWAY_SECONDS, GAP_SECONDS
-from .groups import group_of
+from .groups import type_of
 
 KEEP_DAYS = 90
 GLANCE_SECONDS = 5  # shorter than this isn't leaving what I'm doing
 NOT_USED = ("", "lockapp.exe")  # the desktop, and the lock screen
 
 
-def measure(stays):
-    """The attention span and more from (start, end, app or website), in order of time."""
+def merge(stays):
+    """([[start, end, app or website]] without short looks at something else, how often I switched), in order of time."""
     merged, switches = [], 0
     for start, end, key in stays:
         if end - start < GLANCE_SECONDS:
@@ -24,6 +24,12 @@ def measure(stays):
             continue
         switches += bool(follows)
         merged.append([start, end, key])
+    return merged, switches
+
+
+def measure(stays):
+    """The attention span and more."""
+    merged, switches = merge(stays)
     lengths = [end - start for start, end, _ in merged]
     return {"attention_span": sum(lengths) / len(lengths) if lengths else None,
             "longest": max(lengths, default=None), "switches": switches}
@@ -81,14 +87,15 @@ class Screen:
                 until = min(b, _next_hour(a))
                 hours[time.localtime(a).tm_hour] += until - a
                 a = until
-        mine = self.store.get("groups", {})
+        types, groups = self.store.get("types", {}), self.store.get("groups", {})
         days = [today - timedelta(days=n) for n in range(6, -1, -1)]
         week = self.store.stays(_midnight(days[0]), now + 1)
         return {
             "day": day.isoformat(), "today": today.isoformat(), "total": sum(apps.values()), "hours": hours,
             "on": self.store.get("settings", {}).get("screen_time", True), **measure(stays),
-            "apps": [{"key": key, "seconds": seconds, "group": group_of(key, mine)}
+            "apps": [{"key": key, "seconds": seconds, "type": type_of(key, types, groups)}
                      for key, seconds in sorted(apps.items(), key=lambda one: -one[1]) if seconds >= 1],
+            "history": [{"key": key, "start": a, "end": b} for a, b, key in reversed(merge(stays)[0])],  # the newest first
             "week": [{"day": one.isoformat(), "seconds": sum(
                 b - a for a, b, _ in _within(week, _midnight(one), _midnight(one + timedelta(days=1))))} for one in days],
         }

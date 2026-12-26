@@ -92,7 +92,7 @@ function length(seconds) {
 
 const STATES = { studying: 'Studying', practising: 'Practising', distracted: 'Distracted',
   break: 'Break', away: 'Away', unsorted: 'Not sorted' };
-const GROUPS = { study: 'Study', practice: 'Practice', break: 'Break', distraction: 'Distraction' };
+const APP_TYPES = { study: 'Study', work: 'Work', social: 'Social', chat: 'Chat', music: 'Music', games: 'Games', movies: 'Movies', other: 'Other' };
 const TIP = 'Point at a bar to see what it was.';
 
 function showTimeline(segments) {

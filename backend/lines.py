@@ -36,6 +36,11 @@ def length(language, seconds):
     return say(language, "minutes_one" if minutes == 1 else "minutes_many", count=minutes)
 
 
+def kind(language, what):
+    """The name of a type, such as Games, or of an app"""
+    return say(language, f"type.{what}") if f"type.{what}" in LANGUAGES[ENGLISH]["lines"] else what.removesuffix(".exe")
+
+
 def moment(language, text):
     """"tomorrow 8 PM" or "Sat 8 PM" in this language."""
     word, _, rest = text.partition(" ")

@@ -329,6 +329,19 @@ class Media:
             return playing, position, length > 0 and position >= length - 10
         return False, None, False
 
+    def _of(self, app):
+        """What this program plays. "vlc.exe" -> its sessions"""
+        name = app.removesuffix(".exe").lower()
+        return [session for session in self.manager.get_sessions() if name in session.source_app_user_model_id.lower()]
+
+    def plays(self, app):
+        return any(session.get_playback_info().playback_status == PlaybackStatus.PLAYING for session in self._of(app))
+
+    def pause_app(self, app):
+        for session in self._of(app):
+            if session.get_playback_info().playback_status == PlaybackStatus.PLAYING:
+                session.try_pause_async().get()
+
     def pause(self, window_title):
         """Pause this window's video, and nothing else: music and calls in other tabs carry on."""
         for session in self._browser_sessions():

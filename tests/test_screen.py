@@ -27,7 +27,7 @@ def test_time_is_added_up_for_each_app(screen):
     day = screen.day(NOON + 1000)
     assert day["total"] == pytest.approx(960, abs=5)
     assert [(a["key"], round(a["seconds"], -1)) for a in day["apps"]] == [("code.exe", 660), ("youtube.com", 300)]
-    assert day["apps"][0]["group"] == "practice"
+    assert day["apps"][0]["type"] == "work"
     assert day["hours"][12] == pytest.approx(960, abs=5) and sum(day["hours"]) == pytest.approx(day["total"])
 
 

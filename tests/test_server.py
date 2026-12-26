@@ -131,10 +131,14 @@ def test_a_study_session_can_be_started_and_stopped(client):
     assert today()["session"] is False
 
 
-def test_an_app_can_be_put_in_a_group(client, store):
-    assert client.put("/api/groups", headers=ADA, json={"key": "mystery.exe", "group": "practice"}).status_code == 200
-    assert store.get("groups") == {"mystery.exe": "practice"}
-    assert client.put("/api/groups", headers=ADA, json={"key": "x", "group": "nonsense"}).status_code == 422
+def test_an_app_gets_a_type_and_the_group_follows(client, store):
+    choose = lambda key, kind: client.put("/api/types", headers=ADA, json={"key": key, "type": kind}).status_code
+    store.set("groups", {"old.exe": "break", "mystery.exe": "distraction"})
+    assert choose("mystery.exe", "work") == 200
+    assert store.get("types") == {"mystery.exe": "work"}
+    assert store.get("groups") == {"old.exe": "break", "mystery.exe": "practice"}
+    assert choose("mystery.exe", "other") == 200 and store.get("groups") == {"old.exe": "break"}
+    assert choose("x", "nonsense") == 422 and choose("explorer.exe", "games") == 422
 
 
 def test_key_can_be_saved_but_is_never_sent_back(client):

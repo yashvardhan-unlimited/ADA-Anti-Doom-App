@@ -16,6 +16,12 @@
   "paused.video_at": "आपने अपना study video {position} पर रोका था।",
   "paused.video": "आपने अपना study video रोका था।",
   "change.moved": "{task} अब {time} पर है।",
+  "limit.title": "आज {length} से {what} चल रहा है",
+  "say.left": "{task} अभी बाकी है।",
+  "stop.title": "{task} के लिए {time} पर रुकना है",
+  "spare.title": "{task} के लिए अब extra time नहीं है",
+  "minutes_one": "{count} मिनट",
+  "minutes_many": "{count} मिनट",
   "tomorrow": "कल"
  }
 }

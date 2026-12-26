@@ -80,7 +80,7 @@ def translate(code):
 
 INTRO = """# Please check ADA's languages
 
-**No native speaker has checked these lines yet.** Sarvam Mayura translated them, and Claude, the AI that helped to build ADA, then rewrote most of them, because some meant something else. Both can be wrong.
+**No native speaker has checked these lines yet.** Sarvam Mayura translated them, and Claude, the AI that helped to build ADA, then rewrote most of them, because some meant something else. It wrote the lines of the Guard itself. Both can be wrong.
 
 If you speak one of these languages, read its table and look for:
 1. a wrong meaning,

@@ -10,6 +10,8 @@ import winsound
 from pathlib import Path
 
 from . import background, lines, sarvam
+from .guard import SPARE, STOP
+from .planner.rearrange import clock as when
 from .sarvam import bulbul
 
 TOO_LATE_SECONDS = 15
@@ -87,6 +89,19 @@ def change_line(settings, change):
     kind, title, at = change
     key = "change.moved" if kind == "moved" else f"say.{kind}"
     return _spoken(settings, key, task=short(title), time=lines.moment(settings["language"], at))
+
+
+def guard_line(settings, advice):
+    """What the Guard says. advice: from guard.py"""
+    language, task = settings["language"], short(advice.title)
+    if advice.kind == SPARE:
+        return _spoken(settings, "spare.title", task=task)
+    if advice.kind == STOP:
+        return _spoken(settings, "stop.title", task=task, time=lines.moment(language, when(advice.at)))
+    text, code, speaker = _spoken(settings, "limit.title", length=lines.length(language, advice.seconds), what=lines.kind(language, advice.what))
+    if task:
+        text = f"{text} {lines.say(language, 'say.left', task=task)}"
+    return text, code, speaker
 
 
 def short(title, most=60):

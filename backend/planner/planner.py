@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 from dataclasses import asdict, fields, replace
+from datetime import timedelta
 
 from .. import background, lines
 from ..sarvam import describe
@@ -13,10 +14,11 @@ from ..cards import NOTICE, QUESTION, REMINDER
 from ..timing import (ANSWER_SECONDS, DEMO, MOMENT_SECONDS, MORE_SECONDS, PREPARE_SECONDS, SHORTEST_TASK,
                       SNOOZE_SECONDS)
 from . import view
-from .rearrange import Broken, Change, miss, overdue, ready, rearrange, told, when
+from .rearrange import Broken, Change, compare, miss, overdue, ready, rearrange, told, when
 from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Block, Hours, Plan, Task,
-                       add_copies, as_day, day_of, missing, movable, new_id, own_order, settle,
+                       add_copies, as_day, day_of, day_start, missing, movable, new_id, own_order, settle,
                        smallest, stamp, work_left)
+from .spare import tightest
 
 
 class Refused(Exception):
@@ -368,6 +370,58 @@ class Planner:
                 minutes = min(missing(plan, fresh), 90 if task.kind == DEADLINE else 24 * 60)
                 plan = plan.with_block(Block(task.id, now, now + minutes * 60))
             self._finish_change(plan.with_task(fresh), lambda plan: f"{self._where(plan, task_id).rstrip('.')}.")
+
+    # --- For the Guard ---
+
+    def spare(self):
+        """The task that needs me first, and when I have to start: (task, moment), or None if nothing is waiting."""
+        with self.lock:
+            studied = self.tracker.effective_between if self.tracker else lambda start, end: 0
+            found = tightest(self.plan, self.clock(), self.hours(), studied)
+            return found and (self.plan.tasks[found.task], found.stop)
+
+    def start_now(self, task_id):
+        """Its next block begins now, and the others make room. A time that I chose stays."""
+        with self.lock:
+            task, now, hours = self._task(task_id), self.clock(), self.hours()
+            if task.state != OPEN or task.fixed or any(b.start <= now < b.end for b in self.plan.of(task_id, PLANNED)):
+                return
+            waiting = self.plan.of(task_id, PLANNED)
+            minutes = waiting[0].minutes if waiting else min(missing(self.plan, task), 90)
+            if not minutes:
+                return
+            running = [b for b in self.plan.blocks if b.state == PLANNED and b.start <= now < b.end and not self.plan.tasks[b.task].fixed]
+            plan = self.plan.without(lambda b: b in waiting[:1] + running).with_block(Block(task_id, now, now + minutes * 60, reminded=True))
+            self._finish_change(plan.with_task(replace(task, day=min(task.day, day_of(now, hours).isoformat()))),
+                                f"{task.title} started.", keep=task_id)
+
+    def _postponed(self, task_id):
+        """(the timetable with this task on a later day, what changed), or None if it can't wait."""
+        now, hours, task = self.clock(), self.hours(), self.plan.tasks.get(task_id)
+        if not task or task.state != OPEN or task.kind == MOMENT or task.repeat != "never":
+            return None
+        tomorrow = day_of(now, hours) + timedelta(days=1)
+        later = replace(task, start=None, day=max(task.day, tomorrow.isoformat()), not_before=day_start(tomorrow, hours))
+        if later.due and later.due <= later.not_before:
+            return None
+        plan = settle(self.plan.without(lambda b: b.task == task_id and b.state == PLANNED).with_task(later), now, hours)
+        if missing(plan, plan.tasks[task_id]):
+            return None
+        return plan, told(compare(self.plan, plan, now), plan, now, hours)
+
+    def postponed(self, task_id):
+        """What moving this task to a later day would change, for lines.changes. None: it can't move."""
+        with self.lock:
+            found = self._postponed(task_id)
+            return found and found[1]
+
+    def postpone(self, task_id):
+        with self.lock:
+            found = self._postponed(task_id)
+            if not found:
+                raise Refused("It can't move to a later day.")
+            self._save(found[0], self.plan, lines.changes(lines.ENGLISH, found[1]), told=found[1])
+            self._set_current()
 
     def snooze(self, block_id):
         with self.lock:

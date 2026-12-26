@@ -1,6 +1,6 @@
 # Please check ADA's languages
 
-**No native speaker has checked these lines yet.** Sarvam Mayura translated them, and Claude, the AI that helped to build ADA, then rewrote most of them, because some meant something else. Both can be wrong.
+**No native speaker has checked these lines yet.** Sarvam Mayura translated them, and Claude, the AI that helped to build ADA, then rewrote most of them, because some meant something else. It wrote the lines of the Guard itself. Both can be wrong.
 
 If you speak one of these languages, read its table and look for:
 1. a wrong meaning,
@@ -48,10 +48,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} किस लिए है? | What is {app} for? | `group.title` |
 | मैं एक ही बार पूछूँगी। | I'll ask only once. | `group.once` |
 | आप इसे dashboard पर change कर सकते हैं। | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue करने के लिए ready हैं? | Ready to continue? | `nudge.title` |
 | Continue कीजिए | Continue | `nudge.continue` |
 | अभी नहीं | Not now | `not_now` |
@@ -107,6 +103,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | डैशबोर्ड नहीं खुल रहा | The dashboard can't open | `trouble.title` |
 | कोई और प्रोग्राम पोर्ट {port} इस्तेमाल कर रहा है। | Another program uses port {port}. | `trouble.text` |
 | Shorts और Reels की लिमिट अब भी काम कर रही है। वह प्रोग्राम बंद करें, फिर ADA को बंद करके दोबारा चालू करें। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} अभी बाकी है। | {task} is still left. | `say.left` |
+| आज {what} के {length} हो गए | {length} of {what} today | `limit.title` |
+| आपकी limit {length} है। | Your limit is {length}. | `limit.detail` |
+| {task} के लिए {time} पर रुक जाइए | Stop at {time} for {task} | `stop.title` |
+| उसके बाद इसके लिए समय नहीं बचेगा। | After that, there isn't enough free time for it. | `stop.detail` |
+| {task} के लिए अब extra समय नहीं बचा | No spare time left for {task} | `spare.title` |
+| इसे आगे बढ़ाने पर: {changes} | If you move it: {changes} | `spare.move` |
+| इसे किसी और दिन पर नहीं ले जा सकते। | It can't move to a later day. | `spare.cant` |
+| अभी शुरू करें | Start now | `start_now` |
+| {count} मिनट और | {count} more minutes | `more_minutes` |
+| Task आगे बढ़ाएँ | Move the task | `move_task` |
+| आज नहीं | Not today | `not_today` |
+| आज के लिए इतना {what} काफ़ी है | Enough {what} for today | `cover.title` |
+| “{button}” दिन में दो बार चलता है। | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} मिनट | {count} minute | `minutes_one` |
 | {count} मिनट | {count} minutes | `minutes_many` |
 | कल | tomorrow | `tomorrow` |
@@ -156,10 +175,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} কীসের জন্য? | What is {app} for? | `group.title` |
 | আমি একবারই জিজ্ঞাসা করবো। | I'll ask only once. | `group.once` |
 | আপনি dashboard-এ এটা change করতে পারেন। | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue করতে ready? | Ready to continue? | `nudge.title` |
 | Continue করুন | Continue | `nudge.continue` |
 | এখন না | Not now | `not_now` |
@@ -215,6 +230,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ড্যাশবোর্ড খুলছে না | The dashboard can't open | `trouble.title` |
 | অন্য একটা প্রোগ্রাম পোর্ট {port} ব্যবহার করছে। | Another program uses port {port}. | `trouble.text` |
 | Shorts আর Reels-এর লিমিট এখনও কাজ করছে। ওই প্রোগ্রামটা বন্ধ করুন, তারপর ADA বন্ধ করে আবার চালু করুন। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} এখনও বাকি আছে। | {task} is still left. | `say.left` |
+| আজ {what} {length} হয়ে গেছে | {length} of {what} today | `limit.title` |
+| আপনার limit {length}। | Your limit is {length}. | `limit.detail` |
+| {task}-এর জন্য {time}-এ থামুন | Stop at {time} for {task} | `stop.title` |
+| তার পরে এটার জন্য যথেষ্ট সময় থাকবে না। | After that, there isn't enough free time for it. | `stop.detail` |
+| {task}-এর জন্য আর বাড়তি সময় নেই | No spare time left for {task} | `spare.title` |
+| এটা সরালে: {changes} | If you move it: {changes} | `spare.move` |
+| এটা অন্য দিনে সরানো যাবে না। | It can't move to a later day. | `spare.cant` |
+| এখনই শুরু করুন | Start now | `start_now` |
+| আরও {count} মিনিট | {count} more minutes | `more_minutes` |
+| Task-টা সরান | Move the task | `move_task` |
+| আজ না | Not today | `not_today` |
+| আজকের মতো {what} যথেষ্ট হয়েছে | Enough {what} for today | `cover.title` |
+| “{button}” দিনে দুবার কাজ করে। | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} মিনিট | {count} minute | `minutes_one` |
 | {count} মিনিট | {count} minutes | `minutes_many` |
 | কাল | tomorrow | `tomorrow` |
@@ -264,10 +302,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} எதுக்கு? | What is {app} for? | `group.title` |
 | நான் ஒரு தடவ மட்டும் தான் கேப்பேன். | I'll ask only once. | `group.once` |
 | நீங்க dashboard-ல இத change பண்ணிக்கலாம். | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue பண்ண ready-ஆ? | Ready to continue? | `nudge.title` |
 | Continue பண்ணுங்க | Continue | `nudge.continue` |
 | இப்ப இல்ல | Not now | `not_now` |
@@ -323,6 +357,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | டாஷ்போர்டு திறக்கவில்லை | The dashboard can't open | `trouble.title` |
 | வேறொரு புரோகிராம் போர்ட் {port}-ஐப் பயன்படுத்துகிறது. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels வரம்பு இன்னும் வேலை செய்கிறது. அந்த புரோகிராமை மூடிவிட்டு, ADA-வை மூடி மீண்டும் தொடங்குங்கள். | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} இன்னும் பாக்கி இருக்கு. | {task} is still left. | `say.left` |
+| இன்னைக்கு {what} {length} ஆயிடுச்சு | {length} of {what} today | `limit.title` |
+| உங்க limit {length}. | Your limit is {length}. | `limit.detail` |
+| {task}-க்காக {time}-க்கு நிறுத்துங்க | Stop at {time} for {task} | `stop.title` |
+| அதுக்கு அப்புறம் இதுக்கு போதுமான time இருக்காது. | After that, there isn't enough free time for it. | `stop.detail` |
+| {task}-க்கு இனி extra time இல்ல | No spare time left for {task} | `spare.title` |
+| இதை மாத்தினா: {changes} | If you move it: {changes} | `spare.move` |
+| இதை வேற நாளுக்கு மாத்த முடியாது. | It can't move to a later day. | `spare.cant` |
+| இப்பவே ஆரம்பிங்க | Start now | `start_now` |
+| இன்னும் {count} நிமிடங்கள் | {count} more minutes | `more_minutes` |
+| Task-அ மாத்துங்க | Move the task | `move_task` |
+| இன்னைக்கு வேண்டாம் | Not today | `not_today` |
+| இன்னைக்கு {what} போதும் | Enough {what} for today | `cover.title` |
+| “{button}” ஒரு நாளைக்கு ரெண்டு தடவை வேலை செய்யும். | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} நிமிடம் | {count} minute | `minutes_one` |
 | {count} நிமிடங்கள் | {count} minutes | `minutes_many` |
 | நாளை | tomorrow | `tomorrow` |
@@ -372,10 +429,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} దేనికి? | What is {app} for? | `group.title` |
 | ఒక్కసారి మాత్రమే అడుగుతాను. | I'll ask only once. | `group.once` |
 | మీరు dashboard-లో change చేసుకోవచ్చు. | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | ఇంకా continue చేయడానికి ready-గా ఉన్నారా? | Ready to continue? | `nudge.title` |
 | Continue చేయండి | Continue | `nudge.continue` |
 | ఇప్పుడు కాదు | Not now | `not_now` |
@@ -431,6 +484,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | డాష్‌బోర్డ్ తెరుచుకోవడం లేదు | The dashboard can't open | `trouble.title` |
 | వేరే ప్రోగ్రామ్ పోర్ట్ {port} వాడుతోంది. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels లిమిట్ ఇంకా పనిచేస్తోంది. ఆ ప్రోగ్రామ్ మూసి, ADA ని మూసి మళ్ళీ మొదలుపెట్టండి. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} ఇంకా మిగిలి ఉంది. | {task} is still left. | `say.left` |
+| ఈ రోజు {what} {length} అయ్యాయి | {length} of {what} today | `limit.title` |
+| మీ limit {length}. | Your limit is {length}. | `limit.detail` |
+| {task} కోసం {time}-కి ఆపేయండి | Stop at {time} for {task} | `stop.title` |
+| ఆ తర్వాత దీనికి సరిపడా time ఉండదు. | After that, there isn't enough free time for it. | `stop.detail` |
+| {task}-కి ఇక extra time లేదు | No spare time left for {task} | `spare.title` |
+| దీన్ని మారిస్తే: {changes} | If you move it: {changes} | `spare.move` |
+| దీన్ని వేరే రోజుకి మార్చలేం. | It can't move to a later day. | `spare.cant` |
+| ఇప్పుడే మొదలుపెట్టండి | Start now | `start_now` |
+| ఇంకో {count} నిమిషాలు | {count} more minutes | `more_minutes` |
+| Task-ని మార్చండి | Move the task | `move_task` |
+| ఈ రోజు వద్దు | Not today | `not_today` |
+| ఈ రోజుకి {what} చాలు | Enough {what} for today | `cover.title` |
+| “{button}” రోజుకి రెండు సార్లు పనిచేస్తుంది. | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} నిమిషం | {count} minute | `minutes_one` |
 | {count} నిమిషాలు | {count} minutes | `minutes_many` |
 | రేపు | tomorrow | `tomorrow` |
@@ -480,10 +556,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} ಯಾವುದಕ್ಕೆ? | What is {app} for? | `group.title` |
 | ನಾನು ಒಮ್ಮೆ ಮಾತ್ರ ಕೇಳ್ತೀನಿ. | I'll ask only once. | `group.once` |
 | ನೀವು ಅದನ್ನ dashboard ಮೇಲೆ change ಮಾಡಬಹುದು. | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue ಮಾಡೋಕೆ ready ಇದ್ದೀರಾ? | Ready to continue? | `nudge.title` |
 | Continue ಮಾಡಿ | Continue | `nudge.continue` |
 | ಈಗ ಅಲ್ಲ | Not now | `not_now` |
@@ -539,6 +611,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತಿಲ್ಲ | The dashboard can't open | `trouble.title` |
 | ಬೇರೊಂದು ಪ್ರೋಗ್ರಾಂ ಪೋರ್ಟ್ {port} ಬಳಸುತ್ತಿದೆ. | Another program uses port {port}. | `trouble.text` |
 | Shorts ಮತ್ತು Reels ಮಿತಿ ಈಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ. ಆ ಪ್ರೋಗ್ರಾಂ ಮುಚ್ಚಿ, ನಂತರ ADA ಮುಚ್ಚಿ ಮತ್ತೆ ಶುರು ಮಾಡಿ. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} ಇನ್ನೂ ಬಾಕಿ ಇದೆ. | {task} is still left. | `say.left` |
+| ಇವತ್ತು {what} {length} ಆಯ್ತು | {length} of {what} today | `limit.title` |
+| ನಿಮ್ಮ limit {length}. | Your limit is {length}. | `limit.detail` |
+| {task}-ಗಾಗಿ {time}-ಗೆ ನಿಲ್ಲಿಸಿ | Stop at {time} for {task} | `stop.title` |
+| ಆಮೇಲೆ ಇದಕ್ಕೆ ಸಾಕಷ್ಟು time ಇರಲ್ಲ. | After that, there isn't enough free time for it. | `stop.detail` |
+| {task}-ಗೆ ಇನ್ನು extra time ಇಲ್ಲ | No spare time left for {task} | `spare.title` |
+| ಇದನ್ನ ಮುಂದೂಡಿದ್ರೆ: {changes} | If you move it: {changes} | `spare.move` |
+| ಇದನ್ನ ಬೇರೆ ದಿನಕ್ಕೆ ಹಾಕೋಕೆ ಆಗಲ್ಲ. | It can't move to a later day. | `spare.cant` |
+| ಈಗಲೇ ಶುರು ಮಾಡಿ | Start now | `start_now` |
+| ಇನ್ನೂ {count} ನಿಮಿಷ | {count} more minutes | `more_minutes` |
+| Task ಮುಂದೂಡಿ | Move the task | `move_task` |
+| ಇವತ್ತು ಬೇಡ | Not today | `not_today` |
+| ಇವತ್ತಿಗೆ {what} ಸಾಕು | Enough {what} for today | `cover.title` |
+| “{button}” ದಿನಕ್ಕೆ ಎರಡು ಸಲ ಕೆಲಸ ಮಾಡುತ್ತೆ. | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} ನಿಮಿಷ | {count} minute | `minutes_one` |
 | {count} ನಿಮಿಷ | {count} minutes | `minutes_many` |
 | ನಾಳೆ | tomorrow | `tomorrow` |
@@ -588,10 +683,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} എന്തിനാണ്? | What is {app} for? | `group.title` |
 | ഞാൻ ഒരിക്കൽ മാത്രമേ ചോദിക്കുള്ളൂ. | I'll ask only once. | `group.once` |
 | Dashboard-ൽ നിങ്ങൾക്ക് അത് change ചെയ്യാം. | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue ചെയ്യാൻ ready ആണോ? | Ready to continue? | `nudge.title` |
 | Continue ചെയ്യൂ | Continue | `nudge.continue` |
 | ഇപ്പോൾ അല്ല | Not now | `not_now` |
@@ -647,6 +738,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ഡാഷ്‌ബോർഡ് തുറക്കുന്നില്ല | The dashboard can't open | `trouble.title` |
 | മറ്റൊരു പ്രോഗ്രാം പോർട്ട് {port} ഉപയോഗിക്കുന്നു. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels പരിധി ഇപ്പോഴും പ്രവർത്തിക്കുന്നുണ്ട്. ആ പ്രോഗ്രാം അടയ്ക്കുക, എന്നിട്ട് ADA അടച്ച് വീണ്ടും തുടങ്ങുക. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} ഇനിയും ബാക്കിയുണ്ട്. | {task} is still left. | `say.left` |
+| ഇന്ന് {what} {length} ആയി | {length} of {what} today | `limit.title` |
+| നിങ്ങളുടെ limit {length} ആണ്. | Your limit is {length}. | `limit.detail` |
+| {task}-ന് വേണ്ടി {time}-ന് നിർത്തൂ | Stop at {time} for {task} | `stop.title` |
+| അതിനുശേഷം ഇതിന് മതിയായ സമയം ഉണ്ടാവില്ല. | After that, there isn't enough free time for it. | `stop.detail` |
+| {task}-ന് ഇനി extra സമയമില്ല | No spare time left for {task} | `spare.title` |
+| ഇത് മാറ്റിയാൽ: {changes} | If you move it: {changes} | `spare.move` |
+| ഇത് മറ്റൊരു ദിവസത്തേക്ക് മാറ്റാൻ പറ്റില്ല. | It can't move to a later day. | `spare.cant` |
+| ഇപ്പോൾ തുടങ്ങൂ | Start now | `start_now` |
+| {count} മിനിറ്റ് കൂടി | {count} more minutes | `more_minutes` |
+| Task മാറ്റിവെക്കൂ | Move the task | `move_task` |
+| ഇന്ന് വേണ്ട | Not today | `not_today` |
+| ഇന്നത്തേക്ക് {what} മതി | Enough {what} for today | `cover.title` |
+| “{button}” ദിവസം രണ്ടു തവണ ഉപയോഗിക്കാം. | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} മിനിറ്റ് | {count} minute | `minutes_one` |
 | {count} മിനിറ്റ് | {count} minutes | `minutes_many` |
 | നാളെ | tomorrow | `tomorrow` |
@@ -696,10 +810,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} कशासाठी आहे? | What is {app} for? | `group.title` |
 | मी फक्त एकदाच विचारते. | I'll ask only once. | `group.once` |
 | तुम्ही ते dashboard-वर change करू शकता. | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue करायला ready आहात का? | Ready to continue? | `nudge.title` |
 | Continue करा | Continue | `nudge.continue` |
 | आत्ता नाही | Not now | `not_now` |
@@ -755,6 +865,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | डॅशबोर्ड उघडत नाही | The dashboard can't open | `trouble.title` |
 | दुसरा एक प्रोग्राम पोर्ट {port} वापरत आहे. | Another program uses port {port}. | `trouble.text` |
 | Shorts आणि Reels ची मर्यादा अजूनही काम करते. तो प्रोग्राम बंद करा, मग ADA बंद करून पुन्हा सुरू करा. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} अजून बाकी आहे. | {task} is still left. | `say.left` |
+| आज {what} {length} झाले | {length} of {what} today | `limit.title` |
+| तुमची limit {length} आहे. | Your limit is {length}. | `limit.detail` |
+| {task}-साठी {time} वाजता थांबा | Stop at {time} for {task} | `stop.title` |
+| त्यानंतर यासाठी पुरेसा वेळ उरणार नाही. | After that, there isn't enough free time for it. | `stop.detail` |
+| {task}-साठी आता extra वेळ उरला नाही | No spare time left for {task} | `spare.title` |
+| हे पुढे ढकलल्यास: {changes} | If you move it: {changes} | `spare.move` |
+| हे दुसऱ्या दिवशी नेता येणार नाही. | It can't move to a later day. | `spare.cant` |
+| आत्ता सुरू करा | Start now | `start_now` |
+| आणखी {count} मिनिटे | {count} more minutes | `more_minutes` |
+| Task पुढे ढकला | Move the task | `move_task` |
+| आज नको | Not today | `not_today` |
+| आजसाठी {what} पुरे | Enough {what} for today | `cover.title` |
+| “{button}” दिवसातून दोनदा चालते. | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} मिनिट | {count} minute | `minutes_one` |
 | {count} मिनिटे | {count} minutes | `minutes_many` |
 | उद्या | tomorrow | `tomorrow` |
@@ -804,10 +937,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} શેના માટે છે? | What is {app} for? | `group.title` |
 | હું ખાલી એક જ વાર પૂછીશ. | I'll ask only once. | `group.once` |
 | તમે એ dashboard પર change કરી શકો છો. | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue કરવા ready છો? | Ready to continue? | `nudge.title` |
 | Continue | Continue | `nudge.continue` |
 | અત્યારે નહિ | Not now | `not_now` |
@@ -863,6 +992,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ડેશબોર્ડ ખૂલતું નથી | The dashboard can't open | `trouble.title` |
 | બીજો કોઈ પ્રોગ્રામ પોર્ટ {port} વાપરે છે. | Another program uses port {port}. | `trouble.text` |
 | Shorts અને Reels ની લિમિટ હજી કામ કરે છે. તે પ્રોગ્રામ બંધ કરો, પછી ADA બંધ કરીને ફરી ચાલુ કરો. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} હજી બાકી છે. | {task} is still left. | `say.left` |
+| આજે {what} {length} થઈ ગઈ | {length} of {what} today | `limit.title` |
+| તમારી limit {length} છે. | Your limit is {length}. | `limit.detail` |
+| {task} માટે {time} વાગ્યે અટકી જાઓ | Stop at {time} for {task} | `stop.title` |
+| એ પછી આના માટે પૂરતો સમય નહીં રહે. | After that, there isn't enough free time for it. | `stop.detail` |
+| {task} માટે હવે extra સમય નથી બચ્યો | No spare time left for {task} | `spare.title` |
+| આને આગળ ખસેડશો તો: {changes} | If you move it: {changes} | `spare.move` |
+| આને બીજા દિવસે ખસેડી શકાય એમ નથી. | It can't move to a later day. | `spare.cant` |
+| હમણાં શરૂ કરો | Start now | `start_now` |
+| હજી {count} મિનિટ | {count} more minutes | `more_minutes` |
+| Task આગળ ખસેડો | Move the task | `move_task` |
+| આજે નહીં | Not today | `not_today` |
+| આજ માટે {what} બસ | Enough {what} for today | `cover.title` |
+| “{button}” દિવસમાં બે વાર ચાલે છે. | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} મિનિટ | {count} minute | `minutes_one` |
 | {count} મિનિટ | {count} minutes | `minutes_many` |
 | કાલે | tomorrow | `tomorrow` |
@@ -912,10 +1064,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} ਕਿਸ ਲਈ ਹੈ? | What is {app} for? | `group.title` |
 | ਮੈਂ ਇੱਕ ਵਾਰੀ ਹੀ ਪੁੱਛਾਂਗੀ। | I'll ask only once. | `group.once` |
 | ਤੁਸੀਂ ਇਹ dashboard 'ਤੇ change ਕਰ ਸਕਦੇ ਹੋ। | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | ਕੀ ਤੁਸੀਂ continue ਕਰਨ ਲਈ ready ਹੋ? | Ready to continue? | `nudge.title` |
 | Continue ਕਰੋ | Continue | `nudge.continue` |
 | ਹੁਣ ਨਹੀਂ | Not now | `not_now` |
@@ -971,6 +1119,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਡੈਸ਼ਬੋਰਡ ਨਹੀਂ ਖੁੱਲ੍ਹ ਰਿਹਾ | The dashboard can't open | `trouble.title` |
 | ਕੋਈ ਹੋਰ ਪ੍ਰੋਗਰਾਮ ਪੋਰਟ {port} ਵਰਤ ਰਿਹਾ ਹੈ। | Another program uses port {port}. | `trouble.text` |
 | Shorts ਅਤੇ Reels ਦੀ ਲਿਮਿਟ ਹਾਲੇ ਵੀ ਕੰਮ ਕਰ ਰਹੀ ਹੈ। ਉਹ ਪ੍ਰੋਗਰਾਮ ਬੰਦ ਕਰੋ, ਫਿਰ ADA ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਚਾਲੂ ਕਰੋ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} ਅਜੇ ਬਾਕੀ ਹੈ। | {task} is still left. | `say.left` |
+| ਅੱਜ {what} ਦੇ {length} ਹੋ ਗਏ | {length} of {what} today | `limit.title` |
+| ਤੁਹਾਡੀ limit {length} ਹੈ। | Your limit is {length}. | `limit.detail` |
+| {task} ਲਈ {time} 'ਤੇ ਰੁਕ ਜਾਓ | Stop at {time} for {task} | `stop.title` |
+| ਉਸ ਤੋਂ ਬਾਅਦ ਇਸ ਲਈ ਪੂਰਾ ਸਮਾਂ ਨਹੀਂ ਬਚੇਗਾ। | After that, there isn't enough free time for it. | `stop.detail` |
+| {task} ਲਈ ਹੁਣ extra ਸਮਾਂ ਨਹੀਂ ਬਚਿਆ | No spare time left for {task} | `spare.title` |
+| ਇਸਨੂੰ ਅੱਗੇ ਪਾਉਣ 'ਤੇ: {changes} | If you move it: {changes} | `spare.move` |
+| ਇਸਨੂੰ ਕਿਸੇ ਹੋਰ ਦਿਨ 'ਤੇ ਨਹੀਂ ਪਾ ਸਕਦੇ। | It can't move to a later day. | `spare.cant` |
+| ਹੁਣੇ ਸ਼ੁਰੂ ਕਰੋ | Start now | `start_now` |
+| {count} ਮਿੰਟ ਹੋਰ | {count} more minutes | `more_minutes` |
+| Task ਅੱਗੇ ਪਾਓ | Move the task | `move_task` |
+| ਅੱਜ ਨਹੀਂ | Not today | `not_today` |
+| ਅੱਜ ਲਈ {what} ਬਹੁਤ ਹੋ ਗਿਆ | Enough {what} for today | `cover.title` |
+| “{button}” ਦਿਨ ਵਿੱਚ ਦੋ ਵਾਰ ਚੱਲਦਾ ਹੈ। | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} ਮਿੰਟ | {count} minute | `minutes_one` |
 | {count} ਮਿੰਟ | {count} minutes | `minutes_many` |
 | ਕੱਲ੍ਹ | tomorrow | `tomorrow` |
@@ -1020,10 +1191,6 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | {app} କଣ ପାଇଁ? | What is {app} for? | `group.title` |
 | ମୁଁ କେବଳ ଥରେ ପଚାରିବି। | I'll ask only once. | `group.once` |
 | ଆପଣ dashboard-ରେ ଏହାକୁ change କରିପାରିବେ। | You can change it on the dashboard. | `group.change` |
-| Study | Study | `group.study` |
-| Practice | Practice | `group.practice` |
-| Break | Break | `group.break` |
-| Distraction | Distraction | `group.distraction` |
 | Continue କରିବାକୁ ready ଅଛନ୍ତି କି? | Ready to continue? | `nudge.title` |
 | Continue କରନ୍ତୁ | Continue | `nudge.continue` |
 | ଏବେ ନୁହେଁ | Not now | `not_now` |
@@ -1079,6 +1246,29 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ଡ୍ୟାସବୋର୍ଡ ଖୋଲୁନାହିଁ | The dashboard can't open | `trouble.title` |
 | ଅନ୍ୟ ଏକ ପ୍ରୋଗ୍ରାମ ପୋର୍ଟ {port} ବ୍ୟବହାର କରୁଛି। | Another program uses port {port}. | `trouble.text` |
 | Shorts ଓ Reels ର ସୀମା ଏବେ ବି କାମ କରୁଛି। ସେହି ପ୍ରୋଗ୍ରାମ ବନ୍ଦ କରନ୍ତୁ, ତାପରେ ADA ବନ୍ଦ କରି ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {task} ଏବେ ବି ବାକି ଅଛି। | {task} is still left. | `say.left` |
+| ଆଜି {what} {length} ହୋଇଗଲା | {length} of {what} today | `limit.title` |
+| ଆପଣଙ୍କ limit {length}। | Your limit is {length}. | `limit.detail` |
+| {task} ପାଇଁ {time}-ରେ ବନ୍ଦ କରନ୍ତୁ | Stop at {time} for {task} | `stop.title` |
+| ତା'ପରେ ଏଥିପାଇଁ ଯଥେଷ୍ଟ ସମୟ ରହିବ ନାହିଁ। | After that, there isn't enough free time for it. | `stop.detail` |
+| {task} ପାଇଁ ଆଉ extra ସମୟ ନାହିଁ | No spare time left for {task} | `spare.title` |
+| ଏହାକୁ ଘୁଞ୍ଚାଇଲେ: {changes} | If you move it: {changes} | `spare.move` |
+| ଏହାକୁ ଅନ୍ୟ ଦିନକୁ ଘୁଞ୍ଚାଇ ହେବ ନାହିଁ। | It can't move to a later day. | `spare.cant` |
+| ଏବେ ଆରମ୍ଭ କରନ୍ତୁ | Start now | `start_now` |
+| ଆଉ {count} ମିନିଟ | {count} more minutes | `more_minutes` |
+| Task ଘୁଞ୍ଚାନ୍ତୁ | Move the task | `move_task` |
+| ଆଜି ନୁହେଁ | Not today | `not_today` |
+| ଆଜି ପାଇଁ {what} ଯଥେଷ୍ଟ | Enough {what} for today | `cover.title` |
+| “{button}” ଦିନକୁ ଦୁଇଥର କାମ କରେ। | “{button}” works twice a day. | `cover.twice` |
+| Emergency unlock | Emergency unlock | `cover.unlock` |
+| Study | Study | `type.study` |
+| Work | Work | `type.work` |
+| Social | Social | `type.social` |
+| Chat | Chat | `type.chat` |
+| Music | Music | `type.music` |
+| Games | Games | `type.games` |
+| Movies | Movies | `type.movies` |
+| Other | Other | `type.other` |
 | {count} ମିନିଟ | {count} minute | `minutes_one` |
 | {count} ମିନିଟ | {count} minutes | `minutes_many` |
 | କାଲି | tomorrow | `tomorrow` |

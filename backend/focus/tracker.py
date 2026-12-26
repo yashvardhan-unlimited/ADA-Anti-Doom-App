@@ -7,7 +7,7 @@ from ..timing import DRIFT_SECONDS, NUDGE_GAP_SECONDS
 from ..videos import STUDY, label_of
 from . import engine
 from .engine import AWAY_SECONDS, DISTRACTED, GAP_SECONDS, Event
-from .groups import group_of
+from .groups import group_of, type_of
 
 ASK_AFTER_SECONDS = 10
 
@@ -93,10 +93,6 @@ class Tracker:
     def group(self, key):
         return group_of(key, self.store.get("groups", {}))
 
-    def set_group(self, key, group):
-        with self.lock:
-            self.store.set("groups", {**self.store.get("groups", {}), key: group})
-
     def events(self):
         return self.store.events(self.session)
 
@@ -111,7 +107,8 @@ class Tracker:
                 self.key_since = (key, now)
                 return False
             asked = self.store.get("asked_groups", [])
-            if now - self.key_since[1] < ASK_AFTER_SECONDS or key in asked or self.group(key):
+            if now - self.key_since[1] < ASK_AFTER_SECONDS or key in asked \
+                    or type_of(key, self.store.get("types", {}), self.store.get("groups", {})):
                 return False
             self.store.set("asked_groups", [*asked, key])
             return True

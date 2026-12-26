@@ -157,10 +157,25 @@
       <p id="screen-tip" class="soft" role="status"></p>
       <div id="apps-part" hidden>
         <h3>Apps and websites</h3>
-        <p class="soft">Choose what each one is for. ADA uses it to tell studying from drifting.</p>
+        <p class="soft">Choose what each one is. ADA uses it to tell studying from drifting, and for the limits below.</p>
         <ul id="apps"></ul>
         <button id="more-apps" type="button" class="quiet" hidden></button>
       </div>
+
+      <h3 class="part">The Guard</h3>
+      <p class="soft">Fun is fine while your tasks are safe. ADA speaks up when a task runs out of time, or when you reach a limit, at most once in 10 minutes.</p>
+      <p id="spare" class="note"></p>
+      <form id="guard" autocomplete="off">
+        <table class="limits"><thead><tr><th>What</th><th>Today</th><th>Heads-up (minutes)</th><th>Limit (minutes)</th><th>ADA is</th><th></th></tr></thead><tbody id="limits"></tbody></table>
+        <div class="line"><label class="hidden" for="limit-app">An app or website</label><select id="limit-app"></select><button id="limit-add" type="button" class="quiet">Add a limit for it</button><span id="guard-saved" class="soft" role="status"></span></div>
+      </form>
+      <p class="soft"><b>Gentle</b> is a card. <b>Firm</b> is a card and her voice. <b>Strict</b> also pauses the app and covers it after the limit. You can take 5 more minutes twice a day, and unlock it in an emergency.</p>
+      <p class="soft">ADA never closes an app, and never covers a call. An empty box means no limit.</p>
+
+      <h3 class="part" id="history-title">History</h3>
+      <p id="no-history" class="soft">Nothing yet. ADA notes the name of the app or website and the time, never what you do in it.</p>
+      <table id="history" class="history"><thead><tr><th>App or website</th><th>Opened</th><th>Left</th><th>Time</th></tr></thead><tbody id="stays"></tbody></table>
+      <button id="more-stays" type="button" class="quiet" hidden></button>
 
       <h3 class="part">Study sessions today</h3>
       <dl id="numbers" class="numbers"></dl>

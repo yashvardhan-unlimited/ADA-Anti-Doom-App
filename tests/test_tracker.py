@@ -66,7 +66,7 @@ def test_choosing_a_group_changes_time_already_counted(tracker):
     tracker.start(T0)
     spend(tracker, 0, 60, app="mystery.exe")
     assert tracker.today(T0 + 60)["apps"] == [{"key": "mystery.exe", "group": None}]
-    tracker.set_group("mystery.exe", "practice")
+    tracker.store.set("groups", {"mystery.exe": "practice"})
     assert tracker.today(T0 + 60)["effective"] == 59
 
 

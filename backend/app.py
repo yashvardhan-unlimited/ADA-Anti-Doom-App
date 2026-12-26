@@ -20,13 +20,14 @@ from PIL import ImageDraw, ImageFont
 from . import lines, logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, window
 from .alarms import RING_SECONDS, Alarms
 from .blocker import InputBlocker
-from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
+from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, GUARD, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
-from .focus.groups import site_of
+from .focus.groups import TYPES, site_of
 from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .goals import Goals
+from .guard import MORE_MINUTES, SPARE, STOP, WAIT_MINUTES, Guard
 from .pet_window import Pet, is_fullscreen
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
@@ -34,10 +35,10 @@ from .planner.schedule import DEADLINE, MOMENT
 from .sarvam import planner_llm
 from .server import PORT, create_app, get_robot, get_settings, lock_seconds
 from .store import Store, data_dir
-from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS
+from .timing import ANSWER_SECONDS, MORE_SECONDS, NUDGE_GAP_SECONDS, SNOOZE_SECONDS
 from .ui import Overlay, clock, next_line, say
-from .videos import Judge, clean_title, video_id
-from .voice import Voice, change_line, line, mic_in_use, nudge_line, paused_line, reminder_line
+from .videos import DISTRACTION as FUN, Judge, clean_title, video_id
+from .voice import Voice, change_line, guard_line, line, mic_in_use, nudge_line, paused_line, reminder_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
@@ -48,6 +49,8 @@ CARD_SECONDS = 5
 QUESTION_SECONDS = 12  # a question needs longer than a notice
 PLANNER_SECONDS = 30   # I may be reading something when a task starts
 HAPPY_SECONDS = 2
+STALE_SECONDS = 3      # the watcher or the Guard hangs, so its cover goes away
+TITLE_BAR = 40         # of the app that is covered. It stays free, so I can always leave or close it
 PET_REST_SECONDS = 30  # after an error the robot stays away for so long
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -95,6 +98,8 @@ class App:
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
+        self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
+        self.looked_at = 0.0      # when the watcher last saw the screen
         self.pet, self.pet_rest = None, 0.0  # the robot, and when it may come back after an error
         self.happy_until = 0.0
         self.was_locked = None    # None: ADA has just started, so the robot doesn't walk for an old lock
@@ -154,6 +159,10 @@ class App:
         return self.windows.about(over[1]) if over and found[0] == over[0] else found
 
     def look(self):
+        self.look_at_front()
+        self.looked_at = time.monotonic()
+
+    def look_at_front(self):
         hwnd, app, title = self.front_window()
         if window.is_ours(hwnd):
             app = "ada.exe"  # also when it runs from source, as pythonw.exe
@@ -179,9 +188,15 @@ class App:
     def record_screen(self, app):
         """One second of screen time: only which app or website it was."""
         view, idle = self.view, self.windows.idle_seconds()
-        playing = idle >= AWAY_SECONDS and bool(view and view.video) and self.media.progress(view.title)[0]
+        playing = idle >= AWAY_SECONDS and bool(view) and self.is_watching(view, app)
         self.away = idle, playing
         self.screen.record(time.time(), idle, (view.key if view else "") or app, playing)
+
+    def is_watching(self, view, app):
+        """Does the video or film in front play? Music in the background doesn't count."""
+        if view.video:
+            return self.media.progress(view.title)[0]
+        return self.guard.kind_of(view.key) == "movies" and self.media.plays(app)
 
     def remind_of_goals(self):
         """Once a day, as soon as I'm here."""
@@ -207,8 +222,9 @@ class App:
 
         if view and not view.video and view.key != PRIVATE and self.tracker.should_ask(view.key, now):
             self.cards.put(Card(GROUP, view))
-        paused = self.tracker.nudge(now, lambda title: self.media.progress(title)[0])
+        paused = now - self.guard.told_at >= NUDGE_GAP_SECONDS and self.tracker.nudge(now, lambda title: self.media.progress(title)[0])
         if paused:
+            self.guard.told_at = now
             self.cards.put(Card(NUDGE, view, paused))
             where = position_text(paused.position)
             self.speak(self.voice.say, lambda settings, task: nudge_line(settings, task, where))
@@ -270,7 +286,8 @@ class App:
         while not self.leaving.empty():
             hwnd, what = self.leaving.get()
             if what == "pause":
-                self.media.pause(self.windows.about(hwnd)[2])
+                _, app, title = self.windows.about(hwnd)
+                self.media.pause(title) if app in self.windows.BROWSERS else self.media.pause_app(app)
             elif self.front_window()[0] == hwnd:  # ADA's windows never take the focus. If I went elsewhere, do nothing
                 self.reader.close_tab(hwnd)
 
@@ -296,9 +313,30 @@ class App:
 
     def show_plan(self, kind, data):
         self.cards.put(Card(kind, None, data))
+        if kind == REMINDER:
+            self.guard.told_at = time.time()  # one reminder is enough for now
         found = kind == REMINDER and self.planner.reminder(data)
         if found and found[0].alarm:
             self.alarms.ring(data, found[0].title, found[1].start)
+
+    def show_advice(self, advice):
+        view = self.view
+        if view and view.key == advice.key:
+            self.cards.put(Card(GUARD, view, advice))
+            if advice.aloud:
+                self.speak(self.voice.say, lambda settings, task: guard_line(settings, advice))
+
+    def fun_in_front(self):
+        """(the app or website in front, its type). None as the type: unknown, private, or a video that isn't judged yet."""
+        view = self.view
+        if not view or view.key == PRIVATE:
+            return "", None
+        kind = self.guard.kind_of(view.key)
+        if view.video and kind == "movies":
+            label = self.judge.label(view.video)
+            if label != FUN and not (label is None and view.on_shorts):
+                return view.key, None  # it may be a lesson
+        return view.key, kind
 
     def missed_alarm(self, alarm, why):
         when = time_text(alarm.get("next") or alarm["at"])
@@ -332,6 +370,21 @@ class App:
             except Exception:
                 logging.exception("alarms")
 
+    def keep_guard(self):
+        """A thread of its own too, so that neither the Shorts lock nor an alarm waits for it."""
+        while not self.stopping.wait(1):
+            try:
+                view, (key, kind), (idle, playing) = self.view, self.fun_in_front(), self.away
+                self.guard.tick(key, kind, idle < AWAY_SECONDS or playing)
+                if view and self.guard.cover:
+                    self.leaving.put((view.hwnd, "pause"))
+                elif view and view.key != PRIVATE and self.guard.should_ask(view.key):
+                    self.cards.put(Card(GROUP, view))
+            except Exception:
+                logging.exception("guard")
+                self.guard.cover = None
+                self.stopping.wait(30)
+
     # --- Tk thread ---
 
     def follow(self):
@@ -355,6 +408,9 @@ class App:
         if view and view.covered and state["locked_until"]:
             self.deck.hide()
             self.overlay.show_cover(view, task, state["locked_until"])
+        elif guarded := self.guard_cover(view):
+            self.deck.hide()
+            self.show_guard_cover(view, guarded)
         else:
             self.overlay.hide_cover()
             if not self.overlay.card:  # answered, or its time ran out
@@ -368,6 +424,60 @@ class App:
         if self.quit_at and (now >= self.quit_at or not state["locked_until"]):
             self.root.quit()
         return self.update_pet(task, state)
+
+    def guard_cover(self, view):
+        """The Guard's cover for the app in front, or None. It is gone as soon as I'm elsewhere, or if a thread stopped."""
+        cover = self.guard.cover
+        fresh = cover and time.time() - cover.made < STALE_SECONDS and time.monotonic() - self.looked_at < STALE_SECONDS
+        if not fresh or not view or view.key != cover.key:
+            return None
+        x1, y1, x2, y2 = view.area
+        return cover if x2 - x1 >= 200 and y2 - y1 >= 200 else None  # a minimised window has nothing to cover
+
+    def show_guard_cover(self, view, cover):
+        what, guard = cover.what, self.guard
+        more = say("more_minutes", count=MORE_MINUTES)
+        x1, y1, x2, y2 = view.area
+        if view.key.endswith(".exe"):
+            y1 += round(TITLE_BAR * ui.scale_of(view.hwnd))
+        buttons = [(say("lock.back"), lambda: self.start_task(view.hwnd))]
+        if cover.left:
+            buttons.append((more, lambda: guard.more(what)))
+        if not cover.unlock_at:
+            buttons.append((say("cover.unlock"), lambda: guard.unlock(what)))
+        self.overlay.show_block(
+            view, (x1, y1, x2, y2), (*cover[:5], view.hwnd), say("cover.title", what=lines.kind(ui.look.language, what)),
+            say("limit.detail", length=lines.length(ui.look.language, cover.most * 60)),
+            say("cover.unlock") if cover.unlock_at else say("cover.twice", button=more), buttons, cover.unlock_at)
+
+    def show_advice_card(self, view, advice):
+        guard, planner = self.guard, self.planner
+        hush = (say("not_today"), lambda: guard.not_today(advice.task if advice.kind in (SPARE, STOP) else advice.what))
+        start = [(say("start_now"), lambda: self.start_now(view.hwnd, advice.task))] if advice.task else []
+        if advice.kind == SPARE:
+            moving = say("spare.cant") if advice.moves is None else say("spare.move", changes=lines.changes(ui.look.language, advice.moves))
+            move = [(say("move_task"), lambda: self.press(planner.postpone, advice.task))] if advice.moves else []
+            self.overlay.show_card(view, say("spare.title", task=advice.title), moving, "", [
+                *start, (say("more_minutes", count=WAIT_MINUTES), guard.wait), *move, hush], PLANNER_SECONDS)
+        elif advice.kind == STOP:
+            self.overlay.show_card(view, say("stop.title", time=time_text(advice.at), task=advice.title), say("stop.detail"), "",
+                                   [(say("ok"), lambda: None), *start, hush], PLANNER_SECONDS)
+        else:
+            length = lambda seconds: lines.length(ui.look.language, seconds)
+            self.overlay.show_card(
+                view, say("limit.title", length=length(advice.seconds), what=lines.kind(ui.look.language, advice.what)),
+                say("limit.detail", length=length(advice.most * 60)) if advice.most else "", next_line(advice.title) if advice.title else "",
+                [(say("ok"), lambda: None), *start, hush], PLANNER_SECONDS)
+
+    def start_now(self, hwnd, task_id):
+        """Pause the fun, and begin the task. What was open stays open."""
+        self.leaving.put((hwnd, "pause"))
+        self.press(self.planner.start_now, task_id)
+        task = self.planner.plan.tasks.get(task_id)
+        if task and task.link:
+            webbrowser.open(task.link)
+        if not self.tracker.session:
+            self.tracker.start(time.time())
 
     def update_pet(self, task, state):
         """The robot. Whatever goes wrong here, the lock and the other windows go on.
@@ -430,7 +540,7 @@ class App:
         kind, now, then = card.kind, self.view, card.view
         if not now or now.hwnd != then.hwnd or now.covered:
             return False
-        if kind == GROUP:
+        if kind in (GROUP, GUARD):
             return now.key == then.key
         return now.on_shorts if kind in (LOCK, ENTRY) else now.video == then.video
 
@@ -498,6 +608,9 @@ class App:
         if kind in (QUESTION, REMINDER, NOTICE):
             self.show_planner_card(kind, data)
             return
+        if kind == GUARD:
+            self.show_advice_card(view, data)
+            return
         start = (say("start_task"), lambda: self.start_task(view.hwnd))
         study = lambda: self.judge.correct(view.video, True)
         distraction = lambda: self.judge.correct(view.video, False)
@@ -511,11 +624,10 @@ class App:
             self.overlay.show_card(view, say("unsure.title"), view.title, say("remember"),
                                    [(say("yes_study"), study), (say("no"), distraction)], QUESTION_SECONDS)
         elif kind == GROUP:
-            choose = lambda group: lambda: self.tracker.set_group(view.key, group)
+            choose = lambda kind: lambda: self.guard.choose(view.key, kind)
             self.overlay.show_card(view, say("group.title", app=view.key.removesuffix(".exe")), say("group.once"),
                                    say("group.change"),
-                                   [(say(f"group.{group}"), choose(group)) for group in ("study", "practice", "break", "distraction")],
-                                   QUESTION_SECONDS)
+                                   [(say(f"type.{kind}"), choose(kind)) for kind in TYPES], PLANNER_SECONDS)
         elif kind == NUDGE:
             paused = data
             link = f"https://www.youtube.com/watch?v={paused.video}&t={int(paused.position or 0)}s"
@@ -609,7 +721,7 @@ class App:
     def run(self, open_dashboard=False):
         api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
-                         wanted=self.wanted_page)
+                         wanted=self.wanted_page, guard=self.guard)
         config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()
@@ -618,6 +730,7 @@ class App:
         watcher.start()
         threading.Thread(target=self.keep_time, daemon=True).start()
         threading.Thread(target=self.keep_alarms, daemon=True).start()
+        threading.Thread(target=self.keep_guard, daemon=True).start()
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
             pystray.MenuItem("Open ADA", lambda: window.show(DASHBOARD_URL), default=True),

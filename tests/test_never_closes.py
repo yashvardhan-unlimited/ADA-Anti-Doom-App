@@ -9,6 +9,7 @@ import pytest
 from backend import app as app_module
 from backend import cards, ui
 from backend.app import App, View
+from backend.guard import NEAR, OVER, SPARE, STOP, Advice
 
 ROOT = Path(__file__).parents[1]
 VIEW = View(1, (0, 0, 1000, 800), True, None, "abc", "A Short", "youtube.com")
@@ -21,18 +22,21 @@ class Watcher:
         self.app = app = App.__new__(App)
         app.leaving, app.view, app.pet, app.robot = Queue(), VIEW, None, {"name": "ADA"}
         app.store = SimpleNamespace(get=lambda key, default=None: {"title": "OS", "link": link} if key == "task" else default)
-        app.windows = SimpleNamespace(front_window=lambda: (front, "chrome.exe", "A Short"), about=lambda hwnd: (hwnd, "chrome.exe", "A Short"))
+        app.windows = SimpleNamespace(BROWSERS={"chrome.exe"}, front_window=lambda: (front, "chrome.exe", "A Short"),
+                                      about=lambda hwnd: (hwnd, "chrome.exe", "A Short"))
         app.reader = SimpleNamespace(close_tab=lambda hwnd: self.closed.append(hwnd))
         app.media = SimpleNamespace(pause=self.paused.append)
         app.feed = SimpleNamespace(scrolls_left=lambda now: 2)
         app.judge = SimpleNamespace(correct=lambda *a: None)
-        app.tracker = SimpleNamespace(set_group=lambda *a: None, session=True, start=lambda now: None)
+        app.guard = SimpleNamespace(choose=lambda *a: None, not_today=lambda *a: None, wait=lambda: None)
+        app.tracker = SimpleNamespace(session=True, start=lambda now: None)
         app.alarms = SimpleNamespace(stop=lambda *a: None)
         nothing = lambda *a: None
         task = SimpleNamespace(id="t", title="OS", kind="session", notes="", link=link)
         block = SimpleNamespace(id="b", start=0, end=3600)
         app.planner = SimpleNamespace(undo=nothing, decide=nothing, answer=nothing, snooze=nothing, tick_off=nothing,
-                                      question=lambda data: (data, task, block), reminder=lambda data: (task, block))
+                                      question=lambda data: (data, task, block), reminder=lambda data: (task, block),
+                                      start_now=nothing, postpone=nothing, plan=SimpleNamespace(tasks={"t": task}))
         app.overlay = SimpleNamespace(show_card=lambda *a: self.buttons.extend(a[4]))
         monkeypatch.setattr(app_module.webbrowser, "open", self.opened.append)
         monkeypatch.setattr(app_module.window, "show", self.opened.append)
@@ -45,7 +49,9 @@ class Watcher:
 CARDS = [(cards.LOCK, None), (cards.ENTRY, None), (cards.DISTRACTION, None), (cards.UNSURE, None), (cards.ASIDE, None), (cards.GROUP, None),
          (cards.GOALS, "Read more"), (cards.QUESTION, "finished"), (cards.QUESTION, "decide"), (cards.REMINDER, "b"),
          (cards.NUDGE, SimpleNamespace(video="abc", title="A lesson", position=60)),
-         (cards.NOTICE, {"text": "Moved", "why": "", "undo": 1, "by": ""})]
+         (cards.NOTICE, {"text": "Moved", "why": "", "undo": 1, "by": ""}),
+         *((cards.GUARD, Advice(kind, "youtube.com", "games", 3600, 60, "t", "OS", 3600.0, (["moved", {"task": "OS", "time": "tomorrow 9 AM"}],)))
+           for kind in (NEAR, OVER, STOP, SPARE))]
 
 
 @pytest.mark.parametrize("kind,data", CARDS)
@@ -108,7 +114,7 @@ def test_no_other_code_can_close_a_tab_a_window_or_an_app():
     ways = r"close_tab|TerminateProcess|taskkill|\.terminate\(|\.kill\(|WM_CLOSE|0x0?0?10, 0|EndTask|DestroyWindow|CloseWindow|WindowPattern|tabs\.remove|window\.close\(\)"
     allowed = {"app.py": {"self.reader.close_tab(hwnd)", "def close_tab(self, hwnd):", "self.overlay = Overlay(self.root, self.start_task, self.close_tab)"},
                "ui.py": {"def __init__(self, root, on_start_task, on_close_tab):", "self.on_close_tab = on_close_tab",
-                         '(say("lock.close"), lambda: self.on_close_tab(view.hwnd))], cover=True)'},
+                         '(say("lock.close"), lambda: self.on_close_tab(view.hwnd))], locked_until / 1000)'},
                "windows.py": {"def close_tab(self, hwnd):"},
                "window.py": {"user32.PostMessageW(hwnd, 0x10, 0, 0)  # WM_CLOSE"},
                "running.py": {"kernel32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]", "kernel32.TerminateProcess(process, 0)"}}

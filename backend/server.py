@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
 from . import goals as my_goals
+from . import guard as my_guard
 from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates
 from .focus.screen import Screen
 from .focus.tracker import Tracker
@@ -97,11 +98,6 @@ class Session(BaseModel):
     on: bool
 
 
-class AppGroup(BaseModel):
-    key: str = Field(min_length=1, max_length=200)
-    group: Literal["study", "practice", "break", "distraction"]
-
-
 def get_settings(store):
     return Settings(**store.get("settings", {})).model_dump()
 
@@ -151,13 +147,14 @@ def lock_seconds(settings):
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of, wanted=lambda: ""):
+               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None):
     """on_change is called after I save my settings, and on_forget after I delete my data.
     wanted() -> the page that I asked the robot to open, once."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
     alarms = alarms or alarm_clock.Alarms(store)
     screen = screen or Screen(store)
+    guard = guard or my_guard.Guard(store, planner)
     # Read once, so a running ADA never shows the page of a newer one that it doesn't understand.
     files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", "simple.css", *FILES)}
     page = lambda name: Response(files[name], media_type=mimetypes.guess_type(name)[0])
@@ -290,7 +287,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     @app.post("/api/backup")
     def restore_backup(data: Annotated[dict, Body()]):
         def check():
-            get_settings(store), get_robot(store), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None)
+            get_settings(store), get_robot(store), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None), guard.look()
         tracker.stop(time.time())
         with planner.lock, alarms.lock:
             alarms.forget()
@@ -319,15 +316,12 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     def session(session: Session):
         (tracker.start if session.on else tracker.stop)(time.time())
 
-    @app.put("/api/groups")
-    def set_group(choice: AppGroup):
-        tracker.set_group(choice.key, choice.group)
-
     @app.get("/api/screen")
     def screen_time(day: date | None = None):
         return screen.day(time.time(), day)
 
     alarm_clock.add_routes(app, alarms)
+    my_guard.add_routes(app, guard)
     my_goals.add_routes(app, goals or my_goals.Goals(store))
     add_routes(app, planner, understand, transcribe, kind_of)
     return app

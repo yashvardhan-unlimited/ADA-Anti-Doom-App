@@ -2,10 +2,10 @@
 from typing import NamedTuple
 
 LOCK, QUESTION, REMINDER, NOTICE, GOALS, NUDGE = "lock", "question", "reminder", "notice", "goals", "nudge"
-DISTRACTION, UNSURE, ASIDE, GROUP, ENTRY = "distraction", "unsure", "aside", "group", "entry"
+DISTRACTION, UNSURE, ASIDE, GROUP, ENTRY, GUARD = "distraction", "unsure", "aside", "group", "entry", "guard"
 
 # Lower goes first. QUESTION, REMINDER and NOTICE come from the planner.
-PRIORITY = {LOCK: 0, QUESTION: 1, NOTICE: 2, REMINDER: 3, GOALS: 4, NUDGE: 4, DISTRACTION: 5, UNSURE: 5, ASIDE: 5, GROUP: 5, ENTRY: 5}
+PRIORITY = {LOCK: 0, QUESTION: 1, NOTICE: 2, REMINDER: 3, GUARD: 3, GOALS: 4, NUDGE: 4, DISTRACTION: 5, UNSURE: 5, ASIDE: 5, GROUP: 5, ENTRY: 5}
 # These aren't about the page in front, so they wait for their turn. The others are pointless once I leave.
 KEEP = {QUESTION, REMINDER, NOTICE, GOALS, NUDGE}
 

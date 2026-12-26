@@ -72,12 +72,16 @@ def countdown(seconds):
     return f"{minutes // 60}:{minutes % 60:02}:{seconds:02}" if minutes >= 60 else f"{minutes}:{seconds:02}"
 
 
+def scale_of(hwnd):
+    return (user32.GetDpiForWindow(hwnd) or 96) / 96
+
+
 def place_for(view):
     """(area, scale) for a card: the window in front, or the main monitor if there is no usable window."""
     if view:
         x1, y1, x2, y2 = view.area
         if x2 - x1 >= 200 and y2 - y1 >= 200:  # not the empty desktop or a minimised window
-            return view.area, (user32.GetDpiForWindow(view.hwnd) or 96) / 96
+            return view.area, scale_of(view.hwnd)
     work = wintypes.RECT()  # the main monitor without the taskbar
     user32.SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(work), 0)
     return (work.left, work.top, work.right, work.bottom), user32.GetDpiForSystem() / 96
@@ -202,7 +206,7 @@ class Overlay:
         self.on_close_tab = on_close_tab
         self.card = self.cover = self.alarm = None
         self.alarm_id = None
-        self.cover_area = None
+        self.cover_area = self.cover_for = None  # where it is, and what it says
         self.locked_until = 0
 
     def hide_card(self):
@@ -213,7 +217,7 @@ class Overlay:
     def hide_cover(self):
         if self.cover:
             close(self.cover)
-            self.cover = self.cover_area = None
+            self.cover = self.cover_area = self.cover_for = None
 
     def run_card(self, card, start, seconds):
         """Fade in, shorten the line, and go away when it is used up."""
@@ -269,17 +273,23 @@ class Overlay:
 
     def show_cover(self, view, task_title, locked_until):
         """Cover the locked Short. The rest of YouTube stays usable, so I can always leave."""
+        self.show_block(view, view.covered, ("lock", view.hwnd), say("lock.title"), say("lock.until", time=clock(locked_until)),
+                        next_line(task_title), [(say("lock.back"), lambda: self.on_start_task(view.hwnd)),
+                             (say("lock.close"), lambda: self.on_close_tab(view.hwnd))], locked_until / 1000)
+
+    def show_block(self, view, area, words_for, title, detail, note, buttons, until=0):
+        """Cover this area. words_for: it is drawn again when this changes. until: count down to this moment."""
         self.hide_card()
-        scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
-        self.locked_until = locked_until
-        if not self.cover:
-            self.cover = open_window(
-                self.root, scale, say("lock.title"), "0:00", say("lock.until", time=clock(locked_until)),
-                next_line(task_title), [(say("lock.back"), lambda: self.on_start_task(view.hwnd)),
-                             (say("lock.close"), lambda: self.on_close_tab(view.hwnd))], cover=True)
-            self.run_cover(self.cover)
-        if view.covered != self.cover_area:
-            x1, y1, x2, y2 = self.cover_area = view.covered
+        scale = scale_of(view.hwnd)
+        self.locked_until = until * 1000
+        if words_for != self.cover_for:
+            self.hide_cover()
+            self.cover_for = words_for
+            self.cover = open_window(self.root, scale, title, "0:00" if until else "", detail, note, buttons, cover=True)
+            if until:
+                self.run_cover(self.cover)
+        if area != self.cover_area:
+            x1, y1, x2, y2 = self.cover_area = area
             wider = max(0, round(COVER_WIDTH * scale) - (x2 - x1)) // 2  # room for the words over a small video
             x1, x2 = x1 - wider, x2 + wider
             self.cover.geometry(f"{x2 - x1}x{y2 - y1}+{x1}+{y1}")
