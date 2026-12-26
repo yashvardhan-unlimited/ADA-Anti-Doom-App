@@ -205,6 +205,12 @@ def test_dropping_always_asks(world):
     assert world.task("Gym").state == DROPPED and world.talk.now().undo is not None
 
 
+def test_a_long_name_is_cut_on_a_button(world):
+    """A button is one line, so a long name made the window wider than the screen."""
+    shown = world.says({"do": "add_task", "new": {"title": "Read " + "very " * 20 + "much", "kind": "moment", "start": "16:00"}}, sure=False)
+    assert [label for label, _ in shown.choices] == ["Add Read very very very very very very very…"]
+
+
 def test_leaving_a_question_changes_nothing(world):
     before = world.planner.plan
     world.says({"do": "drop_task", "task": id_of(world, "Gym")})

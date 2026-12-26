@@ -237,6 +237,7 @@ class Talk:
         now, hours, language = self.planner.clock(), self.planner.hours(), lines.of_cards(self.settings()["language"])
         task = self.planner.plan.tasks.get(step.task)
         title = step.new.title if step.do == "add_task" else task.title if task else ""
+        title = title if len(title) <= 40 else title[:39].rstrip() + "…"  # a button is one line
         if step.do == "move_task":
             if not start and step.start:
                 start = at(step.day or day_of(now, hours), f"{step.start:%H:%M}", hours)
