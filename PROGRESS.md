@@ -12,6 +12,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | Tasks list, week view, own window and installer (26 December) | Done |
 | 5. Polish and download | Done. The release is prepared but **not published** |
 | New look and easier screens (26 December) | Done |
+| Green look, choice of limit, screen time and alarms (26 December) | Done |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
 **Next:** Yash tests by hand, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
@@ -21,6 +22,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
 - ADA's window on the real screen, its taskbar button, and the microphone question in it
+- The alarm sound. Tests are silent on purpose
 - Your own Chrome profile, and a real call while ADA wants to speak
 - The Windows warning on another laptop
 

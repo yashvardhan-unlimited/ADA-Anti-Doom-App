@@ -2,7 +2,7 @@
 
 **ADA is a voice agent that plans my day, knows whether I'm studying or drifting, and brings me back in my own language.**
 
-It is a Windows app for students, built for the Sarvam Year-End Hackathon. You say *"Aaj Micrograd khatam karna hai, phir DSA"* and get a timetable. Scroll 3 Shorts and the feed locks, and ADA says *"Yash, ADA here. Micrograd is waiting."* Miss a task and ADA moves it, tells you why, and lets you undo it.
+It is a Windows app for students, built for the Sarvam Year-End Hackathon. You say *"Aaj Micrograd khatam karna hai, phir DSA"* and get a timetable. Scroll too many Shorts and the feed locks, and ADA says *"Yash, ADA here. Micrograd is waiting."* Miss a task and ADA moves it, tells you why, and lets you undo it.
 
 ![All tasks in one list. Micrograd was missed, so ADA moved it to 6:20 PM](docs/tasks.png)
 
@@ -10,18 +10,22 @@ It is a Windows app for students, built for the Sarvam Year-End Hackathon. You s
 
 ![ADA's cards: the feed is locked, did you finish, and your day changed](docs/cards.png)
 
-![Focus today: effective study, attention span, recovery time and a timeline](docs/focus.png)
+![Screen time: today's total, attention span, the hours of the day and the last week](docs/screen.png)
+
+![Alarms: wake up on weekdays, and one for tonight](docs/alarms.png)
 
 The pictures show made-up data.
 
 ## What it does
 
-- **Locks the Shorts feed after 3 scrolls** for an hour, in Chrome, Edge and Brave, in every account and in incognito. There is nothing to add to the browser.
+- **Locks the Shorts feed after 3 scrolls** for an hour. You can choose 1 to 20 scrolls and 15 minutes to 4 hours. It works in Chrome, Edge and Brave, in every account and in incognito. There is nothing to add to the browser.
 - **Checks whether a video is for study.** ADA stays quiet for a lecture and speaks up for a distraction.
 - **Keeps your tasks and your timetable.** Give a task a start, a deadline or both, tick it off when it's done, and see the week at a glance. Classes can repeat every week.
 - **Turns your words into a timetable,** typed or spoken, in English, Hindi or Hinglish.
 - **Rearranges the day when you miss something.** You can undo every change.
-- **Measures your focus:** effective study time, attention span, recovery time and your biggest distraction.
+- **Shows your screen time and attention span** for today and the last 7 days, by hour, app and website.
+- **Rings alarms,** once or on the days you choose. A task can ring when it starts.
+- **Measures your study sessions:** effective study time, streaks, recovery time and your biggest distraction.
 
 ## What each Sarvam product does
 
@@ -50,10 +54,10 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 ## How it works
 
-### The 3-scroll rule
+### The Shorts limit
 
 - The first Short is free. Each move to a new Short is 1 scroll, and going back to one already seen is free.
-- After 3 scrolls in 60 minutes, the feed locks for 60 minutes. The current Short still plays.
+- After 3 scrolls in 60 minutes, the feed locks for 60 minutes. The current Short still plays. **Settings** has other numbers for both. A new choice never shortens a lock that is already running.
 - While locked, a Short opened from search or a link still plays, but it can't be scrolled on from.
 - Normal YouTube videos are not affected, and you can always switch tabs or close them.
 - Quitting ADA during a lock takes 2 minutes.
@@ -76,7 +80,17 @@ Write a task and press Enter twice, or fill in more:
 - When a task ends, ADA asks if you finished. With no answer in 5 minutes, it looks at your study time. If you studied for at least half of the task, the row says "Check this". Otherwise it counts as missed.
 - When time is short, High is protected, Medium may become shorter, and Low may be dropped. ADA moves a task at most 3 times by itself, then asks you.
 
-### Focus
+### Alarms
+
+Choose a time, a name, the days and one of 10 sounds. A window in the middle of the screen stays until you press **Stop** or **Snooze**. After 5 minutes without an answer it goes quiet, and ADA tells you that you missed it.
+
+**Alarms ring only while ADA is running and the laptop is awake.** Don't depend on them to wake you if the laptop sleeps at night.
+
+### Screen time
+
+ADA notes once per second which app or website is in front, and stops when you leave the laptop for 5 minutes. A YouTube video you are watching still counts. **Attention span** here is the average time you stay on one app or website before you switch. Looks shorter than 5 seconds don't count as a switch. You can turn screen time off in Settings.
+
+### Study sessions
 
 Press **Start studying**. Until you stop, ADA notes once per second what is in front.
 
@@ -88,13 +102,13 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 | Break | Music or chat, for up to 5 minutes. After that it counts as distracted |
 | Away | No input for 5 minutes, unless a study video is playing. Those 5 minutes are removed from study time |
 
-**Effective study** is studying plus practising. **Attention span** is the average time you stay on it before a distraction. **Recovery time** is how long you take to come back. If ADA doesn't know an app or website, it asks once, and you can change every answer on the dashboard.
+**Effective study** is studying plus practising. **Average streak** is how long you stay on it before a distraction. **Recovery time** is how long you take to come back. If ADA doesn't know an app or website, it asks once, and you can change every answer on the dashboard.
 
 ## Privacy
 
-**ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It checks for the Shorts page all the time, and keeps a history only while you study.
+**ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It keeps the names of apps and websites with their times for 90 days, for your screen time. You can turn that off. It keeps titles only while you study.
 
-**ADA never** records what you type, takes screenshots or saves full web addresses. In incognito windows it saves no site, title or video. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
+**ADA never** records what you type, takes screenshots or saves full web addresses. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
 
 **What is sent to Sarvam,** only if you add a key:
 
@@ -116,6 +130,7 @@ Videos in incognito windows are never sent. Nothing is sent anywhere else, and t
 - While locked, the wheel doesn't scroll the comments under a Short.
 - ADA watches the window in front. Shorts in a second window beside it can still be scrolled with the wheel.
 - Only Chrome, Edge and Brave are supported, and only YouTube Shorts are limited. Reels count as a distraction but aren't locked.
+- Screen time starts on the day you install this version. It can't see what you did before.
 - You can always stop ADA. It helps you keep a promise to yourself, and doesn't lock you out of your laptop.
 - A spoken plan can be up to 28 seconds long.
 
@@ -137,10 +152,12 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 
 | Folder | What it holds |
 |---|---|
-| `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The 3-scroll lock |
+| `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
+| `backend/alarms.py` | Alarms |
+| `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
-| `backend/focus/` | The focus tracker |
+| `backend/focus/` | Screen time and study sessions |
 | `backend/sarvam/` | One small file for each Sarvam product, and the only place that uses the key |
 | `backend/dashboard/` | The page: plain HTML, CSS and JavaScript |
 
-`ADA_DATA_DIR` keeps test data apart from your own. [DECISIONS.md](DECISIONS.md) explains the choices, and [FLAWS.md](FLAWS.md) lists what is still wrong. `extension/` is an earlier Chrome extension with the same 3-scroll rule. ADA doesn't need it.
+`ADA_DATA_DIR` keeps test data apart from your own. [DECISIONS.md](DECISIONS.md) explains the choices, and [FLAWS.md](FLAWS.md) lists what is still wrong. `extension/` is an earlier Chrome extension that always locks after 3 scrolls. ADA doesn't need it. Remove it from Chrome if you choose another limit.

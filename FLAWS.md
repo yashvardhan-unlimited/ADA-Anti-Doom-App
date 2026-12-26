@@ -24,6 +24,8 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 16 | Dates such as year 2, sent while typing a year, gave an error | Low | `test_impossible_dates_are_refused` |
 | 17 | An answer about a task that hasn't started could change it | Low | `test_an_answer_about_something_that_has_not_started_...` |
 | 18 | The log file could grow without end | Low | None |
+| 19 | An older ADA that still ran kept showing its own server under the new page: no style and dead buttons | High | `test_running.py`, and `start.bat` over two older versions |
+| 20 | Opening ADA's window just after closing it could show nothing | Medium | `test_opens_even_while_the_last_window_is_still_closing` |
 
 ## Still there
 
@@ -35,4 +37,5 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | Windows warns about an unknown publisher | Medium | A certificate costs money |
 | When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual | Low | ADA tries Sarvam first |
 | Changing the laptop's clock changes the lock | Low | ADA has no other clock when offline |
+| An alarm doesn't ring while the laptop sleeps or ADA is closed | Medium | Waking a laptop needs a scheduled task in Windows. The alarms page says so |
 | A task dropped in one window can still be renamed in a second one | Low | Nothing is lost |

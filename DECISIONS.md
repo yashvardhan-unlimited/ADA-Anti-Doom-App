@@ -33,10 +33,21 @@ Choices I made while building without you. Each one is easy to change.
 - **The question card stays for 1 minute.** You can still answer on the dashboard for the full 5 minutes.
 
 ## How it looks
-- **Night blue, and amber only for "now" and the main button.** The page, the cards, the window and the extension use the same colours.
+- **Green, because you asked for it.** The brightest green is only for "now" and the main button. The page, the cards, the window and the extension use the same colours.
 - **The message with Undo floats at the bottom and goes away after 12 seconds.** It waits while you are in another window, so a change ADA made while you were away is still there. Ctrl+Z undoes it later too.
 - **Ctrl+N goes to the box for a new task.**
-- **The three dots are your scrolls.** A used one goes out.
+- **The dots are your scrolls.** A used one goes out. Above 10 there is only the number.
+
+## Limits, screen time and alarms, added on 26 December because you asked for them
+- **Starting ADA replaces an older ADA that still runs.** Before, `start.bat` only opened the old one's page, without its style and its buttons. It never stops another program.
+- **You can choose 1, 3, 5, 10, 15 or 20 scrolls, and a lock of 15 minutes to 4 hours.** A new choice doesn't shorten a running lock, or it would be a way around it.
+- **Attention span is the average time on one app or website,** over the whole day. Study sessions keep their own number, now called average streak.
+- **A look of less than 5 seconds isn't a switch.** Otherwise passing over a window with Alt+Tab would count.
+- **Screen time keeps names and times for 90 days, never titles.** It is on from the start, the welcome page says so, and Settings can turn it off.
+- **An alarm rings in a call too.** You set it yourself. ADA's voice waits until it stops.
+- **It rings for 5 minutes,** then ADA says that you missed it. If ADA or the laptop was off for more than 10 minutes, it doesn't ring late.
+- **The sounds are the ones in Windows,** so the download stays small.
+- **The timetable opens on the day, not the week.** An empty hour has a link to add something there.
 
 ## Voice
 - **ADA is silent while any app uses the microphone.** Windows keeps a list of this, so calls in Meet, Zoom or Teams are covered.

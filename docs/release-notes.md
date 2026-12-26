@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `2b11ac43d46e5717d14090f94a5f7905ae569732bc27408b75a388f085bebae0`
+SHA-256: `27764424ce2ea2181eb552342c1d3f4731b93e4895f8c1f96c9ebc8227dc8f8c`
 
 ### Try it in a few minutes
 
@@ -29,14 +29,16 @@ set ADA_DEMO=1
 
 ### What is in this version
 
-- Locks the YouTube Shorts feed after 3 scrolls, in every account and in incognito
+- Locks the YouTube Shorts feed after 3 scrolls, or the number you choose, in every account and in incognito
 - Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
 - A timetable for the week and the day, which you can fill in by hand, or from text or speech in English, Hindi or Hinglish
 - Rearranges the day when you miss something, tells you why, and lets you undo it
-- Focus tracker: effective study time, attention span, recovery time
+- Screen time and attention span, by hour, day, app and website
+- Alarms, once or on chosen days, with snooze
+- Study sessions: effective study time, streaks, recovery time
 
 ### What ADA looks at
 
-Which app or website is in front, and the titles of YouTube videos. It never records what you type and never takes screenshots. Your history stays on your laptop. The README lists exactly what is sent to Sarvam when you add a key. **Settings → Delete my data** removes everything.
+Which app or website is in front and for how long, and the titles of YouTube videos. It never records what you type and never takes screenshots. Your history stays on your laptop. The README lists exactly what is sent to Sarvam when you add a key. **Settings → Delete my data** removes everything.
 
 To remove ADA, choose Delete my data, quit it from the tray, and uninstall it in Windows Settings → Apps. Uninstalling alone keeps your tasks.

@@ -7,7 +7,8 @@ Not in this version:
 - Instagram Reels limit
 - Black-and-white Shorts
 - Sleep mode
-- Alarms that wake a sleeping laptop
+- Alarms that wake a sleeping laptop, or ring while ADA is closed
+- A daily limit for one app or website
 - Google Calendar and Google Tasks sync
 - Subtasks
 
