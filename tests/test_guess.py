@@ -164,3 +164,40 @@ def test_fields_i_filled_in_decide_the_type_too():
     assert mine("wakeup", start="06:30", minutes=30) == ("session", "06:30", 30, "", "")
     assert mine("DSA", due=True)[0] == "deadline" and mine("DSA", due=True, start="17:00")[:2] == ("session", "17:00")
     assert mine("DSA", due=True, kind="session")[0] == "session"
+
+
+TUE, WED = "2026-12-29", "2026-12-23"
+
+
+@pytest.mark.parametrize("text, now, wanted", [
+    # SAT is 26 December 2026
+    ("Revise OS in 2 days", "09:00", ("Revise OS", "session", MON, "", 60, "")),
+    ("Revise OS 2 din mein", "09:00", ("Revise OS", "session", MON, "", 60, "")),
+    ("OS 2 din me", "09:00", ("OS", "session", MON, "", 60, "")),
+    ("Teen din baad cricket at 5", "09:00", ("Cricket", "session", TUE, "17:00", 60, "")),
+    ("Exam in a week 10 am", "09:00", ("Exam", "session", "2027-01-02", "10:00", 60, "")),
+    ("Submit the lab report in 2 days", "09:00", ("Submit the lab report", "deadline", SAT, "", 60, f"{MON}T23:59")),
+    ("Assignment 2 din mein submit karna hai", "09:00", ("Assignment submit karna hai", "deadline", SAT, "", 60, f"{MON}T23:59")),
+    ("Call Mom in 3 hours", "09:00", ("Call Mom", "moment", SAT, "12:00", None, "")),
+    ("Call Mom in 3 hours", "23:00", ("Call Mom", "moment", SUN, "02:00", None, "")),
+    ("DSA in 30 minutes for 2 hours", "09:01", ("DSA", "session", SAT, "09:35", 120, "")),
+    ("DSA 3 ghante mein", "09:00", ("DSA", "session", SAT, "12:00", 60, "")),
+    ("DSA in half an hour", "09:00", ("DSA", "session", SAT, "09:30", 60, "")),
+    ("DSA in an hour", "09:00", ("DSA", "session", SAT, "10:00", 60, "")),
+    ("Finish notes in 3 hours", "09:00", ("Finish notes", "deadline", SAT, "", 60, f"{SAT}T12:00")),
+    ("Finish notes in 3 hours", "23:00", ("Finish notes", "deadline", SAT, "", 60, f"{SUN}T02:00")),
+    # "next" is the week that begins on the coming Monday
+    ("Test next Monday 11 am", "09:00", ("Test", "session", MON, "11:00", 60, "")),
+    ("Test next friday 11 am", "09:00", ("Test", "session", "2027-01-01", "11:00", 60, "")),
+    ("DSA 3 hours", "09:00", ("DSA", "session", SAT, "", 180, "")),   # that is only a length
+    ("Day 2 of DSA", "09:00", ("Day 2 of DSA", "session", SAT, "", 60, "")),
+])
+def test_how_far_away_it_is(text, now, wanted):
+    g = look(text, now)
+    assert (g["title"], g["kind"], g["day"], g["start"], g["minutes"], g["due"]) == wanted
+
+
+@pytest.mark.parametrize("text, day", [("Test next Monday 11 am", MON), ("Test next Friday 11 am", "2027-01-01"),
+                                       ("Test on Friday 11 am", "2026-12-25"), ("Test this Friday 11 am", "2026-12-25")])
+def test_next_friday_is_not_this_friday(text, day):
+    assert guess(text, WED, t(WED, "09:00"), HOURS)["day"] == day

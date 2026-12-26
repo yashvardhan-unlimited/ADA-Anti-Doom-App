@@ -78,6 +78,8 @@ Each task has:
 Rules:
 - Never guess. Use null for everything that wasn't said, above all for minutes, start and due_time.
 - These are plans, so they are about the future: "kal" means tomorrow and "parso" means the day after tomorrow.
+- "in 2 days" and "2 din mein" mean the day after tomorrow. "in 3 hours" and "3 ghante mein" mean 3 hours from now, not a length.
+- "next Monday" is the Monday of next week. Weeks begin on Monday.
 - No day said means today, or tomorrow if that time has already passed today.
 - An hour from 1 to 7 without "subah", "morning" or "AM" is in the afternoon or evening: "6 baje" is 18:00.
 - "subah" is morning, "dopahar" noon, "shaam" evening, "raat" night. "raat 9 baje" is 21:00.

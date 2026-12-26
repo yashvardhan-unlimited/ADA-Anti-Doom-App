@@ -6,7 +6,7 @@ these know does ADA ask Sarvam. Pure functions: no database, network or clock.
 import re
 from datetime import date, datetime, timedelta
 
-from .schedule import DEADLINE, MOMENT, SESSION, as_day, at, day_of
+from .schedule import DEADLINE, MOMENT, SESSION, as_day, at, day_of, round_up
 
 DAY_END = "23:59"
 FILL_IN = {MOMENT: "start", DEADLINE: "due"}  # what a type can't do without
@@ -57,6 +57,20 @@ DAYS = [re.compile(rf"\b{_ON}{words}\b", re.I) for words in (
     r"(?P<near>day\s+after\s+tomorrow|parso|today|aaj|tonight|tomorrow|tmrw?|kal)", rf"(?P<week>{'|'.join(WEEK)})",
     rf"(?P<n>\d{{1,2}})(?:st|nd|rd|th)?\s+{_MONTH}", rf"{_MONTH}\s+(?P<n>\d{{1,2}})(?:st|nd|rd|th)?")]
 
+# "in 2 days", "in half an hour", "2 din mein", "3 ghante baad"
+NUMBERS = {"half an": 0.5, "aadhe": 0.5, "a": 1, "an": 1, "one": 1, "ek": 1, "two": 2, "do": 2, "three": 3, "teen": 3, "four": 4, "char": 4,
+           "five": 5, "paanch": 5}
+UNITS = {"d": 86400, "w": 7 * 86400, "h": 3600, "g": 3600, "m": 60}  # by the first letter. Hafta is a week
+_HOW_FAR = r"(?P<n{0}>\d{{1,3}}(?:\.\d)?|" + "|".join(NUMBERS) + r")\s*(?P<u{0}>days?|din|weeks?|haft[ae]|hours?|hrs?|ghant[ae]|minutes?|mins?)"
+SOON = re.compile(rf"\b(?:(?:in|within)\s+{_HOW_FAR.format(1)}(?:\s+time)?|{_HOW_FAR.format(2)}\s+(?:mein|me|main|(?:ke\s+)?baad))\b", re.I)
+
+
+def _seconds_away(found):
+    """(how many, seconds in each)"""
+    number, unit = (found["n1"] or found["n2"]).lower(), (found["u1"] or found["u2"]).lower()
+    unit = "w" if unit.startswith("haft") else unit[0]
+    return NUMBERS.get(number) or float(number), UNITS[unit]
+
 
 def _options(found, n):
     """The minutes of the day that a written time can mean: one, two if AM or PM is missing, or none."""
@@ -103,7 +117,10 @@ def _day(text, today):
             word = got["near"].lower()
             return today + timedelta(days=0 if word in ("today", "aaj", "tonight") else 2 if word[:3] in ("day", "par") else 1), found.span()
         if got.get("week"):
-            return today + timedelta(days=(WEEK.index(got["week"].lower()) - today.weekday() - 1) % 7 + 1), found.span()
+            wanted = WEEK.index(got["week"].lower())
+            if re.search(r"\bnext\b", found[0], re.I):  # in the week that begins on the coming Monday
+                return today + timedelta(days=7 - today.weekday() + wanted), found.span()
+            return today + timedelta(days=(wanted - today.weekday() - 1) % 7 + 1), found.span()
         for year in (today.year, today.year + 1):
             try:
                 day = date(year, MONTHS.index(got["month"][:3].lower()) + 1, int(got["n"]))
@@ -141,10 +158,21 @@ def guess(text, day, now, hours, known=(), ai=None, mine=None):
     kind = usual[0] if usual else None
     usual_time = _minutes(usual[1]) if usual and usual[1] else None
 
-    said_day, where = _day(text, today)
+    soon, due_day = SOON.search(text), None
+    if soon:
+        number, unit = _seconds_away(soon)
+        if unit >= 86400:
+            said_day = today + timedelta(days=round(number * unit / 86400))
+        else:
+            moment = round_up(now + number * unit)
+            there = datetime.fromtimestamp(moment)
+            said_day, due_day, start = day_of(moment, hours), there.date(), there.hour * 60 + there.minute
+        where = soon.span()
+    else:
+        said_day, where = _day(text, today)
     if where:
         said, cut = said | {"day"}, [*cut, where]
-    length = LENGTH.search(text)
+    length = LENGTH.search(text if not soon else text[:soon.start()] + " " * len(soon[0]) + text[soon.end():])
     minutes = None
     if length:
         minutes = WORDS_LENGTH[length["words"].lower()] if length["words"] else round(float(length["h"] or 0) * 60) + int(length["hm"] or length["m"] or 0)
@@ -154,7 +182,7 @@ def guess(text, day, now, hours, known=(), ai=None, mine=None):
 
     for found in filter(free, RANGE.finditer(text)):
         first, last = _options(found, 1), _options(found, 2)
-        if first and last and (found["from"] or _marked(found, 1) or _marked(found, 2)
+        if start is None and first and last and (found["from"] or _marked(found, 1) or _marked(found, 2)
                                or clear and found.end() == len(text) and not COUNTED.search(text[:found.start()])):
             if len(last) == 1:  # "9 to 3 pm": the 9 that is nearest before
                 start = min(first, key=lambda s: (last[0] - s - 1) % 1440)
@@ -209,7 +237,7 @@ def guess(text, day, now, hours, known=(), ai=None, mine=None):
             clock = DAY_END if due_time in (None, 0) else _clock(due_time)
             if not said_day and datetime.fromisoformat(f"{line_day}T{clock}").timestamp() <= now:
                 line_day += timedelta(days=1)
-            due = f"{line_day}T{clock}"
+            due = f"{due_day or line_day}T{clock}"
         return _answer(title, kind, day if day >= today else today, "", minutes or long or 60, due, said, needs if not due else "", sure, by_ai)
     if start is None and time:
         start = _minutes(time)
