@@ -167,7 +167,7 @@ async function show() {
     $('count').textContent = 'ADA is not running';
     $('detail').textContent = 'Start it again to see your day.';
     $('trouble').hidden = false;
-    $('trouble').textContent = 'ADA has stopped, so nothing is saved, no alarm rings and Shorts are open. Start ADA again. This page then goes on by itself.';
+    $('trouble').textContent = 'ADA has stopped, so nothing is saved, no alarm rings and Shorts and Reels are open. Start ADA again. This page then goes on by itself.';
     return;
   }
   if (version && version !== s.version) location.reload();   // a newer ADA runs now
@@ -192,7 +192,7 @@ async function show() {
     $('detail').textContent = `Opens again in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   } else {
     $('count').textContent = `${s.scrolls_left} ${s.scrolls_left === 1 ? 'scroll' : 'scrolls'} left`;
-    $('detail').textContent = `Then Shorts lock for ${length(s.lock_minutes * 60)}`;
+    $('detail').textContent = `Then Shorts and Reels lock for ${length(s.lock_minutes * 60)}`;
   }
   showTask(s.task);
   return s;

@@ -227,7 +227,8 @@ class App:
 
         on_shorts = rules.short_id(page.url) is not None
         key = PRIVATE if self.reader.is_private(hwnd) else site_of(page.url)
-        cover = self.keep_out(hwnd, page.area, decision.back) if decision.covered else None
+        reel = (rules.short_id(page.url) or "").startswith(rules.REEL)
+        cover = self.keep_out(hwnd, page.area, decision.back, reel) if decision.covered else None
         if not decision.covered:
             self.kept_out_since = None
         self.view = View(hwnd, page.area, on_shorts, cover, video_id(page.url), clean_title(title), key)
@@ -245,7 +246,7 @@ class App:
             self.media.pause(title)
         return decision
 
-    def keep_out(self, hwnd, page_area, back):
+    def keep_out(self, hwnd, page_area, back, reel=False):
         """A Short that I may not watch got through: touchpads, touch and YouTube's arrows can't be blocked in advance.
 
         ADA slides back to my last one, so the feed just ends there. If that isn't possible, this returns the area to cover."""
@@ -259,6 +260,8 @@ class App:
                 if not self.reader.in_text_box():
                     self.windows.send_key(hwnd, back)
             return None
+        if reel:
+            return self.reader.reel_area(hwnd, page_area)
         return self.reader.player_area(hwnd) or (page_area if waited >= PLAYER_SECONDS else None)
 
     def leave_tabs(self):
@@ -518,7 +521,7 @@ class App:
         else:
             left = self.scrolls_left()
             if state["locked_until"]:
-                title, detail = "Feed locked", f"The Shorts feed opens again at {clock(state['locked_until'])}."
+                title, detail = "Feed locked", f"Shorts and Reels open again at {clock(state['locked_until'])}."
             else:
                 title, detail = "ADA here", f"You have {left} {'scroll' if left == 1 else 'scrolls'} left."
             self.overlay.show_card(view, title, detail, next_line(task),
@@ -597,7 +600,7 @@ class App:
         else:
             self.cards.put(Card(NOTICE, None, {
                 "title": "The dashboard can't open", "text": f"Another program uses port {PORT}.", "undo": None, "by": "",
-                "why": "The Shorts limit still works. Close that program, then quit ADA and start it again."}))
+                "why": "The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again."}))
 
     def run(self, open_dashboard=False):
         api = create_app(self.store, self.tracker, self.settings_changed, self.planner,

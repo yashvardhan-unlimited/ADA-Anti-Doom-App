@@ -1,4 +1,6 @@
-"""ADA's scroll rules, the same as extension/rules.js. Pure functions: no Windows calls and no clock.
+"""ADA's scroll rules. Pure functions: no Windows calls and no clock. extension/rules.js has the same ones for Shorts.
+
+Instagram Reels count like Shorts, and "Short" means both here. Their ids start with REEL.
 
 LIMIT and LOCK_MS are where Settings start. The extension always uses them.
 
@@ -47,10 +49,30 @@ def move(state, origin, to, now, limit=LIMIT, lock_ms=LOCK_MS):
     }
 
 
+REEL = "ig/"
+SITE = r"(?:https?://)?(?:www\.|m\.)?"
+END = r"/?(?:[?#]|$)"
+
+
 def short_id(url):
-    """'youtube.com/shorts/abc' -> 'abc', 'youtube.com/shorts' (the bare feed) -> '', other pages -> None"""
-    match = re.match(r"(?:https?://)?(?:www\.|m\.)?youtube\.com/shorts(?:/([\w-]*))?/?(?:[?#]|$)", url)
+    """'youtube.com/shorts/abc' -> 'abc', 'youtube.com/shorts' (the bare feed) -> '', other pages -> None
+
+    'instagram.com/reels/abc' and 'instagram.com/reel/abc' -> 'ig/abc', and 'instagram.com/reels' -> ''"""
+    reel = re.match(SITE + r"instagram\.com/(?:reels(?:/([\w-]*))?|(?:[\w.]+/)?reel/([\w-]+))" + END, url)
+    if reel:
+        found = reel[1] or reel[2]
+        return REEL + found if found else ""
+    match = re.match(SITE + r"youtube\.com/shorts(?:/([\w-]*))?" + END, url)
     return match and (match[1] or "")
+
+
+def in_reels_feed(url):
+    """instagram.com/reels/abc: the address of a Reel that came by scrolling. YouTube's addresses don't say it."""
+    return bool(re.match(SITE + r"instagram\.com/reels/", url))
+
+
+def in_messages(url):
+    return bool(re.match(SITE + r"instagram\.com/direct(?:/|$)", url))
 
 
 def clean_link(text):

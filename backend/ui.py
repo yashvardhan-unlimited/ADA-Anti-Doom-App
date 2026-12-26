@@ -260,7 +260,7 @@ class Overlay:
         self.locked_until = locked_until
         if not self.cover:
             self.cover = open_window(
-                self.root, scale, "Feed locked", "0:00", f"The Shorts feed opens again at {clock(locked_until)}.",
+                self.root, scale, "Feed locked", "0:00", f"Shorts and Reels open again at {clock(locked_until)}.",
                 next_line(task_title), [("Back to my task", lambda: self.on_start_task(view.hwnd)),
                              ("Close this tab", lambda: self.on_close_tab(view.hwnd))], cover=True)
             self.run_cover(self.cover)

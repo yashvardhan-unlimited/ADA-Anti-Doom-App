@@ -20,6 +20,7 @@ class Feed:
         # tab -> the Short that tab may show. Missing = not in Shorts, "" = came in through the bare feed.
         self.allowed = {}
         self.direct = {}  # tab -> the Short I opened directly there
+        self.chatting = set()  # tabs that show Instagram's messages
 
     def scrolls_left(self, now):
         return rules.scrolls_left(self.state, now, self.limit)
@@ -31,7 +32,10 @@ class Feed:
         if short is None:
             self.allowed.pop(tab, None)
             self.direct.pop(tab, None)
+            (self.chatting.add if rules.in_messages(url) else self.chatting.discard)(tab)
             return Decision(locked=was_locked)
+        if short and tab not in self.allowed and tab not in self.chatting and rules.in_reels_feed(url):
+            self.allowed[tab] = ""  # the bare feed was too short for ADA to see
 
         allowed = None if typed else self.allowed.get(tab)
         card = False
@@ -46,5 +50,6 @@ class Feed:
         locked = rules.is_locked(self.state, now)
         covered = short != "" and short != self.allowed.get(tab)
         direct = short != "" and short == self.direct.get(tab)
-        back = "" if not covered or not self.allowed.get(tab) else "down" if short in self.state["seen"] else "up"
+        slides = not short.startswith(rules.REEL)  # going back is only known to work on YouTube
+        back = "" if not covered or not slides or not self.allowed.get(tab) else "down" if short in self.state["seen"] else "up"
         return Decision(locked, block=locked, covered=covered, back=back, card=card, direct=direct)

@@ -107,6 +107,24 @@ def private_name(name):
     return bool(re.search(r"(Chrome|Edge|Brave)\s*\([^()]+\)$", name))
 
 
+def pick_reel(shapes, page):
+    """The Reel among the areas on a page: the largest upright one that is mostly in view. Else the middle of the page.
+
+    Instagram gives its videos no name that ADA could look for."""
+    left, top, right, bottom = page
+    height, best = bottom - top, None
+    for x1, y1, x2, y2 in shapes:
+        w, h = x2 - x1, y2 - y1
+        inside = min(y2, bottom) - max(y1, top)
+        if h >= height * 0.4 and 0.45 <= w / h <= 0.72 and inside > h / 2 and left <= x1 and x2 <= right:
+            if not best or w * h > (best[2] - best[0]) * (best[3] - best[1]):
+                best = x1, y1, x2, y2
+    if best:
+        return best[0], max(best[1], top), best[2], min(best[3], bottom)
+    half, middle = min(height * 3 // 4, right - left) // 2, (left + right) // 2
+    return middle - half, top, middle + half, bottom
+
+
 class BrowserReader:
     """Reads the page in a Chrome, Edge or Brave window through UI Automation."""
 
@@ -121,6 +139,11 @@ class BrowserReader:
                 found = self.uia.CreateOrCondition(found, by(UIA.UIA_ClassNamePropertyId, name))
             return found
         self.is_tab, self.is_close, self.is_new_tab = map(any_class, (TAB_CLASSES, CLOSE_CLASSES, NEW_TAB_CLASSES))
+        # Chrome calls a video a group. Reading all their places at once is much faster than one by one.
+        self.is_group = by(UIA.UIA_ControlTypePropertyId, UIA.UIA_GroupControlTypeId)
+        self.with_area = self.uia.CreateCacheRequest()
+        self.with_area.AddProperty(UIA.UIA_BoundingRectanglePropertyId)
+        self.reel = 0.0, None  # when ADA last looked for the Reel, and where it was
         self.is_player = by(UIA.UIA_AutomationIdPropertyId, "shorts-player")
         self.is_box = by(UIA.UIA_ClassNamePropertyId, "OmniboxViewViews")
         self.is_page = by(UIA.UIA_AutomationIdPropertyId, "RootWebArea")
@@ -198,6 +221,23 @@ class BrowserReader:
         if not area or area.right - area.left < 50 or area.bottom - area.top < 50:
             return None
         return area.left, area.top, area.right, area.bottom
+
+    def reel_area(self, hwnd, page_area):
+        """Where the Reel is on screen. Never the whole page, so Instagram's menu stays usable."""
+        looked, area = self.reel
+        if time.monotonic() - looked >= 0.5:
+            shapes = []
+            try:
+                page = self._find(hwnd, self.is_page)
+                found = page and page.FindAllBuildCache(UIA.TreeScope_Descendants, self.is_group, self.with_area)
+                for n in range(found.Length if found else 0):
+                    box = found.GetElement(n).CachedBoundingRectangle
+                    shapes.append((box.left, box.top, box.right, box.bottom))
+            except UIA_ERRORS:
+                pass
+            area = pick_reel([shape for shape in shapes if shape[3] > shape[1]], page_area)
+            self.reel = time.monotonic(), area
+        return area
 
     def close_tab(self, hwnd):
         """Close the tab in front, but never the window: the only tab makes room for an empty one. Returns if it did."""

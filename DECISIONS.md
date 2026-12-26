@@ -128,3 +128,6 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 
 ### Job 1: repairs
 - **The old Chrome extension doesn't close the tab any more either.** It is still in the repo, so it follows the same rule.
+- **Reels are covered, not slid back.** Instagram needs a sign-in, so I couldn't test sliding on the real site. ADA pauses and covers only the Reel. You get back to your last one by scrolling up.
+- **Opening the Reels feed while it is locked is covered,** but a link to one Reel, or a Reel from a message, still plays. That is the rule Shorts already have.
+- **ADA finds the Reel by its shape,** because Instagram gives its videos no name. If it can't find one, it covers the middle of the page, so the menu still works.

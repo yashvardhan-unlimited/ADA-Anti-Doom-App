@@ -97,7 +97,7 @@ def timeline(events, label, group):
             carried, break_used = (UNSORTED, ""), 0
             continue
 
-        what = "YouTube Shorts" if e.shorts else e.site or e.app
+        what = ("Instagram Reels" if e.site == "instagram.com" else "YouTube Shorts") if e.shorts else e.site or e.app
         if state is None:
             state, what = carried
         carried = (state, what)

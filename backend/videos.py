@@ -16,9 +16,10 @@ NO_KEY_SECONDS = 5     # look again soon, because I may just have added one
 
 
 def video_id(url):
-    """The ID in a YouTube video or Shorts address, or None for any other page."""
+    """The ID in a YouTube video or Shorts address, or None for any other page. Reels have none."""
     match = re.match(r"(?:https?://)?(?:www\.|m\.)?youtube\.com/watch\?(?:[^#]*&)?v=([\w-]+)", url)
-    return match[1] if match else rules.short_id(url) or None
+    found = match[1] if match else rules.short_id(url)
+    return found if found and not found.startswith(rules.REEL) else None
 
 
 def clean_title(window_title):
