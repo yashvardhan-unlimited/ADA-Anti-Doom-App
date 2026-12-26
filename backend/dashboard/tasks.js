@@ -53,6 +53,7 @@ function taskItem(row) {
   } else if (row.minutes) fact('\uE823', span(row.minutes));
   if (row.due && !done) fact('\uE787', upper(row.due), row.form.due.slice(0, 10) <= PLAN.today ? 'soon' : '');
   if (REPEATS[row.form.repeat]) fact('\uE8EE', REPEATS[row.form.repeat]);
+  if (row.form.alarm && !done) fact('\uEA8F', 'Alarm');
   if (row.priority !== 'medium' && !done) fact('\uE7C1', PRIORITIES[row.priority] + ' priority', row.priority);
   open.append(facts);
   if (row.note && !done) open.append(make('small', row.note, { className: 'why' }));

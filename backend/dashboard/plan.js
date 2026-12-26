@@ -1,6 +1,6 @@
 // Adding tasks, the form for one task, and one day of the timetable.
 
-const PLAN = { day: null, today: null, shown: '', editing: false, week: innerWidth > 820 };
+const PLAN = { day: null, today: null, shown: '', editing: false, week: false };
 const PRIORITIES = { high: 'High', medium: 'Medium', low: 'Low' };
 const STATUS = { upcoming: 'Upcoming', now: '▶ Now', done: '✓ Done', missed: '✕ Missed', moved: '↷ Moved', check: '? Check this',
   asking: '? Did you finish?', decide: '? You decide', no_room: '! No room' };
@@ -33,6 +33,7 @@ function taskForm(values) {
     if (field[name]) field[name].value = name === 'minutes' ? span(value) : value ?? '';
   }
   field.reminder.checked = values.kind === 'moment';
+  field.alarm.checked = Boolean(values.alarm);
   field.day.value ||= PLAN.today || isoDay(new Date());
   const follow = () => {
     const reminder = field.reminder.checked;
@@ -59,7 +60,7 @@ function taskForm(values) {
     const kind = reminder ? 'moment' : due && !field.start.value ? (values.due && values.kind) || 'deadline' : 'session';
     return { title: field.title.value, kind, day: field.day.value, start: field.start.value, due,
       minutes: reminder ? null : minutes, priority: field.priority.value, link: field.link.value, notes: field.notes.value,
-      not_before: reminder ? '' : field.not_before.value, repeat: field.repeat.value };
+      not_before: reminder ? '' : field.not_before.value, repeat: field.repeat.value, alarm: field.alarm.checked };
   };
   return form;
 }
@@ -350,7 +351,12 @@ function taskRow(row, number) {
 
 function freeRow(row) {
   const line = make('tr', '', { className: 'free' });
-  const cell = make('td', `Free: ${clock(row.start)} to ${clock(row.end)}, ${span(row.minutes)}`, { colSpan: 10 });
+  const cell = make('td', '', { colSpan: 10 });
+  const add = make('button', `Free ${clock(row.start)} to ${clock(row.end)}, ${span(row.minutes)} `, { type: 'button', className: 'ghost' });
+  add.append(make('u', 'Add something'));
+  add.dataset.key = 'free ' + row.start;
+  add.onclick = () => newTask({ title: $('quick-text').value.trim().slice(0, 120), day: PLAN.day, start: hhmm(Math.ceil(row.start / 300) * 300), minutes: Math.min(60, row.minutes) });
+  cell.append(add);
   line.append(cell);
   return line;
 }
@@ -371,7 +377,8 @@ async function showPlan() {
   const focused = document.activeElement?.dataset?.key;
   let number = 0;
   $('todo').replaceChildren(...plan.rows.map((row) => (row.free ? freeRow(row) : taskRow(row, ++number))));
-  $('table').hidden = !number;
+  $('table').hidden = !plan.rows.length;
+  $('table').tHead.hidden = !number;
   $('empty').hidden = number > 0 || plan.done.length > 0;
   $('done').replaceChildren(...plan.done.map((row) => taskRow(row)));
   $('done-part').hidden = !plan.done.length;

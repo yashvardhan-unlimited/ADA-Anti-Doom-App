@@ -44,3 +44,25 @@ def test_quitting_ada_closes_its_window(monkeypatch):
     done = fake(monkeypatch, found=42)
     window.close(URL)
     assert done == [("closed", 42)]
+
+
+def test_opens_even_while_the_last_window_is_still_closing(monkeypatch):
+    url = "http://127.0.0.1:8899/"
+    last = window.kernel32.CreateMutexW(None, False, "ADA window 8899")
+    shown = []
+    monkeypatch.setattr(window, "find", lambda url: None)
+    monkeypatch.setattr(window, "_run", shown.append)
+    monkeypatch.setattr(window.time, "sleep", lambda _: window.kernel32.CloseHandle(last))
+    window.run(url)
+    assert shown == [url]
+
+
+def test_two_clicks_open_one_window(monkeypatch):
+    held = window.kernel32.CreateMutexW(None, False, "ADA window 8898")
+    front, shown = [], []
+    monkeypatch.setattr(window, "find", lambda url: 7)
+    monkeypatch.setattr(window, "bring_up", front.append)
+    monkeypatch.setattr(window, "_run", shown.append)
+    window.run("http://127.0.0.1:8898/")
+    window.kernel32.CloseHandle(held)
+    assert (front, shown) == ([7], [])

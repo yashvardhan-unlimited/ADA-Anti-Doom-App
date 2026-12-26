@@ -1,5 +1,7 @@
 """ADA's scroll rules, the same as extension/rules.js. Pure functions: no Windows calls and no clock.
 
+LIMIT and LOCK_MS are where Settings start. The extension always uses them.
+
 state = {"scrolls", "window_start", "locked_until", "seen"}   (times in milliseconds)
 """
 import re
@@ -25,11 +27,11 @@ def is_locked(state, now):
     return fresh(state, now)["locked_until"] is not None
 
 
-def scrolls_left(state, now):
-    return LIMIT - fresh(state, now)["scrolls"]
+def scrolls_left(state, now, limit=LIMIT):
+    return max(0, limit - fresh(state, now)["scrolls"])  # I may have lowered the limit since
 
 
-def move(state, origin, to, now):
+def move(state, origin, to, now, limit=LIMIT, lock_ms=LOCK_MS):
     """I moved from Short `origin` to Short `to`. origin is None or "" if I didn't come from a Short."""
     s = fresh(state, now)
     if s["locked_until"] is not None or to in s["seen"]:
@@ -40,7 +42,7 @@ def move(state, origin, to, now):
     return {
         "scrolls": scrolls,
         "window_start": s["window_start"] or now,
-        "locked_until": now + LOCK_MS if scrolls >= LIMIT else None,
+        "locked_until": now + lock_ms if scrolls >= limit else None,
         "seen": list(dict.fromkeys([*s["seen"], origin, to])),
     }
 

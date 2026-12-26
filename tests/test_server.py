@@ -30,11 +30,13 @@ def client(store):
 def test_status_of_a_new_install(client):
     status = client.get("/api/status", headers=ADA).json()
     assert status.pop("has_key") in (True, False) and status.pop("startup") in (True, False)
+    assert status.pop("version")
     assert status == {
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
-                     "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"]},
-        "new": True, "demo": False, "lock_minutes": 60, "trouble": ""}
+                     "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
+                     "screen_time": True},
+        "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": []}
 
 
 def test_settings_are_saved(client, store):
@@ -153,3 +155,30 @@ def test_the_dashboard_says_when_sarvam_refuses_my_key(client, monkeypatch):
 def test_no_browser_or_window_keeps_a_copy_of_my_data(client):
     assert client.get("/api/status", headers=ADA).headers["cache-control"] == "no-store"
     assert client.get("/app.js").headers["cache-control"] == "no-cache"
+
+
+def test_i_can_change_the_number_of_scrolls(client, store):
+    changed = lambda **new: client.put("/api/settings", headers=ADA, json=new).status_code
+    assert changed(scrolls=5, lock_minutes=30) == 200
+    status = client.get("/api/status", headers=ADA).json()
+    assert (status["scrolls_left"], status["scroll_limit"], status["lock_minutes"]) == (5, 5, 30)
+    for bad in ({"scrolls": 0}, {"scrolls": 21}, {"lock_minutes": 4}, {"lock_minutes": 241}):
+        assert changed(**bad) == 422
+
+
+def test_screen_time_of_a_day(client):
+    day = client.get("/api/screen", headers=ADA).json()
+    assert day["total"] == 0 and len(day["hours"]) == 24 and len(day["week"]) == 7
+    assert client.get("/api/screen?day=2026-12-01", headers=ADA).status_code == 200
+    assert client.get("/api/screen?day=soon", headers=ADA).status_code == 422
+
+
+def test_a_running_ada_keeps_serving_the_page_it_started_with(store, monkeypatch, tmp_path):
+    """Or an old ADA shows a new page that it doesn't understand, and no button works."""
+    from backend import server
+    for name in ("index.html", *server.FILES):
+        (tmp_path / name).write_text("old")
+    monkeypatch.setattr(server, "DASHBOARD", tmp_path)
+    page = TestClient(create_app(store), base_url="http://127.0.0.1")
+    (tmp_path / "index.html").write_text("new")
+    assert page.get("/").text == "old" and page.get("/style.css").text == "old"

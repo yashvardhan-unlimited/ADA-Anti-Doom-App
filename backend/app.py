@@ -17,22 +17,25 @@ import pystray
 import uvicorn
 from PIL import Image, ImageDraw, ImageFont
 
-from . import rules, sarvam, startup, window
+from . import rules, running, sarvam, startup, ui, window
+from .alarms import Alarms
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
 from .focus.groups import site_of
+from .focus.engine import AWAY_SECONDS
+from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
 from .sarvam import planner_llm
-from .server import PORT, create_app, get_settings
+from .server import PORT, create_app, get_settings, lock_seconds
 from .store import Store, data_dir
 from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS, minutes_text
 from .ui import Overlay, clock, next_line
 from .videos import Judge, clean_title, video_id
-from .voice import Voice, change_line, line, nudge_line, reminder_line
+from .voice import Voice, change_line, line, mic_in_use, nudge_line, reminder_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
@@ -44,6 +47,8 @@ PLANNER_SECONDS = 30   # I may be reading something when a task starts
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetForegroundWindow.restype = wintypes.HWND
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+kernel32.CreateMutexW.restype = wintypes.HANDLE
+kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 
 
 def now_ms():
@@ -70,18 +75,33 @@ class App:
         self.feed = Feed(self.store.get("shorts"))
         self.blocker = InputBlocker()
         self.tracker = Tracker(self.store)
+        self.screen = Screen(self.store)
+        self.alarms = Alarms(self.store, missed=self.missed_alarm)
         self.view = None            # set by the watcher
         self.cards = queue.Queue()  # new cards from other threads, on their way to the deck
         self.deck = Deck()
         self.judge = Judge(self.store)
-        self.voice = Voice(data_dir() / "audio")
+        # ADA doesn't talk over an alarm, or into a call.
+        self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or mic_in_use())
         self.planner = Planner(
-            self.store, self.tracker, show=lambda kind, data: self.cards.put(Card(kind, None, data)),
+            self.store, self.tracker, show=self.show_plan,
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose)
         self.quit_at = None
         self.stopping = threading.Event()
+        self.use_settings()
+
+    def use_settings(self):
+        settings = get_settings(self.store)
+        self.feed.limit, self.feed.lock_ms = settings["scrolls"], lock_seconds(settings) * 1000
+
+    def settings_changed(self):
+        self.use_settings()
+        self.speak(self.voice.prepare)
+
+    def scrolls_left(self):
+        return self.feed.scrolls_left(now_ms())
 
     # --- Watcher thread ---
 
@@ -113,12 +133,20 @@ class App:
             self.blocker.release()
             self.view = View(hwnd, self.windows.window_area(hwnd), False, False, None, "", app) if hwnd else None
 
-        if self.tracker.session and time.monotonic() >= self.next_record:
+        if time.monotonic() >= self.next_record:
             self.next_record = time.monotonic() + 1
             try:
-                self.record(app, title, page, decision)
+                self.record_screen(app)
+                if self.tracker.session:
+                    self.record(app, title, page, decision)
             except Exception:
                 logging.exception("recording")  # the lock must keep working without the focus tracker
+
+    def record_screen(self, app):
+        """One second of screen time: only which app or website it was."""
+        view, idle = self.view, self.windows.idle_seconds()
+        playing = idle >= AWAY_SECONDS and bool(view and view.video) and self.media.progress(view.title)[0]
+        self.screen.record(time.time(), idle, (view.key if view else "") or app, playing)
 
     def record(self, app, window_title, page, decision):
         """One second of a study session."""
@@ -189,6 +217,17 @@ class App:
         if settings["voice"]:
             how(*words(settings, self.task_title()))
 
+    def show_plan(self, kind, data):
+        self.cards.put(Card(kind, None, data))
+        found = kind == REMINDER and self.planner.reminder(data)
+        if found and found[0].alarm:
+            self.alarms.ring(data, found[0].title, found[1].start)
+
+    def missed_alarm(self, alarm, why):
+        when = time_text(alarm.get("next") or alarm["at"])
+        self.cards.put(Card(NOTICE, None, {"title": "You missed an alarm", "text": f"{when}  {alarm['label']}".strip(),
+                                           "why": why, "undo": None, "by": ""}))
+
     def speak_plan(self, how, kind, data):
         words = reminder_line if kind == REMINDER else change_line
         self.speak(how, lambda settings, task: words(settings, data))
@@ -207,6 +246,14 @@ class App:
                 logging.exception("planner")  # the lock must keep working without the planner
                 self.stopping.wait(30)
 
+    def keep_alarms(self):
+        """A thread of its own: an alarm mustn't wait for the timetable, or for Sarvam."""
+        while not self.stopping.wait(1):
+            try:
+                self.alarms.tick()
+            except Exception:
+                logging.exception("alarms")
+
     # --- Tk thread ---
 
     def follow(self):
@@ -223,6 +270,7 @@ class App:
         view, now = self.view, now_ms()
         state = rules.fresh(self.feed.state, now)
         task = self.task_title()
+        self.overlay.show_alarm(self.alarms.ringing(), self.alarms.stop, self.alarms.snooze)
         while not self.cards.empty():
             self.deck.add(self.cards.get())
         if view and view.covered and state["locked_until"]:
@@ -274,7 +322,7 @@ class App:
             detail = time_text(block.start) if moment else f"{time_text(block.start)} to {time_text(block.end)}"
             first = ("Done", lambda: self.begin(task, block)) if moment else ("Start", lambda: self.begin(task, block))
             self.overlay.show_card(view, f"Time for {task.title}", detail, task.notes[:120], [
-                first, (f"In {minutes_text(SNOOZE_SECONDS)}", lambda: self.press(planner.snooze, block.id))], PLANNER_SECONDS)
+                first, (f"In {minutes_text(SNOOZE_SECONDS)}", lambda: self.put_off(block.id))], PLANNER_SECONDS)
             return
         what, task, block = found
         if what == "decide":
@@ -298,7 +346,12 @@ class App:
         except Exception as why:
             logging.warning("card: %s", type(why).__name__)
 
+    def put_off(self, block_id):
+        self.alarms.stop(block_id)
+        self.press(self.planner.snooze, block_id)
+
     def begin(self, task, block):
+        self.alarms.stop(block.id)
         if task.link:
             webbrowser.open(task.link)
         if task.kind == MOMENT:
@@ -334,7 +387,7 @@ class App:
                                    [("Continue", lambda: webbrowser.open(link)), ("Not now", lambda: None)],
                                    QUESTION_SECONDS)
         else:
-            left = rules.scrolls_left(state, now_ms())
+            left = self.scrolls_left()
             if state["locked_until"]:
                 title, detail = "Feed locked", f"The Shorts feed opens again at {clock(state['locked_until'])}."
             else:
@@ -361,7 +414,7 @@ class App:
         state = rules.fresh(self.feed.state, now_ms())
         if state["locked_until"]:
             return f"Feed locked until {clock(state['locked_until'])}"
-        left = rules.LIMIT - state["scrolls"]
+        left = self.scrolls_left()
         return f"{left} {'scroll' if left == 1 else 'scrolls'} left"
 
     def quit_text(self, _item):
@@ -384,9 +437,10 @@ class App:
         locked = rules.is_locked(self.feed.state, now_ms())
         image = Image.new("RGBA", (64, 64))
         draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((0, 0, 63, 63), 14, fill="#2f3860" if locked else "#ffb84d")
-        draw.text((32, 32), str(rules.scrolls_left(self.feed.state, now_ms())), anchor="mm",
-                  fill="#f1f3fb" if locked else "#241700", font=ImageFont.truetype("segoeuib.ttf", 48))
+        left = self.scrolls_left()
+        draw.rounded_rectangle((0, 0, 63, 63), 14, fill=ui.GREY if locked else ui.MAIN)
+        draw.text((32, 32), str(left), anchor="mm",
+                  fill=ui.TEXT if locked else ui.INK, font=ImageFont.truetype("segoeuib.ttf", 48 if left < 10 else 38))
         return image
 
     def run_tray(self, icon):
@@ -402,6 +456,7 @@ class App:
     # --- Start and stop ---
 
     def forget(self):
+        self.use_settings()
         self.voice.forget()
         for log in data_dir().glob("ada.log*"):
             log.write_text("")  # ADA still has it open
@@ -419,8 +474,8 @@ class App:
                 "why": "The Shorts limit still works. Close that program, then quit ADA and start it again."}))
 
     def run(self, open_dashboard=False):
-        api = create_app(self.store, self.tracker, lambda: self.speak(self.voice.prepare), self.planner,
-                         on_forget=self.forget)
+        api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
+                         on_forget=self.forget, alarms=self.alarms, screen=self.screen)
         config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()
@@ -428,6 +483,7 @@ class App:
         watcher = threading.Thread(target=self.watch, daemon=True)
         watcher.start()
         threading.Thread(target=self.keep_time, daemon=True).start()
+        threading.Thread(target=self.keep_alarms, daemon=True).start()
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
             pystray.MenuItem("Open ADA", lambda: window.show(DASHBOARD_URL), default=True),
@@ -445,6 +501,7 @@ class App:
             self.root.mainloop()
         finally:
             self.stopping.set()
+            self.alarms.forget()  # only the sound stops. My list stays
             window.close(DASHBOARD_URL)
             watcher.join(3)
             self.tracker.stop(time.time())
@@ -454,11 +511,20 @@ class App:
 
 def main(open_dashboard=True):
     user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # real pixels at any display scaling
-    kernel32.CreateMutexW(None, False, "ADA-Anti-Doom-App" + ("" if PORT == 8765 else f"-{PORT}"))
+    name = "ADA-Anti-Doom-App" + ("" if PORT == 8765 else f"-{PORT}")
+    only_one = kernel32.CreateMutexW(None, False, name)
     if ctypes.get_last_error() == 183:  # ADA is already running
-        if open_dashboard:
-            window.show(DASHBOARD_URL)
-        return
+        if not running.make_room(PORT):
+            if open_dashboard:
+                window.show(DASHBOARD_URL)
+            return
+        kernel32.CloseHandle(only_one)
+        only_one = kernel32.CreateMutexW(None, False, name)
+        window.close(DASHBOARD_URL)  # the older one's
+        for _ in range(30):
+            if not window.find(DASHBOARD_URL):
+                break
+            time.sleep(0.1)
     folder = data_dir()
     folder.mkdir(parents=True, exist_ok=True)
     log = RotatingFileHandler(folder / "ada.log", maxBytes=1_000_000, backupCount=1, encoding="utf-8")

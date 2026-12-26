@@ -115,3 +115,18 @@ def test_short_id(url, expected):
 ])
 def test_clean_link(text, expected):
     assert R.clean_link(text) == expected
+
+
+def test_i_can_choose_the_limit_and_the_length_of_the_lock():
+    s = None
+    for n, (origin, to) in enumerate([(None, "a"), ("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")]):
+        s = R.move(s, origin, to, T0, limit=5, lock_ms=15 * MIN)
+        assert not R.is_locked(s, T0) and R.scrolls_left(s, T0, 5) == 5 - n
+    s = R.move(s, "e", "f", T0, limit=5, lock_ms=15 * MIN)
+    assert R.is_locked(s, T0 + 15 * MIN - 1) and not R.is_locked(s, T0 + 15 * MIN)
+
+
+def test_a_lower_limit_than_what_i_used_locks_at_the_next_scroll():
+    s = play([(None, "a", 0), ("a", "b", 1), ("b", "c", 2)])
+    assert R.scrolls_left(s, T0, 1) == 0 and not R.is_locked(s, T0)
+    assert R.is_locked(R.move(s, "c", "d", T0, limit=1), T0)

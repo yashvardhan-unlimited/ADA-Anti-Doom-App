@@ -101,3 +101,17 @@ def test_knows_which_shorts_were_opened_directly():
     assert not feed.see("t", S + "b", T0).direct
     feed.see("t2", "youtube.com/shorts/", T0)
     assert not feed.see("t2", S + "x", T0).direct
+
+
+def test_the_limit_can_change_while_ada_runs():
+    feed = Feed()
+    scroll(feed, "t", "abc")
+    feed.limit, feed.lock_ms = 5, 15 * MIN
+    assert feed.scrolls_left(T0) == 3
+    assert not scroll(feed, "t", "de").locked and scroll(feed, "t", "f").locked
+
+
+def test_a_running_lock_stays_when_the_limit_changes():
+    feed = locked_feed()
+    feed.limit, feed.lock_ms = 10, 5 * MIN
+    assert feed.see("t1", S + "d", T0 + 30 * MIN).locked

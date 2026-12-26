@@ -1,4 +1,4 @@
-// The top of the page, and the Focus, Videos and Settings tabs. tasks.js has the list and the week, plan.js has the day.
+// What every page shares, study sessions, videos and Settings. Today and the week: tasks.js. The day: plan.js.
 const $ = (id) => document.getElementById(id);
 
 /** Ask ADA for something. Throws an Error with words I can read if it doesn't work. */
@@ -34,7 +34,9 @@ function openTab(tab, focus) {
     $(t.getAttribute('aria-controls')).hidden = t !== tab;
   }
   $('planning').hidden = !['tab-tasks', 'tab-plan'].includes(tab.id);
-  window.refresh?.();   // not there yet while the page loads
+  window.refresh?.();   // these aren't there yet while the page loads
+  window.showAlarms?.();
+  window.showScreen?.();
   history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }
@@ -46,6 +48,7 @@ tabs.forEach((tab, n) => {
   };
 });
 openTab($('tab-' + location.hash.slice(2)) || tabs[0]);
+for (const tile of document.querySelectorAll('[data-tab]')) tile.onclick = () => openTab($(tile.dataset.tab), true);
 
 // --- Videos and focus ---
 
@@ -74,19 +77,24 @@ function showVideos(videos) {
 
 const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
 const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-const appName = (key) => key.replace(/\.exe$/, '');
+const NAMES = { code: 'VS Code', chrome: 'Chrome', msedge: 'Edge', brave: 'Brave', explorer: 'File Explorer', ada: 'ADA', winword: 'Word',
+  excel: 'Excel', powerpnt: 'PowerPoint', windowsterminal: 'Terminal', whatsapp: 'WhatsApp', 'whatsapp.root': 'WhatsApp' };
+/** "code.exe" -> "VS Code", "obs64.exe" -> "Obs64". A website keeps its name. */
+function appName(key) {
+  const name = key.replace(/\.exe$/, '');
+  return NAMES[name] || (key.endsWith('.exe') || key.includes(' ') ? name[0].toUpperCase() + name.slice(1) : name);
+}
 function length(seconds) {
   if (seconds === null) return 'None yet';
   if (seconds < 60) return `${Math.round(seconds)} s`;
   const minutes = Math.round(seconds / 60);
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
 
 const STATES = { studying: 'Studying', practising: 'Practising', distracted: 'Distracted',
   break: 'Break', away: 'Away', unsorted: 'Not sorted' };
 const GROUPS = { study: 'Study', practice: 'Practice', break: 'Break', distraction: 'Distraction' };
 const TIP = 'Point at a bar to see what it was.';
-let appsShown;
 
 function showTimeline(segments) {
   $('timeline').hidden = !segments.length;
@@ -121,23 +129,6 @@ function showTimeline(segments) {
   }));
 }
 
-function showApps(apps) {
-  $('apps-part').hidden = !apps.length;
-  if (JSON.stringify(apps) === appsShown) return;
-  appsShown = JSON.stringify(apps);
-  $('apps').replaceChildren(...apps.map((a) => {
-    const item = document.createElement('li');
-    const select = make('select', '');
-    select.setAttribute('aria-label', `Group of ${appName(a.key)}`);
-    if (!a.group) select.append(make('option', 'Not sorted', { value: '' }));
-    for (const [value, text] of Object.entries(GROUPS)) select.append(make('option', text, { value }));
-    select.value = a.group || '';
-    select.onchange = () => call('PUT', 'groups', { key: a.key, group: select.value }).then(showToday, oops);
-    item.append(make('span', appName(a.key)), select);
-    return item;
-  }));
-}
-
 let sessionOn = false;
 async function showToday() {
   let t;
@@ -153,7 +144,7 @@ async function showToday() {
   $('now').classList.toggle('on', sessionOn);
   $('numbers').hidden = !t.timeline.length;
   const numbers = [['Effective study', t.effective ? length(t.effective) : 'None yet'],
-    ['Attention span', length(t.attention_span)], ['Longest streak', length(t.longest)],
+    ['Average streak', length(t.attention_span)], ['Longest streak', length(t.longest)],
     ['Recovery time', length(t.recovery)],
     ['Biggest distraction', t.biggest_distraction ? appName(t.biggest_distraction) : 'None yet']];
   $('numbers').replaceChildren(...numbers.map(([name, value]) => {
@@ -163,7 +154,6 @@ async function showToday() {
   }));
   $('no-focus').hidden = t.timeline.length > 0;
   showTimeline(t.timeline.length ? t.timeline[t.timeline.length - 1] : []);
-  showApps(t.apps);
 }
 
 $('session').onclick = () => call('POST', 'session', { on: !sessionOn }).then(showToday, oops);
@@ -179,27 +169,32 @@ async function show() {
     $('detail').textContent = 'Start it again to see your day.';
     return;
   }
+  if (version && version !== s.version) location.reload();   // a newer ADA runs now
+  version = s.version;
   showVideos(s.videos);
+  showRinging(s);
   $('demo').hidden = !s.demo;
   $('trouble').hidden = !s.trouble;
   $('trouble').textContent = s.trouble && `${s.trouble} Until then, ADA can't speak, check videos or plan from words.`;
   $('key-state').textContent = s.has_key
     ? 'ADA has a key. Save another one to replace it.'
     : "No key yet, so ADA's voice, video check and planning from text are off. Windows keeps the key for you, and ADA never shows it.";
-  $('dots').replaceChildren(...Array.from({ length: s.scroll_limit }, (_, n) => make('b', '', { className: n < s.scrolls_left ? '' : 'used' })));
+  $('dots').replaceChildren(...Array.from({ length: s.scroll_limit > 10 ? 0 : s.scroll_limit }, (_, n) => make('b', '', { className: n < s.scrolls_left ? '' : 'used' })));
   $('count').parentElement.classList.toggle('locked', Boolean(s.locked_until));
   if (s.locked_until) {
     const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
-    $('count').textContent = 'Feed locked';
+    $('count').textContent = $('tile-scrolls').textContent = 'Feed locked';
     $('detail').textContent = `Opens again in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   } else {
     $('count').textContent = `${s.scrolls_left} ${s.scrolls_left === 1 ? 'scroll' : 'scrolls'} left`;
-    $('detail').textContent = `Then Shorts lock for ${s.lock_minutes} minutes`;
+    $('tile-scrolls').textContent = `${s.scrolls_left} of ${s.scroll_limit}`;
+    $('detail').textContent = `Then Shorts lock for ${length(s.lock_minutes * 60)}`;
   }
   showTask(s.task);
   return s;
 }
 
+let version;   // of the ADA that gave me this page
 let taskNow = { title: '', link: '' };
 function showTask(task) {
   if ($('task').textContent && JSON.stringify(task) === JSON.stringify(taskNow)) return;
@@ -232,14 +227,22 @@ $('other-close').onclick = () => $('other').close();
 
 const saved = (id, text) => { $(id).textContent = text; setTimeout(() => { $(id).textContent = ''; }, 5000); };
 
+let known;   // the settings as ADA has them
+const CHOICES = ['scrolls', 'lock_minutes'];
+
 $('settings').onsubmit = (e) => {
   e.preventDefault();
+  const { elements } = $('settings');
   call('PUT', 'settings', {
+    ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])), screen_time: $('screen-on').checked,
     name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
-  }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; }, (error) => saved('settings-saved', error.message));
+  }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; show(); }, (error) => saved('settings-saved', error.message));
 };
-$('settings').oninput = () => { $('settings-save').disabled = false; };
+$('settings').oninput = (e) => {
+  $('settings-save').disabled = false;
+  if (['radio', 'checkbox'].includes(e.target.type)) $('settings').requestSubmit();   // nothing more to type, so save it now
+};
 
 $('key-form').onsubmit = (e) => {
   e.preventDefault();
@@ -251,6 +254,9 @@ $('key-form').onsubmit = (e) => {
 };
 
 function fillSettings(s) {
+  known = s;
+  for (const name of CHOICES) $('settings').elements[name].value = s[name];
+  $('screen-on').checked = s.screen_time;
   $('name').value = s.name;
   $('language').value = s.language;
   $('voice').checked = s.voice;
@@ -262,7 +268,7 @@ function fillSettings(s) {
 // --- First run, starting with Windows, and deleting everything ---
 
 const setStartup = (on) => call('PUT', 'startup', { on });
-$('startup').onchange = () => setStartup($('startup').checked).catch(oops);
+$('startup').onchange = () => setStartup($('startup').checked).then(show, oops);
 
 $('welcome').oncancel = (e) => e.preventDefault();   // Escape would skip what ADA looks at
 $('welcome-form').onsubmit = async (e) => {
@@ -292,7 +298,9 @@ function start() {
     if (s.new && !$('welcome').open) $('welcome').showModal();
   });
 }
-start();
-setInterval(show, 1000);
-showToday();
-setInterval(showToday, 2000);
+addEventListener('DOMContentLoaded', () => {   // once the other files are here too: show() uses them
+  start();
+  setInterval(show, 1000);
+  showToday();
+  setInterval(showToday, 2000);
+});

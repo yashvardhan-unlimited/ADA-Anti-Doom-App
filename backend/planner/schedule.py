@@ -52,6 +52,7 @@ class Task:
     missed: bool = False      # it needs a new place
     asking: bool = False      # moved too often: I have to decide
     finished: float = None    # when I completed it
+    alarm: bool = False       # ring when it starts, and don't only show a card
     id: str = field(default_factory=new_id)
 
     @property

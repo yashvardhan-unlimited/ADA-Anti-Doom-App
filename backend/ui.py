@@ -7,8 +7,10 @@ import time
 import tkinter as tk
 from ctypes import wintypes
 
+from .timing import SNOOZE_SECONDS, minutes_text
+
 NO_TASK = "No task set. Add one from ADA's dashboard."
-DARK, BOX, TEXT, SOFT, AMBER, GREY = "#131829", "#1d2440", "#f1f3fb", "#aeb8d6", "#ffb84d", "#2f3860"
+DARK, BOX, TEXT, SOFT, MAIN, INK, GREY = "#0f1c16", "#182b21", "#eefaf3", "#a9c9b8", "#46d483", "#04210f", "#264637"
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
@@ -64,8 +66,8 @@ def open_window(root, scale, background, title, detail, note, buttons, centred):
     row.pack(fill="x")
     for i, (text, command) in enumerate(buttons):
         tk.Button(row, text=text, command=command, relief="flat", bd=0, cursor="hand2",
-                  bg=AMBER if i == 0 else GREY, fg="#241700" if i == 0 else TEXT,
-                  activebackground=AMBER if i == 0 else GREY, activeforeground="#241700" if i == 0 else TEXT,
+                  bg=MAIN if i == 0 else GREY, fg=INK if i == 0 else TEXT,
+                  activebackground=MAIN if i == 0 else GREY, activeforeground=INK if i == 0 else TEXT,
                   font=("Segoe UI", -px(15), "bold"), padx=px(14), pady=px(7)).pack(side="left", padx=(0, px(8)))
 
     window.update_idletasks()
@@ -82,7 +84,8 @@ class Overlay:
         self.root = root
         self.on_start_task = on_start_task
         self.on_close_tab = on_close_tab
-        self.card = self.cover = None
+        self.card = self.cover = self.alarm = None
+        self.alarm_id = None
         self.cover_area = None
         self.card_timer = None
 
@@ -115,6 +118,23 @@ class Overlay:
         self.card.deiconify()
         self.card_timer = self.root.after(seconds * 1000, self.hide_card)
 
+    def show_alarm(self, ringing, on_stop, on_snooze):
+        """The first alarm that rings, in the middle of the screen until I answer. Nothing hides it, not even the cover."""
+        first = ringing[0] if ringing else None
+        if (first and first["id"]) == self.alarm_id:
+            return
+        if self.alarm:
+            self.alarm.destroy()
+        self.alarm, self.alarm_id = None, first and first["id"]
+        if not first:
+            return
+        (x1, y1, x2, y2), scale = place_for(None)
+        self.alarm = open_window(self.root, scale * 1.25, BOX, clock(first["at"] * 1000), first["label"] or "Alarm", "", [
+            ("Stop", lambda: on_stop(first["id"])),
+            (f"Snooze {minutes_text(SNOOZE_SECONDS)}", lambda: on_snooze(first["id"]))], False)
+        self.alarm.geometry(f"+{(x1 + x2 - self.alarm.winfo_reqwidth()) // 2}+{(y1 + y2 - self.alarm.winfo_reqheight()) // 2}")
+        self.alarm.deiconify()
+
     def show_cover(self, view, task_title, locked_until):
         """Cover the page. The tabs and the address bar stay usable, so I can always leave."""
         self.hide_card()
@@ -128,3 +148,5 @@ class Overlay:
             x1, y1, x2, y2 = self.cover_area = view.area
             self.cover.geometry(f"{x2 - x1}x{y2 - y1}+{x1}+{y1}")
             self.cover.deiconify()
+            if self.alarm:
+                self.alarm.lift()  # or I couldn't stop it

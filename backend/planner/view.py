@@ -18,7 +18,7 @@ def as_form(task):
     """The task as its form shows it."""
     return {"title": task.title, "kind": task.kind, "day": task.day, "minutes": task.length or None,
             "start": local(task.start)[11:], "due": local(task.due), "priority": task.priority, "link": task.link,
-            "notes": task.notes, "not_before": local(task.not_before), "repeat": task.repeat}
+            "notes": task.notes, "not_before": local(task.not_before), "repeat": task.repeat, "alarm": task.alarm}
 
 
 def _due_note(plan, task, now, hours):

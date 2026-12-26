@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ADA</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffb84d'/><text x='16' y='23' text-anchor='middle' font-family='Segoe UI,Arial' font-weight='700' font-size='20' fill='%23241700'>A</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2346d483'/><text x='16' y='23' text-anchor='middle' font-family='Segoe UI,Arial' font-weight='700' font-size='20' fill='%2304210f'>A</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,14 +17,16 @@
       <p class="scrolls"><span id="dots" aria-hidden="true"></span><strong id="count">...</strong><small id="detail"></small></p>
     </div>
     <nav role="tablist" aria-label="Pages">
-      <button role="tab" id="tab-tasks" aria-controls="tasks-page"><i aria-hidden="true">&#xE9D5;</i>Tasks</button>
+      <button role="tab" id="tab-tasks" aria-controls="tasks-page"><i aria-hidden="true">&#xE80F;</i>Today</button>
       <button role="tab" id="tab-plan" aria-controls="plan"><i aria-hidden="true">&#xE787;</i>Timetable</button>
-      <button role="tab" id="tab-focus" aria-controls="focus"><i aria-hidden="true">&#xE916;</i>Focus</button>
-      <button role="tab" id="tab-videos" aria-controls="videos-page"><i aria-hidden="true">&#xE714;</i>Videos</button>
+      <button role="tab" id="tab-alarms" aria-controls="alarms-page"><i aria-hidden="true">&#xEA8F;</i>Alarms</button>
+      <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
       <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings</button>
     </nav>
   </header>
   <p id="trouble" role="status" hidden></p>
+  <div id="ringing" role="alert" hidden><i aria-hidden="true">&#xEA8F;</i><p><strong id="ringing-time"></strong> <span id="ringing-label"></span></p>
+    <button id="ringing-stop" type="button">Stop</button><button id="ringing-snooze" type="button" class="quiet">Snooze</button></div>
   <dialog id="welcome" aria-labelledby="welcome-title">
     <form id="welcome-form" autocomplete="off">
       <h2 id="welcome-title">Hello, I'm ADA</h2>
@@ -38,7 +40,7 @@
       <label class="tick"><input id="welcome-startup" type="checkbox"> Start ADA when Windows starts</label>
       <h3>What I look at</h3>
       <ul class="plain">
-        <li>Which app or website is in front, to count Shorts and, while you study, your focus.</li>
+        <li>Which app or website is in front and for how long, for your screen time, the Shorts limit and your focus. You can turn screen time off in Settings.</li>
         <li>The title and channel of YouTube videos. Sarvam checks them only if you add a key, and never from incognito windows.</li>
         <li>I never record what you type, and I never take screenshots. Your history stays on this laptop.</li>
       </ul>
@@ -74,6 +76,12 @@
         <p id="progress-text" class="soft"></p>
         <progress id="progress" aria-labelledby="progress-text" hidden></progress>
       </div>
+      <div class="tiles">
+        <button type="button" data-tab="tab-screen"><small>Screen time today</small><strong id="tile-screen">...</strong></button>
+        <button type="button" data-tab="tab-screen"><small>Attention span</small><strong id="tile-span">...</strong></button>
+        <button type="button" data-tab="tab-settings"><small>Shorts scrolls left</small><strong id="tile-scrolls">...</strong></button>
+        <button type="button" data-tab="tab-alarms"><small>Next alarm</small><strong id="tile-alarm">...</strong></button>
+      </div>
       <div id="task-groups"></div>
       <div id="no-tasks" class="empty" hidden><i aria-hidden="true">&#xE9D5;</i><h3>Nothing to do yet</h3>
         <p>Write a task above and press Enter. Or describe your whole day and press Plan it for me.</p></div>
@@ -106,17 +114,41 @@
         <tbody id="todo"></tbody>
       </table>
       <div id="empty" class="empty" hidden><i aria-hidden="true">&#xE787;</i><h3>Nothing planned</h3>
-        <p>Write a task above and press Enter.</p></div>
+        <p>Write a task above and press Enter, or press a free time to add something there.</p></div>
       <details id="done-part" hidden><summary id="done-title"></summary><table><tbody id="done"></tbody></table></details>
       <details id="dropped-part" hidden><summary id="dropped-title"></summary><ul id="dropped"></ul></details>
       </div>
     </section>
 
-    <section id="focus" role="tabpanel" aria-labelledby="tab-focus" hidden>
-      <div class="page-head"><h2>Focus today</h2></div>
-      <dl id="numbers"></dl>
-      <div id="no-focus" class="empty"><i aria-hidden="true">&#xE916;</i><h3>No study time yet today</h3>
-        <p>Press Start studying. ADA then shows where your time went.</p></div>
+    <section id="alarms-page" role="tabpanel" aria-labelledby="tab-alarms" hidden>
+      <div class="page-head days"><h2>Alarms</h2><button id="new-alarm" type="button">New alarm</button></div>
+      <p id="alarm-sleep" class="soft">Alarms ring while ADA is running and the laptop is awake. The sound uses your laptop's volume.</p>
+      <div id="alarm-startup" class="note" hidden><span>ADA doesn't start with Windows yet. After a restart, alarms are silent until you open ADA.</span>
+        <button id="alarm-startup-on" type="button" class="quiet">Start ADA with Windows</button></div>
+      <ul id="alarms"></ul>
+      <div id="no-alarms" class="empty" hidden><i aria-hidden="true">&#xEA8F;</i><h3>No alarms yet</h3>
+        <p>Press New alarm. A task on your timetable can ring too: switch it on in the task.</p></div>
+    </section>
+
+    <section id="screen-page" role="tabpanel" aria-labelledby="tab-screen" hidden>
+      <div class="page-head days"><h2 id="screen-day">Screen time</h2><button id="screen-today" type="button" class="quiet" hidden>Back to today</button></div>
+      <p id="screen-off" class="note" hidden>Screen time is off. Turn it on in Settings.</p>
+      <dl id="screen-numbers" class="numbers"></dl>
+      <div class="charts">
+        <figure class="viz"><figcaption>By hour</figcaption><div id="hours" class="bars"></div></figure>
+        <figure class="viz"><figcaption>Last 7 days</figcaption><div id="days" class="bars"></div></figure>
+      </div>
+      <p id="screen-tip" class="soft" role="status"></p>
+      <div id="apps-part" hidden>
+        <h3>Apps and websites</h3>
+        <p class="soft">Choose what each one is for. ADA uses it to tell studying from drifting.</p>
+        <ul id="apps"></ul>
+        <button id="more-apps" type="button" class="quiet" hidden></button>
+      </div>
+
+      <h3 class="part">Study sessions today</h3>
+      <dl id="numbers" class="numbers"></dl>
+      <p id="no-focus" class="soft">Press Start studying. ADA then shows how long you stay focused and what pulls you away.</p>
       <div id="timeline" class="viz" hidden>
         <div id="lanes"></div>
         <div class="axis"><span id="from"></span><span id="to"></span></div>
@@ -125,22 +157,26 @@
           <table><thead><tr><th>Time</th><th>State</th><th>On screen</th><th>Length</th></tr></thead><tbody id="rows"></tbody></table>
         </details>
       </div>
-      <div id="apps-part" hidden>
-        <h3>Apps and websites today</h3>
-        <ul id="apps"></ul>
-      </div>
-    </section>
 
-    <section id="videos-page" role="tabpanel" aria-labelledby="tab-videos" hidden>
-      <div class="page-head"><h2>Recent videos</h2><p class="soft">ADA got one wrong? Correct it here.</p></div>
+      <h3 class="part">Recent videos</h3>
+      <p id="no-videos" class="soft">Videos you open on YouTube appear here. If ADA gets one wrong, you can correct it.</p>
       <ul id="videos"></ul>
-      <div id="no-videos" class="empty"><i aria-hidden="true">&#xE714;</i><h3>No videos yet</h3>
-        <p>Videos you open on YouTube appear here.</p></div>
     </section>
 
     <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <div class="page-head"><h2>Settings</h2></div>
       <form id="settings" class="panel">
+        <h3>Shorts limit</h3>
+        <fieldset class="choices"><legend>Lock the feed after this many scrolls</legend>
+          <label><input type="radio" name="scrolls" value="1"><span>1</span></label><label><input type="radio" name="scrolls" value="3"><span>3</span></label><label><input type="radio" name="scrolls" value="5"><span>5</span></label><label><input type="radio" name="scrolls" value="10"><span>10</span></label><label><input type="radio" name="scrolls" value="15"><span>15</span></label><label><input type="radio" name="scrolls" value="20"><span>20</span></label>
+        </fieldset>
+        <fieldset class="choices"><legend>Keep it locked for</legend>
+          <label><input type="radio" name="lock_minutes" value="15"><span>15 min</span></label><label><input type="radio" name="lock_minutes" value="30"><span>30 min</span></label><label><input type="radio" name="lock_minutes" value="60"><span>1 hour</span></label><label><input type="radio" name="lock_minutes" value="120"><span>2 hours</span></label><label><input type="radio" name="lock_minutes" value="240"><span>4 hours</span></label>
+        </fieldset>
+        <p class="soft">This is saved at once. A lock that is already running stays as it is.</p>
+        <h3>Screen time</h3>
+        <label class="tick"><input id="screen-on" type="checkbox"> Measure my screen time all day</label>
+        <p class="soft">ADA notes only the name of the app or website and the time. It stays on this laptop for 90 days.</p>
         <h3>You</h3>
         <div class="fields">
           <label>Your name <input id="name" maxlength="40" autocomplete="off"></label>
@@ -170,7 +206,7 @@
       <div class="panel">
         <h3>This laptop</h3>
         <label class="tick"><input id="startup" type="checkbox"> Start ADA when Windows starts</label>
-        <p class="soft">Your timetable, study history, videos and voice files are kept only on this laptop.</p>
+        <p class="soft">Your timetable, alarms, screen time, study history, videos and voice files are kept only on this laptop.</p>
         <button id="forget" type="button" class="quiet danger">Delete my data</button>
       </div>
     </section>
@@ -189,7 +225,7 @@
     <h2 id="details-title">Task</h2>
     <div id="details-form"></div>
     <p id="details-error" class="error" role="alert"></p>
-    <div class="line">
+    <div class="line foot">
       <button id="details-finish" type="button" class="ghost">Mark complete</button>
       <button id="details-drop" type="button" class="ghost danger">Drop</button>
       <button id="details-drop-all" type="button" class="ghost danger">Drop every coming one</button>
@@ -197,9 +233,26 @@
       <button id="details-save" type="button">Save</button>
     </div>
   </dialog>
+  <dialog id="alarm" aria-labelledby="alarm-title">
+    <form id="alarm-form" novalidate>
+      <h2 id="alarm-title">New alarm</h2>
+      <div class="fields">
+        <label>Time <input id="alarm-time" class="big" type="time" required></label>
+        <label>Name (optional) <input id="alarm-label" maxlength="80" autocomplete="off" placeholder="Wake up"></label>
+      </div>
+      <fieldset class="choices"><legend>Repeat on (none means once)</legend>
+        <label><input type="checkbox" name="day" value="0"><span>Mon</span></label><label><input type="checkbox" name="day" value="1"><span>Tue</span></label><label><input type="checkbox" name="day" value="2"><span>Wed</span></label><label><input type="checkbox" name="day" value="3"><span>Thu</span></label><label><input type="checkbox" name="day" value="4"><span>Fri</span></label><label><input type="checkbox" name="day" value="5"><span>Sat</span></label><label><input type="checkbox" name="day" value="6"><span>Sun</span></label>
+      </fieldset>
+      <label for="alarm-sound">Sound</label>
+      <div class="line sound"><select id="alarm-sound"></select><button id="alarm-try" type="button" class="quiet">Play it</button></div>
+      <p id="alarm-error" class="error" role="alert"></p>
+      <div class="line foot"><button id="alarm-delete" type="button" class="ghost danger">Delete</button>
+        <button id="alarm-close" type="button" class="quiet last">Cancel</button><button id="alarm-save">Save</button></div>
+    </form>
+  </dialog>
   <dialog id="forget-sure" aria-labelledby="forget-title">
     <h2 id="forget-title">Delete everything?</h2>
-    <p>This deletes your timetable, study history, videos, voice files, settings and Sarvam key from this laptop. It can't be undone. A locked Shorts feed stays locked.</p>
+    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings and Sarvam key from this laptop. It can't be undone. A locked Shorts feed stays locked.</p>
     <div class="line"><button id="forget-yes" type="button" class="danger">Delete it all</button><button id="forget-no" type="button" class="quiet">Keep it</button></div>
   </dialog>
   <dialog id="other" aria-labelledby="other-title">
@@ -227,6 +280,7 @@
       <label>Priority <select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
       <label>Repeat <select name="repeat"><option value="never">Never</option><option value="daily">Every day</option><option value="weekdays">Monday to Friday</option><option value="weekly">Every week</option></select></label>
       <label class="tick wide"><input name="reminder" type="checkbox"> Only remind me. It takes no time</label>
+      <label class="tick wide"><input name="alarm" type="checkbox"> Ring an alarm when it starts</label>
       <label class="wide">Details <textarea name="notes" rows="2" maxlength="2000"></textarea></label>
       <details class="wide"><summary>Link and earliest start</summary>
         <div class="fields">
@@ -239,5 +293,7 @@
   <script src="app.js"></script>
   <script src="plan.js"></script>
   <script src="tasks.js"></script>
+  <script src="alarms.js"></script>
+  <script src="screen.js"></script>
 </body>
 </html>

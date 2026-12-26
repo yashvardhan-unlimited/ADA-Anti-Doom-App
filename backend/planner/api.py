@@ -41,6 +41,7 @@ class TaskForm(BaseModel):
     notes: str = Field("", max_length=2000)
     not_before: Moment = None
     repeat: Literal["never", "daily", "weekdays", "weekly"] = "never"
+    alarm: bool = False
 
     def task(self, hours):
         link = clean_link(self.link)
@@ -54,7 +55,7 @@ class TaskForm(BaseModel):
             due=self.due.replace(tzinfo=None).timestamp() if self.due and not moment else None,
             priority=self.priority, link=link, notes=self.notes.strip(),
             not_before=self.not_before.replace(tzinfo=None).timestamp() if self.not_before and not moment else None,
-            repeat=self.repeat)
+            repeat=self.repeat, alarm=self.alarm)
 
 
 class NewTasks(BaseModel):

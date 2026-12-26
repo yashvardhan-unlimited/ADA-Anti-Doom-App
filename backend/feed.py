@@ -15,12 +15,13 @@ class Decision(NamedTuple):
 class Feed:
     def __init__(self, state=None):
         self.state = state
+        self.limit, self.lock_ms = rules.LIMIT, rules.LOCK_MS  # from my settings
         # tab -> the Short that tab may show. Missing = not in Shorts, "" = came in through the bare feed.
         self.allowed = {}
         self.direct = {}  # tab -> the Short I opened directly there
 
     def scrolls_left(self, now):
-        return rules.scrolls_left(self.state, now)
+        return rules.scrolls_left(self.state, now, self.limit)
 
     def see(self, tab, url, now, typed=False):
         """This tab is showing `url`. Safe to call any number of times with the same page."""
@@ -36,7 +37,7 @@ class Feed:
         if short == "":
             self.allowed.setdefault(tab, "")
         elif short != allowed and not (was_locked and allowed is not None):
-            self.state = rules.move(self.state, allowed, short, now)
+            self.state = rules.move(self.state, allowed, short, now, self.limit, self.lock_ms)
             self.allowed[tab] = short
             self.direct[tab] = short if allowed is None else None
             card = not allowed or rules.is_locked(self.state, now) != was_locked

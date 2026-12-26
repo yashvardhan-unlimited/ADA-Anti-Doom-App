@@ -19,6 +19,7 @@ from winrt.windows.media.control import (
 )
 
 from . import rules
+from .running import program_name
 
 comtypes.client.GetModule("UIAutomationCore.dll")
 from comtypes.gen import UIAutomationClient as UIA
@@ -39,10 +40,6 @@ kernel32.GetTickCount.restype = wintypes.DWORD
 user32.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
 user32.FindWindowExW.restype = wintypes.HWND
 user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
-kernel32.OpenProcess.restype = wintypes.HANDLE
-kernel32.QueryFullProcessImageNameW.argtypes = [
-    wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
-kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 dwmapi.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
 
 
@@ -62,17 +59,6 @@ def front_window():
     title = ctypes.create_unicode_buffer(512)
     user32.GetWindowTextW(hwnd, title, len(title))
     return hwnd, app, title.value
-
-
-def program_name(pid):
-    """'code.exe', or '' if Windows won't say."""
-    path = ctypes.create_unicode_buffer(1024)
-    size = wintypes.DWORD(len(path))
-    process = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
-    if process:
-        kernel32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
-        kernel32.CloseHandle(process)
-    return path.value.rsplit("\\", 1)[-1].lower()
 
 
 def window_area(hwnd):

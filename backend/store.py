@@ -34,6 +34,9 @@ class Store:
         self.db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, place INTEGER NOT NULL, data TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS undo (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL)")
+        # Screen time: one row for each stay in an app or on a website
+        self.db.execute("CREATE TABLE IF NOT EXISTS screen (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL NOT NULL, key TEXT NOT NULL)")
+        self.db.execute("CREATE INDEX IF NOT EXISTS screen_by_end ON screen (end)")
         self.db.execute("CREATE INDEX IF NOT EXISTS events_by_session ON events (session, start)")
         # ADA writes every second during a session. This keeps those writes cheap.
         self.db.execute("PRAGMA journal_mode = WAL")
@@ -53,7 +56,7 @@ class Store:
         with self.lock:
             with self.db:
                 self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
-                for table in ("videos", "sessions", "events", "tasks", "blocks", "undo"):
+                for table in ("videos", "sessions", "events", "tasks", "blocks", "undo", "screen"):
                     self.db.execute(f"DELETE FROM {table}")
             self.db.execute("VACUUM")  # so nothing is left behind in the file
             self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -116,6 +119,26 @@ class Store:
             rows = self.db.execute("""SELECT start, end, app, site, title, video, shorts, playing, idle
                 FROM events WHERE session = ? ORDER BY start, id""", (session,)).fetchall()
         return [Event(*row[:7], bool(row["playing"]), bool(row["idle"])) for row in rows]
+
+    # --- Screen time ---
+
+    def add_stay(self, now, key):
+        with self.lock, self.db:
+            return self.db.execute("INSERT INTO screen (start, end, key) VALUES (?, ?, ?)", (now, now, key)).lastrowid
+
+    def extend_stay(self, row, end):
+        """False if the row is gone, because I deleted my data."""
+        with self.lock, self.db:
+            return self.db.execute("UPDATE screen SET end = ? WHERE id = ?", (end, row)).rowcount > 0
+
+    def forget_stays(self, before):
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM screen WHERE end < ?", (before,))
+
+    def stays(self, start, end):
+        with self.lock:
+            return [tuple(row) for row in self.db.execute(
+                "SELECT start, end, key FROM screen WHERE end >= ? AND start < ? ORDER BY start, id", (start, end))]
 
     # --- The timetable ---
 

@@ -1,27 +1,32 @@
 """The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
+import mimetypes
 import os
 import time
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import alarms as alarm_clock
 from . import credentials, rules, sarvam, startup
+from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .planner.api import add_routes
 from .planner.planner import Planner
 from .planner.schedule import Hours
+from .running import VERSION
 from .sarvam import planner_llm, saaras
 from .timing import DEMO, LOCK_SECONDS
 from .videos import label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "alarms.js", "screen.js")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -38,6 +43,9 @@ class Settings(BaseModel):
     weekday: tuple[Clock, Clock] = Hours().weekday
     weekend: tuple[Clock, Clock] = Hours().weekend
     gap: int = Field(Hours().gap, ge=0, le=120)  # minutes between two blocks
+    scrolls: int = Field(rules.LIMIT, ge=1, le=20)  # Shorts before the feed locks
+    lock_minutes: int = Field(60, ge=5, le=240)
+    screen_time: bool = True
 
 
 class Key(BaseModel):
@@ -65,11 +73,20 @@ def get_settings(store):
     return Settings(**store.get("settings", {})).model_dump()
 
 
+def lock_seconds(settings):
+    return LOCK_SECONDS if DEMO else settings["lock_minutes"] * 60
+
+
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
-               transcribe=saaras.transcribe, on_forget=lambda: None):
+               transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None):
     """on_change is called after I save my settings, and on_forget after I delete my data."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
+    alarms = alarms or alarm_clock.Alarms(store)
+    screen = screen or Screen(store)
+    # Read once, so a running ADA never shows the page of a newer one that it doesn't understand.
+    files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", *FILES)}
+    page = lambda name: Response(files[name], media_type=mimetypes.guess_type(name)[0])
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -92,28 +109,31 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
 
     @app.get("/")
     def dashboard():
-        return FileResponse(DASHBOARD / "index.html")
+        return page("index.html")
 
     @app.get("/{name}")
     def dashboard_file(name: str):
         if name not in FILES:
             raise HTTPException(404)
-        return FileResponse(DASHBOARD / name)
+        return page(name)
 
     @app.get("/api/status")
     def status():
         now = int(time.time() * 1000)
-        state = store.get("shorts")
+        state, settings = store.get("shorts"), get_settings(store)
         return {
-            "scrolls_left": rules.scrolls_left(state, now),
-            "scroll_limit": rules.LIMIT,
+            "version": VERSION,
+            "scrolls_left": rules.scrolls_left(state, now, settings["scrolls"]),
+            "scroll_limit": settings["scrolls"],
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
-            "settings": get_settings(store),
+            "settings": settings,
             "new": store.get("settings") is None,  # the first run
             "startup": startup.is_on(),
             "demo": DEMO,
-            "lock_minutes": LOCK_SECONDS // 60,
+            "lock_minutes": lock_seconds(settings) // 60,
+            "alarm": alarms.next(),
+            "ringing": alarms.ringing(),
             "has_key": bool(sarvam.read_key()),
             "trouble": sarvam.last["trouble"],
             "videos": [{"id": v["id"], "title": v["title"], "label": label_of(v)} for v in store.recent_videos()],
@@ -153,6 +173,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         tracker.stop(time.time())
         store.forget()
         planner.forget()
+        alarms.forget()
         credentials.delete()
         sarvam.last["trouble"] = ""
         startup.turn(False)
@@ -174,5 +195,10 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     def set_group(choice: AppGroup):
         tracker.set_group(choice.key, choice.group)
 
+    @app.get("/api/screen")
+    def screen_time(day: date | None = None):
+        return screen.day(time.time(), day)
+
+    alarm_clock.add_routes(app, alarms)
     add_routes(app, planner, understand, transcribe)
     return app
