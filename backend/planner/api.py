@@ -83,6 +83,7 @@ class Decision(BaseModel):
 
 class Words(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
+    day: Day | None = None  # the later day I'm looking at. Words without a day are about it
 
 
 class Line(BaseModel):
@@ -101,7 +102,7 @@ class Undo(BaseModel):
 
 
 def add_routes(app, planner, understand, transcribe, kind_of):
-    """understand(text) -> filled-in forms. transcribe(audio, its type) -> text. kind_of(title) -> its type and usual time.
+    """understand(text, day=...) -> filled-in forms. transcribe(audio, its type) -> text. kind_of(title) -> its type and usual time.
     All three ask Sarvam."""
     def ask(what, job, *args):
         if not sarvam.read_key():
@@ -148,7 +149,7 @@ def add_routes(app, planner, understand, transcribe, kind_of):
     @app.post("/api/understand")
     def read(words: Words):
         """Nothing is saved here: I check the tasks first."""
-        return {"tasks": ask("Planning from text", understand, words.text)}
+        return {"tasks": ask("Planning from text", lambda: understand(words.text, day=words.day))}
 
     @app.post("/api/hear")
     async def hear(request: Request):

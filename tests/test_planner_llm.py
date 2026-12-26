@@ -1,5 +1,6 @@
 """Sarvam 105B with a pretend client: no live calls here."""
 import json
+from datetime import date
 from datetime import datetime
 from types import SimpleNamespace as Fake
 
@@ -64,6 +65,14 @@ def test_plans_are_never_about_the_past(model, given, day):
 def test_a_due_day_without_a_time_lasts_until_the_end_of_the_day(model):
     model.replies = [tasks({"title": "Notes", "kind": "deadline", "due_day": SUN})]
     assert llm.understand("x", NOW)[0]["due"] == f"{SUN}T23:59"
+
+
+def test_words_without_a_day_are_about_the_day_i_am_planning(model):
+    monday = date(2026, 12, 28)
+    model.replies = [tasks({"title": "OS", "kind": "session"}, {"title": "Gym", "kind": "session", "day": SUN})]
+    assert [task["day"] for task in llm.understand("OS", NOW, monday)] == ["2026-12-28", SUN]
+    rules = model.asked[0]["messages"][0]["content"]
+    assert "No day said means that day" in rules and "2026-12-28" in rules and "No day said means today" not in rules
 
 
 def test_a_bad_reply_is_tried_once_more(model):

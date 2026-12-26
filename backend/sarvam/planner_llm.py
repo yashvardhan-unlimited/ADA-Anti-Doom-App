@@ -43,9 +43,9 @@ class Draft(BaseModel):
     priority: Annotated[Literal["high", "medium", "low"] | None, _blank] = None
     repeat: Annotated[Literal["never", "daily", "weekdays"] | None, _blank] = None
 
-    def form(self, now):
-        """The fields of the task form in the dashboard."""
-        day, due_day, due = _coming(self.day, now.date()) or now.date(), _coming(self.due_day, now.date()), ""
+    def form(self, now, usual_day=None):
+        """The fields of the task form in the dashboard. usual_day: for a task without a day, if it isn't today."""
+        day, due_day, due = _coming(self.day, now.date()) or usual_day or now.date(), _coming(self.due_day, now.date()), ""
         if self.start and day == now.date() and self.start <= now.time():
             day += timedelta(days=1)  # plans are about the future
         if self.kind == DEADLINE and due_day:  # "by tomorrow" means until the end of tomorrow
@@ -102,16 +102,22 @@ def _ask(messages, **more):
                                         request_options=options(SECONDS), **more).choices[0].message
 
 
-def understand(text, now=None):
-    """My words as filled-in task forms. Raises if Sarvam can't be reached or never makes sense."""
+TODAY_RULE = "- No day said means today, or tomorrow if that time has already passed today."
+
+
+def understand(text, now=None, day=None):
+    """My words as filled-in task forms. Raises if Sarvam can't be reached or never makes sense.
+
+    day: the later day that I'm planning, if it isn't today."""
     now = datetime.fromtimestamp(now or time.time())
     today = f"{now:%A, %Y-%m-%d}, {now:%H:%M}, time zone UTC{now.astimezone():%z}"
-    messages = [{"role": "system", "content": UNDERSTAND}, {"role": "user", "content": f"Now: {today}\n\nPlan: {text}"}]
+    rules = UNDERSTAND.replace(TODAY_RULE, f"- The student is planning {day:%A, %Y-%m-%d}. No day said means that day.") if day else UNDERSTAND
+    messages = [{"role": "system", "content": rules}, {"role": "user", "content": f"Now: {today}\n\nPlan: {text}"}]
     for last_try in (False, True):
         # Without response_format on purpose: with a JSON schema the model sometimes wrote endless blank lines.
         reply = _ask(messages, temperature=0.5 if last_try else 0.1)
         try:
-            return [draft.form(now) for draft in Drafts.model_validate_json(_json(reply.content)).tasks]
+            return [draft.form(now, day) for draft in Drafts.model_validate_json(_json(reply.content)).tasks]
         except ValueError:  # Pydantic's own error is one too
             if last_try:
                 raise
