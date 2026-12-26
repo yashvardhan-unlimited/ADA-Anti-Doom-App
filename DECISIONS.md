@@ -231,3 +231,13 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **A PDF with more than 3 pages is refused,** because each page costs about ₹1. A PDF can hide its number of pages. Then only the text on the screen warns you.
 - **At most 60 tasks can be saved at once, not 30.** A full week of classes has more than 30.
 - **The form now says "Every Monday".** A date alone doesn't show if the day is right.
+
+### Job 9: her voice
+- **Bengali and Gujarati have three voices, not four.** Sarvam has no more for them.
+- **Your key can use Voice Cloning,** so the option is there. I only asked for the list of cloned voices, which was empty. No voice was cloned.
+- **I chose the voices by their names and styles,** and nobody has listened to all of them. Sarvam's docs don't say which are men or women. In Hindi, Hinglish and Marathi I avoided names that are usually men's, because ADA's lines there say "I" as a woman.
+- **ADA checks the spoken sentence before the voice is made,** not after. That costs one more call, but without consent there is never a voice.
+- **If you don't press Send, nothing is sent,** also when the time runs out or the window is closed.
+- **If Sarvam can't delete the voice, ADA keeps the button** and says so. Otherwise nobody would know that it is still there. Deleting also works when today's limit for calls is reached.
+- **Uninstalling doesn't delete it at Sarvam.** An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first.
+- **A backup never holds the recorded voice,** not even its number.

@@ -4,7 +4,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
 
-**Live Sarvam calls tonight:** 98 of 100 (53 of 60 for Job 3).
+**Live Sarvam calls tonight:** 100 of 100 (53 of 60 for Job 3). No more tonight, only mocks.
 
 ### Job 1: repairs, on `main`
 **Done:** ADA never closes anything by herself, Reels share the limit with Shorts, planning the whole day is the main box, "Plan tomorrow", Prism looks at the current task, the Undo message has its own place, the sidebar says when the next task starts, "in 2 days" and "next Monday". The version was already in Settings. README, pictures and the installer are up to date.
@@ -99,6 +99,14 @@ Plan:
 **Done:** all 4 steps.
 **Checked with:** 37 new tests, 13 checks in a browser, and one live job (3 calls) with a tilted photo of a made-up timetable. 16 of 16 classes had the right name, day, start and room. One lab ended an hour too late.
 **Not tested:** a real photo, a live PDF, a timetable in an Indian language or written by hand.
+
+### Job 9: choose her voice, on `next`
+**Plan:** 1. `voices.py`: four voices for each language, my choice, and the recorded voice. 2. `sarvam/clone.py`: make, use, find and delete a voice. 3. If it fails, the normal voice. 4. Settings: listen, choose, record with consent, delete. 5. Mocks only.
+
+**Done:** all 5 steps.
+**Checked with:** 44 new tests, 31 checks in a browser (also for accessibility in three themes), and the whole app on a hidden desktop. The last 2 live calls: Sarvam's list of voices, and whether the key may use Voice Cloning (yes).
+**Not tested:** a real cloned voice, the real microphone, and how each of the voices sounds.
+**Seen once:** in 1 of 7 runs of the lock test, three quick swipes were not slid back within 3 seconds, and ADA covered the video instead. That is her safe way out, and the feed stayed locked.
 
 ## Before that night
 

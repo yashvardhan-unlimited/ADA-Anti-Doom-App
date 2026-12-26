@@ -42,6 +42,7 @@ The pictures show made-up data.
 | **Sarvam 105B** | Answers when you talk to ADA, turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
 | **Saaras** | Writes down what you say to ADA, or a plan that you speak, and hears which language it is |
 | **Document AI** | Reads a photo or PDF of your class timetable |
+| **Voice Cloning** (beta) | Lets ADA speak with a voice that you record, if you want that |
 | **Mayura** | Translated ADA's lines once, before the release. Your copy never calls it |
 
 The model suggests and ADA decides. Every choice from 105B is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam is slow, offline or breaks a rule, ADA rearranges the day by itself.
@@ -135,6 +136,8 @@ It needs your Sarvam key and the internet, and stays off while you are in a call
 ![One card in English and in each of the ten languages](docs/languages.png)
 
 Choose the language of ADA's voice and cards the first time or in Settings: **English, Hinglish, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia**. Plans may be in any of them, whatever you chose, and your task names stay in your own words and script. ADA's menus are in English.
+
+**Choose her voice** in Settings: four of Sarvam's voices for each language (three for Bengali and Gujarati), with a button to listen first. Or press **Use a real voice**: you tick a box, read aloud "I agree that ADA may use my voice." and a few more words, and Sarvam's Voice Cloning (beta) makes an AI voice from it. ADA marks it as "AI voice", takes no files, and uses her normal voice if it fails. One button deletes it, here and at Sarvam. *This part was tested only with a pretend Sarvam: no real voice has been cloned yet.*
 
 - **How they were tested:** in each of the ten, Bulbul spoke a plan with "tomorrow at 6 PM", "in the morning" and "2 hours", Saaras wrote it down and 105B found the right times. No person has spoken to ADA in them yet.
 - **Native speakers haven't checked the lines yet.** If you speak one, [docs/language-check.md](docs/language-check.md) has every line with its English meaning.
@@ -259,6 +262,7 @@ The short version. [PRIVACY.md](PRIVACY.md) has all of it.
 | You add a line with words ADA doesn't know, also through the robot | The name of that task |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You choose a photo or PDF of your timetable | The PDF, or the picture without its place and date. Sarvam keeps it for up to 8 days, ADA doesn't |
+| You record a real voice for ADA | The recording, after you agreed. Sarvam keeps the voice until you delete it. ADA doesn't keep the recording |
 | You talk to ADA | Your voice recording, then your words, the last 6 turns, today's tasks, free time and study time, and the type of the app in front, such as "games" |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 

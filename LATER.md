@@ -13,6 +13,7 @@ Not in this version:
 - Subtasks
 - A keyboard shortcut for "Talk to ADA", and typing instead of speaking there
 - Talking about other days than today
+- Deleting a recorded voice at Sarvam while uninstalling
 - The robot stands still when Windows' own "Animation effects" are off
 - Cards and the robot for screen readers. Windows' screen reader can't see them, because Tk doesn't describe its windows
 - Encrypting the data on the laptop
