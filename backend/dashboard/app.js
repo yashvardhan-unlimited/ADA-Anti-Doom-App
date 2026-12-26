@@ -1,4 +1,4 @@
-// The top of the page, and the Focus, Videos and Settings tabs. plan.js has the timetable.
+// The top of the page, and the Focus, Videos and Settings tabs. tasks.js has the list and the week, plan.js has the day.
 const $ = (id) => document.getElementById(id);
 
 /** Ask ADA for something. Throws an Error with words I can read if it doesn't work. */
@@ -33,6 +33,8 @@ function openTab(tab, focus) {
     t.tabIndex = t === tab ? 0 : -1;
     $(t.getAttribute('aria-controls')).hidden = t !== tab;
   }
+  $('planning').hidden = !['tab-tasks', 'tab-plan'].includes(tab.id);
+  window.refresh?.();   // not there yet while the page loads
   history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }

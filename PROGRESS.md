@@ -9,6 +9,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | 2. Rearranging | Done |
 | 3. Sarvam 105B | Done. Tested with mocks and live calls |
 | 4. Voice | Done. A spoken plan went through Chrome, Saaras and 105B once, live |
+| Tasks list, week view, own window (26 December) | Done |
 | 5. Polish and download | Done. The release is prepared but **not published** |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
@@ -18,6 +19,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
+- ADA's own window opening in your own Chrome. It works in a separate Chrome and Edge
 - Your own Chrome profile, and a real call while ADA wants to speak
 - The Windows warning on another laptop
 

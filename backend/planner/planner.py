@@ -16,7 +16,7 @@ from . import view
 from .rearrange import Broken, Change, miss, overdue, ready, rearrange, summary, when
 from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Block, Hours, Plan, Task,
                        add_copies, as_day, day_of, missing, movable, new_id, own_order, settle,
-                       smallest, work_left)
+                       smallest, stamp, work_left)
 
 
 class Refused(Exception):
@@ -111,12 +111,15 @@ class Planner:
             raise Refused(f"{task.title} can't be longer than a day.")
         if task.start is not None and task.start + task.minutes * 60 <= now - 60:
             raise Refused(f"{task.title} would already be over. Choose a later time.")
-        if task.start is None and as_day(task.day) < day_of(now, self.hours()):
+        if task.kind == SESSION and task.start is None and as_day(task.day) < day_of(now, self.hours()):
             raise Refused("That day has passed.")
         if task.due and task.due <= now:
-            raise Refused(f"The due time of {task.title} has passed.")
-        if task.due and task.not_before and task.not_before >= task.due:
-            raise Refused(f"{task.title} can't start after it's due.")
+            raise Refused(f"The deadline of {task.title} has passed.")
+        first = max(task.start or 0, task.not_before or 0, stamp(task.day, "00:00"))
+        if task.due and first >= task.due:
+            raise Refused(f"{task.title} can't start after its deadline.")
+        if task.due and task.start and task.start + task.minutes * 60 > task.due:
+            raise Refused(f"{task.title} would end after its deadline.")
 
     def _finish_change(self, plan, text, order=None, keep=None):
         """Give everything a place, save, and say what happened."""
@@ -137,7 +140,7 @@ class Planner:
         with self.lock:
             for task in tasks:
                 self._check(task)
-            tasks = [replace(t, series=new_id() if t.repeat != "never" else "") for t in tasks]
+            tasks = [self._series(t) for t in tasks]
             where = lambda plan: ". ".join(self._where(plan, t.id).rstrip(".") for t in tasks[:3])
             more = f" and {len(tasks) - 3} more" if len(tasks) > 3 else ""
             self._finish_change(self.plan.with_task(*tasks), lambda plan: f"Added {where(plan)}{more}.")
@@ -161,7 +164,8 @@ class Planner:
             if new.minutes == old.length:  # the form shows the shortened length
                 new = replace(new, minutes=old.minutes)
             kept = replace(new, id=old.id, series=old.series, state=old.state, short=old.short, moves=old.moves,
-                           reason=old.reason, missed=old.missed, asking=old.asking)
+                           reason=old.reason, missed=old.missed, asking=old.asking, finished=old.finished,
+                           origin=old.origin or old.day if old.series else "")
             when_fields = lambda t: (t.kind, t.day, t.minutes, t.start, t.due, t.not_before)
             if when_fields(kept) == when_fields(old):
                 if not kept.title:
@@ -178,11 +182,17 @@ class Planner:
                     b = planned[0]
                     plan = plan.with_block(replace(b, end=max(b.start + task.minutes * 60, now)))
                 else:
-                    plan = plan.without(lambda b: b.task == task_id and b.state != DONE)
+                    same = task.kind == old.kind  # or else a part that's done would count as the whole session
+                    plan = plan.without(lambda b: b.task == task_id and not (same and b.state == DONE))
             if task.repeat != old.repeat:
                 plan, task = self._repeat_changed(plan, task)
             self._finish_change(plan.with_task(task), lambda plan: f"Saved {self._where(plan, task_id).rstrip('.')}.",
                                 keep=task_id)
+
+    @staticmethod
+    def _series(task):
+        """A new series if this task repeats."""
+        return replace(task, series=new_id(), origin=task.day) if task.repeat != "never" else replace(task, series="", origin="")
 
     def _repeat_changed(self, plan, task):
         """The later copies follow the new choice."""
@@ -190,7 +200,7 @@ class Planner:
         plan = replace(plan, tasks={k: t for k, t in plan.tasks.items() if k not in later})
         plan = plan.without(lambda b: b.task in later)
         same = [replace(t, repeat="never", series="") for t in plan.tasks.values() if task.series and t.series == task.series]
-        return plan.with_task(*same), replace(task, series=new_id() if task.repeat != "never" else "")
+        return plan.with_task(*same), self._series(task)
 
     def drop(self, task_id, coming=False):
         """coming: also every later copy of a repeating task."""
@@ -213,11 +223,11 @@ class Planner:
         with self.lock:
             task, now, hours = self._task(task_id), self.clock(), self.hours()
             if task.due and task.due <= now:
-                raise Refused(f"The due time of {task.title} has passed. Add it again with a new one.")
+                raise Refused(f"The deadline of {task.title} has passed. Add it again with a new one.")
             past = task.start is not None and task.start + task.minutes * 60 <= now
             if past and task.kind == MOMENT:
                 raise Refused(f"The time of {task.title} has passed. Add it again with a new one.")
-            task = replace(task, state=OPEN, missed=False, asking=False, reason="", short=None, moves=0,
+            task = replace(task, state=OPEN, missed=False, asking=False, reason="", short=None, moves=0, finished=None,
                            start=None if past else task.start, day=max(task.day, day_of(now, hours).isoformat()))
             self._finish_change(self.plan.with_task(task), lambda plan: f"Restored {self._where(plan, task_id).rstrip('.')}.")
 
@@ -246,12 +256,12 @@ class Planner:
     def tick_off(self, block_id, done=True):
         with self.lock:
             block, now, before = self._block(block_id), self.clock(), self.plan
-            task = before.tasks[block.task]
+            task = replace(before.tasks[block.task], finished=None)
             if done:
                 plan = before.with_block(replace(block, state=DONE))
                 task = replace(task, missed=False, asking=False)
                 if task.kind != DEADLINE or not work_left(plan, task):
-                    task = replace(task, state=DONE)
+                    task = replace(task, state=DONE, finished=now)
                     plan = plan.without(lambda b: b.task == task.id and b.state in (PLANNED, CHECK))
                 elif task.state == MISSED:
                     task = replace(task, state=OPEN)
@@ -267,15 +277,32 @@ class Planner:
             self._set_current()
 
     def finish(self, task_id):
-        """The whole deadline is done, also the work that was still planned."""
+        """The whole task is done, also the work that was still planned."""
         with self.lock:
             task, before = self._task(task_id), self.plan
-            waiting = before.of(task_id, PLANNED, CHECK)
+            if task.state == DONE:
+                return
+            waiting = before.of(task_id, PLANNED, CHECK) or before.of(task_id, MISSED)[-1:]
             plan = before.without(lambda b: b in waiting)
             if waiting:
                 plan = plan.with_block(replace(waiting[0], state=DONE))
-            self._save(plan.with_task(replace(task, state=DONE, missed=False, asking=False)), before, f"{task.title} done.")
+            self._save(plan.with_task(replace(task, state=DONE, missed=False, asking=False,
+                                              finished=self.clock())), before, f"{task.title} done.")
             self._set_current()
+
+    def reopen(self, task_id):
+        """It isn't done after all. Work that finish() took off the timetable gets a place again."""
+        with self.lock:
+            task = self._task(task_id)
+            if task.state != DONE:
+                return
+            if task.due and task.due <= self.clock():
+                raise Refused(f"The deadline of {task.title} has passed. Add it again with a new one.")
+            done = self.plan.of(task_id, DONE)
+            if done:
+                self.tick_off(done[-1].id, False)
+            else:
+                self.restore(task_id)
 
     def replan(self):
         """My free hours changed."""
@@ -504,3 +531,13 @@ class Planner:
             now, hours = self.clock(), self.hours()
             found = view.day_view(self.plan, day or day_of(now, hours), now, hours)
             return {**found, "message": self.message(), "now": now, "thinking": self.thinking, "demo": DEMO}
+
+    def tasks(self):
+        with self.lock:
+            now, hours = self.clock(), self.hours()
+            return {"today": day_of(now, hours).isoformat(), "tasks": view.task_list(self.plan, now, hours)}
+
+    def week(self, day=None):
+        with self.lock:
+            now, hours = self.clock(), self.hours()
+            return view.week(self.plan, day or day_of(now, hours), now, hours)

@@ -14,6 +14,15 @@ Choices I made while building without you. Each one is easy to change.
 - **A missed repeating task isn't moved to another day,** because the next day has its own copy.
 - **Undo goes back one change at a time, for your edits too.** Otherwise undoing an old change would lose what you added later.
 
+## Tasks, added on 26 December because you asked for it
+- **ADA's window is your own browser without tabs (`--app`).** It needs no new package and keeps the download small. If your browser can't do that, Edge does it.
+- **You no longer choose a type.** ADA works it out: a deadline without a start time is split into blocks, and everything else stays in one piece.
+- **A new task takes 1 hour unless you change it.** So a name and Enter are enough, and every task gets a place in the timetable.
+- **A deadline without a time means the end of that day.**
+- **A repeating task is listed once,** with its next time. The timetable shows every copy.
+- **"Every week" is planned 2 weeks ahead,** the other repeats 1 week.
+- **Moving one class to another day changes only that class.**
+
 ## Rearranging
 - **After Undo, a task that already ended shows "Check this".** Otherwise ADA would move it again at once.
 - **"Still working" doesn't count as one of the 3 automatic moves,** because you chose it.

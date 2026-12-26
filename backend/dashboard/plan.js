@@ -1,7 +1,6 @@
-// The Plan tab: quick add, the timetable, and the form for one task.
+// Adding tasks, the form for one task, and one day of the timetable.
 
-const PLAN = { day: null, today: null, shown: '', editing: false, open: null };
-const KINDS = { moment: 'Moment', session: 'Session', deadline: 'Deadline' };
+const PLAN = { day: null, today: null, shown: '', editing: false, week: innerWidth > 820 };
 const PRIORITIES = { high: 'High', medium: 'Medium', low: 'Low' };
 const STATUS = { upcoming: 'Upcoming', now: '▶ Now', done: '✓ Done', missed: '✕ Missed', moved: '↷ Moved', check: '? Check this',
   asking: '? Did you finish?', decide: '? You decide', no_room: '! No room' };
@@ -29,37 +28,37 @@ function minutesOf(text) {
 function taskForm(values) {
   const form = $('task-form').content.firstElementChild.cloneNode(true);
   const field = form.elements;
-  for (const [name, value] of Object.entries(values)) {
+  const [due_day, due_time] = (values.due || '').split('T');
+  for (const [name, value] of Object.entries({ ...values, due_day, due_time })) {
     if (field[name]) field[name].value = name === 'minutes' ? span(value) : value ?? '';
   }
-  field.day.value ||= PLAN.day || isoDay(new Date());
+  field.reminder.checked = values.kind === 'moment';
+  field.day.value ||= PLAN.today || isoDay(new Date());
   const follow = () => {
-    const kind = field.kind.value;
-    for (const part of form.querySelectorAll('[data-for]')) part.hidden = !part.dataset.for.split(' ').includes(kind);
-    field.start.closest('label').querySelector('[data-label]').textContent = kind === 'moment' ? 'Time' : 'Start, if fixed';
-    field.minutes.closest('label').querySelector('[data-label]').textContent = kind === 'deadline' ? 'Work needed' : 'Length';
+    const reminder = field.reminder.checked;
+    for (const part of form.querySelectorAll('[data-for=work]')) part.hidden = reminder;
+    form.querySelector('.hint').textContent = reminder ? '' : field.start.value ? 'ADA keeps this start time.'
+      : field.due_day.value ? 'No start time: ADA plans the work in your free time before the deadline.' : 'No start time: ADA finds a free one.';
   };
-  field.kind.onchange = follow;
-  form.oninput = (e) => e.target.closest('label')?.classList.remove('wanted');
+  form.oninput = (e) => { e.target.closest('label')?.classList.remove('wanted'); follow(); };
   follow();
   form.onsubmit = (e) => e.preventDefault();
 
   /** What to send, or null after marking what is still missing. */
   form.read = () => {
-    const kind = field.kind.value;
-    const wanted = { moment: ['title', 'day', 'start'], session: ['title', 'day', 'minutes'], deadline: ['title', 'due', 'minutes'] }[kind];
+    const reminder = field.reminder.checked;
     const minutes = minutesOf(field.minutes.value);
-    let first = null;
-    for (const name of ['title', 'day', 'start', 'due', 'minutes']) {
-      const empty = wanted.includes(name) && (name === 'minutes' ? !minutes : !field[name].value.trim());
-      field[name].closest('label').classList.toggle('wanted', empty);
-      if (empty) first ||= field[name];
-    }
-    if (first) { first.focus(); return null; }
-    const on = (name) => (field[name].closest('[data-for]').hidden ? '' : field[name].value);
-    return { title: field.title.value, kind, day: field.day.value || PLAN.today, start: on('start'), due: on('due'),
-      minutes: kind === 'moment' ? null : minutes, priority: field.priority.value, link: field.link.value,
-      notes: field.notes.value, not_before: on('not_before'), repeat: on('repeat') || 'never' };
+    const wanted = { title: !field.title.value.trim(), day: !field.day.value, start: reminder && !field.start.value,
+      due_day: !reminder && field.due_time.value && !field.due_day.value, minutes: !reminder && !minutes };
+    for (const [name, empty] of Object.entries(wanted)) field[name].closest('label').classList.toggle('wanted', Boolean(empty));
+    const first = Object.keys(wanted).find((name) => wanted[name]);
+    if (first) { field[first].focus(); return null; }
+    const due = !reminder && field.due_day.value ? `${field.due_day.value}T${field.due_time.value || '23:59'}` : '';
+    // Work with a deadline and no start time is split up. A session that had a start before stays in one piece.
+    const kind = reminder ? 'moment' : due && !field.start.value ? (values.due && values.kind) || 'deadline' : 'session';
+    return { title: field.title.value, kind, day: field.day.value, start: field.start.value, due,
+      minutes: reminder ? null : minutes, priority: field.priority.value, link: field.link.value, notes: field.notes.value,
+      not_before: reminder ? '' : field.not_before.value, repeat: field.repeat.value };
   };
   return form;
 }
@@ -121,7 +120,7 @@ $('speak').onclick = async () => {
     try {
       const { text } = await call('POST', 'hear', new Blob(parts, { type }));
       $('quick-text').value = [$('quick-text').value.trim(), text].filter(Boolean).join(' ');
-      $('quick-state').textContent = text ? 'Change anything that is wrong, then press Plan it.' : 'I heard no words. Try again.';
+      $('quick-state').textContent = text ? 'Change anything that is wrong, then press Plan it for me.' : 'I heard no words. Try again.';
       $('quick-text').focus();
     } catch (error) {
       $('quick-state').textContent = `${error.message} You can type your plan instead.`;
@@ -134,10 +133,6 @@ $('speak').onclick = async () => {
   tellTime();
 };
 
-$('by-hand').onclick = () => {
-  addDrafts([{ title: $('quick-text').value.trim().slice(0, 120) }]);
-  $('draft-list').lastChild.form.elements.title.focus();
-};
 $('cancel-drafts').onclick = clearDrafts;
 $('add-drafts').onclick = async () => {
   const tasks = [...$('draft-list').children].map((box) => box.form.read());
@@ -148,7 +143,7 @@ $('add-drafts').onclick = async () => {
     clearDrafts();
     $('quick-text').value = '';
     $('quick-state').textContent = '';
-    await showPlan();
+    await refresh();
   } catch (error) {
     oops(error);
   } finally {
@@ -156,15 +151,18 @@ $('add-drafts').onclick = async () => {
   }
 };
 
-$('quick').onsubmit = async (e) => {
+$('quick').onsubmit = (e) => {
   e.preventDefault();
+  newTask({ title: $('quick-text').value.trim().slice(0, 120) });
+};
+$('understand').onclick = async () => {
   const text = $('quick-text').value.trim();
   if (!text) { $('quick-text').focus(); return; }
   $('understand').disabled = true;
   $('quick-state').textContent = 'Reading your plan...';
   try {
     const { tasks } = await call('POST', 'understand', { text });
-    $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or add it by hand.';
+    $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or press Add task.';
     addDrafts(tasks);
     if (tasks.length) {
       $('add-drafts').focus({ preventScroll: true });
@@ -181,8 +179,13 @@ $('quick-text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.p
 
 // --- The timetable ---
 
-/** Save something about the timetable, then show it. */
-const change = (method, path, body) => call(method, path, body).then(showPlan, (error) => { oops(error); PLAN.shown = ''; return showPlan(); });
+/** Show what is on screen as it is now: the day also has the line about the last change. */
+function refresh() {
+  return Promise.all([showPlan(), !$('tasks-page').hidden && showTasks(), !$('plan').hidden && PLAN.week && showWeek()]);
+}
+
+/** Save something about a task, then show it. */
+const change = (method, path, body) => call(method, path, body).then(refresh, (error) => { oops(error); PLAN.shown = SHOWN.tasks = SHOWN.week = ''; return refresh(); });
 
 /** A cell that turns into a field when I press it. save(value) sends it. */
 function cell(row, name, text, field, save, label) {
@@ -238,24 +241,27 @@ function saveFinish(row, value) {
   return editRow(row, { minutes });
 }
 
-function statusCell(row) {
-  const cell = td(make('span', STATUS[row.status], { className: 'tag ' + row.status }));
-  cell.className = 'status';
-  const asks = {
+/** Buttons for what ADA wants to know about this task, or null. */
+function asks(row) {
+  const answers = {
     asking: [['Yes', 'yes'], ['Still working', 'more'], ['No', 'no']], check: [['Finished', 'yes'], ['Not finished', 'no']],
     decide: [['Do it now', 'now'], ['Make it smaller', 'smaller'], ['Drop it', 'drop']],
   }[row.status];
-  if (asks) {
-    const box = make('div', '', { className: 'asks' });
-    for (const [text, value] of asks) {
-      const button = make('button', text, { type: 'button' });
-      button.dataset.key = `${row.block || row.task} ask ${value}`;
-      button.onclick = () => (row.status === 'decide' ? change('POST', `tasks/${row.task}/decide`, { choice: value })
-        : change('POST', `blocks/${row.block}/answer`, { answer: value }));
-      box.append(button);
-    }
-    cell.append(box);
+  if (!answers) return null;
+  const box = make('div', '', { className: 'asks' });
+  for (const [text, value] of answers) {
+    const button = make('button', text, { type: 'button' });
+    button.dataset.key = `${row.block || row.task} ask ${value}`;
+    button.onclick = () => (row.status === 'decide' ? change('POST', `tasks/${row.task}/decide`, { choice: value })
+      : change('POST', `blocks/${row.block}/answer`, { answer: value }));
+    box.append(button);
   }
+  return box;
+}
+
+function statusCell(row) {
+  const cell = td(make('span', STATUS[row.status], { className: 'tag ' + row.status }), asks(row));
+  cell.className = 'status';
   return cell;
 }
 
@@ -293,7 +299,6 @@ function taskRow(row, number) {
   tick.onchange = () => change('POST', `blocks/${row.block}/done`, { done: tick.checked });
 
   const title = td(cell(row, 'title', row.title, input('text', row.title), (value) => editRow(row, { title: value }), 'Task'));
-  if (row.due) title.append(make('small', row.due[0].toUpperCase() + row.due.slice(1)));
   if (row.note) title.append(make('small', row.note, { className: row.status === 'no_room' ? '' : 'why' }));
 
   const plain = (text) => td(text || '');
@@ -303,11 +308,14 @@ function taskRow(row, number) {
   if (row.start) start.title = row.fixed ? 'You chose this time, so it stays.' : 'ADA chose this time.';
   const finish = locked || deadline || !row.end ? plain(row.end && clock(row.end))
     : td(cell(row, 'finish', clock(row.end), input('time', hhmm(row.end)), (value) => saveFinish(row, value), 'Finish'));
-  const size = locked || row.kind === 'moment' ? plain(span(row.minutes))
+  const size = locked || row.kind === 'moment' ? plain(row.kind === 'moment' ? 'Reminder' : span(row.minutes))
     : td(cell(row, 'length', span(row.minutes), input('text', span(row.form.minutes)), (value) => saveLength(row, value), deadline ? 'Work needed in all' : 'Length'));
-  const kind = make('button', KINDS[row.kind], { type: 'button', className: 'cell' });
-  kind.dataset.key = `${row.block || row.task} kind`;
-  kind.onclick = () => openDetails(row, 'kind');
+  const [until, left] = row.due.replace(/^due /, '').split(', ');
+  const due = make('button', until ? until[0].toUpperCase() + until.slice(1) : 'None', { type: 'button', className: until ? 'cell' : 'cell chosen' });
+  due.dataset.key = `${row.block || row.task} deadline`;
+  due.setAttribute('aria-label', `Deadline: ${until || 'none'}. Change it`);
+  due.onclick = () => openDetails(row, 'due_day');
+  if (left) due.append(make('small', left));
   const priority = () => {
     const select = document.createElement('select');
     for (const [value, text] of Object.entries(PRIORITIES)) select.append(make('option', text, { value }));
@@ -315,7 +323,7 @@ function taskRow(row, number) {
     return select;
   };
 
-  line.append(td(String(number ?? '')), td(tick), title, td(kind), start, finish, size,
+  line.append(td(String(number ?? '')), td(tick), title, start, finish, size, row.kind === 'moment' ? td() : td(due),
     td(cell(row, 'priority', PRIORITIES[row.priority], priority, (value) => editRow(row, { priority: value }), 'Priority')),
     statusCell(row), changesCell(row));
 
@@ -382,43 +390,73 @@ async function showPlan() {
   $('undo').onclick = () => change('POST', 'undo', { id: plan.message.undo });
 
   $('day').value = plan.day;
-  $('day-today').setAttribute('aria-pressed', plan.day === plan.today);
-  $('day-tomorrow').setAttribute('aria-pressed', plan.day === dayAfter(plan.today, 1));
-  $('day-name').textContent = new Date(plan.day + 'T12:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  showDay();
 }
 
-function goTo(day) {
-  PLAN.day = day;
-  PLAN.shown = '';
-  showPlan();
+const longDay = (day) => new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** The buttons above the timetable, and which of its two views is on. */
+function showDay() {
+  $('week-part').hidden = !PLAN.week;
+  $('day-part').hidden = PLAN.week;
+  $('week-view').setAttribute('aria-pressed', PLAN.week);
+  $('day-today').setAttribute('aria-pressed', !PLAN.week && PLAN.day === PLAN.today);
+  $('day-tomorrow').setAttribute('aria-pressed', !PLAN.week && PLAN.day === dayAfter(PLAN.today, 1));
+  $('day-name').textContent = PLAN.week ? '' : longDay(PLAN.day);
 }
+
+function goTo(day, week = false) {
+  PLAN.day = day;
+  PLAN.week = week;
+  PLAN.shown = SHOWN.week = '';
+  refresh();
+}
+$('week-view').onclick = () => goTo(PLAN.day, true);
 $('day-today').onclick = () => goTo(PLAN.today);
 $('day-tomorrow').onclick = () => goTo(dayAfter(PLAN.today, 1));
-$('day').onchange = () => { if ($('day').value) goTo($('day').value); };
+$('day-back').onclick = () => goTo(dayAfter(PLAN.day, PLAN.week ? -7 : -1), PLAN.week);
+$('day-on').onclick = () => goTo(dayAfter(PLAN.day, PLAN.week ? 7 : 1), PLAN.week);
+$('day').onchange = () => { if ($('day').value) goTo($('day').value, PLAN.week); };
 
-// --- Details of one task ---
+// --- One task in a window of its own ---
 
+/** row: a task that exists, or only { form } for a new one. */
 function openDetails(row, focus = 'title') {
   const form = taskForm(row.form);
-  const { link, notes, not_before, repeat } = row.form;
-  form.querySelector('details').open = Boolean(link || notes || not_before || repeat !== 'never');
+  const { repeat } = row.form;
+  form.querySelector('details').open = true;
+  $('details-title').textContent = row.task ? 'Task' : 'New task';
   $('details-form').replaceChildren(form);
   $('details-error').textContent = '';
   const fail = (error) => { $('details-error').textContent = error.message; };
-  const act = (method, path, body) => call(method, path, body).then(() => { $('details').close(); return showPlan(); }, fail);
-  const save = () => { const task = form.read(); if (task) act('PUT', 'tasks/' + row.task, task); };
+  const act = (method, path, body) => call(method, path, body).then(() => { $('details').close(); return refresh(); }, fail);
+  const save = async () => {
+    const task = form.read();
+    if (!task) return;
+    $('details-save').disabled = true;   // a second press would add it twice
+    await (row.task ? act('PUT', 'tasks/' + row.task, task) : act('POST', 'tasks', { tasks: [task] }));
+    $('details-save').disabled = false;
+    if (!row.task && !$('details').open) { $('quick-text').value = ''; $('quick-text').focus(); }   // ready for the next one
+  };
   form.onsubmit = (e) => { e.preventDefault(); save(); };
-  form.onkeydown = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); save(); } };
+  form.onkeydown = (e) => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); if (!$('details-save').disabled) save(); }
+  };
   $('details-save').onclick = save;
-  $('details-finish').hidden = row.kind !== 'deadline' || row.status === 'done';
-  $('details-finish').onclick = () => act('POST', `tasks/${row.task}/finish`);
+  const done = row.status === 'done';
+  for (const id of ['details-finish', 'details-drop']) $(id).hidden = !row.task;
+  $('details-finish').textContent = done ? 'Not done yet' : 'Mark complete';
+  $('details-finish').onclick = () => act('POST', `tasks/${row.task}/${done ? 'reopen' : 'finish'}`);
   $('details-drop').onclick = () => act('DELETE', 'tasks/' + row.task);
-  $('details-drop-all').hidden = repeat === 'never';
+  $('details-drop-all').hidden = !row.task || repeat === 'never';
   $('details-drop-all').onclick = () => act('DELETE', `tasks/${row.task}?coming=true`);
   $('details').showModal();
   form.elements[focus].focus();
 }
 $('details-close').onclick = () => $('details').close();
 
-showPlan();
-setInterval(showPlan, 1000);
+/** The form for a new task. A length is filled in, so a name and Enter are enough. */
+function newTask(values) {
+  const shown = !$('plan').hidden && !PLAN.week && PLAN.day > PLAN.today ? PLAN.day : PLAN.today;
+  openDetails({ form: { kind: 'session', day: shown, minutes: 60, repeat: 'never', priority: 'medium', ...values } });
+}

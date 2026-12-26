@@ -4,7 +4,9 @@
 
 It is a Windows app for students, built for the Sarvam Year-End Hackathon. You say *"Aaj Micrograd khatam karna hai, phir DSA"* and get a timetable. Scroll 3 Shorts and the feed locks, and ADA says *"Yash, ADA here. Micrograd is waiting."* Miss a task and ADA moves it, tells you why, and lets you undo it.
 
-![The timetable. Micrograd was missed, so ADA moved it to 6:20 PM](docs/plan.png)
+![All tasks in one list. Micrograd was missed, so ADA moved it to 6:20 PM](docs/tasks.png)
+
+![The timetable for the week](docs/plan.png)
 
 ![ADA's cards: the feed is locked, did you finish, and your day changed](docs/cards.png)
 
@@ -16,6 +18,7 @@ The pictures show made-up data.
 
 - **Locks the Shorts feed after 3 scrolls** for an hour, in Chrome, Edge and Brave, in every account and in incognito. There is nothing to add to the browser.
 - **Checks whether a video is for study.** ADA stays quiet for a lecture and speaks up for a distraction.
+- **Keeps your tasks and your timetable.** Give a task a start, a deadline or both, tick it off when it's done, and see the week at a glance. Classes can repeat every week.
 - **Turns your words into a timetable,** typed or spoken, in English, Hindi or Hinglish.
 - **Rearranges the day when you miss something.** You can undo every change.
 - **Measures your focus:** effective study time, attention span, recovery time and your biggest distraction.
@@ -41,7 +44,7 @@ You need Windows 11.
 
 **From source:** install Python 3.11 or later, then double-click `start.bat`. To build the app yourself, run `scripts\build.bat`. It makes `dist\ADA.exe`.
 
-The first time, ADA asks for your name, your language and a [Sarvam key](https://indus.sarvam.ai/key-management). The key is optional, and you can add it later in Settings. ADA then sits in the system tray, where its icon shows how many scrolls are left. Click the icon to open the dashboard.
+The first time, ADA asks for your name, your language and a [Sarvam key](https://indus.sarvam.ai/key-management). The key is optional, and you can add it later in Settings. ADA then sits in the system tray, where its icon shows how many scrolls are left. Click the icon to open ADA. It has its own window, drawn by Chrome, Edge or Brave.
 
 **To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you open `ADA.exe`. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
 
@@ -57,12 +60,18 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 ### The timetable
 
-| Type | What it is | If you miss it |
-|---|---|---|
-| Moment | A point in time, such as "Wake up 7:00" | It is marked missed |
-| Session | A block of work, such as "DSA, 1h 30m" | It moves to the next free time |
-| Deadline | Work with a due time, split into blocks | The rest is planned again before it's due |
+Write a task and press Enter twice, or fill in more:
 
+| You give | What ADA does | If you miss it |
+|---|---|---|
+| Only a name | Finds a free hour today | It moves to the next free time |
+| A start time | Keeps that time | It moves to the next free time |
+| A deadline | Splits the work into blocks before the deadline | The rest is planned again before the deadline |
+| A start time and a deadline | Keeps that time | It moves, but never past the deadline |
+| "Only remind me" | Reminds you at that time, such as "Wake up 7:00" | It is marked missed |
+
+- **Tasks** lists everything by day. Tick the circle to complete a task, and untick it if it isn't done after all.
+- **Timetable** shows a week or a day. Click a free spot to add something there, and drag a task to give it another time.
 - A time you choose stays. ADA places everything else in your free hours, which you set in Settings.
 - When a task ends, ADA asks if you finished. With no answer in 5 minutes, it looks at your study time. If you studied for at least half of the task, the row says "Check this". Otherwise it counts as missed.
 - When time is short, High is protected, Medium may become shorter, and Low may be dropped. ADA moves a task at most 3 times by itself, then asks you.
@@ -93,7 +102,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 |---|---|
 | You open a YouTube video | Its title, its channel and your current task |
 | ADA speaks | The line, which holds your name and the task |
-| You press "Plan it" | The text you wrote |
+| You press "Plan it for me" | The text you wrote |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 

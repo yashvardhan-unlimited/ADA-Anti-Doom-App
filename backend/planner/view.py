@@ -1,11 +1,12 @@
-"""The timetable as rows for the dashboard. Pure functions."""
+"""The tasks and the timetable as rows for the dashboard. Pure functions."""
 from datetime import datetime, timedelta
 
 from .rearrange import advice, length, when
 from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Hours, as_day, day_of,
-                       day_range, gaps, is_busy, missing, overlaps, work_left)
+                       day_range, free_time, gaps, is_busy, missing, overlaps, work_left)
 
 SHOW_GAP = 15 * 60
+TOO_OFTEN = "Moved too often. Do it now, make it smaller, or drop it?"
 
 
 def local(moment):
@@ -21,7 +22,7 @@ def as_form(task):
 
 
 def _due_note(plan, task, now, hours):
-    left = work_left(plan, task)
+    left = work_left(plan, task) if task.kind == DEADLINE else 0
     due = f"due {when(task.due, now, hours)}"
     return f"{due}, {length(left)} of work left" if left else due
 
@@ -32,7 +33,7 @@ def _row(plan, task, now, hours, block=None, status="", note=""):
         "start": block.start if block else None, "end": block.end if block and task.kind != MOMENT else None,
         "minutes": block.minutes if block and block.minutes else task.length or None,
         "priority": task.priority, "status": status, "fixed": task.fixed, "link": task.link,
-        "note": note, "due": _due_note(plan, task, now, hours) if task.kind == DEADLINE else "", "form": as_form(task),
+        "note": note, "due": _due_note(plan, task, now, hours) if task.due else "", "form": as_form(task),
     }
 
 
@@ -77,8 +78,7 @@ def _without_block(plan, day, now, hours):
             continue
         if task.asking:
             if day == today:
-                extra.append(_row(plan, task, now, hours, None, "decide",
-                                  "Moved too often. Do it now, make it smaller, or drop it?"))
+                extra.append(_row(plan, task, now, hours, None, "decide", TOO_OFTEN))
         elif not task.missed and (left := missing(plan, task)):
             own = max(as_day(task.day), today)
             if day == own or (task.due and day == day_of(task.due, hours)):
@@ -88,9 +88,56 @@ def _without_block(plan, day, now, hours):
 
 
 def no_room(plan, task, now, hours):
-    if task.kind == DEADLINE:
+    if task.due:
         return f"{length(missing(plan, task))} doesn't fit before it's due. {advice(plan, task, now, hours)}"
     return "It's longer than any free time in the next days. Make it shorter, or add free hours in Settings."
+
+
+MOST_DONE = 50  # completed tasks in the list
+
+
+def task_list(plan, now, hours):
+    """Every task once, in order of time. group: "needs" (something from me), a day, or "done"."""
+    today, listed, done, series = day_of(now, hours).isoformat(), [], [], set()
+    for task in sorted(plan.tasks.values(), key=lambda t: t.day):
+        if task.state == DROPPED:
+            continue
+        blocks, status, note = plan.of(task.id), "upcoming", ""
+        if task.state == DONE:
+            block = next((b for b in blocks[::-1] if b.state == DONE), None)
+            done.append({**_row(plan, task, now, hours, block, "done"), "group": "done", "finished": task.finished})
+            continue
+        if task.series and task.repeat != "never":  # one copy says it all: the one that's missed today, or the next
+            if task.series in series or (task.state == MISSED and task.day < today):
+                continue
+            series |= {task.series} if task.state == OPEN else set()
+        block = next((b for b in blocks if b.state in (PLANNED, CHECK)), None)
+        if task.state == MISSED:
+            block, status = next((b for b in blocks[::-1] if b.state == MISSED), None), "missed"
+        elif task.asking:
+            block, status, note = None, "decide", TOO_OFTEN
+        elif missing(plan, task) and not task.missed:
+            block, status, note = None, "no_room", no_room(plan, task, now, hours)
+        elif block:
+            status, note = _status(plan, block, now), task.reason if block.moved else ""
+        day = day_of(block.start, hours).isoformat() if block else max(task.day, today)
+        needs = status in ("asking", "check", "decide", "no_room", "missed")
+        listed.append({**_row(plan, task, now, hours, block, status, note), "group": "needs" if needs else day,
+                       "finished": None})
+    listed.sort(key=lambda r: (r["group"] != "needs", r["start"] or 0))
+    done.sort(key=lambda r: r["finished"] or r["start"] or 0, reverse=True)
+    return listed + done[:MOST_DONE]
+
+
+def week(plan, day, now, hours):
+    """Monday to Sunday around this day, with everything that has a time."""
+    monday = as_day(day) - timedelta(days=as_day(day).weekday())
+    days = []
+    for one in (monday + timedelta(days=n) for n in range(7)):
+        todo, done = rows(plan, one, now, hours)
+        days.append({"day": one.isoformat(), "free": free_time(one, hours),
+                     "rows": sorted((r for r in todo + done if r["start"] is not None), key=lambda r: r["start"])})
+    return {"days": days, "today": day_of(now, hours).isoformat()}
 
 
 def with_gaps(todo, plan, day, now, hours):

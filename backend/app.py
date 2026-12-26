@@ -17,7 +17,7 @@ import pystray
 import uvicorn
 from PIL import Image, ImageDraw, ImageFont
 
-from . import rules, sarvam, startup
+from . import rules, sarvam, startup, window
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
@@ -408,7 +408,7 @@ class App:
         """Open the dashboard once it is there, or say why it isn't."""
         if server.started:
             if open_dashboard:
-                webbrowser.open(DASHBOARD_URL)
+                window.show(DASHBOARD_URL)
         elif tries:
             self.root.after(100, self.wait_for, server, open_dashboard, tries - 1)
         else:
@@ -428,7 +428,7 @@ class App:
         threading.Thread(target=self.keep_time, daemon=True).start()
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
-            pystray.MenuItem("Open dashboard", lambda: webbrowser.open(DASHBOARD_URL), default=True),
+            pystray.MenuItem("Open ADA", lambda: window.show(DASHBOARD_URL), default=True),
             pystray.MenuItem(self.session_text, self.toggle_session),
             pystray.MenuItem(self.quit_text, self.ask_to_quit)))
         icon.run_detached(self.run_tray)
@@ -454,7 +454,7 @@ def main(open_dashboard=True):
     kernel32.CreateMutexW(None, False, "ADA-Anti-Doom-App" + ("" if PORT == 8765 else f"-{PORT}"))
     if ctypes.get_last_error() == 183:  # ADA is already running
         if open_dashboard:
-            webbrowser.open(DASHBOARD_URL)
+            window.show(DASHBOARD_URL)
         return
     folder = data_dir()
     folder.mkdir(parents=True, exist_ok=True)

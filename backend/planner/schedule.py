@@ -42,14 +42,16 @@ class Task:
     link: str = ""
     notes: str = ""
     not_before: float = None
-    repeat: str = "never"     # or daily, weekdays
+    repeat: str = "never"     # or daily, weekdays, weekly
     series: str = ""          # the same for every copy of a repeating task
+    origin: str = ""          # the day this copy was made for. It stays when the copy moves
     state: str = OPEN
     short: int = None         # the length after ADA shortened it
     moves: int = 0            # how often ADA moved it by itself
     reason: str = ""          # why ADA moved it
     missed: bool = False      # it needs a new place
     asking: bool = False      # moved too often: I have to decide
+    finished: float = None    # when I completed it
     id: str = field(default_factory=new_id)
 
     @property
@@ -199,7 +201,7 @@ def allowed(plan, block, hours, now):
     start, end = free_time(day_of(block.start, hours), hours)
     others = (b for b in plan.blocks if b.id != block.id and is_busy(plan, b, now))
     return (block.start >= max(now, start, task.not_before or 0) and block.end <= end
-            and (task.kind != SESSION or as_day(task.day) <= day_of(block.start, hours))
+            and as_day(task.day) <= day_of(block.start, hours)
             and (task.due is None or block.end <= task.due)
             and not any(b.start < block.end and block.start < b.end for b in others))
 
@@ -213,7 +215,7 @@ def _days(first, count):
 def _place_session(plan, task, days, hours, now, after=0):
     busy = [b for b in plan.blocks if is_busy(plan, b, now)]
     for day in days:
-        for start, end in gaps(day, busy, hours, max(now, after, task.not_before or 0)):
+        for start, end in gaps(day, busy, hours, max(now, after, task.not_before or 0), task.due or float("inf")):
             if end - start >= task.length * 60:
                 return plan.with_block(Block(task.id, start, start + task.length * 60))
     return None
@@ -230,7 +232,7 @@ def _split(left, room):
 
 def _place_deadline(plan, task, hours, now, after=0):
     """Fills free time before the due time. What doesn't fit stays missing."""
-    since = max(now, after, task.not_before or 0)
+    since = max(now, after, task.not_before or 0, day_start(task.day, hours))
     first = day_of(since, hours)
     days = (day_of(task.due, hours) - first).days + 1
     for day in _days(first, min(max(days, 0), MAX_DAYS)):
@@ -365,21 +367,23 @@ def _settle(plan, now, hours, order, auto, keep):
 
 # --- Repeating tasks ---
 
-def add_copies(plan, now, hours, ahead=7):
+def add_copies(plan, now, hours):
     """Make the coming days' copies of repeating tasks. A dropped copy still counts, so it doesn't come back."""
     today = day_of(now, hours)
-    have = {(t.series, t.day) for t in plan.tasks.values() if t.series}
+    have = {(t.series, t.origin or t.day) for t in plan.tasks.values() if t.series}
     latest = {t.series: t for t in plan.tasks.values() if t.series}
     fresh = []
     for task in latest.values():
         if task.repeat == "never":
             continue
-        for day in _days(today, ahead):
-            shift = (day - as_day(task.day)).days
-            if shift <= 0 or (task.series, day.isoformat()) in have or (task.repeat == "weekdays" and day.weekday() >= 5):
+        origin = as_day(task.origin or task.day)
+        for day in _days(today, 14 if task.repeat == "weekly" else 7):
+            if day <= origin or (task.series, day.isoformat()) in have or (task.repeat == "weekdays" and day.weekday() >= 5) \
+                    or (task.repeat == "weekly" and day.weekday() != origin.weekday()):
                 continue
+            shift = (day - as_day(task.day)).days
             later = lambda moment: None if moment is None else moment + shift * 86400
             fresh.append(replace(task, id=new_id(), day=day.isoformat(), start=later(task.start), due=later(task.due),
                                  not_before=later(task.not_before), state=OPEN, short=None, moves=0, reason="",
-                                 missed=False, asking=False))
+                                 missed=False, asking=False, origin=day.isoformat(), finished=None))
     return plan.with_task(*fresh) if fresh else plan

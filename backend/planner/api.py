@@ -40,7 +40,7 @@ class TaskForm(BaseModel):
     link: str = Field("", max_length=2000)
     notes: str = Field("", max_length=2000)
     not_before: Moment = None
-    repeat: Literal["never", "daily", "weekdays"] = "never"
+    repeat: Literal["never", "daily", "weekdays", "weekly"] = "never"
 
     def task(self, hours):
         link = clean_link(self.link)
@@ -51,7 +51,7 @@ class TaskForm(BaseModel):
             title=" ".join(self.title.split()), kind=self.kind, day=self.day.isoformat(),
             minutes=0 if moment else self.minutes or 0,
             start=at(self.day, self.start.strftime("%H:%M"), hours) if self.start and self.kind != "deadline" else None,
-            due=self.due.replace(tzinfo=None).timestamp() if self.due and self.kind == "deadline" else None,
+            due=self.due.replace(tzinfo=None).timestamp() if self.due and not moment else None,
             priority=self.priority, link=link, notes=self.notes.strip(),
             not_before=self.not_before.replace(tzinfo=None).timestamp() if self.not_before and not moment else None,
             repeat=self.repeat)
@@ -106,6 +106,14 @@ def add_routes(app, planner, understand, transcribe):
     def look(day: Day | None = None):
         return planner.look(day)
 
+    @app.get("/api/tasks")
+    def tasks():
+        return planner.tasks()
+
+    @app.get("/api/week")
+    def week(day: Day | None = None):
+        return planner.week(day)
+
     @app.post("/api/tasks")
     def add(new: NewTasks):
         return {"ids": planner.add([form.task(planner.hours()) for form in new.tasks])}
@@ -144,6 +152,10 @@ def add_routes(app, planner, understand, transcribe):
     @app.post("/api/tasks/{task_id}/finish")
     def finish(task_id: str):
         planner.finish(task_id)
+
+    @app.post("/api/tasks/{task_id}/reopen")
+    def reopen(task_id: str):
+        planner.reopen(task_id)
 
     @app.post("/api/tasks/{task_id}/place")
     def place(task_id: str, to: Place):

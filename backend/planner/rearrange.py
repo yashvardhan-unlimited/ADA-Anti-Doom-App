@@ -214,7 +214,7 @@ def ready(plan, now, hours):
 
 def overdue(plan, now):
     """Deadlines that passed with work left."""
-    late = [t for t in plan.tasks.values() if t.state == OPEN and t.kind == DEADLINE and t.due <= now
+    late = [t for t in plan.tasks.values() if t.state == OPEN and t.due and t.due <= now
             and work_left(plan, t) and not plan.of(t.id, CHECK)
             and not any(b.end > now - 1 for b in plan.of(t.id, PLANNED))]
     return plan.with_task(*(replace(t, state=MISSED, missed=False, asking=False) for t in late)) if late else plan
