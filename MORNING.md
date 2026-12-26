@@ -20,7 +20,7 @@ Before you begin: right-click ADA's icon next to the clock → **Quit**. Then do
 | 2. Website | Done, **not online**. You do that with [docs/deploy.md](docs/deploy.md) | Tests, a run on Linux, 10 live calls |
 | 3. Ten languages | Done | 53 live calls with a computer voice, pictures of every card |
 | 4. The Guard | Done | Tests with a pretend clock, the whole app on a hidden desktop |
-| 5. Real product | Done | Damaged data, crashes, install, update and uninstall |
+| 5. Real product | Done | Damaged data, crashes, install, update and uninstall. Over an hour: 0.22% CPU, 86 MB |
 | 6. Robot reactions | Done | Every reaction, with pretend signals |
 | 7. Talk to ADA | Done | 19 live calls, one of them a whole spoken turn with a computer voice |
 | 8. Timetable photo | Done | One live test: 16 of 16 classes found, 1 wrong end time |

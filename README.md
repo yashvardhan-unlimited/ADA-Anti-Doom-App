@@ -270,6 +270,18 @@ Videos in incognito windows are never sent. Nothing else is sent, and there are 
 
 **On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, daily copies, voice files, settings, robot and key. ADA starts with Windows only if you say so.
 
+## Speed
+
+Measured on 27 December 2026 on one laptop with a 16-thread processor, for 62 minutes without a break:
+
+| | Measured | Goal |
+|---|---|---|
+| Processor, on average | 0.22% of the laptop, which is 3.5% of one core | Under 3% |
+| Memory | 84 MB after the start, 86 MB at the end | Not growing steadily |
+| Start of the installed app | 2.8 to 2.9 seconds | Under 5 seconds |
+
+ADA ran in the background with a browser open, on a second desktop that nobody used. ADA's own window isn't included. It uses Microsoft Edge's WebView2 and needs more memory while it is open.
+
 ## Limits
 
 - Touchpad swipes, touch and YouTube's on-screen arrows can't be blocked in advance. The next Short shows for about half a second before ADA slides back.

@@ -61,7 +61,7 @@ Plan:
 7. GitHub Actions on Windows, `PRIVACY.md`, `CHANGELOG.md`, `SECURITY.md`.
 8. One hour of measuring CPU, memory and start time, in the background.
 
-**Done:** all 8 steps. The hour of measuring was repeated in Job 11 with the final code, and its numbers are in the README.
+**Done:** all 8 steps. The hour of measuring was repeated during Job 11, and its numbers are in the README: 0.22% of the laptop and 84 to 86 MB.
 **Checked with:** 100 new tests, all browser checks, and the whole app on a hidden desktop: a damaged data file, the daily limit, a lock that fails again and again, a web server that dies, and windows that freeze. Installing over the older version, uninstalling a running ADA, and both answers about the data, with a test name. axe-core found no problem on any page in 8 theme and colour combinations and at 100% to 200%, and every control can be reached with the Tab key. GitHub ran all tests on Windows. No live calls.
 **Not tested:** a real download from GitHub, because no release exists yet. A real screen reader. A real disk failure.
 
