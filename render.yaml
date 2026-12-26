@@ -1,0 +1,18 @@
+# The website for Render (render.com). docs/deploy.md has the steps. The Sarvam key is typed in there and never stands here.
+services:
+  - type: web
+    name: ada-try
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r cloud/requirements.txt
+    startCommand: uvicorn cloud.app:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: ADA_ASKS_PER_DAY
+        value: "200"
+      - key: SARVAM_API_KEY
+        sync: false

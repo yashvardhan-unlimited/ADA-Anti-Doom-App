@@ -4,12 +4,28 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
 
-**Live Sarvam calls tonight:** 13 of 100 (0 of 60 for Job 3).
+**Live Sarvam calls tonight:** 23 of 100 (0 of 60 for Job 3).
 
 ### Job 1: repairs, on `main`
 **Done:** ADA never closes anything by herself, Reels share the limit with Shorts, planning the whole day is the main box, "Plan tomorrow", Prism looks at the current task, the Undo message has its own place, the sidebar says when the next task starts, "in 2 days" and "next Monday". The version was already in Settings. README, pictures and the installer are up to date.
 **Checked with:** all tests, a pretend Instagram in the real Chrome on a hidden desktop, 13 live calls to Prism and 105B, and screenshots.
 **Not tested:** the real Instagram, because it needs a sign-in.
+
+### Job 2: the website, on `next`
+**Plan:**
+1. `backend/credentials.py` can be imported on Linux, where there is no Credential Manager.
+2. `cloud/trial.py`: ADA's own `Planner` with a store in memory. The browser keeps the plan and sends it along, so the server keeps nothing.
+3. Without Sarvam, split the words into lines and use `guess`, the planner's own rules.
+4. "I missed this" moves a pretend clock to the end of that task and rearranges for real.
+5. `cloud/app.py`: the API, the limits and the pages of `web/`, as one service on one address.
+6. `web/`: plan box, timetable, simulation of the lock, links.
+7. Tests with mocks, a run on Linux, two or three live calls, screenshots on a phone and a computer.
+8. `render.yaml` and `docs/deploy.md`. Nothing is deployed.
+
+**Done:** all 8 steps. Two mistakes in how 105B rearranges a day are fixed for the app too: starts that were too short, and reasons with "t2" in them.
+**Checked with:** 44 new tests with mocks, a run on Linux (WSL), 10 live calls, and screenshots at 1280 and 360 pixels.
+**Not done:** it isn't online. Yash does that with `docs/deploy.md`.
+**Not tested:** Render itself, and a real phone.
 
 ## Before that night
 

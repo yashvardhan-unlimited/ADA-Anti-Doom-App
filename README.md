@@ -56,6 +56,8 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 **To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you start ADA. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
 
+**The website:** `cloud/` and `web/` are a small page where anyone can try the planner without Windows: type a plan, press "I missed this" and see ADA move the task. It also has a simulation of the lock. It isn't online yet. [docs/deploy.md](docs/deploy.md) says how to put it on a free host.
+
 ## How it works
 
 ### The limit for Shorts and Reels

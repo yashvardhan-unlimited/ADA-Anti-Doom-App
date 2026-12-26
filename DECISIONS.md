@@ -138,3 +138,15 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **Prism gets two questions in one request: is it study, and does it help with the task?** So it costs no extra calls, only one for each new pair of video and task.
 - **A video that your task needs counts as study,** even if it looks like fun, such as match highlights for a match report.
 - **Backups leave out Prism's answers for each task.** ADA can ask again. Your own corrections are in the backup.
+
+### Job 2: the website
+- **The browser keeps the plan and sends it along each time.** So the server stores nothing, and it can restart at any moment. Everything that comes back is checked like any other input.
+- **"I missed this" moves a pretend clock to the end of that task.** Nobody waits an hour to see ADA react. What came before counts as done, and the page says "Pretend it is 5 PM".
+- **ADA assumes what the visitor didn't say, and lists it.** The app asks instead. On a page to try things, a question for every line would be in the way.
+- **One service gives the page and the answers.** Same address, so no other website needs to be let in.
+- **Render, Singapore, free plan.** It runs Python as it is and its free plan needs no change to the code.
+- **10 Sarvam answers for each visitor and 200 for everybody a day.** A visitor's address can be forged, so the second limit is the one that protects the credits.
+- **When Sarvam refuses the key or the credits are gone, the page leaves it alone for 10 minutes.**
+- **All times are Indian time,** because "6 baje" is a time in India and hosts run on UTC.
+- **Repeating tasks happen once on the website,** and the page says that the app repeats them.
+- **105B is only offered starts that hold the whole session.** Before, a missed 2-hour session was offered a gap of 90 minutes, and then her good answer was thrown away. This was wrong in the app too.
