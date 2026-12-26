@@ -1,0 +1,56 @@
+# Privacy
+
+ADA runs on your laptop and keeps what it knows there. There is no ADA account, no ADA server, no advertising and no analytics.
+
+## What ADA looks at
+
+| What | Why | How long it is kept |
+|---|---|---|
+| The app or website in front, once per second | Screen time, the Guard, study sessions | The name and the times, 90 days. You can turn this off |
+| The titles of windows, only during a study session | Your study history | Until you delete it |
+| YouTube videos you open: title, channel | To tell a lesson from a distraction | Until you delete it |
+| Whether a video or music is playing | So a lecture doesn't count as "away" | Not kept |
+| When you last touched the keyboard or mouse | To know if you are there | Not kept |
+| Where the mouse is | The robot looks at it | Not kept |
+| Whether any app uses the microphone | So ADA doesn't talk into a call | Not kept |
+
+In an incognito window ADA keeps only "private window" and the time.
+
+## What ADA never does
+
+- It never records which keys you press. While the feed is locked and Shorts is in front, it checks only for the mouse wheel, Up, Down, Page Up and Page Down in that window.
+- It never takes screenshots.
+- It never listens by itself. The microphone is on only after you press **Speak**, for at most 28 seconds, and the recording isn't saved.
+- It never keeps full web addresses.
+
+## What leaves your laptop
+
+**To Sarvam, only if you add a key.** Each call goes straight from your laptop to Sarvam, with your own key.
+
+| When | What is sent |
+|---|---|
+| You open a YouTube video, not in incognito | Its title, its channel and your current task |
+| ADA speaks a new line | The line, which can hold your name, the robot's name and a task |
+| You press "Fill the table" | The text you wrote |
+| You add a line with words ADA doesn't know | The name of that task |
+| You press "Speak" | Your voice recording |
+| You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
+
+What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy).
+
+**To GitHub, once a day.** ADA asks for the number of the newest release. It sends nothing about you, but GitHub sees your internet address, as every website does. You can turn this off in Settings → Updates.
+
+Nothing else is sent.
+
+## Where it is
+
+Everything is in `%LOCALAPPDATA%\ADA` on your laptop, with a copy for each of the last 7 days. It isn't encrypted, so anyone who can use your Windows account can read it. Your Sarvam key is kept apart, in Windows Credential Manager.
+
+- **Take it with you:** Settings → Export my data. The file never holds your key.
+- **Delete it:** Settings → Delete my data. This also deletes the daily copies, voice files and your key. When you uninstall ADA, it asks whether to keep or delete your data. Files that you exported stay where you saved them.
+
+## Problem reports
+
+ADA never sends a report by itself. **Copy a problem report** in Settings shows you the whole text first: ADA's version, the version of Windows, settings such as the language and the theme, what works, and where recent errors happened. It never holds tasks, apps, titles, your name or your key.
+
+The file `ada.log` in ADA's folder can hold more, such as a part of a title. Don't post it in public.

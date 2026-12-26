@@ -56,6 +56,8 @@ You need Windows 11.
 
 The first time, ADA asks for your name, your language and a [Sarvam key](https://indus.sarvam.ai/key-management). The key is optional, and you can add it later in Settings. ADA then sits in the system tray, where its icon shows how many scrolls are left. Click the icon to open ADA's window. Closing the window leaves ADA running, so the Shorts limit still works. To stop it, right-click the tray icon and choose Quit.
 
+**To remove ADA,** uninstall it in Windows Settings → Apps. That stops ADA and asks whether to keep or delete your data.
+
 **To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you start ADA. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
 
 **The website:** `cloud/` and `web/` are a small page where anyone can try the planner without Windows: type a plan, press "I missed this" and see ADA move the task. It also has a simulation of the lock. It isn't online yet. [docs/deploy.md](docs/deploy.md) says how to put it on a free host.
@@ -203,14 +205,20 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 
 **Effective study** is studying plus practising. **Average streak** is how long you stay on it before a distraction. **Recovery time** is how long you take to come back. If ADA doesn't know an app or website, it asks once, and you can change every answer on the Screen time page.
 
-### Themes, backup and shortcuts
+### Settings and your data
 
 - **Settings → Look** has four themes: **Classic** (steel, with cut corners), a simple **Dark**, a simple **Light**, and **Same as Windows**. Each comes in green, blue, violet, orange or rose. The cards, the lock and the robot's panel change too.
-- **Settings → Backup** saves your timetable, alarms, goals, history and settings in one file, and restores it here or on another laptop. The file never holds your Sarvam key. Restoring a file never opens a locked feed, and a damaged file changes nothing.
-- **Settings → About ADA** shows the version, looks for a newer one, and opens the folder with ADA's log if you want to report a problem.
+- **Daily copies:** ADA copies your data once a day and keeps the copies for a week. If the file is ever damaged, she goes back to the last good copy and tells you.
+- **Export and import:** your timetable, alarms, goals, history and settings in one file, for here or another laptop. The file never holds your Sarvam key. Importing a file never opens a locked feed, and a damaged file changes nothing.
+- **Sarvam calls:** today's calls for each product, and a limit for one day, 200 at first. When it is reached, ADA goes on without AI and says so once.
+- **Health** says for the Shorts lock, screen time, voice, key and internet whether it works, or how to fix it. If a part of ADA crashes or hangs, it starts again by itself.
+- **Copy a problem report** shows a text for the developers, without your tasks, apps, titles, name or key. ADA sends it nowhere.
+- **Updates:** ADA asks GitHub once a day, which you can turn off. She downloads a new version only when you press the button, compares its SHA-256, and leaves the installing to you.
 - **Press ?** in ADA's window for the keyboard shortcuts.
 
 ## Privacy
+
+The short version. [PRIVACY.md](PRIVACY.md) has all of it.
 
 **ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It keeps the names of apps and websites with their times for 90 days, for your screen time. You can turn that off. It keeps titles only while you study.
 
@@ -227,9 +235,9 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
-Videos in incognito windows are never sent. Nothing else is sent, and there are no accounts or analytics. **Check for updates** asks GitHub for the number of the latest release, only when you press it.
+Videos in incognito windows are never sent. Nothing else is sent, and there are no accounts or analytics. Once a day ADA asks GitHub for the number of the latest release, unless you turn that off.
 
-**On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, voice files, settings, robot and key. ADA starts with Windows only if you say so.
+**On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, daily copies, voice files, settings, robot and key. ADA starts with Windows only if you say so.
 
 ## Limits
 
@@ -240,6 +248,7 @@ Videos in incognito windows are never sent. Nothing else is sent, and there are 
 - The Guard sees only the app in front. A game played with a controller counts as "away" after 5 minutes, because Windows reports no input. Some games in exclusive full screen may hide ADA's cards and cover.
 - Without a key, ADA can't tell a lesson from a film on YouTube, so the Guard leaves YouTube videos alone.
 - Screen time starts on the day you install this version. It can't see what you did before.
+- ADA's window works with the keyboard alone and with a screen reader. Her cards and the robot don't take the keyboard, and a screen reader can't read them.
 - You can always stop ADA. It helps you keep a promise to yourself, and doesn't lock you out of your laptop.
 - A spoken plan can be up to 28 seconds long.
 
@@ -257,7 +266,7 @@ Videos in incognito windows are never sent. Nothing else is sent, and there are 
 node --test
 ```
 
-The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`, put your key in it, and run `.venv\Scripts\python scripts\check_sarvam.py`. ADA looks for a key in Credential Manager first, then in the `SARVAM_API_KEY` environment variable, then in `.env`. "Delete my data" doesn't touch the last two.
+The tests never call Sarvam, and GitHub runs them on Windows for each push. To check a real key, copy `.env.example` to `.env`, put your key in it, and run `.venv\Scripts\python scripts\check_sarvam.py`. ADA looks for a key in Credential Manager first, then in the `SARVAM_API_KEY` environment variable, then in `.env`. "Delete my data" doesn't touch the last two.
 
 | Folder | What it holds |
 |---|---|
@@ -265,7 +274,9 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 | `backend/guard.py`, `planner/spare.py` | The Guard: its rules, and how much time is to spare |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
 | `backend/themes.py`, `ui.py` | Every colour of the page and the windows, and the cards |
-| `backend/backup.py`, `updates.py` | One file with all of your data, and the question if there is a newer ADA |
+| `backend/store.py`, `backup.py` | The data, its versions and daily copies, and one file to take along |
+| `backend/health.py` | Starts crashed parts again, says what works, and writes the problem report |
+| `backend/updates.py`, `removal.py` | Looking for a newer ADA, and uninstalling |
 | `backend/pet.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
@@ -273,4 +284,4 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 | `backend/sarvam/` | One small file for each Sarvam product, and the only place that uses the key |
 | `backend/dashboard/` | The page: plain HTML, CSS and JavaScript |
 
-`ADA_DATA_DIR` keeps test data apart from your own. [DECISIONS.md](DECISIONS.md) explains the choices, and [FLAWS.md](FLAWS.md) lists what is still wrong. `extension/` is an earlier Chrome extension that always locks after 3 scrolls. ADA doesn't need it. Remove it from Chrome if you choose another limit.
+`ADA_DATA_DIR` keeps test data apart from your own. [CHANGELOG.md](CHANGELOG.md) says what is new, [SECURITY.md](SECURITY.md) how to report a security problem, and [DECISIONS.md](DECISIONS.md) explains the choices. [FLAWS.md](FLAWS.md) lists what is still wrong. `extension/` is an earlier Chrome extension that always locks after 3 scrolls. ADA doesn't need it. Remove it from Chrome if you choose another limit.

@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.1.0, not released yet
+
+### New
+- **The Guard:** daily limits for social media, games and films, and a warning when no spare time is left for a task. It can be gentle, firm or strict.
+- **Ten more languages** for ADA's voice and cards: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
+- **History** on the Screen time page: which app or website, from when to when.
+- **Health** in Settings: what works, and how to fix what doesn't.
+- **A daily limit for Sarvam calls,** and today's calls for each product.
+- **Update available:** ADA looks once a day, which you can turn off. She downloads only when you press the button, and checks the file before opening it.
+- **Copy a problem report,** without anything private in it.
+
+### Safer
+- ADA copies your data every day and keeps the copies for a week. If the file is ever damaged, she goes back to the last good one and tells you.
+- A part of ADA that crashes or hangs starts again by itself. A cover or blocked input never stays behind.
+- Uninstalling stops ADA, removes the start entry, and asks whether to keep or delete your data.
+
+### Changed
+- "Backup" is now "Export and import".
+- "Delete my data" also deletes the daily copies.
+
+## 1.0.0
+
+The first version: the lock for YouTube Shorts and Instagram Reels, the timetable, screen time, study sessions, alarms, goals, ADA's voice and the robot.

@@ -175,3 +175,29 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **The title bar isn't covered,** and a cover goes away by itself if a part of ADA hangs for 3 seconds.
 - **"Move the task" isn't offered** for work that is due today or for a repeating task, because it has no later place.
 - **I wrote the Guard's lines in the ten languages myself,** without Mayura, to save calls for the next jobs. They are in the page for native speakers too.
+
+### Job 5: from project to product
+- **My mistake: a test changed your "start with Windows" entry, and I put it back.** To test an update, I ran the old 1.0.0 build. It still had the bug that Job 1 fixed, and wrote its own path into your entry. I had noted the entry before, restored it exactly and checked it. Now a copy with `ADA_DATA_DIR` has its own entry and its own key, so a test can't reach yours.
+- **An older ADA doesn't open data from a newer one.** It says so and changes nothing, because it could spoil it.
+- **Going back to a copy can lose up to a day.** The damaged file is kept in `backups`, so nothing is thrown away.
+- **One error isn't a crash.** ADA cleans up and tries again a second later, as before. Five in a row, or a part that hangs, count as a crash. After 3 restarts in 10 minutes she tells you and waits until the 10 minutes are over. The Shorts lock is too useful to stay off for good.
+- **If ADA's windows freeze for a minute, she starts herself again.** Only that takes a frozen cover away.
+- **At the daily limit, ADA behaves as if there were no key.** Every part already works without one, so nothing new can go wrong. The limit is 200 calls, which a normal day doesn't reach.
+- **"Export" and "Import" are the old backup buttons.** They did the same already.
+- **Windows itself says if there is internet,** so ADA needs to ask no website.
+- **The problem report holds only the kind of an error and where in ADA's code it was.** The message of an error can hold a title.
+- **ADA downloads an update only if GitHub gives a SHA-256 for it.** Otherwise there is only the link to the release page.
+- **Updating over a running ADA still asks you to quit it first.** The installer can't ask an old version to stop.
+- **Uninstalling stops ADA at once, also during a lock.** You asked for that, and removing ADA must never be impossible. Without an answer, your data stays.
+- **This version is 1.1.0,** so that it can't be mistaken for the one on `main`.
+
+**The licence is your choice.** I added none. Without one, others may read the code on GitHub, but not use or change it.
+
+| Licence | What it means |
+|---|---|
+| None | Everyone may look, nobody may reuse. Some hackathons don't accept that |
+| MIT | Anyone may do anything, also sell it, if your name stays. The shortest and most common |
+| Apache 2.0 | Like MIT, with clear rules about patents |
+| GPL 3.0 | Anyone may use it, but what they build from it must be open source too |
+
+For a student project, MIT is the usual choice. On GitHub: Add file → Create new file → name it `LICENSE` → Choose a license template. ADA's own files are yours to license. The heroes are inspired by characters that belong to Marvel, and no licence of yours changes that.

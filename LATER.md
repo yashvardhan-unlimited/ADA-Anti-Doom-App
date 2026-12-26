@@ -11,6 +11,8 @@ Not in this version:
 - The Guard for games played with a controller
 - Google Calendar and Google Tasks sync
 - Subtasks
+- Cards and the robot for screen readers. Windows' screen reader can't see them, because Tk doesn't describe its windows
+- Encrypting the data on the laptop
 
 Only if the extension is approved on the Chrome Web Store:
 
