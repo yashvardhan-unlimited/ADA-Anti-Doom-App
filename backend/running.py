@@ -41,15 +41,20 @@ def _version():
 VERSION = _version()  # as this process started, whatever happens to the files later
 
 
-def program_name(pid):
-    """'code.exe', or '' if Windows won't say."""
+def program_path(pid):
+    """The whole path of its file, or '' if Windows won't say."""
     path = ctypes.create_unicode_buffer(1024)
     size = wintypes.DWORD(len(path))
     process = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
     if process:
         kernel32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
         kernel32.CloseHandle(process)
-    return path.value.rsplit("\\", 1)[-1].lower()
+    return path.value
+
+
+def program_name(pid):
+    """'code.exe', or '' if Windows won't say."""
+    return program_path(pid).rsplit("\\", 1)[-1].lower()
 
 
 def ask(port):

@@ -2,10 +2,11 @@
 
 The website in cloud/ runs on Linux, where there is none. There read() finds nothing."""
 import ctypes
+import os
 import sys
 from ctypes import wintypes
 
-NAME = "ADA Sarvam API key"
+NAME = "ADA Sarvam API key" + (" of a test copy" if os.environ.get("ADA_DATA_DIR") else "")
 GENERIC, LOCAL_MACHINE = 1, 2
 
 

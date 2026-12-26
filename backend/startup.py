@@ -5,7 +5,7 @@ import winreg
 from pathlib import Path
 
 RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NAME = "ADA Anti Doom App"
+NAME = "ADA Anti Doom App" + (" (test copy)" if os.environ.get("ADA_DATA_DIR") else "")
 QUIET = "--startup"  # don't open the dashboard then
 
 
