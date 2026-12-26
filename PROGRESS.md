@@ -13,6 +13,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | 5. Polish and download | Done. The release is prepared but **not published** |
 | New look and easier screens (26 December) | Done |
 | Green look, choice of limit, screen time and alarms (26 December) | Done |
+| Timetable as a sheet, goals and things to keep in mind (26 December) | Done |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
 **Next:** Yash tests by hand, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.

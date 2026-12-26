@@ -35,7 +35,7 @@ Choices I made while building without you. Each one is easy to change.
 ## How it looks
 - **Green, because you asked for it.** The brightest green is only for "now" and the main button. The page, the cards, the window and the extension use the same colours.
 - **The message with Undo floats at the bottom and goes away after 12 seconds.** It waits while you are in another window, so a change ADA made while you were away is still there. Ctrl+Z undoes it later too.
-- **Ctrl+N goes to the box for a new task.**
+- **Ctrl+N opens a new line.**
 - **The dots are your scrolls.** A used one goes out. Above 10 there is only the number.
 
 ## Limits, screen time and alarms, added on 26 December because you asked for them
@@ -47,7 +47,16 @@ Choices I made while building without you. Each one is easy to change.
 - **An alarm rings in a call too.** You set it yourself. ADA's voice waits until it stops.
 - **It rings for 5 minutes,** then ADA says that you missed it. If ADA or the laptop was off for more than 10 minutes, it doesn't ring late.
 - **The sounds are the ones in Windows,** so the download stays small.
-- **The timetable opens on the day, not the week.** An empty hour has a link to add something there.
+- **The timetable opens on the day, not the week.** The free hours stand next to "Add line".
+
+## The sheet and the goals, added on 26 December because you asked for them
+- **The timetable is the first page.** The list of all tasks is the second.
+- **There is no Add button.** Enter or leaving the line saves it, as in Google Sheets. Escape throws it away.
+- **Start, finish and length always agree.** Change one and ADA works out the other.
+- **Goals are lines of text without a time,** so ADA never moves or drops them. A button copies one into the timetable.
+- **An open goal comes along to the next week or month,** and says since when.
+- **ADA shows open goals once a day,** the first time you use the laptop after 5 AM. It shows at most two from each list, and it doesn't speak.
+- **Goals are never sent to Sarvam.**
 
 ## Voice
 - **ADA is silent while any app uses the microphone.** Windows keeps a list of this, so calls in Meet, Zoom or Teams are covered.
@@ -59,7 +68,7 @@ Choices I made while building without you. Each one is easy to change.
 - **Quick add asks for plain JSON, not Sarvam's JSON schema mode.** That mode sometimes wrote endless blank lines.
 - **ADA works out which start times fit, and 105B chooses among them.** When it had to work out free time itself, it chose slots that were too short.
 - **105B may change another task only if the missed one needs its time.** Anything else it suggests is ignored.
-- **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Add.
+- **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Save.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
 
 ## First run, privacy and download

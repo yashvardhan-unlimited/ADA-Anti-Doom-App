@@ -4,9 +4,9 @@
 
 It is a Windows app for students, built for the Sarvam Year-End Hackathon. You say *"Aaj Micrograd khatam karna hai, phir DSA"* and get a timetable. Scroll too many Shorts and the feed locks, and ADA says *"Yash, ADA here. Micrograd is waiting."* Miss a task and ADA moves it, tells you why, and lets you undo it.
 
-![All tasks in one list. Micrograd was missed, so ADA moved it to 6:20 PM](docs/tasks.png)
+![The timetable is a sheet, with goals for the week and the month under it. Micrograd was missed, so ADA moved it to 6:20 PM](docs/plan.png)
 
-![The timetable for the week](docs/plan.png)
+![All tasks in one list](docs/tasks.png)
 
 ![ADA's cards: the feed is locked, did you finish, and your day changed](docs/cards.png)
 
@@ -21,6 +21,7 @@ The pictures show made-up data.
 - **Locks the Shorts feed after 3 scrolls** for an hour. You can choose 1 to 20 scrolls and 15 minutes to 4 hours. It works in Chrome, Edge and Brave, in every account and in incognito. There is nothing to add to the browser.
 - **Checks whether a video is for study.** ADA stays quiet for a lecture and speaks up for a distraction.
 - **Keeps your tasks and your timetable.** Give a task a start, a deadline or both, tick it off when it's done, and see the week at a glance. Classes can repeat every week.
+- **Keeps your goals in sight.** Goals for the week, goals for the month and things to keep in mind stand under the timetable. What you don't finish comes along, and ADA reminds you once a day.
 - **Turns your words into a timetable,** typed or spoken, in English, Hindi or Hinglish.
 - **Rearranges the day when you miss something.** You can undo every change.
 - **Shows your screen time and attention span** for today and the last 7 days, by hour, app and website.
@@ -64,7 +65,7 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 ### The timetable
 
-Write a task and press Enter twice, or fill in more:
+The timetable is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too. Only the name is needed:
 
 | You give | What ADA does | If you miss it |
 |---|---|---|
@@ -74,11 +75,20 @@ Write a task and press Enter twice, or fill in more:
 | A start time and a deadline | Keeps that time | It moves, but never past the deadline |
 | "Only remind me" | Reminds you at that time, such as "Wake up 7:00" | It is marked missed |
 
-- **Tasks** lists everything by day. Tick the circle to complete a task, and untick it if it isn't done after all.
-- **Timetable** shows a week or a day. Click a free spot to add something there, and drag a task to give it another time.
+- **Click any cell** to change it. The three dots have the rest: repeat, alarm, link and reminder.
+- **All tasks** lists everything by day. Tick the circle to complete a task, and untick it if it isn't done after all.
+- **Week** shows seven days. Click a free spot to add something there, and drag a task to give it another time.
+- **Say or write your whole day** lets Sarvam fill the table. You check it before anything is saved.
 - A time you choose stays. ADA places everything else in your free hours, which you set in Settings.
 - When a task ends, ADA asks if you finished. With no answer in 5 minutes, it looks at your study time. If you studied for at least half of the task, the row says "Check this". Otherwise it counts as missed.
 - When time is short, High is protected, Medium may become shorter, and Low may be dropped. ADA moves a task at most 3 times by itself, then asks you.
+
+### Goals
+
+- **This week's goals** and **This month's goals** belong to the week and month of the day you are looking at, so you can also plan the next one.
+- A goal you don't finish stays, with the day it is from. The small calendar button puts it into the timetable.
+- **Keep in mind** is for anything else. A line stays until you tick or delete it.
+- Once a day, when you start using the laptop, a card shows what is still open.
 
 ### Alarms
 
@@ -116,7 +126,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 |---|---|
 | You open a YouTube video | Its title, its channel and your current task |
 | ADA speaks | The line, which holds your name and the task |
-| You press "Plan it for me" | The text you wrote |
+| You press "Fill the table" | The text you wrote |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
@@ -153,7 +163,7 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 | Folder | What it holds |
 |---|---|
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
-| `backend/alarms.py` | Alarms |
+| `backend/alarms.py`, `goals.py` | Alarms and goals |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |
