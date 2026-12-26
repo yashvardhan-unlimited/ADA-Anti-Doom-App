@@ -1,4 +1,5 @@
 """The only place that knows the Sarvam key. Each product has one small file next to this one."""
+import contextlib
 import functools
 import os
 import threading
@@ -75,6 +76,27 @@ def time_limit(seconds):
             return result[0]
         return answer
     return limited
+
+
+_calls, _counting = 0, threading.Lock()
+
+
+@contextlib.contextmanager
+def busy():
+    """Around a call that the robot shows as work. It ends with an error too, and when ADA gives up waiting."""
+    global _calls
+    with _counting:
+        _calls += 1
+    try:
+        yield
+    finally:
+        with _counting:
+            _calls -= 1
+
+
+def working():
+    """Is Sarvam 105B or Saaras thinking right now?"""
+    return _calls > 0
 
 
 def refusal(error):

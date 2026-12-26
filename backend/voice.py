@@ -106,6 +106,7 @@ class Voice:
         self.folder, self.make, self.play, self.run, self.in_call = Path(folder), make, play, run, in_call
         self.lock = threading.Lock()      # so the same line is never made twice at once
         self.speaking = threading.Lock()  # one line after the other
+        self.playing = ""                 # the words that are being spoken right now, for the robot
 
     def prepare(self, text, language_code):
         """Make the audio now, so that it can start at once later."""
@@ -126,7 +127,11 @@ class Voice:
             with self.speaking:
                 # A line that had to wait too long is about something old, and nobody wants ADA in a call.
                 if time.monotonic() - asked < TOO_LATE_SECONDS and not self.in_call():
-                    self.play(path)
+                    self.playing = text
+                    try:
+                        self.play(path)
+                    finally:
+                        self.playing = ""
 
     def _file(self, text, language_code):
         name = hashlib.sha256(f"{bulbul.SPEAKER}|{language_code}|{text}".encode()).hexdigest()[:24]

@@ -2,6 +2,8 @@ import threading
 import time
 import winreg
 
+import pytest
+
 from backend import voice as voice_module
 from backend.voice import Voice, change_line, line, mic_in_use, nudge_line, reminder_line
 
@@ -124,3 +126,29 @@ def test_a_call_that_ended_with_a_power_cut_does_not_silence_ada_for_good():
     finally:
         for name in (rf"{root}\NonPackaged\C:#meet.exe", rf"{root}\NonPackaged", root):
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, name)
+
+
+def test_the_line_is_known_only_while_it_really_plays(tmp_path):
+    v, seen = voice(tmp_path, lambda text, code: seen.append(("made", v.playing)) or b"RIFF")
+    v.play = lambda path: seen.append(("played", v.playing))
+    v.prepare("Hi", "en-IN")
+    v.say("Hi", "en-IN")
+    assert seen == [("made", ""), ("played", "Hi")] and v.playing == ""
+
+
+def test_the_line_is_cleared_after_an_error(tmp_path):
+    v, _ = voice(tmp_path, lambda text, code: b"RIFF")
+
+    def broken(path):
+        raise RuntimeError("no speakers")
+    v.play = broken
+    with pytest.raises(RuntimeError):
+        v.say("Hi", "en-IN")
+    assert v.playing == ""
+
+
+def test_a_line_that_is_not_spoken_is_never_shown(tmp_path):
+    v, played = voice(tmp_path, lambda text, code: b"RIFF", in_call=True)
+    v.play = lambda path: played.append(v.playing)
+    v.say("Hi", "en-IN")
+    assert played == [] and v.playing == ""

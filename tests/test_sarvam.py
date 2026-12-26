@@ -92,3 +92,46 @@ def test_without_a_key_nothing_is_sent(monkeypatch, tmp_path, caplog):
             call()
     Voice(tmp_path, play=lambda path: None, run=lambda job, *a: job(*a), in_call=lambda: False).say("Hi", "en-IN")
     assert not caplog.records  # it isn't a problem, so the log doesn't fill up
+
+
+# --- What the robot knows about it ---
+
+def fake_client(answer):
+    """Every product answers with answer()."""
+    call = lambda **request: answer()
+    return lambda: SimpleNamespace(chat=SimpleNamespace(completions_v2=call), speech_to_text=SimpleNamespace(transcribe=call),
+                                   text_to_speech=SimpleNamespace(convert=call), decisions=SimpleNamespace(create=call))
+
+
+BUSY = [(planner_llm, lambda: planner_llm._ask([])), (planner_llm, lambda: planner_llm._ask_kind("gym")),
+        (saaras, lambda: saaras.transcribe(b"sound"))]
+QUIET = [(bulbul, lambda: bulbul.speak("Hi", "en-IN")), (prism, lambda: prism.study_probability("a", "b", "c"))]
+
+
+@pytest.mark.parametrize("module, call, busy", [(*c, True) for c in BUSY] + [(*c, False) for c in QUIET])
+def test_working_is_on_only_during_105b_and_saaras_and_ends_after_an_error(module, call, busy, monkeypatch):
+    seen = []
+
+    def answer():
+        seen.append(sarvam.working())
+        raise ValueError("Sarvam fell over")
+    monkeypatch.setattr(module, "client", fake_client(answer))
+    with pytest.raises(ValueError):
+        call()
+    assert seen == [busy] and not sarvam.working()
+
+
+def test_working_ends_when_ada_gives_up_waiting():
+    slow = sarvam.busy()(sarvam.time_limit(0.1)(time.sleep))
+    with pytest.raises(TimeoutError):
+        slow(1)
+    assert not sarvam.working()
+
+
+def test_working_lasts_until_the_last_of_two_calls_ends():
+    first, second = sarvam.busy(), sarvam.busy()
+    first.__enter__(), second.__enter__()
+    first.__exit__(None, None, None)
+    assert sarvam.working()
+    second.__exit__(None, None, None)
+    assert not sarvam.working()
