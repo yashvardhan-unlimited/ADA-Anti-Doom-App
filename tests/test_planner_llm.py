@@ -146,6 +146,23 @@ def test_making_room_for_something_important(model):
     assert times(new, "DSA") == ["26 22:10-23:00"] and new.tasks["Reading"].state == "dropped"
 
 
+def test_a_long_session_is_only_offered_starts_that_hold_all_of_it(model):
+    plan = plan_of(session("DSA", 120), session("Lab", 60), session("Gym", 60, start=t(SAT, "19:00")), now=t(SAT, "15:00"))
+    plan, now = miss(plan, plan.of("DSA")[0]), t(SAT, "17:00")
+    model.replies = [[("move_task", {"task": "t1", "start": f"{SAT} 20:10", "reason": "the first free time"})]]
+    rearrange(plan, now, HOURS, llm.choose(plan, now, HOURS))
+    lost = json.loads(model.asked[0]["messages"][1]["content"])["missed"][0]
+    assert lost["minutes"] == 120 and f"{SAT} 17:00" not in [s["start"] for s in lost["starts"]]  # only 110 minutes until the gym
+
+
+@pytest.mark.parametrize("said, shown", [("t2 matters less than t1", "Notes matters less than DSA"), ("notes is due first", "Notes is due first"), ("t1 is due first", "")])
+def test_a_reason_names_tasks_by_their_titles_and_never_invents_a_deadline(model, said, shown):
+    plan = plan_of(session("DSA", 50), session("ML", 60), deadline("Notes", 60, t(SUN, "18:00")), now=t(SAT, "18:50"))
+    model.replies = [[("move_task", {"task": "t1", "start": f"{SUN} 11:10", "reason": said})]]
+    plan = miss(plan, plan.of("DSA")[0])
+    assert [c.reason for c in llm.choose(plan, t(SAT, "20:05"), HOURS)] == [shown]
+
+
 def test_needless_changes_and_untrue_reasons_are_left_out(model):
     plan, now = evening()
     model.replies = [[("move_task", {"task": "t1", "start": f"{SUN} 11:10", "reason": "your notes are due first"}),

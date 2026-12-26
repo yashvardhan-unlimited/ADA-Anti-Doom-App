@@ -4,6 +4,7 @@ Nothing here changes the timetable. I check the tasks before they are saved, and
 planner/rearrange.py check every suggestion.
 """
 import json
+import re
 import time
 from dataclasses import replace
 from functools import lru_cache
@@ -245,13 +246,15 @@ def _situation(plan, now, hours):
 
     ways = {}  # how each other task could make room
     for task in others:
-        length = min(90, missing(plan.without(lambda b: b in flexible(task)), task))
+        length = missing(plan.without(lambda b: b in flexible(task)), task)
+        length = min(90, length) if task.kind == DEADLINE else length
         later = _starts(plan, task, length, now, hours)[:1]
         ways[task.id] = " or ".join([f"move_task {ids[task.id]} to {_moment(s)}" for s in later if task.moves < MAX_MOVES]
                                     + [f"drop_task {ids[task.id]}"] * (task.priority == "low"))
     lost, rest = [], []
     for task in missed:
-        minutes = min(90, missing(plan, replace(task, start=None)))
+        left = missing(plan, replace(task, start=None))
+        minutes = min(90, left) if task.kind == DEADLINE else left  # deadline work is split, a session isn't
         plain = _starts(plan, task, minutes, now, hours)
         starts = [{"start": _moment(s)} for s in plain]
         for other in others:  # the time that another task would leave free
@@ -298,9 +301,15 @@ def _useful(choices, ids, situation):
     needs = " ".join(s.get("needs", "") for c in choices if c.task in lost and c.start
                      for s in lost[c.task]["starts"] if s["start"] == _moment(c.start))
     wanted = {task for name, task in ids.items() if name in needs.replace(",", " ").split()}
-    deadlines = any("due" in t for t in situation["missed"] + situation["others"])
-    kept = [c._replace(reason="" if "due" in c.reason.lower().split() and not deadlines else c.reason)
-            for c in choices if c.task in lost or c.task in wanted]
+    known = situation["missed"] + situation["others"]
+    titles, deadlines = {t["id"]: t["title"] for t in known}, any("due" in t for t in known)
+
+    def reason(said):
+        said = re.sub(r"\bt\d+\b", lambda found: titles.get(found[0], found[0]), said)[:80]
+        said = next((title + said[len(title):] for title in titles.values() if said.lower().startswith(title.lower())), said)
+        untrue = "due" in said.lower().split() and (not deadlines or any(f"{t['title']} is due".lower() in said.lower() for t in known if "due" not in t))
+        return "" if untrue else said
+    kept = [c._replace(reason=reason(c.reason)) for c in choices if c.task in lost or c.task in wanted]
     if not any(c.task in lost for c in kept):
         raise ValueError("no place for what was missed")
     return sorted(kept, key=lambda c: c.task in lost)  # first make room, then use it
