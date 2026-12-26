@@ -89,8 +89,11 @@ Choices I made while building without you. Each one is easy to change.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
 
 ## The robot
-- **It is drawn in code on a grid of 24 squares.** No image files and no new packages. The eyes are drawn afterwards in real pixels, so they glide and don't jump from square to square.
+- **It is drawn in code on a grid of 24 squares.** No image files and no new packages. The parts are put together in real pixels, so the head and eyes glide and don't jump from square to square.
 - **At most 15 pictures a second while it moves, and none when nothing changes.** The whole app used 2 to 3% of one core with it.
+- **Its ideas for playing (stroking, hunting, dangling, typing along) come from desktop pets such as Comnyang.** The robot, its pictures and its moves are ADA's own.
+- **It types along without a keyboard hook.** Windows tells when the last input was, not what it was. The price: scrolling with the mouse at rest looks like typing.
+- **While you study it only reads a book now and then,** and "Calm" turns off every move of its own. A pet that dances would be a distraction itself.
 - **A lock comes first only while it walks.** Afterwards it reacts as usual, with an empty battery. If ADA was already locked when it started, it doesn't walk.
 - **If ADA can't speak, it waits 3 seconds in the middle** and goes home. It never waits longer than 15.
 - **Cards go on top of it.** It never takes the focus. Only the text box in its panel does, when you click it.

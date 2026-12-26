@@ -386,7 +386,8 @@ class App:
                 robot = self.pet = Pet(self.root, lambda: self.store.get("pet"), lambda place: self.store.set("pet", place),
                                        self.helper, self.open_page, self.hide_pet)
             level = pet.battery(self.scrolls_left(), self.feed.limit, locked)
-            return round(robot.update(doing, level, line, task, self.robot, self.overlay.card) * 1000)
+            return round(robot.update(doing, level, line, task, self.robot, self.overlay.card,
+                                      bool(self.tracker.session)) * 1000)
         except Exception:
             logging.exception("robot")
             self.pet_rest = time.monotonic() + PET_REST_SECONDS

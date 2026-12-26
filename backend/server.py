@@ -1,16 +1,19 @@
 """The dashboard and its API. Only this laptop can reach it, and only ADA's own page can use the API."""
 import base64
 import io
+import math
 import mimetypes
 import os
 import time
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from PIL import Image
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -19,6 +22,7 @@ from . import goals as my_goals
 from . import credentials, pet, pet_art, rules, sarvam, startup
 from .focus.screen import Screen
 from .focus.tracker import Tracker
+from .pet_moves import LEVELS, MOVES, Motion, steady
 from .planner.api import add_routes
 from .planner.planner import Planner
 from .planner.schedule import Hours
@@ -51,15 +55,22 @@ class Settings(BaseModel):
     screen_time: bool = True
 
 
+OwnColour = Annotated[str, Field(pattern="^#[0-9a-f]{6}$")]
+
+
 class Robot(BaseModel):
     """The Bot page. The robot's place is kept apart, because it changes whenever I drag it."""
     show: bool = True
     name: str = Field("ADA", max_length=20)
-    body: Literal[tuple(pet_art.BODIES)] = "steel"
+    body: Literal[tuple(pet_art.BODIES)] | OwnColour = "steel"
+    trim: Literal[("same", *pet_art.BODIES)] | OwnColour = "same"
+    pattern: Literal[tuple(pet_art.PATTERNS)] = "plain"
     glow: Literal[tuple(pet_art.GLOWS)] = "emerald"
     eyes: Literal[pet_art.EYES] = "square"
-    hat: Literal[pet_art.HATS] = "arrow"
+    hat: Literal[tuple(pet_art.HATS)] = "arrow"
+    extra: Literal[pet_art.EXTRAS] = "none"
     size: Literal[tuple(pet_art.SIZES)] = "normal"
+    moves: Literal[tuple(LEVELS)] = "normal"  # how lively it is
 
 
 class Key(BaseModel):
@@ -91,23 +102,39 @@ def get_robot(store):
     return Robot(**store.get("robot", {})).model_dump()
 
 
-# What the Bot page shows: for each mood some pictures (pose, step, look, lid)
-MOODS = {"idle": [(pet.IDLE, 0, (x, 0), lid) for x, lid in ((0, 0), (0.5, 0), (1, 0), (0.5, 0), (0, 0), (0, 0.5), (0, 1), (0, 0.5),
-                                                             (-0.5, 0), (-1, 0), (-0.5, 0), (0, 0))],
-         "typing": [(pet.WORKING, n % 4, (0.7 - n * 0.2, 0.9), 0.15) for n in range(8)],
-         "talking": [(pet.TALKING, n, (0, 0), 0) for n in range(4)], "happy": [(pet.HAPPY, 0, (0, 0), 0)],
-         "suspicious": [(pet.SUSPICIOUS, 0, (x, 0), 0.55) for x in (-1, -1, -1, 1, 1, 1)],
-         "sleeping": [(pet.SLEEPING, n // 3, (0, 0), 0) for n in range(12)]}
+MOODS = {"watching": pet.IDLE, "typing": pet.WORKING, "speaking": pet.TALKING, "happy": pet.HAPPY, "suspicious": pet.SUSPICIOUS,
+         "asleep": pet.SLEEPING}  # and "stroked", and every move
+FRAME = 0.1  # seconds
 
 
-def picture(robot, mood, battery=15, k=8):
-    """The pictures of one mood, for the page to show one after the other."""
-    design, found = pet_art.Design(*(robot[part] for part in pet_art.Design._fields)), []
-    for pose, step, look, lid in MOODS[mood]:
-        file = io.BytesIO()
-        pet_art.see_through(pet_art.draw(design, battery, pose, step, k, look, lid)).save(file, "PNG")
-        found.append("data:image/png;base64," + base64.b64encode(file.getvalue()).decode())
+def film(robot, mood, k=6):
+    """The pictures of one mood or move, for the Bot page to show one after the other, every FRAME seconds."""
+    design, motion, found = pet_art.Design(*(robot[part] for part in pet_art.Design._fields)), Motion(), []
+    seconds = MOVES[mood][0] + 0.5 if mood in MOVES else 5 if mood == "watching" else 3
+    for n in range(round(seconds / FRAME)):
+        now = 100 + n * FRAME
+        if n == 0 and mood in MOVES:
+            motion.play(mood, now)
+        around = (math.sin(n / 8), math.sin(n / 5) / 2) if mood in ("watching", "suspicious") else (0, 0)
+        motion.plan(now, MOODS.get(mood, pet.IDLE), around, "calm", purring=mood == "stroked")
+        figure = motion.figure(now)
+        found.append(web_picture(pet_art.draw(design, 15, steady(figure, k), k), round(motion.up * pet_art.GRID * k)))
     return found
+
+
+def web_picture(image, up=0):
+    """up: how many pixels it jumps."""
+    if up:
+        image = image.transform(image.size, Image.AFFINE, (1, 0, 0, 0, 1, up))
+    file = io.BytesIO()
+    image.save(file, "PNG")
+    return "data:image/png;base64," + base64.b64encode(file.getvalue()).decode()
+
+
+@lru_cache
+def skins():
+    return [{"name": name, "design": design._asdict(), "picture": web_picture(pet_art.draw(design, 15, k=3))}
+            for name, design in pet_art.SKINS.items()]
 
 
 def lock_seconds(settings):
@@ -201,10 +228,14 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         store.set("robot", robot.model_dump())
         on_change()
 
-    @app.post("/api/robot/look")
-    def look_of(robot: Robot):
-        """Pictures of this design, before or after I choose it. Nothing is saved."""
-        return {mood: picture(robot.model_dump(), mood) for mood in MOODS}
+    @app.post("/api/robot/film")
+    def film_of(robot: Robot, mood: Literal[(*MOODS, "stroked", *MOVES)]):
+        """This design in motion, before or after I choose it. Nothing is saved."""
+        return film(robot.model_dump(), mood)
+
+    @app.get("/api/robot/skins")
+    def all_skins():
+        return skins()
 
     @app.delete("/api/robot/place")
     def robot_home():

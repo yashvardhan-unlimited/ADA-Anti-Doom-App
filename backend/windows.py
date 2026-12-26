@@ -21,6 +21,7 @@ from winrt.windows.media.control import (
 
 from . import rules
 from .running import program_name
+from .window import last_input
 
 comtypes.client.GetModule("UIAutomationCore.dll")
 from comtypes.gen import UIAutomationClient as UIA
@@ -86,15 +87,9 @@ def send_key(hwnd, name):
     user32.PostMessageW(hwnd, 0x0101, key, details | 0xC0000000)
 
 
-class LASTINPUTINFO(ctypes.Structure):
-    _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
-
-
 def idle_seconds():
-    """How long ago the last key or mouse input was. Windows gives only the time, not what it was."""
-    info = LASTINPUTINFO(cbSize=ctypes.sizeof(LASTINPUTINFO))
-    user32.GetLastInputInfo(ctypes.byref(info))
-    return ((kernel32.GetTickCount() - info.dwTime) & 0xFFFFFFFF) / 1000  # the counter wraps after 49 days
+    """How long ago the last key or mouse input was."""
+    return ((kernel32.GetTickCount() - last_input()) & 0xFFFFFFFF) / 1000  # the counter wraps after 49 days
 
 
 class Page(NamedTuple):

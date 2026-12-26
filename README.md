@@ -14,7 +14,7 @@ It is a Windows app for students, built for the Sarvam Year-End Hackathon. You s
 
 ![Alarms: wake up on weekdays, and one for tonight](docs/alarms.png)
 
-![The robot: its panel with a new task, and eight designs](docs/robot.png)
+![The robot: its panel with a new task, and its 16 skins](docs/robot.png)
 
 The pictures show made-up data.
 
@@ -122,8 +122,13 @@ It lives above the taskbar. Drag it anywhere, and it remembers the place. Its ba
 
 | It | When |
 |---|---|
-| Watches your mouse | Nothing special happens |
-| Types | You type in its panel, or Sarvam is working out a plan or your recording |
+| Turns its head and eyes to your mouse | Nothing special happens. Now and then it waves, stretches, looks around or tilts its head |
+| Types | You type, or Sarvam is working out a plan or your recording |
+| Purrs | You stroke its head with the mouse |
+| Jumps after the pointer | You move the mouse fast near it |
+| Dangles, and gets dizzy | You drag it, and shake it |
+| Shakes its head | You use up a scroll |
+| Reads a book | A study session is running |
 | Speaks, with the words in a bubble | ADA's voice is playing |
 | Narrows its eyes | Shorts or a distraction is in front |
 | Walks to the middle with an empty battery | The feed has just locked |
@@ -140,7 +145,7 @@ It lives above the taskbar. Drag it anywhere, and it remembers the place. Its ba
 
 You can also tick off your next tasks there. The robot takes the keyboard only when you click into its text box, and gives it back afterwards. While you type there, a locked feed stays locked.
 
-The **Bot** page changes its name, colours, eyes, hat and size, hides it, and starts it with Windows.
+The **Bot** page has 16 skins. You can also make your own from body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves, from calm to playful, and its name and size. The page also hides it and starts it with Windows.
 
 ### Screen time
 
@@ -164,7 +169,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 
 **ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It keeps the names of apps and websites with their times for 90 days, for your screen time. You can turn that off. It keeps titles only while you study.
 
-**ADA never** records what you type, takes screenshots or saves full web addresses. The robot reads only where the mouse is, and the words you type into its own box. Other people see the robot and its words when you share your screen. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
+**ADA never** records what you type, takes screenshots or saves full web addresses. The robot reads only where the mouse is, when the last input was, and the words you type into its own box. It types along when there is input while the mouse rests, so scrolling can look like typing to it. Other people see the robot and its words when you share your screen. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
 
 **What is sent to Sarvam,** only if you add a key:
 
@@ -211,7 +216,7 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 |---|---|
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
-| `backend/pet.py`, `pet_art.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its windows, and what you can tell it |
+| `backend/pet.py`, `pet_art.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |

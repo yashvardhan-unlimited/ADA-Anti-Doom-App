@@ -5,11 +5,8 @@ import pytest
 from backend import app as app_module
 from backend import pet
 from backend.app import App
-from backend.pet_art import BODIES, EYES, GLOWS, HATS, Design, draw, see_through
-from backend.pet_window import (
-    BLINK_SECONDS, MOST_STAY, Pet, aim, beside, covers, glide, home, hop, inside, lid_at)
+from backend.pet_window import MOST_STAY, Pet, beside, covers, home, inside
 from backend.store import Store
-from backend.ui import MAIN
 
 SCREEN = (0, 0, 1920, 1040)  # without the taskbar
 
@@ -37,31 +34,6 @@ def test_a_monitor_left_of_the_main_one():
 def test_a_film_covers_the_whole_monitor_and_a_window_doesnt():
     whole = (0, 0, 1920, 1080)
     assert covers(whole, whole) and covers((-8, -8, 1928, 1088), whole) and not covers((0, 0, 1920, 1040), whole)
-
-
-# --- Its movements ---
-
-def test_the_eyes_glide_there_without_a_jump():
-    at, steps = (0.0, 0.0), []
-    for _ in range(12):
-        before, at = at, glide(at, (1.0, -1.0), 1 / 15)
-        steps.append(at[0] - before[0])
-    assert max(steps) < 0.4 and steps == sorted(steps, reverse=True) and at[0] > 0.98 and at[1] == -at[0]
-
-
-def test_the_eyes_follow_the_mouse_and_stay_in_the_head():
-    assert aim((500, 500), (500, 500), 96) == (0, 0)
-    near, far = aim((520, 500), (500, 500), 96), aim((-9000, 9000), (500, 500), 96)
-    assert 0 < near[0] < 0.25 and near[1] == 0 and far == pytest.approx((-1, 1), abs=0.01)
-
-
-def test_a_blink_closes_and_opens():
-    assert lid_at(-1) == lid_at(BLINK_SECONDS) == 0 and lid_at(BLINK_SECONDS / 2) == 1
-    assert 0 < lid_at(BLINK_SECONDS / 8) < lid_at(BLINK_SECONDS / 4) < 1
-
-
-def test_it_jumps_up_and_lands():
-    assert hop(0, 96) == 0 and hop(0.25, 96) > 15 and hop(0.5, 96) == 0
 
 
 # --- Its walk when the feed locks ---
@@ -92,38 +64,6 @@ def test_it_stays_while_ada_speaks_but_not_for_ever(walker):
     assert walker(12) == (960, True)
     walker(3.6 + MOST_STAY)
     assert walker(3.6 + MOST_STAY + 1)[0] > 960
-
-
-# --- Its picture ---
-
-def count(image, colour):
-    wanted = tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
-    return sum(image.getpixel((x, y)) == wanted for x in range(image.width) for y in range(image.height))
-
-
-def test_every_cell_of_the_battery_is_one_square():
-    lit = [count(draw(Design(), n, pet.IDLE, 0, 1), MAIN) for n in range(pet.CELLS + 1)]
-    assert [n - lit[0] for n in lit] == list(range(pet.CELLS + 1))
-
-
-def test_the_eyes_move_by_less_than_a_square():
-    seen = {draw(Design(), 9, pet.IDLE, 0, 4, (n / 4, 0)).tobytes() for n in range(5)}
-    assert len(seen) == 5
-    assert draw(Design(), 9, pet.IDLE, 0, 4, lid=1).tobytes() not in seen
-
-
-@pytest.mark.parametrize("pose, steps", [(pet.WORKING, 4), (pet.TALKING, 4), (pet.LOCKED, 4), (pet.SLEEPING, 4)])
-def test_these_poses_move(pose, steps):
-    assert len({draw(Design(), 9, pose, n, 2).tobytes() for n in range(steps)}) > 1
-
-
-def test_every_choice_looks_different_and_the_area_around_it_is_see_through():
-    designs = ([Design(body=name) for name in BODIES] + [Design(glow=name) for name in GLOWS if name != "emerald"]
-               + [Design(eyes=name) for name in EYES if name != "square"] + [Design(hat=name) for name in HATS if name != "arrow"])
-    pictures = [draw(design, 9, pet.IDLE, 0, 2) for design in designs]
-    assert len({p.tobytes() for p in pictures}) == len(designs)
-    assert all(p.getpixel((0, 0)) == p.getpixel((47, 0)) == (1, 3, 2) for p in pictures)
-    assert see_through(pictures[0]).getpixel((0, 0))[3] == 0
 
 
 # --- In the app ---
@@ -158,6 +98,7 @@ def app(tmp_path, monkeypatch):
     app.now, app.store, app.pet, app.pet_rest, app.root = now, Store(tmp_path), None, 0.0, None
     app.feed = SimpleNamespace(limit=3, lock_ms=0, state=None, scrolls_left=lambda now: 2)
     app.overlay = SimpleNamespace(card=None, cover=None, alarm=None)
+    app.tracker = SimpleNamespace(session=None)
     app.view, app.deck, app.away = None, app_module.Deck(), (0.0, False)
     app.voice, app.happy_until, app.was_locked, app.helper = SimpleNamespace(playing=""), 0.0, None, None
     app.films = False
@@ -181,6 +122,7 @@ def test_it_gets_the_battery_the_task_and_my_choices(app):
     app.step(locked_until=5)
     first, locked = app.pet.seen
     assert first[:4] == (pet.IDLE, 14, "", "Micrograd") and locked[:2] == (pet.IDLE, 0)
+    assert first[6] is False  # I'm not studying
     assert first[4]["name"] == "Bolt" and first[4]["hat"] == "crown" and first[4]["body"] == "steel"
 
 

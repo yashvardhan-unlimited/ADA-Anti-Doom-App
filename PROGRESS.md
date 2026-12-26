@@ -17,6 +17,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | Timetable as a sheet, goals and things to keep in mind (26 December) | Done |
 | Type and time from the words of a line (26 December) | Done. 105B's part is tested with mocks only |
 | Robot on the screen, its panel and the Bot page (26 December) | Done. Not yet in the installer |
+| 16 skins, head movement and playing with the robot (26 December) | Done. Not yet in the installer |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
 **The installer in `dist` doesn't contain the robot.** Before the release, do steps 1 and 2 of "Publish the release" below.
@@ -27,7 +28,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
-- The robot with a real mouse: that a click on it doesn't take the keyboard from another app, dragging it, a second monitor, a real film in full screen, and that it appears after a restart of the laptop
+- The robot with a real mouse: that a click on it doesn't take the keyboard from another app, dragging, shaking and stroking it, typing along, a second monitor, a real film in full screen, and that it appears after a restart of the laptop
 - ADA's window on the real screen, its taskbar button, and the microphone question in it
 - Sarvam 105B picking the type of a line, with the real service
 - The alarm sound. Tests are silent on purpose

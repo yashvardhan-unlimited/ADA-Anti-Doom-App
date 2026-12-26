@@ -38,6 +38,17 @@ def is_ours(hwnd):
     return bool(user32.GetPropW(hwnd, APP_ID))
 
 
+class LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+
+def last_input():
+    """When the last key or mouse input was, in Windows' own milliseconds. Windows doesn't say what it was."""
+    info = LASTINPUTINFO(cbSize=ctypes.sizeof(LASTINPUTINFO))
+    user32.GetLastInputInfo(ctypes.byref(info))
+    return info.dwTime
+
+
 def mark(hwnd):
     """This window is ours too."""
     user32.SetPropW(hwnd, APP_ID, 1)
