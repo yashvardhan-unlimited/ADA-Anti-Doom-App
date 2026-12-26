@@ -24,7 +24,7 @@ The pictures show made-up data.
 - **Checks whether a video is for study.** ADA stays quiet for a lecture that helps with your task and speaks up for a distraction. A lesson about something else is "Study, but not for this task".
 - **Keeps your tasks and your timetable.** Give a task a start, a deadline or both, tick it off when it's done, and see the week at a glance. Classes can repeat every week.
 - **Keeps your goals in sight.** Goals for the week, goals for the month and things to keep in mind stand under the timetable. What you don't finish comes along, and ADA reminds you once a day.
-- **Turns your words into a timetable,** typed or spoken, in English, Hindi or Hinglish.
+- **Turns your words into a timetable,** typed or spoken, in English, Hinglish and [ten Indian languages](#languages).
 - **Rearranges the day when you miss something.** You can undo every change.
 - **Shows your screen time and attention span** for today and the last 7 days, by hour, app and website.
 - **Rings alarms,** once or on the days you choose. A task can ring when it starts.
@@ -38,7 +38,8 @@ The pictures show made-up data.
 | **Prism** | Decides whether a video is study, and whether it helps with your current task |
 | **Bulbul** | Speaks: the lock, reminders and changes, with your name and your task |
 | **Sarvam 105B** | Turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
-| **Saaras** | Writes down a plan that you speak |
+| **Saaras** | Writes down a plan that you speak, and hears which language it is |
+| **Mayura** | Translated ADA's lines once, before the release. Your copy never calls it |
 
 The model suggests and ADA decides. Every choice from 105B is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam is slow, offline or breaks a rule, ADA rearranges the day by itself.
 
@@ -108,6 +109,16 @@ What ADA does with each kind of line:
 - A time you choose stays. ADA places everything else in your free hours, which you set in Settings.
 - When a task ends, ADA asks if you finished. With no answer in 5 minutes, it looks at your study time. If you studied for at least half of the task, the row says "Check this". Otherwise it counts as missed.
 - When time is short, High is protected, Medium may become shorter, and Low may be dropped. ADA moves a task at most 3 times by itself, then asks you.
+
+### Languages
+
+![One card in English and in each of the ten languages](docs/languages.png)
+
+Choose the language of ADA's voice and cards the first time or in Settings: **English, Hinglish, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia**. Plans may be in any of them, whatever you chose, and your task names stay in your own words and script. ADA's menus are in English.
+
+- **How they were tested:** in each of the ten, Bulbul spoke a plan with "tomorrow at 6 PM", "in the morning" and "2 hours", Saaras wrote it down and 105B found the right times. No person has spoken to ADA in them yet.
+- **Native speakers haven't checked the lines yet.** If you speak one, [docs/language-check.md](docs/language-check.md) has every line with its English meaning.
+- Short names such as DSA can be misheard. In the test it became "TSA" in Hindi and "DSC" in Odia. You check every plan before it is saved.
 
 ### Goals
 

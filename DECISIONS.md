@@ -150,3 +150,12 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **All times are Indian time,** because "6 baje" is a time in India and hosts run on UTC.
 - **Repeating tasks happen once on the website,** and the page says that the app repeats them.
 - **105B is only offered starts that hold the whole session.** Before, a missed 2-hour session was offered a gap of 90 minutes, and then her good answer was thrown away. This was wrong in the app too.
+
+### Job 3: ten more languages
+- **Hinglish stays as it was:** ADA speaks it, and her cards are in English.
+- **I corrected Mayura's lines before saving them.** Some meant something else, such as "Study" as a command instead of a kind of app. No native speaker has seen them, and the README says so.
+- **Common English words stay English,** such as lock, task, pause and scroll, because students talk like that. So do Undo, Break and Snooze.
+- **Times stay as "6 PM" in every language.** They look the same as in the timetable, and Bulbul reads them correctly.
+- **105B writes its reason in the language of the cards.** A reason from ADA's own rules is translated from the saved lines.
+- **Indian scripts use Nirmala UI,** which comes with Windows. In ADA's usual fonts the signs above and below the letters were cut off.
+- **Plans may be in any language, not only the chosen one,** because many people mix them.

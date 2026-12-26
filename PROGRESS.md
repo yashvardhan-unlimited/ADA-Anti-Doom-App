@@ -4,7 +4,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
 
-**Live Sarvam calls tonight:** 23 of 100 (0 of 60 for Job 3).
+**Live Sarvam calls tonight:** 76 of 100 (53 of 60 for Job 3).
 
 ### Job 1: repairs, on `main`
 **Done:** ADA never closes anything by herself, Reels share the limit with Shorts, planning the whole day is the main box, "Plan tomorrow", Prism looks at the current task, the Undo message has its own place, the sidebar says when the next task starts, "in 2 days" and "next Monday". The version was already in Settings. README, pictures and the installer are up to date.
@@ -26,6 +26,13 @@ For the next session: what is done, what is next, and what is known to be wrong.
 **Checked with:** 44 new tests with mocks, a run on Linux (WSL), 10 live calls, and screenshots at 1280 and 360 pixels.
 **Not done:** it isn't online. Yash does that with `docs/deploy.md`.
 **Not tested:** Render itself, and a real phone.
+
+### Job 3: ten more languages, on `next`
+**Plan:** 1. All lines into `backend/languages/<code>.json`. 2. Translate them once with Mayura and correct them. 3. A native voice for each. 4. Tell 105B about the languages. 5. The list in Settings and on first run. 6. Look at every card in every script. 7. The whole way live in each language. 8. The page for native speakers.
+
+**Done:** all 8 steps. All ten languages passed.
+**Checked with:** tests for missing lines and blanks, 53 live calls, and pictures of every card in every language.
+**Not tested:** a person speaking them, and native speakers reading the lines. The short name DSA was misheard in Hindi and Odia.
 
 ## Before that night
 
