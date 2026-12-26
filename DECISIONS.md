@@ -58,6 +58,15 @@ Choices I made while building without you. Each one is easy to change.
 - **ADA shows open goals once a day,** the first time you use the laptop after 5 AM. It shows at most two from each list, and it doesn't speak.
 - **Goals are never sent to Sarvam.**
 
+## Type and time from the words, added on 26 December because you asked for it
+- **Every line is a Start, an Event or a Deadline.** ADA picks it from the words, and you can change it.
+- **Rules on the laptop come first, then your older tasks, then Sarvam 105B.** The rules are instant, work without internet and are free. 105B gets 4 seconds and one try, only when you leave the Task cell or press Enter.
+- **ADA fills in a time only if there is a usual one:** wake up 7 AM, lunch 1 PM, sleep 11 PM. For "call Rohan" it asks you.
+- **A Start needs a time and a Deadline needs a date,** so such a line isn't saved without one. For a class or meeting ADA asks once. Press Enter again and it finds a free hour.
+- **"Finish" and "homework" are due at 11:59 PM that day** if you say no time. "Submit", "pay" and "assignment" have a real due date, so ADA asks for it.
+- **A time that has passed today means tomorrow.**
+- **A wake-up shows a reminder and doesn't ring by itself.** An alarm that you didn't set would be a surprise.
+
 ## Voice
 - **ADA is silent while any app uses the microphone.** Windows keeps a list of this, so calls in Meet, Zoom or Teams are covered.
 - **A line that waited more than 15 seconds is skipped.** It would be about something old.

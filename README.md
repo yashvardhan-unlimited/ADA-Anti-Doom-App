@@ -34,7 +34,7 @@ The pictures show made-up data.
 |---|---|
 | **Prism** | Decides whether a video helps with your task |
 | **Bulbul** | Speaks: the lock, reminders and changes, with your name and your task |
-| **Sarvam 105B** | Turns your words into tasks, and chooses how to rearrange a missed one |
+| **Sarvam 105B** | Turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
 | **Saaras** | Writes down a plan that you speak |
 
 The model suggests and ADA decides. Every choice from 105B is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam is slow, offline or breaks a rule, ADA rearranges the day by itself.
@@ -65,7 +65,23 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 ### The timetable
 
-The timetable is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too. Only the name is needed:
+The timetable is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too.
+
+**ADA fills in the type and the time while you type the name,** the way Google Forms picks the answer type from your question:
+
+| You type | Type | What ADA fills in |
+|---|---|---|
+| wakeup | **Start**: happens at one time | 7:00 AM |
+| study from 9 am to 3 pm | **Event**: goes on for a while | 9:00 AM to 3:00 PM, 6h |
+| finish your homework by 10 pm | **Deadline**: has to be ready by then | Due at 10:00 PM |
+
+- Green values are guesses. Change any of them, and what you fill in yourself stays.
+- If there is no usual time, as in "call Rohan", the cell stays empty and ADA asks you to fill it.
+- If the time has already passed today, the line goes to tomorrow, and ADA says so.
+- Hinglish works too: "kal subah 6 baje uthna", "11 se 1 baje DSA", "assignment kal tak".
+- ADA knows common words by itself and remembers what you added before. For other words it asks Sarvam 105B, if you have a key.
+
+What ADA does with each kind of line:
 
 | You give | What ADA does | If you miss it |
 |---|---|---|
@@ -73,9 +89,9 @@ The timetable is a sheet. Press **Add line**, type into the columns and press En
 | A start time | Keeps that time | It moves to the next free time |
 | A deadline | Splits the work into blocks before the deadline | The rest is planned again before the deadline |
 | A start time and a deadline | Keeps that time | It moves, but never past the deadline |
-| "Only remind me" | Reminds you at that time, such as "Wake up 7:00" | It is marked missed |
+| A line of type Start | Reminds you at that time, such as "Wake up 7:00" | It is marked missed |
 
-- **Click any cell** to change it. The three dots have the rest: repeat, alarm, link and reminder.
+- **Click any cell** to change it. The three dots have the rest: repeat, alarm and link. Turn on the alarm there if a wake-up should ring.
 - **All tasks** lists everything by day. Tick the circle to complete a task, and untick it if it isn't done after all.
 - **Week** shows seven days. Click a free spot to add something there, and drag a task to give it another time.
 - **Say or write your whole day** lets Sarvam fill the table. You check it before anything is saved.
@@ -127,6 +143,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 | You open a YouTube video | Its title, its channel and your current task |
 | ADA speaks | The line, which holds your name and the task |
 | You press "Fill the table" | The text you wrote |
+| You add a line with words ADA doesn't know | The name of that task |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 

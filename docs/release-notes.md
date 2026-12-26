@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `47fd027e66315b36a8a870c2b5ecae9592c09a8cdb0ae614a5e61e0a40e88216`
+SHA-256: `24aba29fb9142ed18f989c965958f48e2d089495b388fffb3486b29de2d5b26b`
 
 ### Try it in a few minutes
 
@@ -31,7 +31,7 @@ set ADA_DEMO=1
 
 - Locks the YouTube Shorts feed after 3 scrolls, or the number you choose, in every account and in incognito
 - Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
-- A timetable that works like a sheet: press Add line and type. You can also fill it from text or speech in English, Hindi or Hinglish
+- A timetable that works like a sheet: press Add line and type. ADA picks the type (Start, Event or Deadline) and the likely time from your words. You can also fill it from text or speech in English, Hindi or Hinglish
 - Rearranges the day when you miss something, tells you why, and lets you undo it
 - Screen time and attention span, by hour, day, app and website
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
