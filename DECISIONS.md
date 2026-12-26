@@ -88,6 +88,19 @@ Choices I made while building without you. Each one is easy to change.
 - **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Save.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
 
+## The robot
+- **It is drawn in code on a grid of 24 squares.** No image files and no new packages. The eyes are drawn afterwards in real pixels, so they glide and don't jump from square to square.
+- **At most 15 pictures a second while it moves, and none when nothing changes.** The whole app used 2 to 3% of one core with it.
+- **A lock comes first only while it walks.** Afterwards it reacts as usual, with an empty battery. If ADA was already locked when it started, it doesn't walk.
+- **If ADA can't speak, it waits 3 seconds in the middle** and goes home. It never waits longer than 15.
+- **Cards go on top of it.** It never takes the focus. Only the text box in its panel does, when you click it.
+- **While you type to it, the window behind the panel counts as the one in front.** Otherwise a click on the robot would switch off the scroll block.
+- **It understands fixed orders by itself.** Everything else becomes a task, with the same guesses as in the timetable. 105B is asked only about words ADA doesn't know. So most orders work without a key and at once.
+- **Every tick makes it happy,** also one part of a deadline.
+- **If something goes wrong in it,** ADA writes that down, removes the robot and tries again after 30 seconds. The lock, cards and alarms don't notice.
+- **Its design and its place are stored apart from the settings,** because each can change while the other is being saved.
+- **When Windows starts ADA, only the robot appears.** You turn that on in the welcome form, on the Bot page or in Settings.
+
 ## First run, privacy and download
 - **The welcome form suggests Hinglish.** It is the point of the app. You can choose English there or later.
 - **ADA opens the dashboard when you start it, but not when Windows starts it.**

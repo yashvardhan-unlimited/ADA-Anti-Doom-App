@@ -14,6 +14,8 @@ It is a Windows app for students, built for the Sarvam Year-End Hackathon. You s
 
 ![Alarms: wake up on weekdays, and one for tonight](docs/alarms.png)
 
+![The robot: its panel with a new task, and eight designs](docs/robot.png)
+
 The pictures show made-up data.
 
 ## What it does
@@ -26,6 +28,7 @@ The pictures show made-up data.
 - **Rearranges the day when you miss something.** You can undo every change.
 - **Shows your screen time and attention span** for today and the last 7 days, by hour, app and website.
 - **Rings alarms,** once or on the days you choose. A task can ring when it starts.
+- **Has a small robot on your screen.** It shows your scrolls and your task, and you can tell it what to do, so you rarely need to open ADA.
 - **Measures your study sessions:** effective study time, streaks, recovery time and your biggest distraction.
 
 ## What each Sarvam product does
@@ -113,6 +116,32 @@ Choose a time, a name, the days and one of 10 sounds. A window in the middle of 
 
 **Alarms ring only while ADA is running and the laptop is awake.** Don't depend on them to wake you if the laptop sleeps at night.
 
+### The robot
+
+It lives above the taskbar. Drag it anywhere, and it remembers the place. Its battery shows how many scrolls you have left.
+
+| It | When |
+|---|---|
+| Watches your mouse | Nothing special happens |
+| Types | You type in its panel, or Sarvam is working out a plan or your recording |
+| Speaks, with the words in a bubble | ADA's voice is playing |
+| Narrows its eyes | Shorts or a distraction is in front |
+| Walks to the middle with an empty battery | The feed has just locked |
+| Jumps | You finish a task |
+| Sleeps | You have been away for 5 minutes and no video is playing |
+| Shows only its head | A film or game fills the screen |
+
+**Click it and type what you want,** then press Enter:
+
+- `study DSA 5 to 7 pm`, `finish homework by 10 pm`, `wake me at 6:30`
+- `done DSA`, `delete homework`, `undo`
+- `what's next`, `scrolls left`, `screen time`
+- `start studying`, `open alarms`, `goal: finish unit 3`, `remember exam form`
+
+You can also tick off your next tasks there. The robot takes the keyboard only when you click into its text box, and gives it back afterwards. While you type there, a locked feed stays locked.
+
+The **Bot** page changes its name, colours, eyes, hat and size, hides it, and starts it with Windows.
+
 ### Screen time
 
 ADA notes once per second which app or website is in front, and stops when you leave the laptop for 5 minutes. A YouTube video you are watching still counts. **Attention span** here is the average time you stay on one app or website before you switch. Looks shorter than 5 seconds don't count as a switch. You can turn screen time off in Settings.
@@ -135,22 +164,22 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 
 **ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It keeps the names of apps and websites with their times for 90 days, for your screen time. You can turn that off. It keeps titles only while you study.
 
-**ADA never** records what you type, takes screenshots or saves full web addresses. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
+**ADA never** records what you type, takes screenshots or saves full web addresses. The robot reads only where the mouse is, and the words you type into its own box. Other people see the robot and its words when you share your screen. For incognito windows it saves only "private window" and the time. While the feed is locked and Shorts is in front, it blocks the mouse wheel, Up, Down, Page Up and Page Down in that window only.
 
 **What is sent to Sarvam,** only if you add a key:
 
 | When | What is sent |
 |---|---|
 | You open a YouTube video | Its title, its channel and your current task |
-| ADA speaks | The line, which holds your name and the task |
+| ADA speaks | The line, which holds your name, the robot's name and the task |
 | You press "Fill the table" | The text you wrote |
-| You add a line with words ADA doesn't know | The name of that task |
+| You add a line with words ADA doesn't know, also through the robot | The name of that task |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
 Videos in incognito windows are never sent. Nothing is sent anywhere else, and there are no accounts or analytics.
 
-**On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, voice files, settings and key. ADA starts with Windows only if you say so.
+**On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, voice files, settings, robot and key. ADA starts with Windows only if you say so.
 
 ## Limits
 
@@ -182,6 +211,7 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 |---|---|
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
+| `backend/pet.py`, `pet_art.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |
