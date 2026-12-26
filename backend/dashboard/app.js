@@ -1,4 +1,4 @@
-// What every page shares, study sessions, videos and Settings. Today and the week: tasks.js. The day: plan.js.
+// What every page shares, study sessions, videos and Settings. All tasks and the week: tasks.js. The day: plan.js. Goals: goals.js.
 const $ = (id) => document.getElementById(id);
 
 /** Ask ADA for something. Throws an Error with words I can read if it doesn't work. */
@@ -33,7 +33,6 @@ function openTab(tab, focus) {
     t.tabIndex = t === tab ? 0 : -1;
     $(t.getAttribute('aria-controls')).hidden = t !== tab;
   }
-  $('planning').hidden = !['tab-tasks', 'tab-plan'].includes(tab.id);
   window.refresh?.();   // these aren't there yet while the page loads
   window.showAlarms?.();
   window.showScreen?.();
@@ -183,11 +182,10 @@ async function show() {
   $('count').parentElement.classList.toggle('locked', Boolean(s.locked_until));
   if (s.locked_until) {
     const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
-    $('count').textContent = $('tile-scrolls').textContent = 'Feed locked';
+    $('count').textContent = 'Feed locked';
     $('detail').textContent = `Opens again in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   } else {
     $('count').textContent = `${s.scrolls_left} ${s.scrolls_left === 1 ? 'scroll' : 'scrolls'} left`;
-    $('tile-scrolls').textContent = `${s.scrolls_left} of ${s.scroll_limit}`;
     $('detail').textContent = `Then Shorts lock for ${length(s.lock_minutes * 60)}`;
   }
   showTask(s.task);
@@ -280,7 +278,7 @@ $('welcome-form').onsubmit = async (e) => {
     $('welcome-key').value = '';
     $('welcome').close();
     start();
-    $('quick-text').focus();
+    $('add-line').focus();
   } catch (error) {
     $('welcome-error').textContent = error.message;
   }

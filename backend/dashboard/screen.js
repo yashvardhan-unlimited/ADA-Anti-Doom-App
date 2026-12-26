@@ -31,7 +31,7 @@ function drawBars(box, items) {
 const hourName = (h) => new Date(2026, 0, 1, h).toLocaleTimeString('en-US', { hour: 'numeric' });
 
 async function showScreen() {
-  const onToday = !$('tasks-page').hidden;
+  const onToday = !$('plan').hidden;
   if (!onToday && $('screen-page').hidden) return;
   const day = onToday ? null : SCREEN.day;
   const s = await call('GET', 'screen' + (day ? '?day=' + day : '')).catch(() => null);   // show() already says that ADA isn't running

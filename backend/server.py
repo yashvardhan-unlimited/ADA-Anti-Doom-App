@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
+from . import goals as my_goals
 from . import credentials, rules, sarvam, startup
 from .focus.screen import Screen
 from .focus.tracker import Tracker
@@ -26,7 +27,7 @@ from .videos import label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js", "alarms.js", "screen.js")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -78,7 +79,7 @@ def lock_seconds(settings):
 
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
-               transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None):
+               transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None):
     """on_change is called after I save my settings, and on_forget after I delete my data."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
@@ -200,5 +201,6 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         return screen.day(time.time(), day)
 
     alarm_clock.add_routes(app, alarms)
+    my_goals.add_routes(app, goals or my_goals.Goals(store))
     add_routes(app, planner, understand, transcribe)
     return app

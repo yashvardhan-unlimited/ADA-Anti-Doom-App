@@ -20,12 +20,13 @@ from PIL import Image, ImageDraw, ImageFont
 from . import rules, running, sarvam, startup, ui, window
 from .alarms import Alarms
 from .blocker import InputBlocker
-from .cards import DISTRACTION, ENTRY, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
+from .cards import DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
 from .focus.groups import site_of
 from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
+from .goals import Goals
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
@@ -77,6 +78,7 @@ class App:
         self.tracker = Tracker(self.store)
         self.screen = Screen(self.store)
         self.alarms = Alarms(self.store, missed=self.missed_alarm)
+        self.goals = Goals(self.store)
         self.view = None            # set by the watcher
         self.cards = queue.Queue()  # new cards from other threads, on their way to the deck
         self.deck = Deck()
@@ -137,6 +139,7 @@ class App:
             self.next_record = time.monotonic() + 1
             try:
                 self.record_screen(app)
+                self.remind_of_goals()
                 if self.tracker.session:
                     self.record(app, title, page, decision)
             except Exception:
@@ -147,6 +150,13 @@ class App:
         view, idle = self.view, self.windows.idle_seconds()
         playing = idle >= AWAY_SECONDS and bool(view and view.video) and self.media.progress(view.title)[0]
         self.screen.record(time.time(), idle, (view.key if view else "") or app, playing)
+
+    def remind_of_goals(self):
+        """Once a day, as soon as I'm here."""
+        if self.windows.idle_seconds() < 60:
+            text = self.goals.reminder()
+            if text:
+                self.cards.put(Card(GOALS, None, text))
 
     def record(self, app, window_title, page, decision):
         """One second of a study session."""
@@ -360,6 +370,10 @@ class App:
             self.tracker.start(time.time())
 
     def show_card(self, kind, view, data, task, state):
+        if kind == GOALS:
+            self.overlay.show_card(view, "Don't forget", data, "", [("OK", lambda: None), ("Open ADA", lambda: window.show(DASHBOARD_URL))],
+                                   PLANNER_SECONDS)
+            return
         if kind in (QUESTION, REMINDER, NOTICE):
             self.show_planner_card(kind, data)
             return
@@ -475,7 +489,7 @@ class App:
 
     def run(self, open_dashboard=False):
         api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
-                         on_forget=self.forget, alarms=self.alarms, screen=self.screen)
+                         on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals)
         config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
         server = uvicorn.Server(config)
         threading.Thread(target=server.run, daemon=True).start()

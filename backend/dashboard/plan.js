@@ -1,4 +1,4 @@
-// Adding tasks, the form for one task, and one day of the timetable.
+// The sheet: one day of the timetable, its empty lines, and the form for one task.
 
 const PLAN = { day: null, today: null, shown: '', editing: false, week: false };
 const PRIORITIES = { high: 'High', medium: 'Medium', low: 'Low' };
@@ -65,7 +65,7 @@ function taskForm(values) {
   return form;
 }
 
-// --- Quick add ---
+// --- Tasks that ADA found in my words ---
 
 function addDrafts(list) {
   for (const values of list) {
@@ -83,7 +83,7 @@ function addDrafts(list) {
 function showDrafts() {
   const count = $('draft-list').children.length;
   $('drafts').hidden = !count;
-  $('add-drafts').textContent = count === 1 ? 'Add' : `Add ${count} tasks`;
+  $('add-drafts').textContent = count === 1 ? 'Save' : `Save ${count} tasks`;
 }
 
 function clearDrafts() {
@@ -127,7 +127,7 @@ $('speak').onclick = async () => {
     try {
       const { text } = await call('POST', 'hear', new Blob(parts, { type }));
       $('quick-text').value = [$('quick-text').value.trim(), text].filter(Boolean).join(' ');
-      $('quick-state').textContent = text ? 'Change anything that is wrong, then press Plan it for me.' : 'I heard no words. Try again.';
+      $('quick-state').textContent = text ? 'Change anything that is wrong, then press Fill the table.' : 'I heard no words. Try again.';
       $('quick-text').focus();
     } catch (error) {
       $('quick-state').textContent = `${error.message} You can type your plan instead.`;
@@ -158,18 +158,21 @@ $('add-drafts').onclick = async () => {
   }
 };
 
-$('quick').onsubmit = (e) => {
-  e.preventDefault();
-  newTask({ title: $('quick-text').value.trim().slice(0, 120) });
+$('say').onclick = () => {
+  const open = $('planning').hidden;
+  $('planning').hidden = !open;
+  $('say').setAttribute('aria-expanded', open);
+  if (open) $('quick-text').focus();
 };
-$('understand').onclick = async () => {
+$('quick').onsubmit = async (e) => {
+  e.preventDefault();
   const text = $('quick-text').value.trim();
   if (!text) { $('quick-text').focus(); return; }
   $('understand').disabled = true;
   $('quick-state').textContent = 'Reading your plan...';
   try {
     const { tasks } = await call('POST', 'understand', { text });
-    $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or press Add task.';
+    $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or add a line yourself.';
     addDrafts(tasks);
     if (tasks.length) {
       $('add-drafts').focus({ preventScroll: true });
@@ -188,11 +191,12 @@ $('quick-text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.p
 
 /** Show what is on screen as it is now: the day also has the line about the last change. */
 function refresh() {
-  return Promise.all([showPlan(), !$('tasks-page').hidden && showTasks(), !$('plan').hidden && PLAN.week && showWeek()]);
+  return Promise.all([showPlan().then(() => !$('plan').hidden && window.showGoals?.()),   // the goals need its day
+    !$('tasks-page').hidden && showTasks(), !$('plan').hidden && PLAN.week && showWeek()]);
 }
 
 /** Save something about a task, then show it. wait: ms to look at the tick before the row moves away. */
-const change = (method, path, body, wait = 0) => call(method, path, body).then(() => new Promise((done) => { setTimeout(done, wait); })).then(refresh, (error) => { oops(error); PLAN.shown = SHOWN.tasks = SHOWN.week = ''; return refresh(); });
+const change = (method, path, body, wait = 0) => call(method, path, body).then(() => new Promise((done) => { setTimeout(done, wait); })).then(refresh, (error) => { oops(error); PLAN.shown = SHOWN.tasks = SHOWN.week = SHOWN.goals = ''; return refresh(); });
 
 /** A cell that turns into a field when I press it. save(value) sends it. */
 function cell(row, name, text, field, save, label) {
@@ -215,7 +219,7 @@ function cell(row, name, text, field, save, label) {
     input.setAttribute('aria-label', label);
     input.onblur = () => finish(true);
     input.onkeydown = (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); finish(true); }   // or Enter would also press the button again
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }   // or Enter would also press the button again
       if (e.key === 'Escape') finish(false);
     };
     if (input.tagName === 'SELECT') input.onchange = () => finish(true);
@@ -237,6 +241,12 @@ function saveLength(row, text) {
   const minutes = minutesOf(text);
   if (!minutes) return oops(new Error('Write a length such as 45m or 1h 30m.'));
   return editRow(row, { minutes });
+}
+
+/** Work with a deadline and no start of its own is split up. Without a deadline it's one piece again. */
+function saveDue(row, due) {
+  const kind = !due ? 'session' : row.form.start || row.form.due ? row.kind : 'deadline';
+  return editRow(row, { due, kind });
 }
 
 function saveFinish(row, value) {
@@ -264,12 +274,6 @@ function asks(row) {
     box.append(button);
   }
   return box;
-}
-
-function statusCell(row) {
-  const cell = td(make('span', STATUS[row.status], { className: 'tag ' + row.status }), asks(row));
-  cell.className = 'status';
-  return cell;
 }
 
 function changesCell(row) {
@@ -306,7 +310,10 @@ function taskRow(row, number) {
   tick.onchange = () => change('POST', `blocks/${row.block}/done`, { done: tick.checked }, 300);
 
   const title = td(cell(row, 'title', row.title, input('text', row.title), (value) => editRow(row, { title: value }), 'Task'));
+  title.className = 'title';
+  if (!['upcoming', 'done'].includes(row.status) && !(row.status === 'moved' && row.note)) title.append(make('span', STATUS[row.status], { className: 'tag ' + row.status }));
   if (row.note) title.append(make('small', row.note, { className: row.status === 'no_room' ? '' : 'why' }));
+  title.append(asks(row) || '');
 
   const plain = (text) => td(text || '');
   const start = locked || deadline ? plain(row.start && clock(row.start))
@@ -318,10 +325,9 @@ function taskRow(row, number) {
   const size = locked || row.kind === 'moment' ? plain(row.kind === 'moment' ? 'Reminder' : span(row.minutes))
     : td(cell(row, 'length', span(row.minutes), input('text', span(row.form.minutes)), (value) => saveLength(row, value), deadline ? 'Work needed in all' : 'Length'));
   const [until, left] = row.due.replace(/^due /, '').split(', ');
-  const due = make('button', until ? until[0].toUpperCase() + until.slice(1) : '–', { type: 'button', className: until ? 'cell' : 'cell chosen' });
-  due.dataset.key = `${row.block || row.task} deadline`;
-  due.setAttribute('aria-label', `Deadline: ${until || 'none'}. Change it`);
-  due.onclick = () => openDetails(row, 'due_day');
+  const due = row.kind === 'moment' ? null
+    : cell(row, 'deadline', upper(until) || '–', input('datetime-local', row.form.due), (value) => saveDue(row, value), 'Deadline');
+  if (!until) due?.classList.add('chosen');
   if (left) due.append(make('small', left));
   const priority = () => {
     const select = document.createElement('select');
@@ -329,11 +335,13 @@ function taskRow(row, number) {
     select.value = row.priority;
     return select;
   };
+  const notes = cell(row, 'notes', row.form.notes || '–', () => make('textarea', '', { value: row.form.notes, rows: 3, maxLength: 2000 }), (value) => editRow(row, { notes: value }), 'Notes');
+  if (!row.form.notes) notes.classList.add('chosen');
 
   const importance = cell(row, 'priority', PRIORITIES[row.priority], priority, (value) => editRow(row, { priority: value }), 'Priority');
   if (row.priority !== 'high') importance.classList.add('chosen');
-  line.append(td(String(number ?? '')), td(tick), title, start, finish, size, row.kind === 'moment' ? td() : td(due),
-    td(importance), statusCell(row), changesCell(row));
+  line.append(td(String(number ?? '')), td(tick), title, start, finish, size, td(due),
+    td(importance), td(notes), changesCell(row));
 
   if (canMove(row)) {
     line.draggable = true;
@@ -349,17 +357,81 @@ function taskRow(row, number) {
   return line;
 }
 
-function freeRow(row) {
-  const line = make('tr', '', { className: 'free' });
-  const cell = make('td', '', { colSpan: 10 });
-  const add = make('button', `Free ${clock(row.start)} to ${clock(row.end)}, ${span(row.minutes)} `, { type: 'button', className: 'ghost' });
-  add.append(make('u', 'Add something'));
-  add.dataset.key = 'free ' + row.start;
-  add.onclick = () => newTask({ title: $('quick-text').value.trim().slice(0, 120), day: PLAN.day, start: hhmm(Math.ceil(row.start / 300) * 300), minutes: Math.min(60, row.minutes) });
-  cell.append(add);
-  line.append(cell);
-  return line;
+// --- An empty line, to type a new task into ---
+
+const inMinutes = (time) => time.split(':').reduce((h, m) => h * 60 + Number(m));
+const asTime = (minutes) => [Math.floor(minutes / 60) % 24, minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
+function addLine(title = '') {
+  const open = $('fresh').querySelector('tr');
+  if (open && !title) { open.querySelector('input').focus(); return; }
+  const line = make('tr', '');
+  const text = (label, placeholder, maxLength) => make('input', '', { ariaLabel: label, placeholder, maxLength, autocomplete: 'off' });
+  const field = { title: text('Task', 'New task', 120), start: make('input', '', { type: 'time', ariaLabel: 'Start' }),
+    finish: make('input', '', { type: 'time', ariaLabel: 'Finish' }), length: text('Length', '1h', 20),
+    due_day: make('input', '', { type: 'date', ariaLabel: 'Deadline date' }), due_time: make('input', '', { type: 'time', ariaLabel: 'Deadline time', hidden: true }),
+    priority: make('select', '', { ariaLabel: 'Priority' }), notes: text('Notes', 'Notes', 2000) };
+  for (const [value, name] of Object.entries(PRIORITIES)) field.priority.append(make('option', name, { value }));
+  field.priority.value = 'medium';
+  field.title.value = title;
+  const typed = () => ['title', 'start', 'finish', 'length', 'due_day', 'notes'].some((name) => field[name].value.trim());
+
+  const read = () => {
+    const minutes = field.length.value.trim() ? minutesOf(field.length.value) : 60;
+    const start = field.start.value || (field.finish.value && minutes ? asTime(inMinutes(field.finish.value) - minutes + 1440) : '');
+    const due = field.due_day.value && `${field.due_day.value}T${field.due_time.value || '23:59'}`;
+    return { title: field.title.value.trim(), kind: due && !start ? 'deadline' : 'session', day: PLAN.day, start, due, minutes,
+      priority: field.priority.value, notes: field.notes.value, repeat: 'never' };
+  };
+  /** next: open another line afterwards, as in a sheet */
+  const save = async (next) => {
+    if (line.busy) return;
+    const task = read();
+    field.title.classList.toggle('wrong', !task.title);
+    field.length.classList.toggle('wrong', !task.minutes);
+    if (!task.title || !task.minutes) {
+      if (next) field[task.title ? 'length' : 'title'].focus();
+      if (task.title) oops(new Error('Write a length such as 45m or 1h 30m.'));
+      return;
+    }
+    line.busy = true;   // or leaving the line would save it a second time
+    try {
+      await call('POST', 'tasks', { tasks: [task] });
+    } catch (error) {
+      oops(error);
+      line.busy = false;
+      return;
+    }
+    line.remove();
+    await refresh();
+    if (next) addLine();
+  };
+  line.oninput = ({ target }) => {   // start, finish and length always agree
+    target.classList.remove('wrong');
+    const minutes = minutesOf(field.length.value);
+    const start = field.start.value && inMinutes(field.start.value);
+    if (target === field.finish && field.start.value && field.finish.value) field.length.value = span((inMinutes(field.finish.value) - start + 1440) % 1440);
+    else if ((target === field.start || target === field.length) && field.start.value && minutes) field.finish.value = asTime(start + minutes);
+    field.due_time.hidden = !field.due_day.value;
+  };
+  line.onkeydown = (e) => {
+    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); save(true); }
+    if (e.key === 'Escape') { line.remove(); $('add-line').focus(); }
+  };
+  line.addEventListener('focusout', () => setTimeout(() => {   // still here if only the window lost the focus, or a calendar opened
+    if (!line.isConnected || line.contains(document.activeElement)) return;
+    if (typed()) save(false);
+    else line.remove();
+  }));
+  const more = make('button', '⋯', { type: 'button', title: 'Repeat, alarm, link and more', ariaLabel: 'Repeat, alarm, link and more' });
+  more.onclick = () => { const values = read(); line.remove(); newTask({ ...values, minutes: values.minutes || 60 }); };
+  const changes = td(more);
+  changes.className = 'changes';
+  line.append(td(), td(), td(field.title), td(field.start), td(field.finish), td(field.length), td(field.due_day, field.due_time), td(field.priority), td(field.notes), changes);
+  $('fresh').append(line);
+  field.title.focus();
 }
+$('add-line').onclick = () => addLine();
 
 async function showPlan() {
   let plan;
@@ -376,10 +448,10 @@ async function showPlan() {
 
   const focused = document.activeElement?.dataset?.key;
   let number = 0;
-  $('todo').replaceChildren(...plan.rows.map((row) => (row.free ? freeRow(row) : taskRow(row, ++number))));
-  $('table').hidden = !plan.rows.length;
-  $('table').tHead.hidden = !number;
-  $('empty').hidden = number > 0 || plan.done.length > 0;
+  $('todo').replaceChildren(...plan.rows.filter((row) => !row.free).map((row) => taskRow(row, ++number)));
+  $('add-part').hidden = plan.day < plan.today;
+  const free = plan.rows.filter((row) => row.free).map((row) => `${clock(row.start)} to ${clock(row.end)}`);
+  $('free-text').textContent = free.length ? `Free: ${free.slice(0, 2).join(', ')}${free.length > 2 ? `, and ${free.length - 2} more` : ''}` : 'No free time left';
   $('done').replaceChildren(...plan.done.map((row) => taskRow(row)));
   $('done-part').hidden = !plan.done.length;
   $('done-title').textContent = `Completed (${plan.done.length})`;
@@ -428,8 +500,9 @@ document.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
   if (key === 'n') {
     e.preventDefault();
-    if ($('planning').hidden) $('tab-tasks').click();
-    $('quick-text').focus();
+    if ($('plan').hidden) $('tab-plan').click();
+    if (PLAN.week || PLAN.day < PLAN.today) goTo(PLAN.today);
+    addLine();
   } else if (key === 'z' && !e.target.matches('input:not([type=checkbox]), textarea') && !$('undo').hidden) {
     e.preventDefault();
     $('undo').click();
@@ -450,7 +523,7 @@ function showDay() {
 function goTo(day, week = false) {
   PLAN.day = day;
   PLAN.week = week;
-  PLAN.shown = SHOWN.week = '';
+  PLAN.shown = SHOWN.week = SHOWN.goals = '';
   refresh();
 }
 $('week-view').onclick = () => goTo(PLAN.day, true);
@@ -477,7 +550,6 @@ function openDetails(row, focus = 'title') {
     $('details-save').disabled = true;   // a second press would add it twice
     await (row.task ? act('PUT', 'tasks/' + row.task, task) : act('POST', 'tasks', { tasks: [task] }));
     $('details-save').disabled = false;
-    if (!row.task && !$('details').open) { $('quick-text').value = ''; $('quick-text').focus(); }   // ready for the next one
   };
   form.onsubmit = (e) => { e.preventDefault(); save(); };
   form.onkeydown = (e) => {

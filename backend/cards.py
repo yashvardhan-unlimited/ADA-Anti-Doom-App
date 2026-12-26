@@ -1,13 +1,13 @@
 """Decides which card is on screen when several want to be. Pure logic: ui.py does the drawing."""
 from typing import NamedTuple
 
-LOCK, QUESTION, REMINDER, NOTICE, NUDGE = "lock", "question", "reminder", "notice", "nudge"
+LOCK, QUESTION, REMINDER, NOTICE, GOALS, NUDGE = "lock", "question", "reminder", "notice", "goals", "nudge"
 DISTRACTION, UNSURE, GROUP, ENTRY = "distraction", "unsure", "group", "entry"
 
 # Lower goes first. QUESTION, REMINDER and NOTICE come from the planner.
-PRIORITY = {LOCK: 0, QUESTION: 1, NOTICE: 2, REMINDER: 3, NUDGE: 4, DISTRACTION: 5, UNSURE: 5, GROUP: 5, ENTRY: 5}
+PRIORITY = {LOCK: 0, QUESTION: 1, NOTICE: 2, REMINDER: 3, GOALS: 4, NUDGE: 4, DISTRACTION: 5, UNSURE: 5, GROUP: 5, ENTRY: 5}
 # These aren't about the page in front, so they wait for their turn. The others are pointless once I leave.
-KEEP = {QUESTION, REMINDER, NOTICE, NUDGE}
+KEEP = {QUESTION, REMINDER, NOTICE, GOALS, NUDGE}
 
 
 class Card(NamedTuple):

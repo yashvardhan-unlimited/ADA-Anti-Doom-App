@@ -1,6 +1,6 @@
-// The Tasks tab with everything in one list, and the week of the timetable.
+// The page with all tasks in one list, and the week of the timetable.
 
-const SHOWN = { tasks: '', week: '' };
+const SHOWN = { tasks: '', week: '', goals: '' };
 const REPEATS = { daily: 'Every day', weekdays: 'Monday to Friday', weekly: 'Every week' };
 const shortDay = (t) => new Date(t * 1000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const upper = (text) => text && text[0].toUpperCase() + text.slice(1);
@@ -14,7 +14,7 @@ async function follow(name, path, draw) {
     return;   // show() already says that ADA isn't running
   }
   const key = JSON.stringify(found) + (name === 'week' ? Math.floor(Date.now() / 60000) : '');   // the line for now moves
-  if (key === SHOWN[name] || dragged) return;
+  if (key === SHOWN[name] || dragged || PLAN.editing) return;
   SHOWN[name] = key;
   const focused = document.activeElement?.dataset?.key;
   draw(found);
@@ -160,7 +160,7 @@ function drawWeek({ days, today }) {
     const y = (e) => e.clientY - column.getBoundingClientRect().top;
     column.onclick = (e) => {
       if (e.target.closest('.event')) return;
-      newTask({ title: $('quick-text').value.trim().slice(0, 120), ...timeAt(y(e) - HOUR / 4, 30) });
+      newTask(timeAt(y(e) - HOUR / 4, 30));
     };
     column.ondragover = (e) => { if (dragged) e.preventDefault(); };
     column.ondrop = (e) => {
