@@ -35,15 +35,15 @@ def test_status_of_a_new_install(client):
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
-                     "screen_time": True},
-        "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": [], "page": "",
+                     "screen_time": True, "theme": "classic", "accent": "green"},
+        "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": [], "page": "", "theme": "classic-green",
         "robot": {"show": True, "name": "ADA", "body": "steel", "trim": "same", "pattern": "plain", "glow": "emerald",
-                  "eyes": "square", "hat": "arrow", "extra": "none", "mask": "none", "size": "normal", "moves": "normal"}}
+                  "eyes": "square", "hat": "arrow", "extra": "none", "mask": "none", "size": 100, "moves": "normal"}}
 
 
 def test_my_robot(client, store):
     mine = {"show": False, "name": "  Bolt   9 ", "body": "gold", "trim": "#a0b1c2", "pattern": "spots", "glow": "ice",
-            "eyes": "round", "hat": "crown", "extra": "cape", "mask": "panther", "size": "large", "moves": "playful"}
+            "eyes": "round", "hat": "crown", "extra": "cape", "mask": "panther", "size": 135, "moves": "playful"}
     store.set("pet", (5, 5))
     assert client.put("/api/robot", headers=ADA, json=mine).status_code == 200
     assert client.get("/api/status", headers=ADA).json()["robot"] == {**mine, "name": "Bolt 9"}
@@ -64,10 +64,10 @@ def test_every_skin_can_be_chosen(client, store):
 def test_a_robot_from_before_the_skins_keeps_its_look(client, store):
     store.set("robot", {"show": True, "name": "Bolt", "body": "gold", "glow": "ice", "eyes": "glow", "hat": "crown", "size": "small"})
     now = client.get("/api/status", headers=ADA).json()["robot"]
-    assert (now["body"], now["hat"], now["trim"], now["moves"]) == ("gold", "crown", "same", "normal")
+    assert (now["body"], now["hat"], now["trim"], now["moves"], now["size"]) == ("gold", "crown", "same", "normal", 75)
 
 
-@pytest.mark.parametrize("wrong", [{"body": "pink"}, {"body": "#12345"}, {"trim": "#12345g"}, {"body": "#123456;"}, {"moves": "wild"}, {"name": "x" * 21}, {"size": "huge"}, {"mask": "batman"}])
+@pytest.mark.parametrize("wrong", [{"body": "pink"}, {"body": "#12345"}, {"trim": "#12345g"}, {"body": "#123456;"}, {"moves": "wild"}, {"name": "x" * 21}, {"size": "huge"}, {"size": 49}, {"size": 251}, {"mask": "batman"}])
 def test_a_robot_that_cannot_be_is_refused(client, store, wrong):
     assert client.put("/api/robot", headers=ADA, json=wrong).status_code == 422 and store.get("robot") is None
 
@@ -206,10 +206,19 @@ def test_screen_time_of_a_day(client):
     assert client.get("/api/screen?day=soon", headers=ADA).status_code == 422
 
 
+def test_my_theme(client):
+    css = lambda: client.get("/theme.css").text
+    assert "--main: #3bd982" in css() and "--corner: round" not in css()
+    assert client.put("/api/settings", headers=ADA, json={"theme": "light", "accent": "blue"}).status_code == 200
+    assert client.get("/api/status", headers=ADA).json()["theme"] == "light-blue"
+    assert "--scheme: light" in css() and "--corner: round" in css()
+    assert client.put("/api/settings", headers=ADA, json={"theme": "neon"}).status_code == 422
+
+
 def test_a_running_ada_keeps_serving_the_page_it_started_with(store, monkeypatch, tmp_path):
     """Or an old ADA shows a new page that it doesn't understand, and no button works."""
     from backend import server
-    for name in ("index.html", *server.FILES):
+    for name in ("index.html", "simple.css", *server.FILES):
         (tmp_path / name).write_text("old")
     monkeypatch.setattr(server, "DASHBOARD", tmp_path)
     page = TestClient(create_app(store), base_url="http://127.0.0.1")

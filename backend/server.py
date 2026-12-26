@@ -14,12 +14,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from PIL import Image
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
 from . import goals as my_goals
-from . import credentials, pet, pet_art, rules, sarvam, startup
+from . import credentials, pet, pet_art, rules, sarvam, startup, themes
 from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .pet_moves import LEVELS, MOVES, Motion, steady
@@ -53,9 +53,14 @@ class Settings(BaseModel):
     scrolls: int = Field(rules.LIMIT, ge=1, le=20)  # Shorts before the feed locks
     lock_minutes: int = Field(60, ge=5, le=240)
     screen_time: bool = True
+    theme: Literal[themes.THEMES] = "classic"
+    accent: Literal[tuple(themes.ACCENTS)] = "green"
 
 
 OwnColour = Annotated[str, Field(pattern="^#[0-9a-f]{6}$")]
+
+
+OLD_SIZES = {"small": 75, "normal": 100, "large": 150}  # before the size was a number
 
 
 class Robot(BaseModel):
@@ -70,7 +75,8 @@ class Robot(BaseModel):
     hat: Literal[tuple(pet_art.HATS)] = "arrow"
     extra: Literal[pet_art.EXTRAS] = "none"
     mask: Literal[tuple(pet_art.MASKS)] = "none"  # the costume of a hero
-    size: Literal[tuple(pet_art.SIZES)] = "normal"
+    size: Annotated[int, BeforeValidator(lambda size: OLD_SIZES.get(size, size) if isinstance(size, str) else size),
+                    Field(ge=pet_art.SMALLEST, le=pet_art.LARGEST)] = 100  # percent
     moves: Literal[tuple(LEVELS)] = "normal"  # how lively it is
 
 
@@ -152,7 +158,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     alarms = alarms or alarm_clock.Alarms(store)
     screen = screen or Screen(store)
     # Read once, so a running ADA never shows the page of a newer one that it doesn't understand.
-    files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", *FILES)}
+    files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", "simple.css", *FILES)}
     page = lambda name: Response(files[name], media_type=mimetypes.guess_type(name)[0])
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -178,6 +184,11 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     def dashboard():
         return page("index.html")
 
+    @app.get("/theme.css")
+    def theme():
+        name = themes.name_of(get_settings(store))
+        return Response(themes.css(name).encode() + (b"" if name.startswith("classic") else files["simple.css"]), media_type="text/css")
+
     @app.get("/{name}")
     def dashboard_file(name: str):
         if name not in FILES:
@@ -195,6 +206,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
             "settings": settings,
+            "theme": themes.name_of(settings),
             "robot": get_robot(store),
             "page": wanted(),
             "new": store.get("settings") is None,  # the first run

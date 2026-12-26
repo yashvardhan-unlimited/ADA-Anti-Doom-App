@@ -46,6 +46,14 @@ def test_every_choice_looks_different():
     assert len({draw(d, 9, Figure(), 2).tobytes() for d in SKINS.values()}) == len(SKINS) == 16
 
 
+@pytest.mark.parametrize("k", [2, 3.5, 5 + 1 / 24, 12.5])
+def test_it_can_have_any_size(k):
+    for name, figure in (("Classic", Figure(prop="book", neck=2)), ("Claws", Figure(tilt=0.1, legs="walk", arms=(1, 2))), ("Thunder", Figure(head=(1, 0), fx="notes"))):
+        image = draw(SKINS[name], 9, steady(figure, k), k)
+        left, top, right, bottom = image.getbbox()
+        assert image.size == (round(WIDE * k), round(HIGH * k)) and right - left > 14 * k and bottom > 30 * k
+
+
 def test_my_own_colour_gets_a_light_and_a_dark_side():
     light, middle, dark = tones("#406080")
     assert middle == "#406080" and light == "#a0b0c0" and dark == "#203040"

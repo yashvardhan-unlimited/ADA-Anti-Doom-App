@@ -17,7 +17,7 @@ import pystray
 import uvicorn
 from PIL import ImageDraw, ImageFont
 
-from . import logo, pet, pet_talk, rules, running, sarvam, startup, ui, window
+from . import logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, window
 from .alarms import Alarms
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
@@ -110,6 +110,7 @@ class App:
     def use_settings(self):
         settings = get_settings(self.store)
         self.feed.limit, self.feed.lock_ms = settings["scrolls"], lock_seconds(settings) * 1000
+        self.wears = themes.name_of(settings)
         self.robot = get_robot(self.store)
         self.robot["show"] &= self.store.get("settings") is not None  # first the welcome page
 
@@ -339,6 +340,7 @@ class App:
 
     def update_windows(self):
         """Keep the windows in step with what the watcher sees."""
+        ui.wear(self.wears)
         view, now = self.view, now_ms()
         state = rules.fresh(self.feed.state, now)
         task = self.task_title()
@@ -565,6 +567,8 @@ class App:
         icon.visible = True
         shown = None
         while not self.stopping.wait(1):
+            self.wears = themes.name_of(get_settings(self.store))  # "Same as Windows" can change at any time
+            window.paint(DASHBOARD_URL, self.wears)
             text = self.status()
             if (text, self.tracker.session) != shown:
                 shown = (text, self.tracker.session)

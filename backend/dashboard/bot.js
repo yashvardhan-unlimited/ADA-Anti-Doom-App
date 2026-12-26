@@ -10,7 +10,7 @@ let robot, drawn, changedAt = 0, film = [], mood = 'watching', frame = 0, skins;
 function chosen() {
   const parts = PARTS.map((part) => {
     const value = bot.elements[part].value || robot[part];
-    return [part, value === 'own' ? $('own-' + part).value : value];
+    return [part, value === 'own' ? $('own-' + part).value : part === 'size' ? Number(value) : value];
   });
   return { show: $('robot-show').checked, name: $('robot-name').value, ...Object.fromEntries(parts) };
 }
@@ -54,6 +54,7 @@ function fillRobot(now) {
     if (own) $('own-' + part).value = now[part];
     bot.elements[part].value = own ? 'own' : now[part];
   }
+  if (document.activeElement !== $('size-number')) $('size-number').value = now.size;
   nameRobot();
   markSkin();
 }
@@ -74,12 +75,30 @@ function setRobot(now) {
   call('PUT', 'robot', now).then(() => saved('robot-saved', 'Saved'), (error) => { changedAt = 0; fillRobot(before); saved('robot-saved', error.message); });
 }
 
-bot.onsubmit = (e) => { e.preventDefault(); $('robot-name').blur(); };
+bot.onsubmit = (e) => e.preventDefault();
+bot.onkeydown = (e) => { if (e.key === 'Enter' && e.target.matches('#robot-name, #size-number')) e.target.blur(); };   // done typing
 $('robot-name').oninput = nameRobot;
 // Some fields stand in other boxes of the page, so this listens to the whole page
 $('bot-page').onchange = (e) => {
   if (e.target.form !== bot) return;
   if (e.target.type === 'color') bot.elements[e.target.id.slice(4)].value = 'own';
+  setRobot(chosen());
+};
+let sizing;
+/** While I slide or type, the robot follows a moment later. */
+$('size').oninput = $('size-number').oninput = (e) => {
+  if (!e.target.value || !e.target.checkValidity()) return;
+  $('size').value = e.target.value;
+  if (e.target === $('size')) $('size-number').value = e.target.value;
+  clearTimeout(sizing);
+  sizing = setTimeout(() => setRobot(chosen()), 120);
+};
+$('size').onchange = (e) => e.stopPropagation();   // oninput has it already
+$('size-number').onchange = (e) => {   // 300 becomes 250, and nothing becomes what it was
+  e.stopPropagation();
+  const { value, min, max } = e.target;
+  e.target.value = value ? Math.max(min, Math.min(max, Math.round(value))) : robot.size;
+  $('size').value = e.target.value;
   setRobot(chosen());
 };
 $('robot-startup').onchange = () => {

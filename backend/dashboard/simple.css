@@ -1,0 +1,14 @@
+/* The simple dark and light themes: the same page without the armour. This comes with theme.css. */
+:root { --corner: round; --head: "Segoe UI Variable Display", "Segoe UI", Roboto, Arial, sans-serif; }
+:root :is(button, input, select, textarea, .joined, .note, .choices span, .event, .warnings li, .tasks li, .orders dd):not(.circle, .tick input, nav *, .head, .bar, [type=radio]) { border-radius: 8px; }
+:root :is(.composer, .panel, .viz, .goals section, #now, #drafts, #week, #ringing, #alarms li, #toasts > *, details .sheet-box, .stage .screen, .skins button) { border-radius: 12px; }
+:root .sheet-box { border-radius: 12px 12px 0 0; }
+:root details .sheet-box, :root dialog { border-radius: 14px; }
+:root .add-part { border-radius: 0 0 12px 12px; }
+:root .circle { border-radius: 50%; }
+:root .page-head h2 { font-size: 28px; font-stretch: normal; letter-spacing: 0; text-transform: none; }
+:root h1 { letter-spacing: .04em; }
+@media (min-width: 900px) {
+  :root header { background: var(--side); }
+  :root nav button[aria-selected=true] { border-radius: 8px; background: var(--chosen); box-shadow: none; }
+}

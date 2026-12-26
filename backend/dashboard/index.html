@@ -6,6 +6,7 @@
   <title>ADA</title>
   <link rel="icon" href="logo.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css" id="theme">
 </head>
 <body>
   <header>
@@ -80,7 +81,7 @@
       </div>
       <div id="week-part" hidden>
         <div id="week"></div>
-        <p class="hint soft">Click a free spot to add something there. Drag a task to another time. Lighter hours are your free time.</p>
+        <p class="hint soft">Click a free spot to add something there. Drag a task to another time. Coloured hours are your free time.</p>
       </div>
       <div id="day-part">
       <ul id="warnings" class="warnings"></ul>
@@ -184,9 +185,9 @@
             <label title="Calm"><input type="radio" name="moves" value="calm"><span>Calm</span></label><label title="Normal"><input type="radio" name="moves" value="normal"><span>Normal</span></label><label title="Playful"><input type="radio" name="moves" value="playful"><span>Playful</span></label>
           </fieldset>
           <p class="soft">Calm: only its head and eyes follow you. While you study it stays quiet and reads a book.</p>
-          <fieldset class="choices"><legend>Size</legend>
-            <label title="Small"><input type="radio" name="size" value="small"><span>Small</span></label><label title="Normal"><input type="radio" name="size" value="normal"><span>Normal</span></label><label title="Large"><input type="radio" name="size" value="large"><span>Large</span></label>
-          </fieldset>
+          <div class="slide"><label for="size">Size</label><input id="size" name="size" type="range" min="50" max="250" value="100">
+            <input id="size-number" type="number" min="50" max="250" aria-label="Size in percent" required> %</div>
+          <p class="soft">From 50 to 250. The robot on your screen grows and shrinks while you slide.</p>
           <button id="robot-home" type="button" class="quiet">Bring it back to its corner</button><span id="robot-saved" class="soft" role="status"></span>
         </form>
       </div>
@@ -255,6 +256,14 @@
     <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <div class="page-head"><h2>Settings</h2></div>
       <form id="settings" class="panel">
+        <h3>Look</h3>
+        <fieldset class="choices"><legend>Theme</legend>
+          <label><input type="radio" name="theme" value="classic"><span>Classic</span></label><label><input type="radio" name="theme" value="dark"><span>Dark</span></label><label><input type="radio" name="theme" value="light"><span>Light</span></label><label><input type="radio" name="theme" value="auto"><span>Same as Windows</span></label>
+        </fieldset>
+        <fieldset class="choices dots"><legend>Colour</legend>
+          <label title="Green"><input type="radio" name="accent" value="green"><span style="--dot:#1fa863"><b></b><em class="hidden">Green</em></span></label><label title="Blue"><input type="radio" name="accent" value="blue"><span style="--dot:#3f8fe8"><b></b><em class="hidden">Blue</em></span></label><label title="Violet"><input type="radio" name="accent" value="violet"><span style="--dot:#8d6be0"><b></b><em class="hidden">Violet</em></span></label><label title="Orange"><input type="radio" name="accent" value="orange"><span style="--dot:#e88a26"><b></b><em class="hidden">Orange</em></span></label><label title="Rose"><input type="radio" name="accent" value="rose"><span style="--dot:#e05c86"><b></b><em class="hidden">Rose</em></span></label>
+        </fieldset>
+        <p class="soft">For this window, ADA's cards and the robot's panel.</p>
         <h3>Shorts limit</h3>
         <fieldset class="choices"><legend>Lock the feed after this many scrolls</legend>
           <label><input type="radio" name="scrolls" value="1"><span>1</span></label><label><input type="radio" name="scrolls" value="3"><span>3</span></label><label><input type="radio" name="scrolls" value="5"><span>5</span></label><label><input type="radio" name="scrolls" value="10"><span>10</span></label><label><input type="radio" name="scrolls" value="15"><span>15</span></label><label><input type="radio" name="scrolls" value="20"><span>20</span></label>

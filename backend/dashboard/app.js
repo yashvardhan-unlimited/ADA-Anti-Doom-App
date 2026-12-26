@@ -170,6 +170,7 @@ async function show() {
   }
   if (version && version !== s.version) location.reload();   // a newer ADA runs now
   version = s.version;
+  if (theme !== s.theme) $('theme').href = 'theme.css?' + (theme = s.theme);
   showVideos(s.videos);
   showRinging(s);
   showRobot(s.robot, s.startup);
@@ -194,7 +195,7 @@ async function show() {
   return s;
 }
 
-let version;   // of the ADA that gave me this page
+let version, theme;   // of the ADA that gave me this page, and what it wears
 let taskNow = { title: '', link: '' };
 function showTask(task) {
   if ($('task').textContent && JSON.stringify(task) === JSON.stringify(taskNow)) return;
@@ -228,13 +229,14 @@ $('other-close').onclick = () => $('other').close();
 const saved = (id, text) => { $(id).textContent = text; setTimeout(() => { $(id).textContent = ''; }, 5000); };
 
 let known;   // the settings as ADA has them
-const CHOICES = ['scrolls', 'lock_minutes'];
+const CHOICES = ['scrolls', 'lock_minutes'], LOOKS = ['theme', 'accent'];
 
 $('settings').onsubmit = (e) => {
   e.preventDefault();
   const { elements } = $('settings');
   call('PUT', 'settings', {
-    ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])), screen_time: $('screen-on').checked,
+    ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])),
+    ...Object.fromEntries(LOOKS.map((name) => [name, elements[name].value])), screen_time: $('screen-on').checked,
     name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
   }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; show(); }, (error) => saved('settings-saved', error.message));
@@ -255,7 +257,7 @@ $('key-form').onsubmit = (e) => {
 
 function fillSettings(s) {
   known = s;
-  for (const name of CHOICES) $('settings').elements[name].value = s[name];
+  for (const name of [...CHOICES, ...LOOKS]) $('settings').elements[name].value = s[name];
   $('screen-on').checked = s.screen_time;
   $('name').value = s.name;
   $('language').value = s.language;

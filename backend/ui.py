@@ -8,20 +8,37 @@ import time
 import tkinter as tk
 from ctypes import wintypes
 from tkinter.font import Font
+from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageTk
 
-from . import logo
-from .logo import CLEAR, DARK, MAIN
+from . import logo, themes
+from .logo import CLEAR
 from .timing import SNOOZE_SECONDS, minutes_text
 
 NO_TASK = "No task set. Add one from ADA's dashboard."
-BOX, TEXT, SOFT = "#141d19", "#eff4f1", "#abb9b2"  # as in style.css
-SILVER = "#dfe7e3", "#5b6b64"
-# (fill, edge) as it is, and with the pointer on it
-FIRST_BUTTON = (("#168350", "#0a5933"), ("#6fe0a5", "#1f8a56")), (("#1b9a5f", "#0d6b3e"), ("#9af0c3", "#2aa56a"))
-OTHER_BUTTONS = (("#2b3833", "#1d2824"), ("#74877e", "#3b4943")), (("#394841", "#28352f"), ("#a9b8b0", "#55675e"))
-HEAD = "Bahnschrift SemiBold"
+look = SimpleNamespace()  # the colours of the next window
+
+
+def wear(name):
+    """Take the colours of this theme, such as "light-blue"."""
+    if getattr(look, "name", "") == name:
+        return
+    c = themes.look(name)
+    look.name = name
+    look.behind, look.box, look.text, look.soft, look.main, look.link = c["bg"], c["box"], c["text"], c["soft"], c["main"], c["blue"]
+    look.entry, look.field, look.lit = c["rail"], c["field"], c["grey"]
+    look.armour = classic = name.startswith("classic")  # cut corners, or else round ones
+    look.head = "Bahnschrift SemiBold" if classic else "Segoe UI Semibold"
+    look.edge = (c["text"], c["edge"]) if classic else (c["edge"], c["edge"])
+    # (fill, edge) as it is, and with the pointer on it. Each is (top colour, bottom colour)
+    look.first = (((c["plate"], c["plate-end"]), (c["plate-shine"], c["plate-rim"])),
+                  ((c["plate-lit"], c["plate-lit-end"]), (c["plate-shine"], c["plate-rim"])))
+    look.other = (((c["grey"], c["raised"] if classic else c["grey"]), (c["field"], c["edge"]) if classic else (c["grey"], c["grey"])),
+                  ((c["edge"], c["grey"]) if classic else (c["edge"], c["edge"]), (c["title"], c["shine"]) if classic else (c["edge"], c["edge"])))
+
+
+wear("classic-green")
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
@@ -60,16 +77,25 @@ def next_line(task_title):
 
 
 def panel(size, cut, fill, edge, behind):
-    """A plate with two corners cut off and a thin bright edge. fill and edge are (top colour, bottom colour)."""
-    w, h = size
-    image = Image.new("RGB", (w * 4, h * 4), behind)  # drawn larger and made small, for smooth edges
+    """A plate with a thin edge, and two corners cut off or all of them round. fill and edge are (top colour, bottom colour)."""
+    (w, h), whole = size, None
+    if not look.armour:
+        cut = min(cut * 0.7, h / 2)
+    image = Image.new("RGB", (w * 4, h * 4), behind if look.armour or behind != CLEAR else edge[0])  # drawn larger and made small, for smooth edges
     for colours, i in ((edge, 0), (fill, 1.3)):
         c = cut + i * 0.41  # keeps the edge equally thick along the cut
         corners = [(c, i), (w - i, i), (w - i, h - c), (w - c, h - i), (i, h - i), (i, c)]
         mask = Image.new("L", image.size)
-        ImageDraw.Draw(mask).polygon([(x * 4, y * 4) for x, y in corners], fill=255)
+        if look.armour:
+            ImageDraw.Draw(mask).polygon([(x * 4, y * 4) for x, y in corners], fill=255)
+        else:
+            ImageDraw.Draw(mask).rounded_rectangle([round(n * 4) for n in (i, i, w - i, h - i)], round((cut - i) * 4), fill=255)
+        whole = whole or mask
         image.paste(logo.fade(image.size, *colours), mask=mask)
-    return image.resize(size, Image.LANCZOS)
+    image = image.resize(size, Image.LANCZOS)
+    if behind == CLEAR and not look.armour:  # a see-through colour can't be mixed in, or a light card gets dark corners
+        image.paste(behind, mask=whole.resize(size, Image.BOX).point(lambda part: 255 * (part < 128)))
+    return image
 
 
 def bare_window(root, title, behind=CLEAR):
@@ -92,7 +118,7 @@ def bare_window(root, title, behind=CLEAR):
 def open_window(root, scale, title, big, detail, note, buttons, cover=False):
     """A card: the logo, then the words."""
     px = lambda n: round(n * scale)
-    behind = DARK if cover else CLEAR
+    behind = look.behind if cover else CLEAR
     window = bare_window(root, title, behind)
 
     def picture(image):
@@ -104,46 +130,47 @@ def open_window(root, scale, title, big, detail, note, buttons, cover=False):
         card.place(relx=0.5, rely=0.5, anchor="center")
     else:
         card.pack()
-    box = tk.Frame(card, bg=BOX)
+    box = tk.Frame(card, bg=look.box)
     box.pack(padx=px(22), pady=px(20))
-    badge = Image.new("RGB", (px(56), px(56)), BOX)
+    badge = Image.new("RGB", (px(56), px(56)), look.box)
     badge.paste(arrow := logo.draw(px(56)), mask=arrow)
-    tk.Label(box, image=picture(badge), bd=0, bg=BOX).pack(side="left", anchor="n", padx=(0, px(18)))
-    words = tk.Frame(box, bg=BOX)
+    tk.Label(box, image=picture(badge), bd=0, bg=look.box).pack(side="left", anchor="n", padx=(0, px(18)))
+    words = tk.Frame(box, bg=look.box)
     words.pack(side="left")
 
     def line(text, colour, size, font="Segoe UI", below=2):
-        label = tk.Label(words, text=text, bg=BOX, fg=colour, font=(font, -px(size)), bd=0, padx=0, pady=0,
+        label = tk.Label(words, text=text, bg=look.box, fg=colour, font=(font, -px(size)), bd=0, padx=0, pady=0,
                          anchor="w", justify="left", wraplength=px(340))
         label.pack(fill="x", pady=(0, px(below)))
         return label
 
-    line(title, TEXT, 21, HEAD, 4)
-    window.big = line(big, MAIN, 46, HEAD) if big else None
+    line(title, look.text, 21, look.head, 4)
+    window.big = line(big, look.main, 46, look.head) if big else None
     if detail:
-        line(detail, SOFT, 15)
+        line(detail, look.soft, 15)
     if note:
-        line(note, SOFT if note == NO_TASK else TEXT, 15)
-    row = tk.Frame(words, bg=BOX)
+        line(note, look.soft if note == NO_TASK else look.text, 15)
+    row = tk.Frame(words, bg=look.box)
     row.pack(fill="x", pady=(px(14), 0))
     font = Font(window, ("Segoe UI", -px(15), "bold"))
     for i, (text, command) in enumerate(buttons):
         size = font.measure(text) + px(30), px(38)
-        still, lit = (picture(panel(size, px(9), *colours, BOX)) for colours in (OTHER_BUTTONS if i else FIRST_BUTTON))
+        still, lit = (picture(panel(size, px(9), *colours, look.box)) for colours in (look.other if i else look.first))
         button = tk.Button(row, text=text, command=command, image=still, compound="center", relief="flat", bd=0,
                            highlightthickness=0, padx=0, pady=0, cursor="hand2", font=font,
-                           bg=BOX, activebackground=BOX, fg="white", activeforeground="white")
+                           bg=look.box, activebackground=look.box, fg=look.text if i else "white", activeforeground=look.text if i else "white")
         button.bind("<Enter>", lambda _, button=button, lit=str(lit): button.config(image=lit))
         button.bind("<Leave>", lambda _, button=button, still=str(still): button.config(image=still))
         button.pack(side="left", padx=(0, px(8)))
 
     window.update_idletasks()
     size = card.winfo_reqwidth(), card.winfo_reqheight()
-    frame = tk.Label(card, image=picture(panel(size, px(16), (BOX, BOX), SILVER, behind)), bd=0)
+    frame = tk.Label(card, image=picture(panel(size, px(16), (look.box, look.box), look.edge, behind)), bd=0)
     frame.place(x=0, y=0)
     frame.lower()
-    window.bar = tk.Frame(card, bg=MAIN)  # the time that is left, on the lower edge
-    window.show_left = lambda part: window.bar.place(x=2, y=size[1] - px(3) - 2, height=px(3), width=max(1, round((size[0] - px(20)) * part)))
+    window.bar = tk.Frame(card, bg=look.main)  # the time that is left, on the lower edge
+    start, end = (2, px(18)) if look.armour else (px(12), px(12))
+    window.show_left = lambda part: window.bar.place(x=start, y=size[1] - px(3) - 2, height=px(3), width=max(1, round((size[0] - start - end) * part)))
     return window
 
 

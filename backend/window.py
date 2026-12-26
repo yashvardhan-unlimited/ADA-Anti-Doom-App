@@ -11,13 +11,13 @@ import webbrowser
 from ctypes import wintypes
 from pathlib import Path
 
+from . import running, themes
 from .store import data_dir
 
 FLAG = "--window"
 ROOT = Path(__file__).parents[1]
 ICON = ROOT / "assets" / "ada.ico"
 APP_ID = "ADA.AntiDoomApp"  # the same as the shortcut's, so the taskbar shows them as one app
-BACKGROUND = "#0b120f"      # as in style.css
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -86,6 +86,21 @@ def show(url):
         webbrowser.open(url)
 
 
+painted = None, ""  # the window, and what its title bar wears
+
+
+def paint(url, name):
+    """The title bar in the colours of this theme. ADA's main program does this too, when I choose another one."""
+    global painted
+    hwnd = find(url)
+    if hwnd and painted != (hwnd, name):
+        painted = hwnd, name
+        colours, light = themes.look(name), name.startswith("light")
+        red, green, blue = bytes.fromhex(colours["side" if light else "rail"][1:])
+        for what, value in ((20, not light), (35, blue << 16 | green << 8 | red)):  # DWMWA_USE_IMMERSIVE_DARK_MODE and DWMWA_CAPTION_COLOR
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), what, ctypes.byref(ctypes.c_int(value)), 4)
+
+
 def close(url):
     hwnd = find(url)
     if hwnd:
@@ -122,8 +137,9 @@ def _run(url):
     if not winforms.is_chromium:
         raise RuntimeError("WebView2 is missing")
 
+    wears = (running.ask(url.rstrip("/").rpartition(":")[2]) or {}).get("theme", "classic-green")
     window = webview.create_window("ADA", url, width=1280, height=860, min_size=(420, 560),
-                                   background_color=BACKGROUND, text_select=True)
+                                   background_color=themes.look(wears)["bg"], text_select=True)
     place = data_dir() / "window.place"  # where I left it, as Windows describes it
     handle = lambda: window.native.Handle.ToInt32()
 
@@ -131,9 +147,7 @@ def _run(url):
         hwnd = handle()
         for name in (url, APP_ID):
             user32.SetPropW(hwnd, name, 1)
-        dark = ctypes.c_int(0x0A0C07)  # the sidebar in style.css, with red and blue swapped
-        ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), 35, ctypes.byref(dark), 4)
-        ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), 20, ctypes.byref(ctypes.c_int(1)), 4)
+        paint(url, wears)
         try:
             saved = place.read_bytes()
         except OSError:

@@ -41,7 +41,7 @@ EYES = ("square", "round", "glow", "dots", "single", "visor")
 HATS = {"arrow": 3, "antenna": 3, "crown": 3, "headphones": 2, "ears": 3, "bunny": 5, "horns": 3, "sprout": 4, "halo": 3,
         "party": 5, "cap": 3, "santa": 4, "propeller": 3, "none": 0}
 EXTRAS = ("none", "glasses", "scarf", "bowtie", "cape")
-SIZES = {"small": 0.75, "normal": 1, "large": 1.5}
+SMALLEST, LARGEST = 50, 250  # percent
 
 
 class Design(NamedTuple):
@@ -163,7 +163,7 @@ def _part(paint):
             behind.putalpha(wider)
             behind.alpha_composite(small)
             small = behind
-        return small.resize((WIDE * k, HIGH * k), Image.NEAREST)
+        return small.resize((round(WIDE * k), round(HIGH * k)), Image.NEAREST)
     return made
 
 
@@ -538,9 +538,9 @@ def _face(image, design, figure, k):
 
 
 def draw(design, battery, figure=Figure(), k=4):
-    """One picture, k pixels per square. What isn't robot is see-through."""
+    """One picture, k pixels per square, which may be 5.5. What isn't robot is see-through."""
     down, step = round(figure.down * k), figure.step
-    image = Image.new("RGBA", (WIDE * k, HIGH * k))
+    image = Image.new("RGBA", (round(WIDE * k), round(HIGH * k)))
     put = lambda part, y=0: image.paste(part, (0, y), part)
     edge = mix(tones(design.body)[2], "#000000", 0.6)
     if design.extra == "cape" or design.mask in ("mercenary", "sorcerer"):
@@ -554,12 +554,12 @@ def draw(design, battery, figure=Figure(), k=4):
     for n in range(16):
         top, high = round((TOP + 14.5 - n / 2) * k) + down, round(k / 2)
         if top >= y + (TOP + 10) * k:
-            aside = (LEFT + 10) * k + round(x * n / 16)
-            wide = 4 * k if n % 2 else round(3 * k)
-            aside += (4 * k - wide) // 2
+            aside = round((LEFT + 10) * k) + round(x * n / 16)
+            wide = round((4 if n % 2 else 3) * k)
+            aside += (round(4 * k) - wide) // 2
             pen.rectangle((aside - high, top, aside + wide + high - 1, top + high), fill=edge)
             pen.rectangle((aside, top, aside + wide - 1, top + high), fill=main if n % 2 else dark)
-            pen.rectangle((aside, top, aside + k // 2, top + high), fill=light if n % 2 else main)
+            pen.rectangle((aside, top, aside + int(k // 2), top + high), fill=light if n % 2 else main)
     put(_torso(k, edge, design, battery), down)
     if figure.legs == "sit":  # in front of it
         put(legs)

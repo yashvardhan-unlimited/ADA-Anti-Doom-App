@@ -12,14 +12,13 @@ from tkinter.font import Font
 from PIL import Image, ImageTk
 
 from . import background
-from .logo import CLEAR, MAIN
+from .logo import CLEAR
 from .pet import HIDDEN, IDLE, PEEK, SUSPICIOUS
-from .pet_art import GRID, HEAD_ROWS, HIGH, SIT, SIZES, TOP, WIDE, Design, draw, headroom
+from .pet_art import GRID, HEAD_ROWS, HIGH, SIT, TOP, WIDE, Design, draw, headroom
 from .pet_moves import Motion, Mouse, Typing, aim, steady
-from .ui import BOX, FIRST_BUTTON, HEAD, OTHER_BUTTONS, SILVER, SOFT, TEXT, bare_window, close, panel
+from .ui import bare_window, close, look, panel
 from .window import last_input, mark
 
-LIT = "#28352f"
 FAST, SLOW = 1 / 15, 1 / 5     # seconds between two pictures: while something moves, and otherwise
 LONGEST = 4.5                  # squares that its head can go up from where it sits
 AWAY_SECONDS = 1.5             # the panel closes when the pointer has been elsewhere for so long
@@ -97,7 +96,7 @@ class Pet:
         self.root, self.get_place, self.save_place = root, get_place, save_place
         self.helper, self.open_page, self.on_hide = helper, open_page, hide
         self.window = bare_window(root, "ADA's robot")
-        self.plate = tk.Label(self.window, bg=BOX, fg=TEXT, bd=0, highlightthickness=1, justify="left")
+        self.plate = tk.Label(self.window, bg=look.box, fg=look.text, bd=0, highlightthickness=1, justify="left")
         self.robot = tk.Label(self.window, bg=CLEAR, bd=0, cursor="hand2")
         for part in (self.plate, self.robot):
             part.bind("<ButtonPress-1>", self.press)
@@ -155,7 +154,7 @@ class Pet:
         if new or self.lost:
             self.feet, self.lost = self.get_place(), False
         before, self.battery, self.line, self.task = self.battery, battery, line, task
-        self.name, self.size, self.level = robot["name"] or "ADA", SIZES[robot["size"]], robot["moves"]
+        self.name, self.size, self.level = robot["name"] or "ADA", robot["size"] / 100, robot["moves"]
         self.design = Design(*(robot[part] for part in Design._fields))
         calm = self.level == "calm"
         typing = self.feel(now)
@@ -182,7 +181,7 @@ class Pet:
     def feel(self, now):
         """Where the mouse is, and if I seem to be typing somewhere."""
         pointer = self.root.winfo_pointerxy()
-        size = GRID * max(1, self.photo_size)
+        size = round(GRID * max(1, self.photo_size))
         feet = self.feet or (0, 0)
         self.mouse.see(now, (pointer[0] - feet[0]) / size, (pointer[1] - feet[1]) / size)
         self.aimed = aim(pointer, (feet[0], feet[1] - size * 5 // 8), size)
@@ -193,8 +192,8 @@ class Pet:
         """Draw it again, but only what changed."""
         found = self.feet and monitor_at(self.feet[0], self.feet[1] - 1, NEAREST if self.grab else NOTHING)
         area, scale, whole = found or monitor_at(0, 0, MAIN_ONE)
-        k = max(1, round(4 * scale * self.size))
-        size = GRID * k
+        size = max(GRID, round(GRID * 4 * scale * self.size))
+        k = size / GRID
         if not found:  # no place yet, or that monitor is gone
             self.feet = home(area, size)
         self.feet = inside(self.feet, area, size)
@@ -218,7 +217,7 @@ class Pet:
             self.shown = picture, rows
         words = "" if state == PEEK else self.line or self.task
         rise = max(0, figure.neck - 0.5) + SIT - figure.down  # my task stays above its head
-        placed = words, bool(self.line), (x, y), k, area, rows, round(rise * k), headroom(self.design)
+        placed = words, bool(self.line), (x, y), k, area, rows, round(rise * k), headroom(self.design), look.name
         if placed != self.placed:
             self.placed = placed
             self.arrange(words, area, (x, y), k, rows, round(rise * k), scale)
@@ -246,7 +245,7 @@ class Pet:
         return start, True
 
     def paint(self, image, k, rows):
-        flat = Image.new("RGB", (image.width, rows * k), CLEAR)
+        flat = Image.new("RGB", (image.width, round(rows * k)), CLEAR)
         flat.paste(image, (0, 0), image)
         if self.photo and self.photo_size == k and self.photo.height() == flat.height:
             self.photo.paste(flat)  # the same picture with other pixels, so nothing piles up
@@ -257,15 +256,15 @@ class Pet:
 
     def arrange(self, words, area, feet, k, rows, rise, scale):
         """The task or the bubble above the head. At the edge of the screen the words move aside, and the robot stays."""
-        px, wide, high = lambda n: round(n * scale), WIDE * k, rows * k
+        px, wide, high = lambda n: round(n * scale), round(WIDE * k), round(rows * k)
         free = round((TOP + 2.5 + SIT - headroom(self.design)) * k) - px(2)  # the empty part of the picture above its hat
         left, right, above, plate = feet[0] - wide // 2, feet[0] - wide // 2 + wide, 0, 0
         if words:
             if not self.line and len(words) > 28:
                 words = words[:27].rstrip() + "…"
-            look = (15, 10, 7, MAIN) if self.line else (12, 6, 2, SILVER[1])
-            self.plate.config(text=words, font=("Segoe UI", -px(look[0])), padx=px(look[1]), pady=px(look[2]),
-                              highlightbackground=look[3], wraplength=px(260))
+            style = (15, 10, 7, look.main) if self.line else (12, 6, 2, look.edge[1])
+            self.plate.config(text=words, font=("Segoe UI", -px(style[0])), padx=px(style[1]), pady=px(style[2]),
+                              highlightbackground=style[3], wraplength=px(260), bg=look.box, fg=look.text)
             broad, plate = self.plate.winfo_reqwidth(), self.plate.winfo_reqheight()
             at = beside(feet[0], broad, area)
             left, right = min(left, at), max(right, at + broad)
@@ -346,10 +345,10 @@ class Talk:
     def button(self, parent, text, command, first=False, small=False):
         px, font = self.px, Font(self.window, ("Segoe UI", -self.px(13), "bold"))
         size = font.measure(text) + px(24), px(32)
-        still, lit = (self.picture(panel(size, px(8), *colours, BOX)) for colours in (FIRST_BUTTON if first else OTHER_BUTTONS))
+        still, lit = (self.picture(panel(size, px(8), *colours, look.box)) for colours in (look.first if first else look.other))
         button = tk.Button(parent, text=text, command=command, image=still, compound="center", relief="flat", bd=0, font=font,
                            highlightthickness=0, padx=0, pady=0, cursor="hand2", takefocus=0,
-                           bg=BOX, activebackground=BOX, fg="white", activeforeground="white")
+                           bg=look.box, activebackground=look.box, fg="white" if first else look.text, activeforeground="white" if first else look.text)
         button.bind("<Enter>", lambda _: button.config(image=str(lit)))
         button.bind("<Leave>", lambda _: button.config(image=str(still)))
         return button
@@ -364,12 +363,12 @@ class Talk:
         self.card.pack()
         self.frame = tk.Label(self.card, bd=0, bg=CLEAR)
         self.frame.place(x=0, y=0)
-        self.box = tk.Frame(self.card, bg=BOX)
+        self.box = tk.Frame(self.card, bg=look.box)
         self.box.pack(padx=px(18), pady=px(16))
-        tk.Label(self.box, text=pet.name, bg=BOX, fg=TEXT, font=(HEAD, -px(18)), anchor="w").pack(fill="x")
-        tk.Label(self.box, text=self.helper.scrolls(), bg=BOX, fg=SOFT, font=("Segoe UI", -px(13)), anchor="w").pack(fill="x")
-        self.entry = tk.Entry(self.box, width=34, bg="#070c0a", fg=SOFT, insertbackground=MAIN, relief="flat", bd=px(6),
-                              font=("Segoe UI", -px(15)), highlightthickness=1, highlightbackground="#74877e", highlightcolor=MAIN)
+        tk.Label(self.box, text=pet.name, bg=look.box, fg=look.text, font=(look.head, -px(18)), anchor="w").pack(fill="x")
+        tk.Label(self.box, text=self.helper.scrolls(), bg=look.box, fg=look.soft, font=("Segoe UI", -px(13)), anchor="w").pack(fill="x")
+        self.entry = tk.Entry(self.box, width=34, bg=look.entry, fg=look.soft, insertbackground=look.main, relief="flat", bd=px(6),
+                              font=("Segoe UI", -px(15)), highlightthickness=1, highlightbackground=look.field, highlightcolor=look.main)
         self.entry.insert(0, self.HINT)
         self.entry.hinting = True
         self.entry.pack(fill="x", pady=(px(10), px(6)))
@@ -377,11 +376,11 @@ class Talk:
         self.entry.bind("<Return>", self.send)
         self.entry.bind("<Escape>", lambda _: pet.close_talk())
         self.entry.bind("<Key>", self.key)
-        self.reply = tk.Frame(self.box, bg=BOX)
+        self.reply = tk.Frame(self.box, bg=look.box)
         self.reply.pack(fill="x")
-        self.list = tk.Frame(self.box, bg=BOX)
+        self.list = tk.Frame(self.box, bg=look.box)
         self.list.pack(fill="x")
-        row = tk.Frame(self.box, bg=BOX)
+        row = tk.Frame(self.box, bg=look.box)
         row.pack(fill="x", pady=(px(10), 0))
         studying = self.helper.tracker.session
         for n, (text, command) in enumerate([
@@ -397,29 +396,29 @@ class Talk:
         for part in (*self.reply.winfo_children(), *self.list.winfo_children()):
             part.destroy()
         if self.said:
-            tk.Label(self.reply, text=self.said, bg=BOX, fg=MAIN, font=("Segoe UI", -px(14)), anchor="w", justify="left",
+            tk.Label(self.reply, text=self.said, bg=look.box, fg=look.main, font=("Segoe UI", -px(14)), anchor="w", justify="left",
                      wraplength=px(300)).pack(side="left", fill="x")
             if self.undo is not None:
                 self.word(self.reply, "Undo", lambda: self.order("undo")).pack(side="right", anchor="n")
         self.rows = self.helper.coming()[:3]
         for task in self.rows:
-            line = tk.Frame(self.list, bg=BOX)
+            line = tk.Frame(self.list, bg=look.box)
             line.pack(fill="x", pady=(px(4), 0))
             self.word(line, "\u2610", lambda task=task: self.tick(task), 18).pack(side="left", padx=(0, px(6)))
             title = task["title"] if len(task["title"]) <= 30 else task["title"][:29].rstrip() + "…"
-            tk.Label(line, text=title, bg=BOX, fg=TEXT, font=("Segoe UI", -px(14)), bd=0).pack(side="left")
-            tk.Label(line, text=self.helper.time_of(task), bg=BOX, fg=SOFT, font=("Segoe UI", -px(13)), bd=0).pack(side="right", padx=(px(12), 0))
+            tk.Label(line, text=title, bg=look.box, fg=look.text, font=("Segoe UI", -px(14)), bd=0).pack(side="left")
+            tk.Label(line, text=self.helper.time_of(task), bg=look.box, fg=look.soft, font=("Segoe UI", -px(13)), bd=0).pack(side="right", padx=(px(12), 0))
         self.place()
 
     def word(self, parent, text, command, size=14):
         """A button that is only a word."""
         return tk.Button(parent, text=text, command=command, relief="flat", bd=0, highlightthickness=0, padx=self.px(3), pady=0, takefocus=0,
-                         cursor="hand2", bg=BOX, fg="#a9cde2", activebackground=LIT, activeforeground=TEXT, font=("Segoe UI", -self.px(size)))
+                         cursor="hand2", bg=look.box, fg=look.link, activebackground=look.lit, activeforeground=look.text, font=("Segoe UI", -self.px(size)))
 
     def place(self):
         self.window.update_idletasks()
         size, px, feet, area = (self.card.winfo_reqwidth(), self.card.winfo_reqheight()), self.px, self.pet.feet, self.area
-        self.back = ImageTk.PhotoImage(panel(size, px(14), (BOX, BOX), SILVER, CLEAR), master=self.window)
+        self.back = ImageTk.PhotoImage(panel(size, px(14), (look.box, look.box), look.edge, CLEAR), master=self.window)
         self.frame.config(image=self.back)
         self.frame.lower()
         top = self.pet.top - size[1] - px(4)
@@ -438,7 +437,7 @@ class Talk:
         if self.entry.hinting:
             self.entry.hinting = False
             self.entry.delete(0, "end")
-            self.entry.config(fg=TEXT)
+            self.entry.config(fg=look.text)
         self.window.focus_force()
         self.entry.focus_set()
 
