@@ -6,7 +6,6 @@ import mimetypes
 import os
 import sys
 import time
-from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
@@ -26,7 +25,7 @@ from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .health import report
 from .pet_moves import LEVELS, MOVES, Motion, steady
-from .planner.api import add_routes
+from .planner.api import Day, add_routes
 from .planner.planner import Planner
 from .planner.schedule import Hours
 from .running import VERSION
@@ -371,7 +370,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         talk()
 
     @app.get("/api/screen")
-    def screen_time(day: date | None = None):
+    def screen_time(day: Day | None = None):
         return screen.day(time.time(), day)
 
     alarm_clock.add_routes(app, alarms)

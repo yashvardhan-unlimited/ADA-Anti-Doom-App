@@ -212,7 +212,8 @@ def test_screen_time_of_a_day(client):
     day = client.get("/api/screen", headers=ADA).json()
     assert day["total"] == 0 and len(day["hours"]) == 24 and len(day["week"]) == 7
     assert client.get("/api/screen?day=2026-12-01", headers=ADA).status_code == 200
-    assert client.get("/api/screen?day=soon", headers=ADA).status_code == 422
+    for wrong in ("soon", "9999-12-31", "0001-01-01"):
+        assert client.get(f"/api/screen?day={wrong}", headers=ADA).status_code == 422
 
 
 def test_my_theme(client):

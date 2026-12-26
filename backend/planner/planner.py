@@ -273,6 +273,8 @@ class Planner:
     def tick_off(self, block_id, done=True):
         with self.lock:
             block, now, before = self._block(block_id), self.clock(), self.plan
+            if not done and block.state != DONE:
+                return
             task = replace(before.tasks[block.task], finished=None)
             if done:
                 plan = before.with_block(replace(block, state=DONE))

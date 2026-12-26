@@ -417,3 +417,13 @@ def test_the_robot_hears_when_i_finish_something(world):
     world.planner.finish("Notes")
     world.planner.finish("Notes")  # already done
     assert cheers == ["DSA", "Notes"]
+
+
+def test_not_done_only_counts_for_something_that_is_ticked(world):
+    """An older window can still show a tick. This made the same block twice, and then nothing could be saved."""
+    world.at(SAT, "10:00").planner.add([Task("Gym", SESSION, str(SAT), 60)])
+    missed = world.plan.blocks[0]
+    world.planner.answer(missed.id, "no")
+    before = world.plan
+    world.planner.tick_off(missed.id, False)
+    assert world.plan == before and len({b.id for b in before.blocks}) == len(before.blocks)
