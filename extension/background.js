@@ -8,7 +8,6 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 async function startTask(shortTab) {
   const { task } = await chrome.storage.local.get('task');
   const url = AdaRules.cleanLink(task?.link);
-  // Open the new tab first, so closing the Short can't close the whole window.
+  // The Short's own tab stays. ADA never closes one.
   await chrome.tabs.create({ windowId: shortTab.windowId, index: shortTab.index + 1, ...(url && { url }) });
-  await chrome.tabs.remove(shortTab.id);
 }

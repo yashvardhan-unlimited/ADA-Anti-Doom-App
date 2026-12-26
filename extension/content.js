@@ -22,7 +22,7 @@
   }
 
   const isLocked = () => R.isLocked(state, Date.now());
-  const startTask = () => chrome.runtime.sendMessage({ type: 'start-task' });
+  const startTask = () => { pauseAll(); chrome.runtime.sendMessage({ type: 'start-task' }); };
 
   function unlockText() {
     const time = new Date(state.lockedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

@@ -86,7 +86,7 @@ class App:
         self.view = None            # set by the watcher
         self.cards = queue.Queue()  # new cards from other threads, on their way to the deck
         self.deck = Deck()
-        self.leaving = queue.Queue()  # (window, link): tabs to close, on their way to the watcher
+        self.leaving = queue.Queue()  # (window, "pause" or "close"): what I pressed, on its way to the watcher
         self.judge = Judge(self.store)
         # ADA doesn't talk over an alarm, or into a call.
         self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or mic_in_use())
@@ -262,13 +262,13 @@ class App:
         return self.reader.player_area(hwnd) or (page_area if waited >= PLAYER_SECONDS else None)
 
     def leave_tabs(self):
-        """Tk asked to close a tab. Only this thread can do that."""
+        """I pressed a button about this browser window. Only this thread can reach the browser."""
         while not self.leaving.empty():
-            hwnd, link = self.leaving.get()
-            if self.front_window()[0] == hwnd:  # ADA's windows never take the focus. If I went elsewhere, do nothing
+            hwnd, what = self.leaving.get()
+            if what == "pause":
+                self.media.pause(self.windows.about(hwnd)[2])
+            elif self.front_window()[0] == hwnd:  # ADA's windows never take the focus. If I went elsewhere, do nothing
                 self.reader.close_tab(hwnd)
-            if link:
-                webbrowser.open(link)
 
     def judge_video(self, tab, view, direct):
         """Check the video with Prism if it should be checked. Returns the card to show, or None."""
@@ -525,10 +525,14 @@ class App:
                                    [start, ("I need this video", lambda: None)], CARD_SECONDS)
 
     def close_tab(self, hwnd):
-        self.leaving.put((hwnd, None))
+        """Only the button "Close this tab" comes here. ADA never closes anything by herself."""
+        self.leaving.put((hwnd, "close"))
 
     def start_task(self, hwnd):
-        self.leaving.put((hwnd, rules.clean_link(self.store.get("task", {}).get("link"))))
+        """Pause what plays, and open my task in a new tab, or the timetable. The old tab stays."""
+        self.leaving.put((hwnd, "pause"))
+        link = rules.clean_link(self.store.get("task", {}).get("link"))
+        webbrowser.open(link) if link else self.open_page("plan")
 
     # --- Tray thread ---
 

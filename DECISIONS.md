@@ -55,7 +55,7 @@ Choices I made while building without you. Each one is easy to change.
 ## The end of the feed, changed on 26 December because you asked for it
 - **A locked feed ends at your last Short.** ADA sends the browser one Up key and slides back, instead of covering the page.
 - **Only the video is covered, and only if there is nothing to go back to,** as when you open Shorts while it is locked. If sliding back fails for 3 seconds, the cover comes too.
-- **"Back to my task" and "Close this tab" never close the browser window.** If Shorts is the only tab, an empty one opens first.
+- **Only "Close this tab" closes something,** and never the browser window: if Shorts is the only tab, an empty one opens first. "Start task" and "Back to my task" pause the video and open your task's link in a new tab, or the timetable. A test fails if any other code learns to close things.
 
 ## The sheet and the goals, added on 26 December because you asked for them
 - **The timetable is the first page.** The list of all tasks is the second.
@@ -122,3 +122,9 @@ Choices I made while building without you. Each one is easy to change.
 - **If port 8765 is taken, ADA says so and keeps the lock running.** Choosing another port by itself would break bookmarks.
 - **"Your day changed" comes before a reminder,** because ADA says it aloud at that moment. The reminder comes back after it.
 - **`ADA_PORT` exists only for testing,** so a test copy can run next to your own ADA.
+
+## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
+You were asleep, so I took the safest choice each time. Each line has its reason.
+
+### Job 1: repairs
+- **The old Chrome extension doesn't close the tab any more either.** It is still in the repo, so it follows the same rule.
