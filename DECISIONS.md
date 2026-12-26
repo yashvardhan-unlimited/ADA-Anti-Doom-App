@@ -241,3 +241,10 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **If Sarvam can't delete the voice, ADA keeps the button** and says so. Otherwise nobody would know that it is still there. Deleting also works when today's limit for calls is reached.
 - **Uninstalling doesn't delete it at Sarvam.** An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first.
 - **A backup never holds the recorded voice,** not even its number.
+
+### Job 10: plans for one account and for Android
+- **"The newest change wins" has one exception: the lock.** There the later end wins, or a phone could open the feed that the laptop locked.
+- **Alarms and the robot aren't synced.** They weren't in your list, and an alarm on two devices would ring twice.
+- **Sign-in with Google,** and not by email. Supabase's own emails reach only members of the project.
+- **You could read other people's tasks in Supabase's dashboard.** The plan says so to everyone who signs in. Hiding them needs end-to-end encryption, which I left for later.
+- **On Android ADA only covers the video.** Google forbids apps like this to act by themselves in other apps.

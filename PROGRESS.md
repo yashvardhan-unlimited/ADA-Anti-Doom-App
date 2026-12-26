@@ -108,6 +108,11 @@ Plan:
 **Not tested:** a real cloned voice, the real microphone, and how each of the voices sounds.
 **Seen once:** in 1 of 7 runs of the lock test, three quick swipes were not slid back within 3 seconds, and ADA covered the video instead. That is her safe way out, and the feed stayed locked.
 
+### Job 10: plans, no code
+**Done:** [docs/sync-plan.md](docs/sync-plan.md) and [docs/android-plan.md](docs/android-plan.md).
+**Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.
+**Not tested:** Supabase itself, because it needs your account, and anything on a phone.
+
 ## Before that night
 
 | Part | State |
