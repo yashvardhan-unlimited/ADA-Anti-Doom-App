@@ -21,7 +21,7 @@ import pystray
 import uvicorn
 from PIL import ImageDraw, ImageFont
 
-from . import lines, logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, window
+from . import lines, logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, voices, window
 from .alarms import RING_SECONDS, Alarms
 from .blocker import InputBlocker
 from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, GUARD, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
@@ -108,7 +108,8 @@ class App:
         self.leaving = queue.Queue()  # (window, "pause" or "close"): what I pressed, on its way to the watcher
         self.judge = Judge(self.store)
         # ADA doesn't talk over an alarm, or into a call.
-        self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or self.talk.listening or mic_in_use())
+        self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or self.talk.listening or self.own.recording or mic_in_use())
+        self.own = voices.OwnVoice(self.store, lambda: self.talk.listening or mic_in_use(), lambda: self.voice.hush(), lambda: self.voice.forget())
         self.planner = Planner(
             self.store, self.tracker, show=self.show_plan,
             say=lambda *what: self.speak_plan(self.voice.say, *what),
@@ -116,7 +117,7 @@ class App:
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,
-                         lambda: get_settings(self.store), self.voice.tell, self.voice.hush, mic_in_use)
+                         self.voice_settings, self.voice.tell, self.voice.hush, lambda: self.own.recording or mic_in_use())
         self.looked_at = 0.0      # when the watcher last saw the screen
         self.pet, self.pet_rest = None, 0.0  # the robot, and when it may come back after an error
         self.senses, self.mood, self.mood_rest, self.media_too = Senses(), QUIET, 0.0, None
@@ -337,9 +338,16 @@ class App:
     def task_title(self):
         return self.store.get("task", {}).get("title", "")
 
+    def voice_settings(self):
+        return {**get_settings(self.store), "robot": self.robot["name"], "own_voice": self.own.id}
+
+    def preview(self, language, speaker):
+        """What ADA says when the feed locks, in a voice that I may choose."""
+        return self.voice.preview(*line({**self.voice_settings(), "language": language, "speaker": speaker}, ""))
+
     def speak(self, how, words=line):
         """how = self.voice.say, or self.voice.prepare to have the line ready before it is needed."""
-        settings = {**get_settings(self.store), "robot": self.robot["name"]}
+        settings = self.voice_settings()
         if settings["voice"]:
             how(*words(settings, self.task_title()))
 
@@ -861,7 +869,8 @@ class App:
     def run(self, open_dashboard=False):
         self.api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
-                              wanted=self.wanted_page, guard=self.guard, new_version=self.updates, talk=self.talk.start, health=self.health, errors=self.errors.recent)
+                              wanted=self.wanted_page, guard=self.guard, new_version=self.updates, talk=self.talk.start, health=self.health, errors=self.errors.recent,
+                              own=self.own, preview=self.preview)
         for part in (Part("page", self.serve, every=0, patience=None),
                      Part("lock", self.watch, POLL_SECONDS, self.open_eyes, self.let_go, patience=20),
                      Part("timetable", self.keep_time),

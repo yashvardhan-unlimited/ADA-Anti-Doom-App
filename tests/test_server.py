@@ -37,7 +37,7 @@ def test_status_of_a_new_install(client, monkeypatch):
     assert status.pop("version") and status.pop("release")
     assert status == {
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "next": None, "videos": [],
-        "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
+        "settings": {"name": "", "language": "english", "voice": True, "speaker": "", "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
                      "screen_time": True, "updates": True, "calls": 200, "theme": "classic", "accent": "green"},
         "calls": {}, "update": None,

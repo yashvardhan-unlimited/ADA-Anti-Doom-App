@@ -10,7 +10,7 @@ import winreg
 import winsound
 from pathlib import Path
 
-from . import background, lines, sarvam
+from . import background, lines, sarvam, voices
 from .guard import SPARE, STOP
 from .planner.rearrange import clock as when
 from .sarvam import bulbul
@@ -64,11 +64,10 @@ def mic_in_use(root=MIC_USE):
 def _spoken(settings, key, **blanks):
     """(what ADA says, its language code, whose voice)"""
     language = settings["language"]
-    own = lines.LANGUAGES[language]
-    if not own["lines"].get(key):  # it comes in English, so an English voice says it
-        own = lines.LANGUAGES[lines.ENGLISH]
+    if not lines.LANGUAGES[language]["lines"].get(key):  # it comes in English, so an English voice says it
+        settings = {**settings, "language": lines.ENGLISH}
     hello = f"{settings['name']}, " if settings["name"] else ""
-    return hello + lines.ended(language, lines.say(language, key, **blanks)), own["code"], own["speaker"]
+    return hello + lines.ended(language, lines.say(language, key, **blanks)), lines.LANGUAGES[settings["language"]]["code"], voices.speaker_of(settings)
 
 
 def line(settings, task):
@@ -138,7 +137,7 @@ def play_until(path, hushed):
 
 
 class Voice:
-    def __init__(self, folder, make=bulbul.speak, play=play_file, run=background.run, in_call=mic_in_use, play_until=play_until):
+    def __init__(self, folder, make=voices.speak, play=play_file, run=background.run, in_call=mic_in_use, play_until=play_until):
         self.folder, self.make, self.play, self.run, self.in_call = Path(folder), make, play, run, in_call
         self.play_until, self.hushed = play_until, threading.Event()
         self.lock = threading.Lock()      # so the same line is never made twice at once
@@ -157,13 +156,10 @@ class Voice:
         """Say an answer. Returns when it is spoken or hushed. It isn't kept: nobody says the same thing twice."""
         hushed = self.hushed = threading.Event()
         path = self.folder / "answer.wav"
-        try:
-            audio = self.make(text, language_code, speaker)
-        except sarvam.NoKey:
-            return
-        except Exception as error:
-            logging.warning("Bulbul: %s", sarvam.describe(error))
-            self.trouble = sarvam.refusal(error)
+        audio = self._audio(text, language_code, speaker)
+        if not audio and speaker.startswith(voices.MARK):
+            audio = self._audio(text, language_code, voices.normal(language_code))
+        if not audio:
             return
         with self.speaking:
             if hushed.is_set() or self.in_call():
@@ -183,6 +179,17 @@ class Voice:
         """I interrupt her."""
         self.hushed.set()
 
+    def preview(self, text, language_code, speaker):
+        """Say it now, because I pressed Listen. Returns why I didn't hear this voice, or \"\"."""
+        self.trouble = ""
+        if self.in_call():
+            return "ADA stays quiet while you are in a call or an alarm rings."
+        try:
+            said = self._say(text, language_code, speaker)
+        except RuntimeError:
+            return self.trouble
+        return self.trouble or ("" if said else "ADA has no Sarvam key, or today's limit for Sarvam calls is reached.")
+
     def forget(self):
         """Delete every spoken line."""
         with self.lock:
@@ -198,27 +205,45 @@ class Voice:
                     self.playing = text
                     try:
                         self.play(path)
+                        return True
                     except RuntimeError:  # Windows has nothing to play it on
                         self.trouble = "Windows couldn't play ADA's voice. Check your speakers."
                         raise
                     finally:
                         self.playing = ""
 
+    def _audio(self, text, language_code, speaker):
+        """The WAV, or None. Then `trouble` says why, unless ADA has no key or may not make more calls."""
+        try:
+            return self.make(text, language_code, speaker)
+        except sarvam.NoKey:
+            return None
+        except Exception as error:
+            own = speaker.startswith(voices.MARK)
+            logging.warning("%s: %s", "Recorded voice" if own else "Bulbul", sarvam.describe(error))
+            self.trouble = "Your recorded voice didn't work just now, so ADA uses her normal one." if own else sarvam.refusal(error)
+            return None
+
     def _file(self, text, language_code, speaker):
+        """Where the spoken line is, or None. If the recorded voice fails, ADA's normal one says it."""
+        path = self._made(text, language_code, speaker)
+        if not path and speaker.startswith(voices.MARK):
+            trouble = self.trouble
+            path = self._made(text, language_code, voices.normal(language_code))
+            self.trouble = trouble or self.trouble
+        return path
+
+    def _made(self, text, language_code, speaker):
         name = hashlib.sha256(f"{speaker}|{language_code}|{text}".encode()).hexdigest()[:24]
         path = self.folder / f"{name}.wav"
         with self.lock:
             if not path.exists():
-                try:
-                    audio = self.make(text, language_code, speaker)
-                    self.folder.mkdir(parents=True, exist_ok=True)
-                    path.with_suffix(".part").write_bytes(audio)
-                    path.with_suffix(".part").replace(path)
-                    self.trouble = ""
-                except sarvam.NoKey:
+                trouble, self.trouble = self.trouble, ""
+                audio = self._audio(text, language_code, speaker)
+                if not audio:
+                    self.trouble = self.trouble or trouble
                     return None
-                except Exception as error:
-                    logging.warning("Bulbul: %s", sarvam.describe(error))
-                    self.trouble = sarvam.refusal(error)
-                    return None
+                self.folder.mkdir(parents=True, exist_ok=True)
+                path.with_suffix(".part").write_bytes(audio)
+                path.with_suffix(".part").replace(path)
         return path

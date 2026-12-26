@@ -37,6 +37,7 @@ function openTab(tab, focus) {
   window.showAlarms?.();
   window.showScreen?.();
   window.showHealth?.();
+  window.showVoices?.();
   history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }
@@ -250,7 +251,7 @@ $('settings').onsubmit = (e) => {
     ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])),
     ...Object.fromEntries(LOOKS.map((name) => [name, elements[name].value])), screen_time: $('screen-on').checked,
     updates: $('updates').checked, calls: Number($('calls').value),
-    name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
+    name: $('name').value, language: $('language').value, voice: $('voice').checked, speaker: elements.speaker?.value || known.speaker, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
   }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; show(); }, (error) => saved('settings-saved', error.message));
 };
@@ -277,6 +278,7 @@ function fillSettings(s) {
   $('name').value = s.name;
   $('language').value = s.language;
   $('voice').checked = s.voice;
+  window.listVoices?.();
   $('gap').value = s.gap;
   for (const days of ['weekday', 'weekend']) [$(days + '-from').value, $(days + '-to').value] = s[days];
   $('settings-save').disabled = true;
@@ -411,7 +413,14 @@ document.addEventListener('keydown', (e) => {
 
 $('forget').onclick = () => $('forget-sure').showModal();
 $('forget-no').onclick = () => $('forget-sure').close();
-$('forget-yes').onclick = () => call('POST', 'forget').then(() => location.assign('/'), oops);
+$('forget-yes').onclick = () => call('POST', 'forget').then(({ left }) => {
+  if (!left) return location.assign('/');
+  $('forget-sure').close();
+  $('left-text').textContent = left;
+  $('left').showModal();
+}, oops);
+$('left').onclose = () => location.assign('/');
+$('left-close').onclick = () => $('left').close();
 
 function start() {
   show().then((s) => {

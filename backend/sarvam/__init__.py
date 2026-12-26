@@ -55,6 +55,8 @@ def options(seconds):
 
 
 REFUSED = (401, 402, 403, 429)
+DELETING = "Voice deletion"  # allowed at the limit too: I must always be able to take my voice back
+EXTRAS = ("Voice cloning", DELETING)  # a key that can't do these is still a good key
 last = {"trouble": "", "worked": 0.0}  # why Sarvam refuses my key, for the dashboard, and when it last answered
 meter = Meter()  # ADA replaces it by one that remembers
 
@@ -66,7 +68,7 @@ def time_limit(seconds, product=""):
     def limited(call):
         @functools.wraps(call)
         def answer(*args, **more):
-            if product and not meter.spend(product):
+            if product and not meter.spend(product) and product != DELETING:
                 raise LimitReached
             done, result, error = threading.Event(), [], []
 
@@ -82,10 +84,11 @@ def time_limit(seconds, product=""):
             if error:
                 if product and isinstance(error[0], NoKey):
                     meter.refund(product)
-                if getattr(error[0], "status_code", None) in REFUSED:
+                if getattr(error[0], "status_code", None) in REFUSED and product not in EXTRAS:
                     last["trouble"] = refusal(error[0])
                 raise error[0]
-            last.update(trouble="", worked=time.time())
+            if product not in EXTRAS:
+                last.update(trouble="", worked=time.time())
             return result[0]
         return answer
     return limited

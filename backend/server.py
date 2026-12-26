@@ -21,7 +21,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import alarms as alarm_clock
 from . import goals as my_goals
 from . import guard as my_guard
-from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates
+from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates, voices
 from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .health import report
@@ -37,7 +37,7 @@ from .videos import ASIDE, is_aside, label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "bot.js", "logo.svg")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "bot.js", "voice.js", "logo.svg")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -50,6 +50,7 @@ class Settings(BaseModel):
     name: str = Field("", max_length=40)
     language: Literal[tuple(lines.LANGUAGES)] = lines.ENGLISH
     voice: bool = True
+    speaker: Literal[voices.SPEAKERS] = ""  # "": ADA's normal voice for the language. See voices.py
     # My free hours, from and to. A "to" before the "from" is the next morning.
     weekday: tuple[Clock, Clock] = Hours().weekday
     weekend: tuple[Clock, Clock] = Hours().weekend
@@ -166,15 +167,17 @@ def lock_seconds(settings):
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: []):
+               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: [], own=None, preview=lambda language, speaker: ""):
     """on_change is called after I save my settings, and on_forget after I delete my data.
-    wanted() -> the page that I asked the robot to open, once. talk() turns on the microphone. health() and errors(): see health.py."""
+    wanted() -> the page that I asked the robot to open, once. talk() turns on the microphone. health() and errors(): see health.py.
+    own and preview: see voices.py."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
     alarms = alarms or alarm_clock.Alarms(store)
     screen = screen or Screen(store)
     guard = guard or my_guard.Guard(store, planner)
     new_version = new_version or updates.Updates(store, store.folder)
+    own = own or voices.OwnVoice(store)
     # Read once, so a running ADA never shows the page of a newer one that it doesn't understand.
     files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", "simple.css", *FILES)}
     page = lambda name: Response(files[name], media_type=mimetypes.guess_type(name)[0])
@@ -292,7 +295,14 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
 
     @app.post("/api/forget")
     def forget():
-        """Delete my data: timetable, history, voice files, log, settings, key, and starting with Windows."""
+        """Delete my data: timetable, history, voice files, log, settings, key, and starting with Windows.
+
+        A recorded voice goes first, because deleting it at Sarvam needs the key. Says so if Sarvam may still have it."""
+        left = ""
+        try:
+            own.delete()
+        except voices.Refused:
+            left = "Everything on this laptop is deleted. But Sarvam didn't answer, so your recorded voice may still be there. You can delete it in your Sarvam account."
         tracker.stop(time.time())
         store.forget()
         planner.forget()
@@ -302,6 +312,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         startup.turn(False)
         new_version.forget()
         on_forget()
+        return {"left": left}
 
     @app.get("/api/backup")
     def save_backup():
@@ -366,5 +377,6 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     alarm_clock.add_routes(app, alarms)
     my_guard.add_routes(app, guard)
     my_goals.add_routes(app, goals or my_goals.Goals(store))
+    voices.add_routes(app, own, preview)
     add_routes(app, planner, understand, transcribe, kind_of, read_timetable)
     return app

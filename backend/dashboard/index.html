@@ -330,6 +330,10 @@
           </label>
         </div>
         <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
+        <fieldset class="choices" id="voices"><legend>Her voice</legend><div id="voice-list"></div></fieldset>
+        <p class="soft">Press ▶ to listen. The first time, that is one Sarvam call.</p>
+        <p class="line" id="own-part" hidden><button id="own-open" type="button" class="quiet">Use a real voice</button><button id="own-delete" type="button" class="quiet danger">Delete the recorded voice</button></p>
+        <p id="voice-said" role="status"></p>
         <h3>Free time</h3>
         <p class="soft">ADA plans only in these hours. They may go past midnight, such as 5 PM to 1 AM.</p>
         <div class="fields">
@@ -422,10 +426,26 @@
         <button id="alarm-close" type="button" class="quiet last">Cancel</button><button id="alarm-save">Save</button></div>
     </form>
   </dialog>
+  <dialog id="own" aria-labelledby="own-title">
+    <h2 id="own-title">Use a real voice</h2>
+    <p>ADA can speak with a voice that you record here. Only record a person who is here and agrees.</p>
+    <p><b>The recording goes to Sarvam.</b> Sarvam makes an AI voice from it and keeps it until you delete it here. ADA doesn't keep the recording on this laptop. Sarvam charges for this.</p>
+    <label class="tick"><input id="own-agree" type="checkbox"> This is my voice, and ADA may send it to Sarvam and speak with it.</label>
+    <p>Then press Record, and read all of this aloud:</p>
+    <blockquote><b id="own-sentence"></b> <span id="own-passage"></span></blockquote>
+    <p id="own-state" role="status"></p>
+    <p id="own-error" class="error" role="alert"></p>
+    <div class="line"><button id="own-record" type="button" disabled>Record</button><button id="own-send" type="button" hidden>Send to Sarvam</button><button id="own-close" type="button" class="quiet">Cancel</button></div>
+  </dialog>
   <dialog id="forget-sure" aria-labelledby="forget-title">
     <h2 id="forget-title">Delete everything?</h2>
-    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings, ADA's daily copies and your Sarvam key from this laptop. It can't be undone. Files that you exported stay where you saved them. A locked Shorts feed stays locked.</p>
+    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings, ADA's daily copies and your Sarvam key from this laptop. A recorded voice is deleted at Sarvam too. It can't be undone. Files that you exported stay where you saved them. A locked Shorts feed stays locked.</p>
     <div class="line"><button id="forget-yes" type="button" class="danger">Delete it all</button><button id="forget-no" type="button" class="quiet">Keep it</button></div>
+  </dialog>
+  <dialog id="left" aria-labelledby="left-title">
+    <h2 id="left-title">One thing is left</h2>
+    <p id="left-text"></p>
+    <div class="line"><button id="left-close" type="button">OK</button></div>
   </dialog>
   <dialog id="restore-sure" aria-labelledby="restore-title">
     <h2 id="restore-title">Import this file?</h2>
@@ -493,5 +513,6 @@
   <script src="alarms.js"></script>
   <script src="screen.js"></script>
   <script src="bot.js"></script>
+  <script src="voice.js"></script>
 </body>
 </html>

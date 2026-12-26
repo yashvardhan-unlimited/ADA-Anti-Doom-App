@@ -11,7 +11,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import NamedTuple
 
-from . import background, lines, microphone, sarvam
+from . import background, lines, microphone, sarvam, voices
 from .planner.guess import guess
 from .planner.planner import Refused
 from .planner.rearrange import compare, told, when
@@ -190,9 +190,9 @@ class Talk:
                 text = self._finish(heard, text, steps[0])
             else:
                 self._show(ANSWER, heard, text, choices=tuple((self.label(step), step) for step in steps))
-        language = lines.LANGUAGES[self.settings()["language"]]
-        if text and turn == self.turn and self.settings()["voice"]:
-            self.speak(text, language["code"], language["speaker"])
+        settings = self.settings()
+        if text and turn == self.turn and settings["voice"]:
+            self.speak(text, lines.LANGUAGES[settings["language"]]["code"], voices.speaker_of(settings))
 
     def _show(self, stage, heard="", text="", fact="", choices=(), undo=None, settings=False, seconds=0, turn=None):
         with self.lock:

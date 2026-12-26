@@ -18,7 +18,7 @@ def data_dir():
 
 KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and SPARE, which a backup leaves out
 SPARE = ("undo", "answers")
-HERE = ("shorts", "update", "update_asked", "calls")  # settings about this laptop, not about me. A backup leaves them alone
+HERE = ("shorts", "update", "update_asked", "calls", "own_voice")  # settings about this laptop, not about me. A backup leaves them alone
 KEEP_DAYS, KEEP_OTHERS = 7, 3
 
 
