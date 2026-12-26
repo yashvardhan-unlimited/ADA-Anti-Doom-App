@@ -17,8 +17,8 @@ import pystray
 import uvicorn
 from PIL import ImageDraw, ImageFont
 
-from . import logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, window
-from .alarms import Alarms
+from . import lines, logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, window
+from .alarms import RING_SECONDS, Alarms
 from .blocker import InputBlocker
 from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
@@ -34,10 +34,10 @@ from .planner.schedule import DEADLINE, MOMENT
 from .sarvam import planner_llm
 from .server import PORT, create_app, get_robot, get_settings, lock_seconds
 from .store import Store, data_dir
-from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS, minutes_text
-from .ui import Overlay, clock, next_line
+from .timing import ANSWER_SECONDS, MORE_SECONDS, SNOOZE_SECONDS
+from .ui import Overlay, clock, next_line, say
 from .videos import Judge, clean_title, video_id
-from .voice import Voice, change_line, line, mic_in_use, nudge_line, reminder_line
+from .voice import Voice, change_line, line, mic_in_use, nudge_line, paused_line, reminder_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
@@ -111,6 +111,7 @@ class App:
         settings = get_settings(self.store)
         self.feed.limit, self.feed.lock_ms = settings["scrolls"], lock_seconds(settings) * 1000
         self.wears = themes.name_of(settings)
+        ui.look.language = lines.of_cards(settings["language"])
         self.robot = get_robot(self.store)
         self.robot["show"] &= self.store.get("settings") is not None  # first the welcome page
 
@@ -185,7 +186,7 @@ class App:
     def remind_of_goals(self):
         """Once a day, as soon as I'm here."""
         if self.windows.idle_seconds() < 60:
-            text = self.goals.reminder()
+            text = self.goals.reminder(ui.look.language)
             if text:
                 self.cards.put(Card(GOALS, None, text))
 
@@ -301,8 +302,8 @@ class App:
 
     def missed_alarm(self, alarm, why):
         when = time_text(alarm.get("next") or alarm["at"])
-        self.cards.put(Card(NOTICE, None, {"title": "You missed an alarm", "text": f"{when}  {alarm['label']}".strip(),
-                                           "why": why, "undo": None, "by": ""}))
+        self.cards.put(Card(NOTICE, None, {"title": say("alarm.missed"), "text": f"{when}  {alarm['label']}".strip(),
+                                           "why": say(why, length=lines.length(ui.look.language, RING_SECONDS)), "undo": None, "by": ""}))
 
     def speak_plan(self, how, kind, data):
         words = reminder_line if kind == REMINDER else change_line
@@ -310,7 +311,8 @@ class App:
 
     @staticmethod
     def choose(plan, now, hours):
-        return planner_llm.choose(plan, now, hours) if sarvam.read_key() else []
+        language = lines.LANGUAGES[ui.look.language]["english"]
+        return planner_llm.choose(plan, now, hours, language) if sarvam.read_key() else []
 
     # --- Planner thread ---
 
@@ -435,11 +437,12 @@ class App:
     def show_planner_card(self, kind, data):
         view, planner = self.view, self.planner
         if kind == NOTICE:
-            undo = [("Undo", lambda: self.press(planner.undo, data["undo"]))] if data["undo"] else []
-            why = data["why"][:1].upper() + data["why"][1:]
-            by = f"Chosen by {data['by']}" if data["by"] else ""
-            self.overlay.show_card(view, data.get("title", "Your day changed"), data["text"],
-                                   "\n".join(filter(None, [why, by])), [("OK", lambda: None), *undo], PLANNER_SECONDS)
+            undo = [(say("undo"), lambda: self.press(planner.undo, data["undo"]))] if data["undo"] else []
+            why = lines.why(ui.look.language, data["why"])
+            by = say("notice.by", who=data["by"]) if data["by"] else ""
+            text = lines.changes(ui.look.language, data["told"]) if data.get("told") else data["text"]
+            self.overlay.show_card(view, data.get("title") or say("notice.title"), text,
+                                   "\n".join(filter(None, [why[:1].upper() + why[1:], by])), [(say("ok"), lambda: None), *undo], PLANNER_SECONDS)
             return
         found = planner.question(data) if kind == QUESTION else planner.reminder(data)
         if not found:  # settled a moment ago
@@ -447,24 +450,24 @@ class App:
         if kind == REMINDER:
             task, block = found
             moment = task.kind == MOMENT
-            detail = time_text(block.start) if moment else f"{time_text(block.start)} to {time_text(block.end)}"
-            first = ("Done", lambda: self.begin(task, block)) if moment else ("Start", lambda: self.begin(task, block))
-            self.overlay.show_card(view, f"Time for {task.title}", detail, task.notes[:120], [
-                first, (f"In {minutes_text(SNOOZE_SECONDS)}", lambda: self.put_off(block.id))], PLANNER_SECONDS)
+            detail = time_text(block.start) if moment else say("from_to", start=time_text(block.start), end=time_text(block.end))
+            first = (say("done"), lambda: self.begin(task, block)) if moment else (say("start"), lambda: self.begin(task, block))
+            self.overlay.show_card(view, say("reminder.title", task=task.title), detail, task.notes[:120], [
+                first, (say("in_minutes", length=lines.length(ui.look.language, SNOOZE_SECONDS)), lambda: self.put_off(block.id))], PLANNER_SECONDS)
             return
         what, task, block = found
         if what == "decide":
             answer = lambda choice: lambda: self.press(planner.decide, task.id, choice)
-            self.overlay.show_card(view, f"{task.title} keeps moving", "I moved it 3 times already.", "What should happen now?",
-                                   [("Do it now", answer("now")), ("Make it smaller", answer("smaller")),
-                                    ("Drop it", answer("drop"))], PLANNER_SECONDS)
+            self.overlay.show_card(view, say("decide.title", task=task.title), say("decide.detail"), say("decide.note"),
+                                   [(say("decide.now"), answer("now")), (say("decide.smaller"), answer("smaller")),
+                                    (say("decide.drop"), answer("drop"))], PLANNER_SECONDS)
         else:
             answer = lambda said: lambda: self.press(planner.answer, block.id, said)
-            part = "This part of the work" if task.kind == DEADLINE else "Planned for"
-            self.overlay.show_card(view, f"Did you finish {task.title}?",
-                                   f"{part}: {time_text(block.start)} to {time_text(block.end)}",
-                                   f"Still working: {minutes_text(MORE_SECONDS)} more.",
-                                   [("Yes", answer("yes")), ("Still working", answer("more")), ("No", answer("no"))],
+            part = "finish.part" if task.kind == DEADLINE else "finish.planned"
+            self.overlay.show_card(view, say("finish.title", task=task.title),
+                                   say(part, start=time_text(block.start), end=time_text(block.end)),
+                                   say("finish.more", length=lines.length(ui.look.language, MORE_SECONDS)),
+                                   [(say("yes"), answer("yes")), (say("finish.working"), answer("more")), (say("no"), answer("no"))],
                                    min(2 * PLANNER_SECONDS, ANSWER_SECONDS))
 
     def press(self, action, *args):
@@ -489,46 +492,44 @@ class App:
 
     def show_card(self, kind, view, data, task, state):
         if kind == GOALS:
-            self.overlay.show_card(view, "Don't forget", data, "", [("OK", lambda: None), ("Open ADA", lambda: window.show(DASHBOARD_URL))],
+            self.overlay.show_card(view, say("goals.title"), data, "", [(say("ok"), lambda: None), (say("goals.open"), lambda: window.show(DASHBOARD_URL))],
                                    PLANNER_SECONDS)
             return
         if kind in (QUESTION, REMINDER, NOTICE):
             self.show_planner_card(kind, data)
             return
-        start = ("Start task", lambda: self.start_task(view.hwnd))
+        start = (say("start_task"), lambda: self.start_task(view.hwnd))
         study = lambda: self.judge.correct(view.video, True)
         distraction = lambda: self.judge.correct(view.video, False)
         if kind == DISTRACTION:
-            self.overlay.show_card(view, "This looks like a distraction", view.title, next_line(task),
-                                   [start, ("This is for study", study)], CARD_SECONDS)
+            self.overlay.show_card(view, say("distraction.title"), view.title, next_line(task),
+                                   [start, (say("for_study"), study)], CARD_SECONDS)
         elif kind == ASIDE:
-            self.overlay.show_card(view, "Study, but not for this task", view.title, next_line(task),
-                                   [start, ("It helps my task", study)], CARD_SECONDS)
+            self.overlay.show_card(view, say("aside.title"), view.title, next_line(task),
+                                   [start, (say("helps"), study)], CARD_SECONDS)
         elif kind == UNSURE:
-            self.overlay.show_card(view, "Is this for study?", view.title, "I'll remember your answer.",
-                                   [("Yes, study", study), ("No", distraction)], QUESTION_SECONDS)
+            self.overlay.show_card(view, say("unsure.title"), view.title, say("remember"),
+                                   [(say("yes_study"), study), (say("no"), distraction)], QUESTION_SECONDS)
         elif kind == GROUP:
             choose = lambda group: lambda: self.tracker.set_group(view.key, group)
-            self.overlay.show_card(view, f"What is {view.key.removesuffix('.exe')} for?", "I'll ask only once.",
-                                   "You can change it on the dashboard.",
-                                   [("Study", choose("study")), ("Practice", choose("practice")),
-                                    ("Break", choose("break")), ("Distraction", choose("distraction"))],
+            self.overlay.show_card(view, say("group.title", app=view.key.removesuffix(".exe")), say("group.once"),
+                                   say("group.change"),
+                                   [(say(f"group.{group}"), choose(group)) for group in ("study", "practice", "break", "distraction")],
                                    QUESTION_SECONDS)
         elif kind == NUDGE:
             paused = data
-            text, _ = nudge_line({"name": "", "language": "english"}, task, position_text(paused.position))
             link = f"https://www.youtube.com/watch?v={paused.video}&t={int(paused.position or 0)}s"
-            self.overlay.show_card(view, "Ready to continue?", text.removesuffix(" Continue?"), paused.title,
-                                   [("Continue", lambda: webbrowser.open(link)), ("Not now", lambda: None)],
+            self.overlay.show_card(view, say("nudge.title"), paused_line(ui.look.language, task, position_text(paused.position)), paused.title,
+                                   [(say("nudge.continue"), lambda: webbrowser.open(link)), (say("not_now"), lambda: None)],
                                    QUESTION_SECONDS)
         else:
             left = self.scrolls_left()
             if state["locked_until"]:
-                title, detail = "Feed locked", f"Shorts and Reels open again at {clock(state['locked_until'])}."
+                title, detail = say("lock.title"), say("lock.until", time=clock(state["locked_until"]))
             else:
-                title, detail = "ADA here", f"You have {left} {'scroll' if left == 1 else 'scrolls'} left."
+                title, detail = say("entry.title"), say("entry.left_one" if left == 1 else "entry.left_many", count=left)
             self.overlay.show_card(view, title, detail, next_line(task),
-                                   [start, ("I need this video", lambda: None)], CARD_SECONDS)
+                                   [start, (say("need_video"), lambda: None)], CARD_SECONDS)
 
     def close_tab(self, hwnd):
         """Only the button "Close this tab" comes here. ADA never closes anything by herself."""
@@ -602,8 +603,8 @@ class App:
             self.root.after(100, self.wait_for, server, open_dashboard, tries - 1)
         else:
             self.cards.put(Card(NOTICE, None, {
-                "title": "The dashboard can't open", "text": f"Another program uses port {PORT}.", "undo": None, "by": "",
-                "why": "The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again."}))
+                "title": say("trouble.title"), "text": say("trouble.text", port=PORT), "undo": None, "by": "",
+                "why": say("trouble.why")}))
 
     def run(self, open_dashboard=False):
         api = create_app(self.store, self.tracker, self.settings_changed, self.planner,

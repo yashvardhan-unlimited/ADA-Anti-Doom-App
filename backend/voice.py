@@ -9,7 +9,7 @@ import winreg
 import winsound
 from pathlib import Path
 
-from . import background, sarvam
+from . import background, lines, sarvam
 from .sarvam import bulbul
 
 TOO_LATE_SECONDS = 15
@@ -45,50 +45,48 @@ def mic_in_use(root=MIC_USE):
     return any(mic_in_use(rf"{root}\{name}") for name in names)
 
 
+def _spoken(settings, key, **blanks):
+    """(what ADA says, its language code, whose voice)"""
+    language = settings["language"]
+    own = lines.LANGUAGES[language]
+    if not own["lines"].get(key):  # it comes in English, so an English voice says it
+        own = lines.LANGUAGES[lines.ENGLISH]
+    hello = f"{settings['name']}, " if settings["name"] else ""
+    return hello + lines.ended(language, lines.say(language, key, **blanks)), own["code"], own["speaker"]
+
+
 def line(settings, task):
-    """(what ADA says when the feed locks, its language code)"""
-    name, task, me = settings["name"], short(task), settings.get("robot") or "ADA"
-    hello = f"{name}, " if name else ""
-    if settings["language"] == "hinglish":
-        # Bulbul reads Hindi best in its own script.
-        rest = f"{task} आपका इंतज़ार कर रहा है।" if task else "Shorts अभी के लिए बंद है।"
-        return f"{hello}{me} बोल रही हूँ। {rest}", "hi-IN"
-    return f"{hello}{me} here. {task + ' is waiting.' if task else 'The feed is locked.'}", "en-IN"
+    """What ADA says when the feed locks."""
+    me = settings.get("robot") or "ADA"
+    return _spoken(settings, "say.lock_task", robot=me, task=short(task)) if task else _spoken(settings, "say.lock", robot=me)
+
+
+def paused_line(language, task, position):
+    """You paused this. position = "12:40", or "" if it isn't known."""
+    key = ("paused.task" if task else "paused.video") + ("_at" if position else "")
+    return lines.say(language, key, task=short(task), position=position)
 
 
 def nudge_line(settings, task, position):
-    """What ADA says when I paused a study video and drifted. position = "12:40", or "" if it isn't known."""
-    name, task = settings["name"], short(task)
-    if settings["language"] == "hinglish":
-        hello = f"{name}, आपने" if name else "आपने"
-        where = f"{position} पर " if position else ""
-        return f"{hello} {task or 'अपना study video'} {where}रोका था। जारी रखें?", "hi-IN"
-    hello = f"{name}, you" if name else "You"
-    where = f" at {position}" if position else ""
-    return f"{hello} paused {task or 'your study video'}{where}. Continue?", "en-IN"
+    """What ADA says when I paused a study video and drifted."""
+    language = settings["language"]
+    _, code, speaker = _spoken(settings, "paused.video")
+    text = f"{paused_line(language, task, position)} {lines.say(language, 'say.continue')}"
+    if settings["name"]:
+        text = f"{settings['name']}, {'y' + text[1:] if text.startswith('You ') else text}"
+    return text, code, speaker
 
 
 def reminder_line(settings, title):
     """What ADA says when an important task starts."""
-    title = short(title)
-    hello = f"{settings['name']}, " if settings["name"] else ""
-    if settings["language"] == "hinglish":
-        return f"{hello}{title} का time हो गया है।", "hi-IN"
-    return f"{hello}it's time for {title}.", "en-IN"
+    return _spoken(settings, "say.reminder", task=short(title))
 
 
 def change_line(settings, change):
     """What ADA says after rearranging. change = ("moved", "shortened" or "dropped", title, "8 PM")"""
     kind, title, at = change
-    title = short(title)
-    hello = f"{settings['name']}, " if settings["name"] else ""
-    if settings["language"] == "hinglish":
-        rest = {"moved": f"{title} अब {at.replace('tomorrow', 'कल')} पर है।", "shortened": f"{title} को थोड़ा छोटा कर दिया है।",
-                "dropped": f"{title} को list से हटा दिया है।"}[kind]
-        return hello + rest, "hi-IN"
-    rest = {"moved": f"{title} moved to {at}.", "shortened": f"I made {title} shorter.",
-            "dropped": f"I dropped {title}."}[kind]
-    return hello + rest, "en-IN"
+    key = "change.moved" if kind == "moved" else f"say.{kind}"
+    return _spoken(settings, key, task=short(title), time=lines.moment(settings["language"], at))
 
 
 def short(title, most=60):
@@ -108,21 +106,21 @@ class Voice:
         self.speaking = threading.Lock()  # one line after the other
         self.playing = ""                 # the words that are being spoken right now, for the robot
 
-    def prepare(self, text, language_code):
+    def prepare(self, text, language_code, speaker=bulbul.SPEAKER):
         """Make the audio now, so that it can start at once later."""
-        self.run(self._file, text, language_code)
+        self.run(self._file, text, language_code, speaker)
 
-    def say(self, text, language_code):
-        self.run(self._say, text, language_code)
+    def say(self, text, language_code, speaker=bulbul.SPEAKER):
+        self.run(self._say, text, language_code, speaker)
 
     def forget(self):
         """Delete every spoken line."""
         with self.lock:
             shutil.rmtree(self.folder, ignore_errors=True)
 
-    def _say(self, text, language_code):
+    def _say(self, text, language_code, speaker):
         asked = time.monotonic()
-        path = self._file(text, language_code)
+        path = self._file(text, language_code, speaker)
         if path:
             with self.speaking:
                 # A line that had to wait too long is about something old, and nobody wants ADA in a call.
@@ -133,13 +131,13 @@ class Voice:
                     finally:
                         self.playing = ""
 
-    def _file(self, text, language_code):
-        name = hashlib.sha256(f"{bulbul.SPEAKER}|{language_code}|{text}".encode()).hexdigest()[:24]
+    def _file(self, text, language_code, speaker):
+        name = hashlib.sha256(f"{speaker}|{language_code}|{text}".encode()).hexdigest()[:24]
         path = self.folder / f"{name}.wav"
         with self.lock:
             if not path.exists():
                 try:
-                    audio = self.make(text, language_code)
+                    audio = self.make(text, language_code, speaker)
                     self.folder.mkdir(parents=True, exist_ok=True)
                     path.with_suffix(".part").write_bytes(audio)
                     path.with_suffix(".part").replace(path)

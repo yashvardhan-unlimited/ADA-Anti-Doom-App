@@ -8,11 +8,11 @@ from typing import Annotated, Literal
 from fastapi import HTTPException
 from pydantic import AfterValidator, BaseModel, Field
 
+from . import lines
 from .planner.api import Day
 
 MOST = 500
 NEW_DAY = 5  # o'clock. Before that it's still last night
-NAMES = {"week": "This week", "month": "This month", "mind": "Keep in mind"}
 
 
 def _period(kind, day):
@@ -42,7 +42,7 @@ class Goals:
     def look(self, day=None):
         """My three lists as they are in the week and month of this day."""
         day = day or self._today()
-        lists = {kind: [] for kind in NAMES}
+        lists = {kind: [] for kind in ("week", "month", "mind")}
         for goal in self.store.get("goals", []):
             if self._shown(goal, day):
                 kind = goal["kind"]
@@ -79,23 +79,23 @@ class Goals:
                 return goal
         raise HTTPException(404, "That line is gone.")
 
-    def reminder(self):
+    def reminder(self, language=lines.ENGLISH):
         """What is still open, once a day, or None."""
         with self.lock:
             now = datetime.fromtimestamp(self.clock())
             today = now.date().isoformat()
             if now.hour < NEW_DAY or self.store.get("goals_said") == today:
                 return None
-            lines = []
+            said = []
             for kind, found in self.look().items():
                 texts = [g["text"] if len(g["text"]) <= 60 else g["text"][:57] + "..." for g in found if not g["done"]]
                 if texts:
-                    more = f" and {len(texts) - 2} more" if len(texts) > 2 else ""
-                    lines.append(f"{NAMES[kind]}: {', '.join(texts[:2])}{more}")
-            if not lines:
+                    more = " " + lines.say(language, "goals.more", count=len(texts) - 2) if len(texts) > 2 else ""
+                    said.append(f"{lines.say(language, f'goals.{kind}')}: {', '.join(texts[:2])}{more}")
+            if not said:
                 return None
             self.store.set("goals_said", today)
-            return "\n".join(lines)
+            return "\n".join(said)
 
 
 # --- The page's part ---

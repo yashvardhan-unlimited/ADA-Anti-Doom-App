@@ -20,8 +20,3 @@ MOMENT_SECONDS = _pick(30 * 60, 2 * 60)     # a moment that isn't ticked after t
 PREPARE_SECONDS = _pick(60, 20)             # make the voice this long before it's needed
 STEP_SECONDS = _pick(5 * 60, 60)            # ADA starts tasks at :00, :05, :10...
 SHORTEST_TASK = _pick(5, 1)                 # minutes
-
-
-def minutes_text(seconds):
-    minutes = round(seconds / 60)
-    return f"{minutes} minute" + ("" if minutes == 1 else "s")

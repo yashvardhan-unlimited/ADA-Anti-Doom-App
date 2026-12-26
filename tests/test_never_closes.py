@@ -108,7 +108,7 @@ def test_no_other_code_can_close_a_tab_a_window_or_an_app():
     ways = r"close_tab|TerminateProcess|taskkill|\.terminate\(|\.kill\(|WM_CLOSE|0x0?0?10, 0|EndTask|DestroyWindow|CloseWindow|WindowPattern|tabs\.remove|window\.close\(\)"
     allowed = {"app.py": {"self.reader.close_tab(hwnd)", "def close_tab(self, hwnd):", "self.overlay = Overlay(self.root, self.start_task, self.close_tab)"},
                "ui.py": {"def __init__(self, root, on_start_task, on_close_tab):", "self.on_close_tab = on_close_tab",
-                         '("Close this tab", lambda: self.on_close_tab(view.hwnd))], cover=True)'},
+                         '(say("lock.close"), lambda: self.on_close_tab(view.hwnd))], cover=True)'},
                "windows.py": {"def close_tab(self, hwnd):"},
                "window.py": {"user32.PostMessageW(hwnd, 0x10, 0, 0)  # WM_CLOSE"},
                "running.py": {"kernel32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]", "kernel32.TerminateProcess(process, 0)"}}

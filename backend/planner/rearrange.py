@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import NamedTuple
 
+from .. import lines
 from .schedule import (CHECK, DEADLINE, DROPPED, MAX_MOVES, MISSED, MOMENT, OPEN, PLANNED, SESSION, STEP, Block,
                        allowed, day_of, gaps, is_busy, lacking, missing, movable, overlaps, settle,
                        smallest, work_left)
@@ -52,23 +53,24 @@ def length(minutes):
     return " ".join([f"{hours}h"] * bool(hours) + [f"{minutes}m"] * bool(minutes or not hours))
 
 
-def describe(change, plan, now, hours):
-    title = plan.tasks[change.task].title
-    return {
-        "moved": lambda: f"{title} moved to {when(change.start, now, hours)}",
-        "shortened": lambda: f"{title} shortened to {length(change.minutes)}",
-        "dropped": lambda: f"{title} dropped",
-        "missed": lambda: f"{title} missed",
-        "no_room": lambda: f"No room for {length(change.minutes)} of {title}",
-        "asking": lambda: f"{title} needs your decision",
-    }[change.kind]()
+def told(changes, plan, now, hours):
+    """Everything that changed as [kind, blanks], ready for lines.changes. The missed tasks come first."""
+    found = []
+    for c in changes:
+        blanks = {"task": plan.tasks[c.task].title}
+        if c.start is not None:
+            blanks["time"] = when(c.start, now, hours)
+        if c.minutes is not None:
+            blanks["length"] = length(c.minutes)
+        if [c.kind, blanks] not in found:
+            found.append([c.kind, blanks])
+    more = len(found) - 3
+    return found[:3] + [["more_one" if more == 1 else "more_many", {"count": more}]] * (more > 0)
 
 
 def summary(changes, plan, now, hours):
-    """One line about everything that changed. The missed tasks come first."""
-    lines = list(dict.fromkeys(describe(c, plan, now, hours) for c in changes))
-    more = len(lines) - 3
-    return ". ".join(lines[:3] + [f"{more} more {'change' if more == 1 else 'changes'}"] * (more > 0)) + "."
+    """The same in English, as one line."""
+    return lines.changes(lines.ENGLISH, told(changes, plan, now, hours))
 
 
 # --- Missing something ---
@@ -245,6 +247,7 @@ def rearrange(before, now, hours, choices=()):
 
 def explain(before, plan, changes, choices, now, hours):
     """Count the moves, and note on each task why ADA changed it."""
+    say = lambda key, **blanks: lines.say(lines.ENGLISH, key, **blanks)
     given = {c.task: c.reason for c in choices if c.reason}
     title = next((before.tasks[c.task].title for c in changes if before.tasks[c.task].missed), "")
     due_first = next((t.title for t in plan.tasks.values() if t.kind == DEADLINE and t.state == OPEN
@@ -256,20 +259,20 @@ def explain(before, plan, changes, choices, now, hours):
         was_missed = before.tasks[task.id].missed
         if change.kind == "moved":
             other_day = day_of(change.start, hours) > day_of(now, hours)
-            why = (given.get(task.id) or (f"{due_first} is due first" if due_first and due_first != task.title else
-                   "no room left today" if other_day else "the next free time" if was_missed else f"to make room for {title}"
-                   if title else "the day changed"))
+            why = (given.get(task.id) or (say("why.due_first", task=due_first) if due_first and due_first != task.title else
+                   say("why.other_day") if other_day else say("why.free") if was_missed else say("why.room", task=title)
+                   if title else say("why.day")))
             moved[task.id] = f"Moved to {when(change.start, now, hours)}: {why}"
             plan = plan.with_task(replace(task, moves=task.moves + 1, reason=moved[task.id]))
             old = {b.start for b in before.of(task.id, PLANNED)}
             plan = plan.with_block(*(replace(b, moved=b.start not in old) for b in plan.of(task.id, PLANNED)))
         elif change.kind == "shortened":
-            why = given.get(task.id) or "the day is too full"
+            why = given.get(task.id) or say("why.full")
             both = f"{moved[task.id].split(':')[0]}, " if task.id in moved else ""
             text = f"{both}shortened to {length(task.length)}: {why}"
             plan = plan.with_task(replace(task, reason=text[0].upper() + text[1:]))
         elif change.kind == "dropped":
-            plan = plan.with_task(replace(task, reason=f"Dropped: {given.get(task.id) or 'no room in the next days'}"))
+            plan = plan.with_task(replace(task, reason=f"Dropped: {given.get(task.id) or say('why.none')}"))
     return plan
 
 

@@ -19,7 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
 from . import goals as my_goals
-from . import __version__, backup, credentials, pet, pet_art, rules, sarvam, startup, themes, updates
+from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates
 from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .pet_moves import LEVELS, MOVES, Motion, steady
@@ -45,7 +45,7 @@ class Task(BaseModel):
 
 class Settings(BaseModel):
     name: str = Field("", max_length=40)
-    language: Literal["english", "hinglish"] = "english"
+    language: Literal[tuple(lines.LANGUAGES)] = lines.ENGLISH
     voice: bool = True
     # My free hours, from and to. A "to" before the "from" is the next morning.
     weekday: tuple[Clock, Clock] = Hours().weekday

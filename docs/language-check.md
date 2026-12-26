@@ -1,0 +1,1092 @@
+# Please check ADA's languages
+
+**No native speaker has checked these lines yet.** Sarvam Mayura translated them, and Claude, the AI that helped to build ADA, then rewrote most of them, because some meant something else. Both can be wrong.
+
+If you speak one of these languages, read its table and look for:
+1. a wrong meaning,
+2. words that sound stiff, rude or odd to a student,
+3. words that should stay English, or English words that shouldn't be there.
+
+Words in braces are blanks. `{task}` becomes the name of a task, so please keep them as they are. To correct a line, change it in `backend/languages/<code>.json` under the name in the last column, or open an issue on GitHub with that name and your line.
+
+Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#bengali), [தமிழ் (Tamil)](#tamil), [తెలుగు (Telugu)](#telugu), [ಕನ್ನಡ (Kannada)](#kannada), [മലയാളം (Malayalam)](#malayalam), [मराठी (Marathi)](#marathi), [ગુજરાતી (Gujarati)](#gujarati), [ਪੰਜਾਬੀ (Punjabi)](#punjabi), [ଓଡ଼ିଆ (Odia)](#odia)
+
+## Hindi
+
+हिन्दी, in `hi.json`. ADA's voice is `roopa_hi_companion`.
+
+| हिन्दी | English | Name |
+|---|---|---|
+| मैं {robot} हूँ। {task} आपका wait कर रहा है। | {robot} here. {task} is waiting. | `say.lock_task` |
+| मैं {robot} हूँ। Feed अभी lock है। | {robot} here. The feed is locked. | `say.lock` |
+| {task} का time हो गया। | it's time for {task}. | `say.reminder` |
+| Continue करें? | Continue? | `say.continue` |
+| मैंने {task} को छोटा कर दिया। | I made {task} shorter. | `say.shortened` |
+| मैंने {task} drop कर दिया। | I dropped {task}. | `say.dropped` |
+| आपने {task} {position} पर pause किया था। | You paused {task} at {position}. | `paused.task_at` |
+| आपने {task} pause किया था। | You paused {task}. | `paused.task` |
+| आपने अपना study video {position} पर pause किया था। | You paused your study video at {position}. | `paused.video_at` |
+| आपने अपना study video pause किया था। | You paused your study video. | `paused.video` |
+| Feed lock हो गई | Feed locked | `lock.title` |
+| Shorts और Reels {time} पर फिर खुलेंगे। | Shorts and Reels open again at {time}. | `lock.until` |
+| मेरे task पर वापस | Back to my task | `lock.back` |
+| इस tab को close कर दीजिए | Close this tab | `lock.close` |
+| अगला: {task} | Next: {task} | `next` |
+| कोई task set नहीं है। ADA के dashboard से एक add कर लीजिए। | No task set. Add one from ADA's dashboard. | `no_task` |
+| मैं ADA हूँ | ADA here | `entry.title` |
+| आपके पास {count} scroll बाकी है। | You have {count} scroll left. | `entry.left_one` |
+| आपके पास {count} scrolls बाकी हैं। | You have {count} scrolls left. | `entry.left_many` |
+| Task start कीजिए | Start task | `start_task` |
+| मुझे यह video चाहिए | I need this video | `need_video` |
+| यह एक distraction लग रहा है | This looks like a distraction | `distraction.title` |
+| यह study के लिए है | This is for study | `for_study` |
+| यह study है, पर इस task की नहीं | Study, but not for this task | `aside.title` |
+| यह मेरे task में help करता है | It helps my task | `helps` |
+| क्या यह study के लिए है? | Is this for study? | `unsure.title` |
+| मैं आपका answer याद रखूँगी। | I'll remember your answer. | `remember` |
+| हाँ, study के लिए | Yes, study | `yes_study` |
+| {app} किस लिए है? | What is {app} for? | `group.title` |
+| मैं एक ही बार पूछूँगी। | I'll ask only once. | `group.once` |
+| आप इसे dashboard पर change कर सकते हैं। | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue करने के लिए ready हैं? | Ready to continue? | `nudge.title` |
+| Continue कीजिए | Continue | `nudge.continue` |
+| अभी नहीं | Not now | `not_now` |
+| हाँ | Yes | `yes` |
+| नहीं | No | `no` |
+| ठीक है | OK | `ok` |
+| Undo | Undo | `undo` |
+| हो गया | Done | `done` |
+| शुरू करें | Start | `start` |
+| {task} का time हो गया | Time for {task} | `reminder.title` |
+| {start} से {end} तक | {start} to {end} | `from_to` |
+| {length} बाद | In {length} | `in_minutes` |
+| {task} बार-बार टल रहा है | {task} keeps moving | `decide.title` |
+| मैं इसे 3 बार move कर चुकी हूँ। | I moved it 3 times already. | `decide.detail` |
+| अब क्या करना है? | What should happen now? | `decide.note` |
+| अभी करें | Do it now | `decide.now` |
+| छोटा करें | Make it smaller | `decide.smaller` |
+| छोड़ दें | Drop it | `decide.drop` |
+| क्या आपने {task} finish कर लिया? | Did you finish {task}? | `finish.title` |
+| काम का यह हिस्सा: {start} से {end} तक | This part of the work: {start} to {end} | `finish.part` |
+| Plan था: {start} से {end} तक | Planned for: {start} to {end} | `finish.planned` |
+| काम जारी है: {length} और। | Still working: {length} more. | `finish.more` |
+| काम जारी है | Still working | `finish.working` |
+| आपका दिन बदल गया | Your day changed | `notice.title` |
+| {who} ने चुना | Chosen by {who} | `notice.by` |
+| {task} अब {time} पर है | {task} moved to {time} | `change.moved` |
+| {task} अब {length} का है | {task} shortened to {length} | `change.shortened` |
+| {task} drop हो गया | {task} dropped | `change.dropped` |
+| {task} miss हो गया | {task} missed | `change.missed` |
+| {task} के {length} के लिए जगह नहीं है | No room for {length} of {task} | `change.no_room` |
+| {task} के लिए आपका फ़ैसला चाहिए | {task} needs your decision | `change.asking` |
+| और {count} बदलाव | {count} more change | `change.more_one` |
+| और {count} बदलाव | {count} more changes | `change.more_many` |
+| {task} की deadline पहले है | {task} is due first | `why.due_first` |
+| आज जगह नहीं बची | no room left today | `why.other_day` |
+| अगला खाली समय | the next free time | `why.free` |
+| {task} के लिए जगह बनाने को | to make room for {task} | `why.room` |
+| दिन बदल गया | the day changed | `why.day` |
+| दिन बहुत भरा हुआ है | the day is too full | `why.full` |
+| अगले दिनों में जगह नहीं है | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| बंद करें | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| आपका alarm छूट गया | You missed an alarm | `alarm.missed` |
+| Laptop sleep में था, या ADA बंद थी। | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| यह {length} तक बजा। | It rang for {length}. | `alarm.rang` |
+| भूलना मत | Don't forget | `goals.title` |
+| ADA खोलें | Open ADA | `goals.open` |
+| इस हफ़्ते | This week | `goals.week` |
+| इस महीने | This month | `goals.month` |
+| याद रखें | Keep in mind | `goals.mind` |
+| और {count} और | and {count} more | `goals.more` |
+| डैशबोर्ड नहीं खुल रहा | The dashboard can't open | `trouble.title` |
+| कोई और प्रोग्राम पोर्ट {port} इस्तेमाल कर रहा है। | Another program uses port {port}. | `trouble.text` |
+| Shorts और Reels की लिमिट अब भी काम कर रही है। वह प्रोग्राम बंद करें, फिर ADA को बंद करके दोबारा चालू करें। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} मिनट | {count} minute | `minutes_one` |
+| {count} मिनट | {count} minutes | `minutes_many` |
+| कल | tomorrow | `tomorrow` |
+| कल | yesterday | `yesterday` |
+| सोमवार | Mon | `mon` |
+| मंगलवार | Tue | `tue` |
+| बुधवार | Wed | `wed` |
+| गुरुवार | Thu | `thu` |
+| शुक्रवार | Fri | `fri` |
+| शनिवार | Sat | `sat` |
+| रविवार | Sun | `sun` |
+
+## Bengali
+
+বাংলা, in `bn.json`. ADA's voice is `roopa_bn_conversational`.
+
+| বাংলা | English | Name |
+|---|---|---|
+| আমি {robot}। {task} আপনার জন্য wait করছে। | {robot} here. {task} is waiting. | `say.lock_task` |
+| আমি {robot}। Feed এখন lock আছে। | {robot} here. The feed is locked. | `say.lock` |
+| {task}-এর time হয়ে গেছে। | it's time for {task}. | `say.reminder` |
+| Continue করবেন? | Continue? | `say.continue` |
+| আমি {task}-টা ছোট করে দিয়েছি। | I made {task} shorter. | `say.shortened` |
+| আমি {task}-টা drop করে দিয়েছি। | I dropped {task}. | `say.dropped` |
+| আপনি {task}-টা {position}-এ pause করেছিলেন। | You paused {task} at {position}. | `paused.task_at` |
+| আপনি {task}-টা pause করেছিলেন। | You paused {task}. | `paused.task` |
+| আপনি আপনার study video-টা {position}-এ pause করেছিলেন। | You paused your study video at {position}. | `paused.video_at` |
+| আপনি আপনার study video-টা pause করেছিলেন। | You paused your study video. | `paused.video` |
+| Feed lock হয়ে গেছে | Feed locked | `lock.title` |
+| Shorts আর Reels আবার {time}-এ খুলবে। | Shorts and Reels open again at {time}. | `lock.until` |
+| আমার task-এ ফিরি | Back to my task | `lock.back` |
+| এই tab-টা close করুন | Close this tab | `lock.close` |
+| এরপর: {task} | Next: {task} | `next` |
+| কোনো task set নেই। ADA-র dashboard থেকে একটা add করুন। | No task set. Add one from ADA's dashboard. | `no_task` |
+| আমি ADA | ADA here | `entry.title` |
+| আপনার {count}টা scroll বাকি আছে। | You have {count} scroll left. | `entry.left_one` |
+| আপনার {count}টা scroll বাকি আছে। | You have {count} scrolls left. | `entry.left_many` |
+| Task start করুন | Start task | `start_task` |
+| আমার এই video-টা লাগবে | I need this video | `need_video` |
+| এটা একটা distraction মনে হচ্ছে | This looks like a distraction | `distraction.title` |
+| এটা study-র জন্য | This is for study | `for_study` |
+| এটা study, কিন্তু এই task-এর না | Study, but not for this task | `aside.title` |
+| এটা আমার task-এ help করে | It helps my task | `helps` |
+| এটা কি study-র জন্য? | Is this for study? | `unsure.title` |
+| আমি আপনার answer-টা মনে রাখবো। | I'll remember your answer. | `remember` |
+| হ্যাঁ, study-র জন্য | Yes, study | `yes_study` |
+| {app} কীসের জন্য? | What is {app} for? | `group.title` |
+| আমি একবারই জিজ্ঞাসা করবো। | I'll ask only once. | `group.once` |
+| আপনি dashboard-এ এটা change করতে পারেন। | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue করতে ready? | Ready to continue? | `nudge.title` |
+| Continue করুন | Continue | `nudge.continue` |
+| এখন না | Not now | `not_now` |
+| হ্যাঁ | Yes | `yes` |
+| না | No | `no` |
+| ঠিক আছে | OK | `ok` |
+| Undo | Undo | `undo` |
+| হয়ে গেছে | Done | `done` |
+| শুরু করুন | Start | `start` |
+| {task}-এর time হয়ে গেছে | Time for {task} | `reminder.title` |
+| {start} থেকে {end} | {start} to {end} | `from_to` |
+| {length} পরে | In {length} | `in_minutes` |
+| {task} বারবার পিছিয়ে যাচ্ছে | {task} keeps moving | `decide.title` |
+| আমি এটা 3 বার move করেছি। | I moved it 3 times already. | `decide.detail` |
+| এখন কী করবেন? | What should happen now? | `decide.note` |
+| এখনই করি | Do it now | `decide.now` |
+| ছোট করুন | Make it smaller | `decide.smaller` |
+| বাদ দিন | Drop it | `decide.drop` |
+| আপনি কি {task}-টা finish করেছেন? | Did you finish {task}? | `finish.title` |
+| কাজের এই অংশ: {start} থেকে {end} | This part of the work: {start} to {end} | `finish.part` |
+| Plan ছিল: {start} থেকে {end} | Planned for: {start} to {end} | `finish.planned` |
+| কাজ চলছে: আরও {length}। | Still working: {length} more. | `finish.more` |
+| কাজ চলছে | Still working | `finish.working` |
+| আপনার দিনটা বদলে গেছে | Your day changed | `notice.title` |
+| {who} বেছেছে | Chosen by {who} | `notice.by` |
+| {task} এখন {time}-এ | {task} moved to {time} | `change.moved` |
+| {task} এখন {length}-এর | {task} shortened to {length} | `change.shortened` |
+| {task} drop হয়ে গেছে | {task} dropped | `change.dropped` |
+| {task} miss হয়ে গেছে | {task} missed | `change.missed` |
+| {task}-এর {length}-এর জন্য জায়গা নেই | No room for {length} of {task} | `change.no_room` |
+| {task} নিয়ে আপনার সিদ্ধান্ত চাই | {task} needs your decision | `change.asking` |
+| আরও {count}টা বদল | {count} more change | `change.more_one` |
+| আরও {count}টা বদল | {count} more changes | `change.more_many` |
+| {task}-এর deadline আগে | {task} is due first | `why.due_first` |
+| আজ আর জায়গা নেই | no room left today | `why.other_day` |
+| পরের ফাঁকা সময় | the next free time | `why.free` |
+| {task}-এর জন্য জায়গা করতে | to make room for {task} | `why.room` |
+| দিনটা বদলে গেছে | the day changed | `why.day` |
+| দিনটা খুব ভর্তি | the day is too full | `why.full` |
+| সামনের কয়েক দিনে জায়গা নেই | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| বন্ধ করুন | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| আপনার একটা alarm miss হয়ে গেছে | You missed an alarm | `alarm.missed` |
+| Laptop sleep-এ ছিল, অথবা ADA বন্ধ ছিল। | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| এটা {length} ধরে বেজেছে। | It rang for {length}. | `alarm.rang` |
+| ভুলবেন না | Don't forget | `goals.title` |
+| ADA খুলুন | Open ADA | `goals.open` |
+| এই সপ্তাহে | This week | `goals.week` |
+| এই মাসে | This month | `goals.month` |
+| মনে রাখবেন | Keep in mind | `goals.mind` |
+| আর আরও {count}টা | and {count} more | `goals.more` |
+| ড্যাশবোর্ড খুলছে না | The dashboard can't open | `trouble.title` |
+| অন্য একটা প্রোগ্রাম পোর্ট {port} ব্যবহার করছে। | Another program uses port {port}. | `trouble.text` |
+| Shorts আর Reels-এর লিমিট এখনও কাজ করছে। ওই প্রোগ্রামটা বন্ধ করুন, তারপর ADA বন্ধ করে আবার চালু করুন। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} মিনিট | {count} minute | `minutes_one` |
+| {count} মিনিট | {count} minutes | `minutes_many` |
+| কাল | tomorrow | `tomorrow` |
+| গতকাল | yesterday | `yesterday` |
+| সোমবার | Mon | `mon` |
+| মঙ্গলবার | Tue | `tue` |
+| বুধবার | Wed | `wed` |
+| বৃহস্পতিবার | Thu | `thu` |
+| শুক্রবার | Fri | `fri` |
+| শনিবার | Sat | `sat` |
+| রবিবার | Sun | `sun` |
+
+## Tamil
+
+தமிழ், in `ta.json`. ADA's voice is `nila_ta_customer`.
+
+| தமிழ் | English | Name |
+|---|---|---|
+| நான் {robot}. {task} உங்களுக்காக wait பண்ணுது. | {robot} here. {task} is waiting. | `say.lock_task` |
+| நான் {robot}. Feed இப்போ lock ஆகியிருக்கு. | {robot} here. The feed is locked. | `say.lock` |
+| {task}-க்கு time ஆச்சு. | it's time for {task}. | `say.reminder` |
+| Continue பண்ணலாமா? | Continue? | `say.continue` |
+| நான் {task}-அ சின்னதா ஆக்கிட்டேன். | I made {task} shorter. | `say.shortened` |
+| நான் {task}-அ drop பண்ணிட்டேன். | I dropped {task}. | `say.dropped` |
+| நீங்க {task}-அ {position}-ல pause பண்ணீங்க. | You paused {task} at {position}. | `paused.task_at` |
+| நீங்க {task}-அ pause பண்ணீங்க. | You paused {task}. | `paused.task` |
+| நீங்க உங்க study video-வ {position}-ல pause பண்ணீங்க. | You paused your study video at {position}. | `paused.video_at` |
+| நீங்க உங்க study video-வ pause பண்ணீங்க. | You paused your study video. | `paused.video` |
+| Feed lock ஆயிடுச்சு | Feed locked | `lock.title` |
+| Shorts-ம் Reels-ம் {time}-க்கு திரும்ப open ஆகும். | Shorts and Reels open again at {time}. | `lock.until` |
+| என் task-க்கு திரும்பு | Back to my task | `lock.back` |
+| இந்த tab-அ close பண்ணுங்க | Close this tab | `lock.close` |
+| அடுத்தது: {task} | Next: {task} | `next` |
+| எந்த task-ம் set பண்ணல. ADA-வோட dashboard-ல இருந்து ஒண்ண add பண்ணுங்க. | No task set. Add one from ADA's dashboard. | `no_task` |
+| நான் ADA | ADA here | `entry.title` |
+| உங்ககிட்ட இன்னும் {count} scroll இருக்கு. | You have {count} scroll left. | `entry.left_one` |
+| உங்ககிட்ட இன்னும் {count} scrolls இருக்கு. | You have {count} scrolls left. | `entry.left_many` |
+| Task-அ start பண்ணுங்க | Start task | `start_task` |
+| எனக்கு இந்த video வேணும் | I need this video | `need_video` |
+| இது ஒரு distraction மாதிரி இருக்கு | This looks like a distraction | `distraction.title` |
+| இது study-க்காக | This is for study | `for_study` |
+| இது study தான், ஆனா இந்த task-க்கு இல்ல | Study, but not for this task | `aside.title` |
+| இது என் task-க்கு help பண்ணும் | It helps my task | `helps` |
+| இது study-க்காகவா? | Is this for study? | `unsure.title` |
+| நான் உங்க answer-அ remember பண்ணி வச்சுக்கறேன். | I'll remember your answer. | `remember` |
+| ஆமா, study-க்காக | Yes, study | `yes_study` |
+| {app} எதுக்கு? | What is {app} for? | `group.title` |
+| நான் ஒரு தடவ மட்டும் தான் கேப்பேன். | I'll ask only once. | `group.once` |
+| நீங்க dashboard-ல இத change பண்ணிக்கலாம். | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue பண்ண ready-ஆ? | Ready to continue? | `nudge.title` |
+| Continue பண்ணுங்க | Continue | `nudge.continue` |
+| இப்ப இல்ல | Not now | `not_now` |
+| ஆம் | Yes | `yes` |
+| இல்லை | No | `no` |
+| சரி | OK | `ok` |
+| Undo | Undo | `undo` |
+| முடிஞ்சிடுச்சு | Done | `done` |
+| ஆரம்பிக்கலாம் | Start | `start` |
+| {task}-க்கு time ஆச்சு | Time for {task} | `reminder.title` |
+| {start} முதல் {end} வரை | {start} to {end} | `from_to` |
+| {length} கழிச்சு | In {length} | `in_minutes` |
+| {task} திரும்பத் திரும்ப தள்ளிப் போகுது | {task} keeps moving | `decide.title` |
+| நான் இத 3 தடவ move பண்ணிட்டேன். | I moved it 3 times already. | `decide.detail` |
+| இப்போ என்ன பண்ணலாம்? | What should happen now? | `decide.note` |
+| இப்பவே பண்றேன் | Do it now | `decide.now` |
+| சின்னதா ஆக்கு | Make it smaller | `decide.smaller` |
+| விட்டுடு | Drop it | `decide.drop` |
+| நீங்க {task} முடிச்சிட்டீங்களா? | Did you finish {task}? | `finish.title` |
+| வேலையோட இந்த பகுதி: {start} முதல் {end} வரை | This part of the work: {start} to {end} | `finish.part` |
+| Plan: {start} முதல் {end} வரை | Planned for: {start} to {end} | `finish.planned` |
+| வேலை நடக்குது: இன்னும் {length}. | Still working: {length} more. | `finish.more` |
+| வேலை நடக்குது | Still working | `finish.working` |
+| உங்க day மாறிடுச்சு | Your day changed | `notice.title` |
+| {who} தேர்ந்தெடுத்தது | Chosen by {who} | `notice.by` |
+| {task} இப்போ {time}-க்கு | {task} moved to {time} | `change.moved` |
+| {task} இப்போ {length} தான் | {task} shortened to {length} | `change.shortened` |
+| {task} drop ஆயிடுச்சு | {task} dropped | `change.dropped` |
+| {task} miss ஆயிடுச்சு | {task} missed | `change.missed` |
+| {task}-ஓட {length}-க்கு இடமில்ல | No room for {length} of {task} | `change.no_room` |
+| {task}-க்கு உங்க முடிவு வேணும் | {task} needs your decision | `change.asking` |
+| இன்னும் {count} மாற்றம் | {count} more change | `change.more_one` |
+| இன்னும் {count} மாற்றங்கள் | {count} more changes | `change.more_many` |
+| {task}-ஓட deadline முதல்ல வருது | {task} is due first | `why.due_first` |
+| இன்னைக்கு இடமில்ல | no room left today | `why.other_day` |
+| அடுத்த free time | the next free time | `why.free` |
+| {task}-க்கு இடம் கொடுக்க | to make room for {task} | `why.room` |
+| நாள் மாறிடுச்சு | the day changed | `why.day` |
+| இன்னைக்கு ரொம்ப busy | the day is too full | `why.full` |
+| அடுத்த சில நாள்ல இடமில்ல | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| நிறுத்துங்க | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| ஒரு alarm miss ஆயிடுச்சு | You missed an alarm | `alarm.missed` |
+| Laptop sleep-ல இருந்துச்சு, இல்லன்னா ADA close ஆகியிருந்துச்சு. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| அது {length} அடிச்சுது. | It rang for {length}. | `alarm.rang` |
+| மறந்துடாதீங்க | Don't forget | `goals.title` |
+| ADA-வ திற | Open ADA | `goals.open` |
+| இந்த வாரம் | This week | `goals.week` |
+| இந்த மாசம் | This month | `goals.month` |
+| மனசுல வச்சுக்கோங்க | Keep in mind | `goals.mind` |
+| இன்னும் {count} | and {count} more | `goals.more` |
+| டாஷ்போர்டு திறக்கவில்லை | The dashboard can't open | `trouble.title` |
+| வேறொரு புரோகிராம் போர்ட் {port}-ஐப் பயன்படுத்துகிறது. | Another program uses port {port}. | `trouble.text` |
+| Shorts, Reels வரம்பு இன்னும் வேலை செய்கிறது. அந்த புரோகிராமை மூடிவிட்டு, ADA-வை மூடி மீண்டும் தொடங்குங்கள். | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} நிமிடம் | {count} minute | `minutes_one` |
+| {count} நிமிடங்கள் | {count} minutes | `minutes_many` |
+| நாளை | tomorrow | `tomorrow` |
+| நேற்று | yesterday | `yesterday` |
+| திங்கள் | Mon | `mon` |
+| செவ்வாய் | Tue | `tue` |
+| புதன் | Wed | `wed` |
+| வியாழன் | Thu | `thu` |
+| வெள்ளி | Fri | `fri` |
+| சனி | Sat | `sat` |
+| ஞாயிறு | Sun | `sun` |
+
+## Telugu
+
+తెలుగు, in `te.json`. ADA's voice is `sravani_te_companion`.
+
+| తెలుగు | English | Name |
+|---|---|---|
+| నేను {robot}. {task} మీ కోసం wait చేస్తోంది. | {robot} here. {task} is waiting. | `say.lock_task` |
+| నేను {robot}. Feed ఇప్పుడు lock అయింది. | {robot} here. The feed is locked. | `say.lock` |
+| {task} time అయింది. | it's time for {task}. | `say.reminder` |
+| Continue చేద్దామా? | Continue? | `say.continue` |
+| నేను {task}-ని చిన్నది చేశాను. | I made {task} shorter. | `say.shortened` |
+| నేను {task} drop చేశాను. | I dropped {task}. | `say.dropped` |
+| మీరు {task}-ని {position} దగ్గర pause చేశారు. | You paused {task} at {position}. | `paused.task_at` |
+| మీరు {task}-ని pause చేశారు. | You paused {task}. | `paused.task` |
+| మీరు మీ study video-ని {position} దగ్గర pause చేశారు. | You paused your study video at {position}. | `paused.video_at` |
+| మీరు మీ study video-ని pause చేశారు. | You paused your study video. | `paused.video` |
+| Feed lock అయింది | Feed locked | `lock.title` |
+| Shorts, Reels {time}-కి మళ్ళీ open అవుతాయి. | Shorts and Reels open again at {time}. | `lock.until` |
+| నా task-కి తిరిగి | Back to my task | `lock.back` |
+| ఈ tab close చేయండి | Close this tab | `lock.close` |
+| తర్వాత: {task} | Next: {task} | `next` |
+| Task ఏమీ set చేయలేదు. ADA dashboard నుండి ఒకటి add చేయండి. | No task set. Add one from ADA's dashboard. | `no_task` |
+| నేను ADA | ADA here | `entry.title` |
+| మీకు ఇంకా {count} scroll ఉంది. | You have {count} scroll left. | `entry.left_one` |
+| మీకు ఇంకా {count} scrolls ఉన్నాయి. | You have {count} scrolls left. | `entry.left_many` |
+| Task start చేయండి | Start task | `start_task` |
+| నాకు ఈ video కావాలి | I need this video | `need_video` |
+| ఇది distraction లాగా ఉంది | This looks like a distraction | `distraction.title` |
+| ఇది study కోసం | This is for study | `for_study` |
+| ఇది study-నే, కానీ ఈ task కోసం కాదు | Study, but not for this task | `aside.title` |
+| ఇది నా task-కి help చేస్తుంది | It helps my task | `helps` |
+| ఇది study కోసమా? | Is this for study? | `unsure.title` |
+| మీ answer నాకు గుర్తు ఉంటుంది. | I'll remember your answer. | `remember` |
+| అవును, study కోసం | Yes, study | `yes_study` |
+| {app} దేనికి? | What is {app} for? | `group.title` |
+| ఒక్కసారి మాత్రమే అడుగుతాను. | I'll ask only once. | `group.once` |
+| మీరు dashboard-లో change చేసుకోవచ్చు. | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| ఇంకా continue చేయడానికి ready-గా ఉన్నారా? | Ready to continue? | `nudge.title` |
+| Continue చేయండి | Continue | `nudge.continue` |
+| ఇప్పుడు కాదు | Not now | `not_now` |
+| అవును | Yes | `yes` |
+| లేదు | No | `no` |
+| సరే | OK | `ok` |
+| Undo | Undo | `undo` |
+| అయిపోయింది | Done | `done` |
+| మొదలుపెట్టండి | Start | `start` |
+| {task} time అయింది | Time for {task} | `reminder.title` |
+| {start} నుండి {end} వరకు | {start} to {end} | `from_to` |
+| {length} ఆగి | In {length} | `in_minutes` |
+| {task} మళ్ళీ మళ్ళీ వాయిదా పడుతోంది | {task} keeps moving | `decide.title` |
+| నేను దీన్ని ఇప్పటికే 3 సార్లు move చేశాను. | I moved it 3 times already. | `decide.detail` |
+| ఇప్పుడు ఏం చేద్దాం? | What should happen now? | `decide.note` |
+| ఇప్పుడే చేస్తాను | Do it now | `decide.now` |
+| చిన్నది చేయండి | Make it smaller | `decide.smaller` |
+| వదిలేయండి | Drop it | `decide.drop` |
+| మీరు {task} complete చేశారా? | Did you finish {task}? | `finish.title` |
+| పనిలో ఈ భాగం: {start} నుండి {end} వరకు | This part of the work: {start} to {end} | `finish.part` |
+| Plan: {start} నుండి {end} వరకు | Planned for: {start} to {end} | `finish.planned` |
+| పని జరుగుతోంది: ఇంకా {length}. | Still working: {length} more. | `finish.more` |
+| పని జరుగుతోంది | Still working | `finish.working` |
+| మీ రోజు మారింది | Your day changed | `notice.title` |
+| {who} ఎంచుకుంది | Chosen by {who} | `notice.by` |
+| {task} ఇప్పుడు {time}-కి | {task} moved to {time} | `change.moved` |
+| {task} ఇప్పుడు {length} మాత్రమే | {task} shortened to {length} | `change.shortened` |
+| {task} drop అయిపోయింది | {task} dropped | `change.dropped` |
+| {task} miss అయ్యింది | {task} missed | `change.missed` |
+| {task} యొక్క {length}-కి చోటు లేదు | No room for {length} of {task} | `change.no_room` |
+| {task}-కి మీ నిర్ణయం కావాలి | {task} needs your decision | `change.asking` |
+| ఇంకా {count} మార్పు | {count} more change | `change.more_one` |
+| ఇంకా {count} మార్పులు | {count} more changes | `change.more_many` |
+| {task} deadline ముందు ఉంది | {task} is due first | `why.due_first` |
+| ఈ రోజు చోటు లేదు | no room left today | `why.other_day` |
+| తర్వాతి free time | the next free time | `why.free` |
+| {task} కోసం చోటు చేయడానికి | to make room for {task} | `why.room` |
+| రోజు మారింది | the day changed | `why.day` |
+| రోజు చాలా నిండిపోయింది | the day is too full | `why.full` |
+| రాబోయే రోజుల్లో చోటు లేదు | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| ఆపేయండి | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| మీ alarm miss అయింది | You missed an alarm | `alarm.missed` |
+| Laptop sleep-లో ఉంది, లేదా ADA close అయి ఉంది. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| అది {length} మోగింది. | It rang for {length}. | `alarm.rang` |
+| మర్చిపోకండి | Don't forget | `goals.title` |
+| ADA తెరవండి | Open ADA | `goals.open` |
+| ఈ వారం | This week | `goals.week` |
+| ఈ నెల | This month | `goals.month` |
+| గుర్తుపెట్టుకోండి | Keep in mind | `goals.mind` |
+| ఇంకా {count} | and {count} more | `goals.more` |
+| డాష్‌బోర్డ్ తెరుచుకోవడం లేదు | The dashboard can't open | `trouble.title` |
+| వేరే ప్రోగ్రామ్ పోర్ట్ {port} వాడుతోంది. | Another program uses port {port}. | `trouble.text` |
+| Shorts, Reels లిమిట్ ఇంకా పనిచేస్తోంది. ఆ ప్రోగ్రామ్ మూసి, ADA ని మూసి మళ్ళీ మొదలుపెట్టండి. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} నిమిషం | {count} minute | `minutes_one` |
+| {count} నిమిషాలు | {count} minutes | `minutes_many` |
+| రేపు | tomorrow | `tomorrow` |
+| నిన్న | yesterday | `yesterday` |
+| సోమవారం | Mon | `mon` |
+| మంగళవారం | Tue | `tue` |
+| బుధవారం | Wed | `wed` |
+| గురువారం | Thu | `thu` |
+| శుక్రవారం | Fri | `fri` |
+| శనివారం | Sat | `sat` |
+| ఆదివారం | Sun | `sun` |
+
+## Kannada
+
+ಕನ್ನಡ, in `kn.json`. ADA's voice is `chaitra_kn_conversation`.
+
+| ಕನ್ನಡ | English | Name |
+|---|---|---|
+| ನಾನು {robot}. {task} ನಿಮಗಾಗಿ wait ಮಾಡ್ತಿದೆ. | {robot} here. {task} is waiting. | `say.lock_task` |
+| ನಾನು {robot}. Feed ಈಗ lock ಆಗಿದೆ. | {robot} here. The feed is locked. | `say.lock` |
+| {task} time ಆಯ್ತು. | it's time for {task}. | `say.reminder` |
+| Continue ಮಾಡೋಣವಾ? | Continue? | `say.continue` |
+| ನಾನು {task}-ನ ಚಿಕ್ಕದು ಮಾಡಿದ್ದೀನಿ. | I made {task} shorter. | `say.shortened` |
+| ನಾನು {task} drop ಮಾಡಿದೆ. | I dropped {task}. | `say.dropped` |
+| ನೀವು {task}-ನ {position}-ನಲ್ಲಿ pause ಮಾಡಿದ್ರಿ. | You paused {task} at {position}. | `paused.task_at` |
+| ನೀವು {task}-ನ pause ಮಾಡಿದ್ರಿ. | You paused {task}. | `paused.task` |
+| ನೀವು ನಿಮ್ಮ study video-ನ {position}-ನಲ್ಲಿ pause ಮಾಡಿದ್ರಿ. | You paused your study video at {position}. | `paused.video_at` |
+| ನೀವು ನಿಮ್ಮ study video-ನ pause ಮಾಡಿದ್ರಿ. | You paused your study video. | `paused.video` |
+| Feed lock ಆಗಿದೆ | Feed locked | `lock.title` |
+| Shorts ಮತ್ತು Reels {time}-ಗೆ ಮತ್ತೆ open ಆಗುತ್ತವೆ. | Shorts and Reels open again at {time}. | `lock.until` |
+| ನನ್ನ task-ಗೆ ವಾಪಸ್ | Back to my task | `lock.back` |
+| ಈ tab close ಮಾಡಿ | Close this tab | `lock.close` |
+| ಮುಂದೆ: {task} | Next: {task} | `next` |
+| ಯಾವುದೇ task set ಇಲ್ಲ. ADA-ದ dashboard-ನಿಂದ ಒಂದನ್ನ add ಮಾಡಿ. | No task set. Add one from ADA's dashboard. | `no_task` |
+| ನಾನು ADA | ADA here | `entry.title` |
+| ನಿಮಗೆ {count} scroll ಉಳಿದಿದೆ. | You have {count} scroll left. | `entry.left_one` |
+| ನಿಮಗೆ {count} scrolls ಉಳಿದಿವೆ. | You have {count} scrolls left. | `entry.left_many` |
+| Task start ಮಾಡಿ | Start task | `start_task` |
+| ನನಗೆ ಈ video ಬೇಕು | I need this video | `need_video` |
+| ಇದು ಒಂದು distraction ತರ ಕಾಣ್ತಿದೆ | This looks like a distraction | `distraction.title` |
+| ಇದು study-ಗೋಸ್ಕರ | This is for study | `for_study` |
+| ಇದು study, ಆದ್ರೆ ಈ task-ಗೆ ಅಲ್ಲ | Study, but not for this task | `aside.title` |
+| ಇದು ನನ್ನ task-ಗೆ help ಮಾಡುತ್ತೆ | It helps my task | `helps` |
+| ಇದು study-ಗೋಸ್ಕರನಾ? | Is this for study? | `unsure.title` |
+| ನಿಮ್ಮ answer-ನ ನಾನು remember ಮಾಡ್ಕೊಳ್ತೀನಿ. | I'll remember your answer. | `remember` |
+| ಹೌದು, study-ಗೆ | Yes, study | `yes_study` |
+| {app} ಯಾವುದಕ್ಕೆ? | What is {app} for? | `group.title` |
+| ನಾನು ಒಮ್ಮೆ ಮಾತ್ರ ಕೇಳ್ತೀನಿ. | I'll ask only once. | `group.once` |
+| ನೀವು ಅದನ್ನ dashboard ಮೇಲೆ change ಮಾಡಬಹುದು. | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue ಮಾಡೋಕೆ ready ಇದ್ದೀರಾ? | Ready to continue? | `nudge.title` |
+| Continue ಮಾಡಿ | Continue | `nudge.continue` |
+| ಈಗ ಅಲ್ಲ | Not now | `not_now` |
+| ಹೌದು | Yes | `yes` |
+| ಇಲ್ಲ | No | `no` |
+| ಸರಿ | OK | `ok` |
+| Undo | Undo | `undo` |
+| ಆಯ್ತು | Done | `done` |
+| ಶುರು ಮಾಡಿ | Start | `start` |
+| {task} time ಆಯ್ತು | Time for {task} | `reminder.title` |
+| {start} ರಿಂದ {end} ವರೆಗೆ | {start} to {end} | `from_to` |
+| {length} ಬಿಟ್ಟು | In {length} | `in_minutes` |
+| {task} ಮತ್ತೆ ಮತ್ತೆ ಮುಂದಕ್ಕೆ ಹೋಗ್ತಿದೆ | {task} keeps moving | `decide.title` |
+| ನಾನು ಇದನ್ನ 3 ಸಲ move ಮಾಡಿದ್ದೀನಿ. | I moved it 3 times already. | `decide.detail` |
+| ಈಗ ಏನು ಮಾಡೋಣ? | What should happen now? | `decide.note` |
+| ಈಗಲೇ ಮಾಡ್ತೀನಿ | Do it now | `decide.now` |
+| ಚಿಕ್ಕದು ಮಾಡಿ | Make it smaller | `decide.smaller` |
+| ಬಿಟ್ಟುಬಿಡಿ | Drop it | `decide.drop` |
+| ನೀವು {task} finish ಮಾಡಿದ್ರಾ? | Did you finish {task}? | `finish.title` |
+| ಕೆಲಸದ ಈ ಭಾಗ: {start} ರಿಂದ {end} ವರೆಗೆ | This part of the work: {start} to {end} | `finish.part` |
+| Plan: {start} ರಿಂದ {end} ವರೆಗೆ | Planned for: {start} to {end} | `finish.planned` |
+| ಕೆಲಸ ನಡೀತಿದೆ: ಇನ್ನೂ {length}. | Still working: {length} more. | `finish.more` |
+| ಕೆಲಸ ನಡೀತಿದೆ | Still working | `finish.working` |
+| ನಿಮ್ಮ ದಿನ ಬದಲಾಗಿದೆ | Your day changed | `notice.title` |
+| {who} ಆರಿಸಿದ್ದು | Chosen by {who} | `notice.by` |
+| {task} ಈಗ {time}-ಗೆ | {task} moved to {time} | `change.moved` |
+| {task} ಈಗ {length} ಮಾತ್ರ | {task} shortened to {length} | `change.shortened` |
+| {task} drop ಆಗಿದೆ | {task} dropped | `change.dropped` |
+| {task} miss ಆಗಿದೆ | {task} missed | `change.missed` |
+| {task}-ನ {length}-ಗೆ ಜಾಗ ಇಲ್ಲ | No room for {length} of {task} | `change.no_room` |
+| {task}-ಗೆ ನಿಮ್ಮ ನಿರ್ಧಾರ ಬೇಕು | {task} needs your decision | `change.asking` |
+| ಇನ್ನೂ {count} ಬದಲಾವಣೆ | {count} more change | `change.more_one` |
+| ಇನ್ನೂ {count} ಬದಲಾವಣೆಗಳು | {count} more changes | `change.more_many` |
+| {task} deadline ಮೊದಲು ಇದೆ | {task} is due first | `why.due_first` |
+| ಇವತ್ತು ಜಾಗ ಇಲ್ಲ | no room left today | `why.other_day` |
+| ಮುಂದಿನ free time | the next free time | `why.free` |
+| {task}-ಗೆ ಜಾಗ ಮಾಡೋಕೆ | to make room for {task} | `why.room` |
+| ದಿನ ಬದಲಾಯ್ತು | the day changed | `why.day` |
+| ದಿನ ತುಂಬಾ full ಆಗಿದೆ | the day is too full | `why.full` |
+| ಮುಂದಿನ ದಿನಗಳಲ್ಲಿ ಜಾಗ ಇಲ್ಲ | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| ನಿಲ್ಲಿಸಿ | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| ಒಂದು alarm miss ಆಗಿದೆ | You missed an alarm | `alarm.missed` |
+| Laptop sleep-ನಲ್ಲಿತ್ತು, ಇಲ್ಲ ADA close ಆಗಿತ್ತು. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| ಅದು {length} ಬಡೀತು. | It rang for {length}. | `alarm.rang` |
+| ಮರೀಬೇಡಿ | Don't forget | `goals.title` |
+| ADA ತೆರೆಯಿರಿ | Open ADA | `goals.open` |
+| ಈ ವಾರ | This week | `goals.week` |
+| ಈ ತಿಂಗಳು | This month | `goals.month` |
+| ನೆನಪಲ್ಲಿ ಇಟ್ಕೊಳ್ಳಿ | Keep in mind | `goals.mind` |
+| ಮತ್ತು ಇನ್ನೂ {count} | and {count} more | `goals.more` |
+| ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತಿಲ್ಲ | The dashboard can't open | `trouble.title` |
+| ಬೇರೊಂದು ಪ್ರೋಗ್ರಾಂ ಪೋರ್ಟ್ {port} ಬಳಸುತ್ತಿದೆ. | Another program uses port {port}. | `trouble.text` |
+| Shorts ಮತ್ತು Reels ಮಿತಿ ಈಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ. ಆ ಪ್ರೋಗ್ರಾಂ ಮುಚ್ಚಿ, ನಂತರ ADA ಮುಚ್ಚಿ ಮತ್ತೆ ಶುರು ಮಾಡಿ. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} ನಿಮಿಷ | {count} minute | `minutes_one` |
+| {count} ನಿಮಿಷ | {count} minutes | `minutes_many` |
+| ನಾಳೆ | tomorrow | `tomorrow` |
+| ನಿನ್ನೆ | yesterday | `yesterday` |
+| ಸೋಮವಾರ | Mon | `mon` |
+| ಮಂಗಳವಾರ | Tue | `tue` |
+| ಬುಧವಾರ | Wed | `wed` |
+| ಗುರುವಾರ | Thu | `thu` |
+| ಶುಕ್ರವಾರ | Fri | `fri` |
+| ಶನಿವಾರ | Sat | `sat` |
+| ಭಾನುವಾರ | Sun | `sun` |
+
+## Malayalam
+
+മലയാളം, in `ml.json`. ADA's voice is `anagha_ml_companion`.
+
+| മലയാളം | English | Name |
+|---|---|---|
+| ഞാൻ {robot}. {task} നിങ്ങളെ wait ചെയ്യുന്നു. | {robot} here. {task} is waiting. | `say.lock_task` |
+| ഞാൻ {robot}. Feed ഇപ്പോൾ lock ആണ്. | {robot} here. The feed is locked. | `say.lock` |
+| {task}-ന്റെ time ആയി. | it's time for {task}. | `say.reminder` |
+| Continue ചെയ്യണോ? | Continue? | `say.continue` |
+| ഞാൻ {task} ചെറുതാക്കി. | I made {task} shorter. | `say.shortened` |
+| ഞാൻ {task} drop ചെയ്തു. | I dropped {task}. | `say.dropped` |
+| നിങ്ങൾ {task} {position}-ൽ pause ചെയ്തു. | You paused {task} at {position}. | `paused.task_at` |
+| നിങ്ങൾ {task} pause ചെയ്തു. | You paused {task}. | `paused.task` |
+| നിങ്ങൾ study video {position}-ൽ pause ചെയ്തു. | You paused your study video at {position}. | `paused.video_at` |
+| നിങ്ങൾ study video pause ചെയ്തു. | You paused your study video. | `paused.video` |
+| Feed lock ആയി | Feed locked | `lock.title` |
+| Shorts-ഉം Reels-ഉം {time}-ന് വീണ്ടും open ആകും. | Shorts and Reels open again at {time}. | `lock.until` |
+| എന്റെ task-ലേക്ക് | Back to my task | `lock.back` |
+| ഈ tab close ചെയ്യുക | Close this tab | `lock.close` |
+| അടുത്തത്: {task} | Next: {task} | `next` |
+| Task ഒന്നും set ചെയ്തിട്ടില്ല. ADA-യുടെ dashboard-ൽ നിന്ന് ഒരെണ്ണം add ചെയ്യൂ. | No task set. Add one from ADA's dashboard. | `no_task` |
+| ഞാൻ ADA | ADA here | `entry.title` |
+| നിങ്ങൾക്ക് {count} scroll ബാക്കിയുണ്ട്. | You have {count} scroll left. | `entry.left_one` |
+| നിങ്ങൾക്ക് {count} scrolls ബാക്കിയുണ്ട്. | You have {count} scrolls left. | `entry.left_many` |
+| Task start ചെയ്യുക | Start task | `start_task` |
+| എനിക്ക് ഈ video വേണം | I need this video | `need_video` |
+| ഇതൊരു distraction ആയിട്ട് തോന്നുന്നല്ലോ | This looks like a distraction | `distraction.title` |
+| ഇത് study-ക്ക് വേണ്ടിയാണ് | This is for study | `for_study` |
+| ഇത് study ആണ്, പക്ഷേ ഈ task-ന് അല്ല | Study, but not for this task | `aside.title` |
+| എന്റെ task-നെ ഇത് help ചെയ്യും | It helps my task | `helps` |
+| ഇത് study-ക്ക് ആണോ? | Is this for study? | `unsure.title` |
+| നിങ്ങളുടെ answer ഞാൻ ഓർത്തു വയ്ക്കാം. | I'll remember your answer. | `remember` |
+| അതെ, study-ക്ക് | Yes, study | `yes_study` |
+| {app} എന്തിനാണ്? | What is {app} for? | `group.title` |
+| ഞാൻ ഒരിക്കൽ മാത്രമേ ചോദിക്കുള്ളൂ. | I'll ask only once. | `group.once` |
+| Dashboard-ൽ നിങ്ങൾക്ക് അത് change ചെയ്യാം. | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue ചെയ്യാൻ ready ആണോ? | Ready to continue? | `nudge.title` |
+| Continue ചെയ്യൂ | Continue | `nudge.continue` |
+| ഇപ്പോൾ അല്ല | Not now | `not_now` |
+| അതെ | Yes | `yes` |
+| ഇല്ല | No | `no` |
+| ശരി | OK | `ok` |
+| Undo | Undo | `undo` |
+| കഴിഞ്ഞു | Done | `done` |
+| തുടങ്ങാം | Start | `start` |
+| {task}-ന്റെ time ആയി | Time for {task} | `reminder.title` |
+| {start} മുതൽ {end} വരെ | {start} to {end} | `from_to` |
+| {length} കഴിഞ്ഞ് | In {length} | `in_minutes` |
+| {task} വീണ്ടും വീണ്ടും മാറിപ്പോകുന്നു | {task} keeps moving | `decide.title` |
+| ഞാൻ ഇത് 3 തവണ move ചെയ്തു. | I moved it 3 times already. | `decide.detail` |
+| ഇനി എന്ത് ചെയ്യണം? | What should happen now? | `decide.note` |
+| ഇപ്പോൾ ചെയ്യാം | Do it now | `decide.now` |
+| ചെറുതാക്കുക | Make it smaller | `decide.smaller` |
+| ഉപേക്ഷിക്കുക | Drop it | `decide.drop` |
+| നിങ്ങൾ {task} finish ചെയ്തോ? | Did you finish {task}? | `finish.title` |
+| ജോലിയുടെ ഈ ഭാഗം: {start} മുതൽ {end} വരെ | This part of the work: {start} to {end} | `finish.part` |
+| Plan: {start} മുതൽ {end} വരെ | Planned for: {start} to {end} | `finish.planned` |
+| ജോലി നടക്കുന്നു: {length} കൂടി. | Still working: {length} more. | `finish.more` |
+| ജോലി നടക്കുന്നു | Still working | `finish.working` |
+| നിങ്ങളുടെ ദിവസം മാറി | Your day changed | `notice.title` |
+| {who} തിരഞ്ഞെടുത്തത് | Chosen by {who} | `notice.by` |
+| {task} ഇപ്പോൾ {time}-ന് | {task} moved to {time} | `change.moved` |
+| {task} ഇപ്പോൾ {length} മാത്രം | {task} shortened to {length} | `change.shortened` |
+| {task} drop ആയി | {task} dropped | `change.dropped` |
+| {task} miss ആയി | {task} missed | `change.missed` |
+| {task}-ന്റെ {length}-ന് സ്ഥലമില്ല | No room for {length} of {task} | `change.no_room` |
+| {task}-ന് നിങ്ങളുടെ തീരുമാനം വേണം | {task} needs your decision | `change.asking` |
+| {count} മാറ്റം കൂടി | {count} more change | `change.more_one` |
+| {count} മാറ്റങ്ങൾ കൂടി | {count} more changes | `change.more_many` |
+| {task}-ന്റെ deadline ആദ്യമാണ് | {task} is due first | `why.due_first` |
+| ഇന്ന് സ്ഥലമില്ല | no room left today | `why.other_day` |
+| അടുത്ത free time | the next free time | `why.free` |
+| {task}-ന് സ്ഥലമുണ്ടാക്കാൻ | to make room for {task} | `why.room` |
+| ദിവസം മാറി | the day changed | `why.day` |
+| ദിവസം നിറഞ്ഞിരിക്കുന്നു | the day is too full | `why.full` |
+| അടുത്ത ദിവസങ്ങളിൽ സ്ഥലമില്ല | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| നിർത്തൂ | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| ഒരു alarm miss ആയി | You missed an alarm | `alarm.missed` |
+| Laptop sleep-ൽ ആയിരുന്നു, അല്ലെങ്കിൽ ADA close ആയിരുന്നു. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| അത് {length} മുഴങ്ങി. | It rang for {length}. | `alarm.rang` |
+| മറക്കണ്ട | Don't forget | `goals.title` |
+| ADA തുറക്കുക | Open ADA | `goals.open` |
+| ഈ ആഴ്ച | This week | `goals.week` |
+| ഈ മാസം | This month | `goals.month` |
+| ഓർക്കുക | Keep in mind | `goals.mind` |
+| പിന്നെ {count} കൂടി | and {count} more | `goals.more` |
+| ഡാഷ്‌ബോർഡ് തുറക്കുന്നില്ല | The dashboard can't open | `trouble.title` |
+| മറ്റൊരു പ്രോഗ്രാം പോർട്ട് {port} ഉപയോഗിക്കുന്നു. | Another program uses port {port}. | `trouble.text` |
+| Shorts, Reels പരിധി ഇപ്പോഴും പ്രവർത്തിക്കുന്നുണ്ട്. ആ പ്രോഗ്രാം അടയ്ക്കുക, എന്നിട്ട് ADA അടച്ച് വീണ്ടും തുടങ്ങുക. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} മിനിറ്റ് | {count} minute | `minutes_one` |
+| {count} മിനിറ്റ് | {count} minutes | `minutes_many` |
+| നാളെ | tomorrow | `tomorrow` |
+| ഇന്നലെ | yesterday | `yesterday` |
+| തിങ്കളാഴ്ച | Mon | `mon` |
+| ചൊവ്വാഴ്ച | Tue | `tue` |
+| ബുധനാഴ്ച | Wed | `wed` |
+| വ്യാഴാഴ്ച | Thu | `thu` |
+| വെള്ളിയാഴ്ച | Fri | `fri` |
+| ശനിയാഴ്ച | Sat | `sat` |
+| ഞായറാഴ്ച | Sun | `sun` |
+
+## Marathi
+
+मराठी, in `mr.json`. ADA's voice is `ishita_mr_conversational`.
+
+| मराठी | English | Name |
+|---|---|---|
+| मी {robot}. {task} तुमची वाट पाहत आहे. | {robot} here. {task} is waiting. | `say.lock_task` |
+| मी {robot}. Feed आता lock आहे. | {robot} here. The feed is locked. | `say.lock` |
+| {task}-ची वेळ झाली. | it's time for {task}. | `say.reminder` |
+| Continue करायचे का? | Continue? | `say.continue` |
+| मी {task} छोटे केले. | I made {task} shorter. | `say.shortened` |
+| मी {task} drop केला. | I dropped {task}. | `say.dropped` |
+| तुम्ही {task} {position}-वर pause केले होते. | You paused {task} at {position}. | `paused.task_at` |
+| तुम्ही {task} pause केले होते. | You paused {task}. | `paused.task` |
+| तुम्ही तुमचा study video {position}-वर pause केला होता. | You paused your study video at {position}. | `paused.video_at` |
+| तुम्ही तुमचा study video pause केला होता. | You paused your study video. | `paused.video` |
+| Feed lock झाली | Feed locked | `lock.title` |
+| Shorts आणि Reels {time} वाजता पुन्हा उघडतील. | Shorts and Reels open again at {time}. | `lock.until` |
+| माझ्या task-कडे परत | Back to my task | `lock.back` |
+| ही tab close करा | Close this tab | `lock.close` |
+| पुढे: {task} | Next: {task} | `next` |
+| काहीही task set नाही. ADA-च्या dashboard-वरून एक add करा. | No task set. Add one from ADA's dashboard. | `no_task` |
+| मी ADA | ADA here | `entry.title` |
+| तुमच्याकडे {count} scroll शिल्लक आहे. | You have {count} scroll left. | `entry.left_one` |
+| तुमच्याकडे {count} scrolls शिल्लक आहेत. | You have {count} scrolls left. | `entry.left_many` |
+| Task start करा | Start task | `start_task` |
+| मला हा video हवा आहे | I need this video | `need_video` |
+| हे एक distraction वाटतंय | This looks like a distraction | `distraction.title` |
+| हे study-साठी आहे | This is for study | `for_study` |
+| हा study आहे, पण या task-साठी नाही | Study, but not for this task | `aside.title` |
+| हे माझ्या task-ला मदत करते | It helps my task | `helps` |
+| हे study-साठी आहे का? | Is this for study? | `unsure.title` |
+| मी तुमचा answer remember करेन. | I'll remember your answer. | `remember` |
+| हो, study-साठी | Yes, study | `yes_study` |
+| {app} कशासाठी आहे? | What is {app} for? | `group.title` |
+| मी फक्त एकदाच विचारते. | I'll ask only once. | `group.once` |
+| तुम्ही ते dashboard-वर change करू शकता. | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue करायला ready आहात का? | Ready to continue? | `nudge.title` |
+| Continue करा | Continue | `nudge.continue` |
+| आत्ता नाही | Not now | `not_now` |
+| हो | Yes | `yes` |
+| नाही | No | `no` |
+| ठीक आहे | OK | `ok` |
+| Undo | Undo | `undo` |
+| झाले | Done | `done` |
+| सुरू करा | Start | `start` |
+| {task}-ची वेळ झाली | Time for {task} | `reminder.title` |
+| {start} ते {end} | {start} to {end} | `from_to` |
+| {length} नंतर | In {length} | `in_minutes` |
+| {task} पुन्हा पुन्हा पुढे ढकलले जात आहे | {task} keeps moving | `decide.title` |
+| मी हे 3 वेळा move केले आहे. | I moved it 3 times already. | `decide.detail` |
+| आता काय करायचे? | What should happen now? | `decide.note` |
+| आत्ताच करू | Do it now | `decide.now` |
+| छोटे करा | Make it smaller | `decide.smaller` |
+| सोडून द्या | Drop it | `decide.drop` |
+| तुम्ही {task} complete केला का? | Did you finish {task}? | `finish.title` |
+| कामाचा हा भाग: {start} ते {end} | This part of the work: {start} to {end} | `finish.part` |
+| Plan होता: {start} ते {end} | Planned for: {start} to {end} | `finish.planned` |
+| काम चालू आहे: आणखी {length}. | Still working: {length} more. | `finish.more` |
+| काम चालू आहे | Still working | `finish.working` |
+| तुमचा दिवस बदलला | Your day changed | `notice.title` |
+| {who}-ने निवडले | Chosen by {who} | `notice.by` |
+| {task} आता {time} वाजता आहे | {task} moved to {time} | `change.moved` |
+| {task} आता {length} चे आहे | {task} shortened to {length} | `change.shortened` |
+| {task} drop झाला | {task} dropped | `change.dropped` |
+| {task} miss झाला | {task} missed | `change.missed` |
+| {task}-च्या {length} साठी जागा नाही | No room for {length} of {task} | `change.no_room` |
+| {task}-साठी तुमचा निर्णय हवा | {task} needs your decision | `change.asking` |
+| आणखी {count} बदल | {count} more change | `change.more_one` |
+| आणखी {count} बदल | {count} more changes | `change.more_many` |
+| {task}-ची deadline आधी आहे | {task} is due first | `why.due_first` |
+| आज जागा उरली नाही | no room left today | `why.other_day` |
+| पुढचा मोकळा वेळ | the next free time | `why.free` |
+| {task}-साठी जागा करण्यासाठी | to make room for {task} | `why.room` |
+| दिवस बदलला | the day changed | `why.day` |
+| दिवस खूप भरलेला आहे | the day is too full | `why.full` |
+| पुढच्या दिवसांत जागा नाही | no room in the next days | `why.none` |
+| अलार्म | Alarm | `alarm` |
+| बंद करा | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| तुमचा alarm चुकला | You missed an alarm | `alarm.missed` |
+| Laptop sleep-मध्ये होता, किंवा ADA बंद होती. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| तो {length} वाजला. | It rang for {length}. | `alarm.rang` |
+| विसरू नका | Don't forget | `goals.title` |
+| ADA उघडा | Open ADA | `goals.open` |
+| या आठवड्यात | This week | `goals.week` |
+| या महिन्यात | This month | `goals.month` |
+| लक्षात ठेवा | Keep in mind | `goals.mind` |
+| आणि आणखी {count} | and {count} more | `goals.more` |
+| डॅशबोर्ड उघडत नाही | The dashboard can't open | `trouble.title` |
+| दुसरा एक प्रोग्राम पोर्ट {port} वापरत आहे. | Another program uses port {port}. | `trouble.text` |
+| Shorts आणि Reels ची मर्यादा अजूनही काम करते. तो प्रोग्राम बंद करा, मग ADA बंद करून पुन्हा सुरू करा. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} मिनिट | {count} minute | `minutes_one` |
+| {count} मिनिटे | {count} minutes | `minutes_many` |
+| उद्या | tomorrow | `tomorrow` |
+| काल | yesterday | `yesterday` |
+| सोमवार | Mon | `mon` |
+| मंगळवार | Tue | `tue` |
+| बुधवार | Wed | `wed` |
+| गुरुवार | Thu | `thu` |
+| शुक्रवार | Fri | `fri` |
+| शनिवार | Sat | `sat` |
+| रविवार | Sun | `sun` |
+
+## Gujarati
+
+ગુજરાતી, in `gu.json`. ADA's voice is `pooja_gu_conversational`.
+
+| ગુજરાતી | English | Name |
+|---|---|---|
+| હું {robot}. {task} તમારી રાહ જુએ છે. | {robot} here. {task} is waiting. | `say.lock_task` |
+| હું {robot}. Feed અત્યારે lock છે. | {robot} here. The feed is locked. | `say.lock` |
+| {task}-નો time થઈ ગયો. | it's time for {task}. | `say.reminder` |
+| Continue કરીએ? | Continue? | `say.continue` |
+| મેં {task} નાનું કરી દીધું. | I made {task} shorter. | `say.shortened` |
+| મેં {task} drop કરી દીધો. | I dropped {task}. | `say.dropped` |
+| તમે {task} {position} પર pause કર્યું હતું. | You paused {task} at {position}. | `paused.task_at` |
+| તમે {task} pause કર્યું હતું. | You paused {task}. | `paused.task` |
+| તમે તમારો study video {position} પર pause કર્યો હતો. | You paused your study video at {position}. | `paused.video_at` |
+| તમે તમારો study video pause કર્યો હતો. | You paused your study video. | `paused.video` |
+| Feed lock થઈ ગઈ | Feed locked | `lock.title` |
+| Shorts અને Reels {time} વાગ્યે ફરી ખૂલશે. | Shorts and Reels open again at {time}. | `lock.until` |
+| મારા task પર પાછા | Back to my task | `lock.back` |
+| આ tab close કરો | Close this tab | `lock.close` |
+| હવે પછી: {task} | Next: {task} | `next` |
+| કોઈ task set નથી. ADA-ના dashboard-માંથી એક add કરો. | No task set. Add one from ADA's dashboard. | `no_task` |
+| હું ADA | ADA here | `entry.title` |
+| તમારી પાસે {count} scroll બાકી છે. | You have {count} scroll left. | `entry.left_one` |
+| તમારી પાસે {count} scrolls બાકી છે. | You have {count} scrolls left. | `entry.left_many` |
+| Task start કરો | Start task | `start_task` |
+| મને આ video જોઈએ છે | I need this video | `need_video` |
+| આ તો distraction જેવું લાગે છે | This looks like a distraction | `distraction.title` |
+| આ study માટે છે | This is for study | `for_study` |
+| આ study છે, પણ આ task માટે નથી | Study, but not for this task | `aside.title` |
+| એ મારા task-માં help કરે છે | It helps my task | `helps` |
+| શું આ study માટે છે? | Is this for study? | `unsure.title` |
+| હું તમારો answer યાદ રાખીશ. | I'll remember your answer. | `remember` |
+| હા, study માટે | Yes, study | `yes_study` |
+| {app} શેના માટે છે? | What is {app} for? | `group.title` |
+| હું ખાલી એક જ વાર પૂછીશ. | I'll ask only once. | `group.once` |
+| તમે એ dashboard પર change કરી શકો છો. | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue કરવા ready છો? | Ready to continue? | `nudge.title` |
+| Continue | Continue | `nudge.continue` |
+| અત્યારે નહિ | Not now | `not_now` |
+| હા | Yes | `yes` |
+| ના | No | `no` |
+| ઠીક છે | OK | `ok` |
+| Undo | Undo | `undo` |
+| થઈ ગયું | Done | `done` |
+| શરૂ કરો | Start | `start` |
+| {task}-નો time થઈ ગયો | Time for {task} | `reminder.title` |
+| {start} થી {end} | {start} to {end} | `from_to` |
+| {length} પછી | In {length} | `in_minutes` |
+| {task} વારંવાર પાછળ ઠેલાય છે | {task} keeps moving | `decide.title` |
+| મેં આને 3 વાર move કર્યું છે. | I moved it 3 times already. | `decide.detail` |
+| હવે શું કરવું છે? | What should happen now? | `decide.note` |
+| હમણાં કરીએ | Do it now | `decide.now` |
+| નાનું કરો | Make it smaller | `decide.smaller` |
+| છોડી દો | Drop it | `decide.drop` |
+| શું તમે {task} finish કર્યું? | Did you finish {task}? | `finish.title` |
+| કામનો આ ભાગ: {start} થી {end} | This part of the work: {start} to {end} | `finish.part` |
+| Plan હતો: {start} થી {end} | Planned for: {start} to {end} | `finish.planned` |
+| કામ ચાલુ છે: હજી {length}. | Still working: {length} more. | `finish.more` |
+| કામ ચાલુ છે | Still working | `finish.working` |
+| તમારો દિવસ બદલાઈ ગયો | Your day changed | `notice.title` |
+| {who}-એ પસંદ કર્યું | Chosen by {who} | `notice.by` |
+| {task} હવે {time} વાગ્યે છે | {task} moved to {time} | `change.moved` |
+| {task} હવે {length} નું છે | {task} shortened to {length} | `change.shortened` |
+| {task} drop થઈ ગયો | {task} dropped | `change.dropped` |
+| {task} miss થઈ ગયું | {task} missed | `change.missed` |
+| {task}-ના {length} માટે જગ્યા નથી | No room for {length} of {task} | `change.no_room` |
+| {task} માટે તમારો નિર્ણય જોઈએ | {task} needs your decision | `change.asking` |
+| બીજો {count} ફેરફાર | {count} more change | `change.more_one` |
+| બીજા {count} ફેરફાર | {count} more changes | `change.more_many` |
+| {task}-ની deadline પહેલાં છે | {task} is due first | `why.due_first` |
+| આજે જગ્યા બચી નથી | no room left today | `why.other_day` |
+| પછીનો ખાલી સમય | the next free time | `why.free` |
+| {task} માટે જગ્યા કરવા | to make room for {task} | `why.room` |
+| દિવસ બદલાઈ ગયો | the day changed | `why.day` |
+| દિવસ બહુ ભરેલો છે | the day is too full | `why.full` |
+| આવતા દિવસોમાં જગ્યા નથી | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| બંધ કરો | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| તમારો alarm ચૂકી ગયા | You missed an alarm | `alarm.missed` |
+| Laptop sleep-માં હતું, અથવા ADA બંધ હતી. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| તે {length} સુધી વાગ્યો. | It rang for {length}. | `alarm.rang` |
+| ભૂલતા નહિ | Don't forget | `goals.title` |
+| ADA ખોલો | Open ADA | `goals.open` |
+| આ અઠવાડિયે | This week | `goals.week` |
+| આ મહિને | This month | `goals.month` |
+| યાદ રાખો | Keep in mind | `goals.mind` |
+| અને બીજા {count} | and {count} more | `goals.more` |
+| ડેશબોર્ડ ખૂલતું નથી | The dashboard can't open | `trouble.title` |
+| બીજો કોઈ પ્રોગ્રામ પોર્ટ {port} વાપરે છે. | Another program uses port {port}. | `trouble.text` |
+| Shorts અને Reels ની લિમિટ હજી કામ કરે છે. તે પ્રોગ્રામ બંધ કરો, પછી ADA બંધ કરીને ફરી ચાલુ કરો. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} મિનિટ | {count} minute | `minutes_one` |
+| {count} મિનિટ | {count} minutes | `minutes_many` |
+| કાલે | tomorrow | `tomorrow` |
+| ગઈકાલે | yesterday | `yesterday` |
+| સોમવાર | Mon | `mon` |
+| મંગળવાર | Tue | `tue` |
+| બુધવાર | Wed | `wed` |
+| ગુરુવાર | Thu | `thu` |
+| શુક્રવાર | Fri | `fri` |
+| શનિવાર | Sat | `sat` |
+| રવિવાર | Sun | `sun` |
+
+## Punjabi
+
+ਪੰਜਾਬੀ, in `pa.json`. ADA's voice is `harpreet_pa_narration`.
+
+| ਪੰਜਾਬੀ | English | Name |
+|---|---|---|
+| ਮੈਂ {robot} ਹਾਂ। {task} ਤੁਹਾਡਾ wait ਕਰ ਰਿਹਾ ਹੈ। | {robot} here. {task} is waiting. | `say.lock_task` |
+| ਮੈਂ {robot} ਹਾਂ। Feed ਹੁਣ lock ਹੈ। | {robot} here. The feed is locked. | `say.lock` |
+| {task} ਦਾ time ਹੋ ਗਿਆ। | it's time for {task}. | `say.reminder` |
+| Continue ਕਰੀਏ? | Continue? | `say.continue` |
+| ਮੈਂ {task} ਛੋਟਾ ਕਰ ਦਿੱਤਾ। | I made {task} shorter. | `say.shortened` |
+| ਮੈਂ {task} drop ਕਰ ਦਿੱਤਾ। | I dropped {task}. | `say.dropped` |
+| ਤੁਸੀਂ {task} {position} 'ਤੇ pause ਕੀਤਾ ਸੀ। | You paused {task} at {position}. | `paused.task_at` |
+| ਤੁਸੀਂ {task} pause ਕੀਤਾ ਸੀ। | You paused {task}. | `paused.task` |
+| ਤੁਸੀਂ ਆਪਣਾ study video {position} 'ਤੇ pause ਕੀਤਾ ਸੀ। | You paused your study video at {position}. | `paused.video_at` |
+| ਤੁਸੀਂ ਆਪਣਾ study video pause ਕੀਤਾ ਸੀ। | You paused your study video. | `paused.video` |
+| Feed lock ਹੋ ਗਈ | Feed locked | `lock.title` |
+| Shorts ਅਤੇ Reels {time} 'ਤੇ ਦੁਬਾਰਾ ਖੁੱਲ੍ਹਣਗੇ। | Shorts and Reels open again at {time}. | `lock.until` |
+| ਮੇਰੇ task 'ਤੇ ਵਾਪਸ | Back to my task | `lock.back` |
+| ਇਹ tab close ਕਰੋ | Close this tab | `lock.close` |
+| ਅਗਲਾ: {task} | Next: {task} | `next` |
+| ਕੋਈ task set ਨਹੀਂ ਹੈ। ADA ਦੇ dashboard ਤੋਂ ਇੱਕ add ਕਰੋ। | No task set. Add one from ADA's dashboard. | `no_task` |
+| ਮੈਂ ADA ਹਾਂ | ADA here | `entry.title` |
+| ਤੁਹਾਡੇ ਕੋਲ {count} scroll ਬਾਕੀ ਹੈ। | You have {count} scroll left. | `entry.left_one` |
+| ਤੁਹਾਡੇ ਕੋਲ {count} scrolls ਬਾਕੀ ਹਨ। | You have {count} scrolls left. | `entry.left_many` |
+| Task start ਕਰੋ | Start task | `start_task` |
+| ਮੈਨੂੰ ਇਹ video ਚਾਹੀਦਾ ਹੈ | I need this video | `need_video` |
+| ਇਹ ਇੱਕ distraction ਲੱਗਦਾ ਹੈ | This looks like a distraction | `distraction.title` |
+| ਇਹ study ਲਈ ਹੈ | This is for study | `for_study` |
+| ਇਹ study ਹੈ, ਪਰ ਇਸ task ਲਈ ਨਹੀਂ | Study, but not for this task | `aside.title` |
+| ਇਹ ਮੇਰੇ task ਵਿੱਚ help ਕਰਦਾ ਹੈ | It helps my task | `helps` |
+| ਕੀ ਇਹ study ਲਈ ਹੈ? | Is this for study? | `unsure.title` |
+| ਮੈਂ ਤੁਹਾਡਾ answer ਯਾਦ ਰੱਖਾਂਗੀ। | I'll remember your answer. | `remember` |
+| ਹਾਂ, study ਲਈ | Yes, study | `yes_study` |
+| {app} ਕਿਸ ਲਈ ਹੈ? | What is {app} for? | `group.title` |
+| ਮੈਂ ਇੱਕ ਵਾਰੀ ਹੀ ਪੁੱਛਾਂਗੀ। | I'll ask only once. | `group.once` |
+| ਤੁਸੀਂ ਇਹ dashboard 'ਤੇ change ਕਰ ਸਕਦੇ ਹੋ। | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| ਕੀ ਤੁਸੀਂ continue ਕਰਨ ਲਈ ready ਹੋ? | Ready to continue? | `nudge.title` |
+| Continue ਕਰੋ | Continue | `nudge.continue` |
+| ਹੁਣ ਨਹੀਂ | Not now | `not_now` |
+| ਹਾਂ | Yes | `yes` |
+| ਨਹੀਂ | No | `no` |
+| ਠੀਕ ਹੈ | OK | `ok` |
+| Undo | Undo | `undo` |
+| ਹੋ ਗਿਆ | Done | `done` |
+| ਸ਼ੁਰੂ ਕਰੋ | Start | `start` |
+| {task} ਦਾ time ਹੋ ਗਿਆ | Time for {task} | `reminder.title` |
+| {start} ਤੋਂ {end} ਤੱਕ | {start} to {end} | `from_to` |
+| {length} ਬਾਅਦ | In {length} | `in_minutes` |
+| {task} ਵਾਰ-ਵਾਰ ਟਲ ਰਿਹਾ ਹੈ | {task} keeps moving | `decide.title` |
+| ਮੈਂ ਇਹਨੂੰ 3 ਵਾਰ move ਕਰ ਚੁੱਕੀ ਹਾਂ। | I moved it 3 times already. | `decide.detail` |
+| ਹੁਣ ਕੀ ਕਰਨਾ ਹੈ? | What should happen now? | `decide.note` |
+| ਹੁਣੇ ਕਰੀਏ | Do it now | `decide.now` |
+| ਛੋਟਾ ਕਰੋ | Make it smaller | `decide.smaller` |
+| ਛੱਡ ਦਿਓ | Drop it | `decide.drop` |
+| ਕੀ ਤੁਸੀਂ {task} finish ਕਰ ਲਿਆ? | Did you finish {task}? | `finish.title` |
+| ਕੰਮ ਦਾ ਇਹ ਹਿੱਸਾ: {start} ਤੋਂ {end} ਤੱਕ | This part of the work: {start} to {end} | `finish.part` |
+| Plan ਸੀ: {start} ਤੋਂ {end} ਤੱਕ | Planned for: {start} to {end} | `finish.planned` |
+| ਕੰਮ ਜਾਰੀ ਹੈ: {length} ਹੋਰ। | Still working: {length} more. | `finish.more` |
+| ਕੰਮ ਜਾਰੀ ਹੈ | Still working | `finish.working` |
+| ਤੁਹਾਡਾ ਦਿਨ ਬਦਲ ਗਿਆ | Your day changed | `notice.title` |
+| {who} ਨੇ ਚੁਣਿਆ | Chosen by {who} | `notice.by` |
+| {task} ਹੁਣ {time} 'ਤੇ ਹੈ | {task} moved to {time} | `change.moved` |
+| {task} ਹੁਣ {length} ਦਾ ਹੈ | {task} shortened to {length} | `change.shortened` |
+| {task} drop ਹੋ ਗਿਆ | {task} dropped | `change.dropped` |
+| {task} miss ਹੋ ਗਿਆ | {task} missed | `change.missed` |
+| {task} ਦੇ {length} ਲਈ ਜਗ੍ਹਾ ਨਹੀਂ ਹੈ | No room for {length} of {task} | `change.no_room` |
+| {task} ਲਈ ਤੁਹਾਡਾ ਫ਼ੈਸਲਾ ਚਾਹੀਦਾ ਹੈ | {task} needs your decision | `change.asking` |
+| {count} ਹੋਰ ਬਦਲਾਅ | {count} more change | `change.more_one` |
+| {count} ਹੋਰ ਬਦਲਾਅ | {count} more changes | `change.more_many` |
+| {task} ਦੀ deadline ਪਹਿਲਾਂ ਹੈ | {task} is due first | `why.due_first` |
+| ਅੱਜ ਜਗ੍ਹਾ ਨਹੀਂ ਬਚੀ | no room left today | `why.other_day` |
+| ਅਗਲਾ ਖਾਲੀ ਸਮਾਂ | the next free time | `why.free` |
+| {task} ਲਈ ਜਗ੍ਹਾ ਬਣਾਉਣ ਲਈ | to make room for {task} | `why.room` |
+| ਦਿਨ ਬਦਲ ਗਿਆ | the day changed | `why.day` |
+| ਦਿਨ ਬਹੁਤ ਭਰਿਆ ਹੋਇਆ ਹੈ | the day is too full | `why.full` |
+| ਅਗਲੇ ਦਿਨਾਂ ਵਿੱਚ ਜਗ੍ਹਾ ਨਹੀਂ ਹੈ | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| ਬੰਦ ਕਰੋ | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| ਤੁਹਾਡਾ alarm ਖੁੰਝ ਗਿਆ | You missed an alarm | `alarm.missed` |
+| Laptop sleep ਵਿੱਚ ਸੀ, ਜਾਂ ADA ਬੰਦ ਸੀ। | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| ਇਹ {length} ਤੱਕ ਵੱਜਿਆ। | It rang for {length}. | `alarm.rang` |
+| ਭੁੱਲ ਨਾ ਜਾਇਓ | Don't forget | `goals.title` |
+| ADA ਖੋਲ੍ਹੋ | Open ADA | `goals.open` |
+| ਇਸ ਹਫ਼ਤੇ | This week | `goals.week` |
+| ਇਸ ਮਹੀਨੇ | This month | `goals.month` |
+| ਯਾਦ ਰੱਖੋ | Keep in mind | `goals.mind` |
+| ਅਤੇ {count} ਹੋਰ | and {count} more | `goals.more` |
+| ਡੈਸ਼ਬੋਰਡ ਨਹੀਂ ਖੁੱਲ੍ਹ ਰਿਹਾ | The dashboard can't open | `trouble.title` |
+| ਕੋਈ ਹੋਰ ਪ੍ਰੋਗਰਾਮ ਪੋਰਟ {port} ਵਰਤ ਰਿਹਾ ਹੈ। | Another program uses port {port}. | `trouble.text` |
+| Shorts ਅਤੇ Reels ਦੀ ਲਿਮਿਟ ਹਾਲੇ ਵੀ ਕੰਮ ਕਰ ਰਹੀ ਹੈ। ਉਹ ਪ੍ਰੋਗਰਾਮ ਬੰਦ ਕਰੋ, ਫਿਰ ADA ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਚਾਲੂ ਕਰੋ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} ਮਿੰਟ | {count} minute | `minutes_one` |
+| {count} ਮਿੰਟ | {count} minutes | `minutes_many` |
+| ਕੱਲ੍ਹ | tomorrow | `tomorrow` |
+| ਕੱਲ੍ਹ | yesterday | `yesterday` |
+| ਸੋਮਵਾਰ | Mon | `mon` |
+| ਮੰਗਲਵਾਰ | Tue | `tue` |
+| ਬੁੱਧਵਾਰ | Wed | `wed` |
+| ਵੀਰਵਾਰ | Thu | `thu` |
+| ਸ਼ੁੱਕਰਵਾਰ | Fri | `fri` |
+| ਸ਼ਨੀਵਾਰ | Sat | `sat` |
+| ਐਤਵਾਰ | Sun | `sun` |
+
+## Odia
+
+ଓଡ଼ିଆ, in `or.json`. ADA's voice is `rashmita_or_companion`.
+
+| ଓଡ଼ିଆ | English | Name |
+|---|---|---|
+| ମୁଁ {robot}। {task} ଆପଣଙ୍କୁ wait କରୁଛି। | {robot} here. {task} is waiting. | `say.lock_task` |
+| ମୁଁ {robot}। Feed ଏବେ lock ଅଛି। | {robot} here. The feed is locked. | `say.lock` |
+| {task}-ର time ହୋଇଗଲା। | it's time for {task}. | `say.reminder` |
+| Continue କରିବେ? | Continue? | `say.continue` |
+| ମୁଁ {task}-କୁ ଛୋଟ କରିଦେଲି। | I made {task} shorter. | `say.shortened` |
+| ମୁଁ {task} drop କରିଦେଇଛି। | I dropped {task}. | `say.dropped` |
+| ଆପଣ {task}-ଟିକୁ {position}-ରେ pause କରିଥିଲେ। | You paused {task} at {position}. | `paused.task_at` |
+| ଆପଣ {task}-ଟିକୁ pause କରିଥିଲେ। | You paused {task}. | `paused.task` |
+| ଆପଣ ଆପଣଙ୍କର study video-ଟି {position}-ରେ pause କରିଥିଲେ। | You paused your study video at {position}. | `paused.video_at` |
+| ଆପଣ ଆପଣଙ୍କର study video-ଟି pause କରିଥିଲେ। | You paused your study video. | `paused.video` |
+| Feed lock ହୋଇଗଲା | Feed locked | `lock.title` |
+| Shorts ଏବଂ Reels {time}-ରେ ପୁଣି ଖୋଲିବ। | Shorts and Reels open again at {time}. | `lock.until` |
+| ମୋ task-କୁ ଫେରିବା | Back to my task | `lock.back` |
+| ଏହି tab-ଟିକୁ close କରନ୍ତୁ | Close this tab | `lock.close` |
+| ପରେ: {task} | Next: {task} | `next` |
+| କୌଣସି task set ହୋଇନାହିଁ। ADA-ର dashboard-ରୁ ଗୋଟିଏ add କରନ୍ତୁ। | No task set. Add one from ADA's dashboard. | `no_task` |
+| ମୁଁ ADA | ADA here | `entry.title` |
+| ଆପଣଙ୍କ ପାଖରେ {count} scroll ବାକି ଅଛି। | You have {count} scroll left. | `entry.left_one` |
+| ଆପଣଙ୍କ ପାଖରେ {count} scrolls ବାକି ଅଛି। | You have {count} scrolls left. | `entry.left_many` |
+| Task start କରନ୍ତୁ | Start task | `start_task` |
+| ମୋତେ ଏହି video-ଟି ଦରକାର | I need this video | `need_video` |
+| ଏଇଟା ଟିକେ distraction ପରି ଲାଗୁଛି | This looks like a distraction | `distraction.title` |
+| ଏହା study ପାଇଁ | This is for study | `for_study` |
+| ଏହା study, କିନ୍ତୁ ଏହି task ପାଇଁ ନୁହେଁ | Study, but not for this task | `aside.title` |
+| ଏହା ମୋର task-କୁ help କରେ | It helps my task | `helps` |
+| ଏହା study ପାଇଁ କି? | Is this for study? | `unsure.title` |
+| ମୁଁ ଆପଣଙ୍କ answer-ଟା ମନେ ରଖିବି। | I'll remember your answer. | `remember` |
+| ହଁ, study ପାଇଁ | Yes, study | `yes_study` |
+| {app} କଣ ପାଇଁ? | What is {app} for? | `group.title` |
+| ମୁଁ କେବଳ ଥରେ ପଚାରିବି। | I'll ask only once. | `group.once` |
+| ଆପଣ dashboard-ରେ ଏହାକୁ change କରିପାରିବେ। | You can change it on the dashboard. | `group.change` |
+| Study | Study | `group.study` |
+| Practice | Practice | `group.practice` |
+| Break | Break | `group.break` |
+| Distraction | Distraction | `group.distraction` |
+| Continue କରିବାକୁ ready ଅଛନ୍ତି କି? | Ready to continue? | `nudge.title` |
+| Continue କରନ୍ତୁ | Continue | `nudge.continue` |
+| ଏବେ ନୁହେଁ | Not now | `not_now` |
+| ହଁ | Yes | `yes` |
+| ନା | No | `no` |
+| ଠିକ ଅଛି | OK | `ok` |
+| Undo | Undo | `undo` |
+| ହୋଇଗଲା | Done | `done` |
+| ଆରମ୍ଭ କରନ୍ତୁ | Start | `start` |
+| {task}-ର time ହୋଇଗଲା | Time for {task} | `reminder.title` |
+| {start} ରୁ {end} ପର୍ଯ୍ୟନ୍ତ | {start} to {end} | `from_to` |
+| {length} ପରେ | In {length} | `in_minutes` |
+| {task} ବାରମ୍ବାର ଘୁଞ୍ଚିଯାଉଛି | {task} keeps moving | `decide.title` |
+| ମୁଁ ଏହାକୁ 3 ଥର move କରିସାରିଛି। | I moved it 3 times already. | `decide.detail` |
+| ଏବେ କଣ କରିବା? | What should happen now? | `decide.note` |
+| ଏବେ କରିବା | Do it now | `decide.now` |
+| ଛୋଟ କରନ୍ତୁ | Make it smaller | `decide.smaller` |
+| ଛାଡ଼ିଦିଅନ୍ତୁ | Drop it | `decide.drop` |
+| ଆପଣ {task}-ଟା finish କରିଦେଲେଣି କି? | Did you finish {task}? | `finish.title` |
+| କାମର ଏହି ଅଂଶ: {start} ରୁ {end} ପର୍ଯ୍ୟନ୍ତ | This part of the work: {start} to {end} | `finish.part` |
+| Plan ଥିଲା: {start} ରୁ {end} ପର୍ଯ୍ୟନ୍ତ | Planned for: {start} to {end} | `finish.planned` |
+| କାମ ଚାଲିଛି: ଆଉ {length}। | Still working: {length} more. | `finish.more` |
+| କାମ ଚାଲିଛି | Still working | `finish.working` |
+| ଆପଣଙ୍କ ଦିନ ବଦଳିଗଲା | Your day changed | `notice.title` |
+| {who} ବାଛିଛି | Chosen by {who} | `notice.by` |
+| {task} ଏବେ {time}-ରେ | {task} moved to {time} | `change.moved` |
+| {task} ଏବେ {length}-ର | {task} shortened to {length} | `change.shortened` |
+| {task} drop ହୋଇଗଲା | {task} dropped | `change.dropped` |
+| {task} miss ହୋଇଗଲା | {task} missed | `change.missed` |
+| {task}-ର {length} ପାଇଁ ଜାଗା ନାହିଁ | No room for {length} of {task} | `change.no_room` |
+| {task} ପାଇଁ ଆପଣଙ୍କ ନିଷ୍ପତ୍ତି ଦରକାର | {task} needs your decision | `change.asking` |
+| ଆଉ {count}ଟି ପରିବର୍ତ୍ତନ | {count} more change | `change.more_one` |
+| ଆଉ {count}ଟି ପରିବର୍ତ୍ତନ | {count} more changes | `change.more_many` |
+| {task}-ର deadline ଆଗ | {task} is due first | `why.due_first` |
+| ଆଜି ଆଉ ଜାଗା ନାହିଁ | no room left today | `why.other_day` |
+| ପରବର୍ତ୍ତୀ ଖାଲି ସମୟ | the next free time | `why.free` |
+| {task} ପାଇଁ ଜାଗା କରିବାକୁ | to make room for {task} | `why.room` |
+| ଦିନ ବଦଳିଗଲା | the day changed | `why.day` |
+| ଦିନଟା ବହୁତ ଭରା | the day is too full | `why.full` |
+| ଆଗାମୀ ଦିନରେ ଜାଗା ନାହିଁ | no room in the next days | `why.none` |
+| Alarm | Alarm | `alarm` |
+| ବନ୍ଦ କରନ୍ତୁ | Stop | `alarm.stop` |
+| Snooze {length} | Snooze {length} | `alarm.snooze` |
+| ଆପଣଙ୍କର alarm miss ହୋଇଗଲା | You missed an alarm | `alarm.missed` |
+| Laptop sleep-ରେ ଥିଲା, କିମ୍ବା ADA ବନ୍ଦ ଥିଲା। | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| ଏହା {length} ଧରି ବାଜିଲା। | It rang for {length}. | `alarm.rang` |
+| ଭୁଲିଯାଆନ୍ତୁ ନାହିଁ | Don't forget | `goals.title` |
+| ADA ଖୋଲନ୍ତୁ | Open ADA | `goals.open` |
+| ଏହି ସପ୍ତାହରେ | This week | `goals.week` |
+| ଏହି ମାସରେ | This month | `goals.month` |
+| ମନେ ରଖନ୍ତୁ | Keep in mind | `goals.mind` |
+| ଏବଂ ଆଉ {count}ଟି | and {count} more | `goals.more` |
+| ଡ୍ୟାସବୋର୍ଡ ଖୋଲୁନାହିଁ | The dashboard can't open | `trouble.title` |
+| ଅନ୍ୟ ଏକ ପ୍ରୋଗ୍ରାମ ପୋର୍ଟ {port} ବ୍ୟବହାର କରୁଛି। | Another program uses port {port}. | `trouble.text` |
+| Shorts ଓ Reels ର ସୀମା ଏବେ ବି କାମ କରୁଛି। ସେହି ପ୍ରୋଗ୍ରାମ ବନ୍ଦ କରନ୍ତୁ, ତାପରେ ADA ବନ୍ଦ କରି ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| {count} ମିନିଟ | {count} minute | `minutes_one` |
+| {count} ମିନିଟ | {count} minutes | `minutes_many` |
+| କାଲି | tomorrow | `tomorrow` |
+| ଗତକାଲି | yesterday | `yesterday` |
+| ସୋମବାର | Mon | `mon` |
+| ମଙ୍ଗଳବାର | Tue | `tue` |
+| ବୁଧବାର | Wed | `wed` |
+| ଗୁରୁବାର | Thu | `thu` |
+| ଶୁକ୍ରବାର | Fri | `fri` |
+| ଶନିବାର | Sat | `sat` |
+| ରବିବାର | Sun | `sun` |

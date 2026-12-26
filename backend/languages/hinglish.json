@@ -1,0 +1,21 @@
+{
+ "name": "Hinglish",
+ "english": "Hinglish",
+ "code": "hi-IN",
+ "speaker": "simran_enhi_companion",
+ "cards": "english",
+ "lines": {
+  "say.lock_task": "{robot} बोल रही हूँ। {task} आपका इंतज़ार कर रहा है।",
+  "say.lock": "{robot} बोल रही हूँ। Shorts अभी के लिए बंद है।",
+  "say.reminder": "{task} का time हो गया है।",
+  "say.continue": "जारी रखें?",
+  "say.shortened": "{task} को थोड़ा छोटा कर दिया है।",
+  "say.dropped": "{task} को list से हटा दिया है।",
+  "paused.task_at": "आपने {task} {position} पर रोका था।",
+  "paused.task": "आपने {task} रोका था।",
+  "paused.video_at": "आपने अपना study video {position} पर रोका था।",
+  "paused.video": "आपने अपना study video रोका था।",
+  "change.moved": "{task} अब {time} पर है।",
+  "tomorrow": "कल"
+ }
+}

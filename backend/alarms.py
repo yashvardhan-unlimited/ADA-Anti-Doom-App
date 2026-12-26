@@ -108,7 +108,7 @@ class Alarms:
                 if late <= LATE_SECONDS:
                     self.ring(alarm["id"], alarm["label"], alarm["next"], alarm["sound"])
                 else:
-                    self.missed(alarm, "The laptop was asleep, or ADA was closed.")
+                    self.missed(alarm, "alarm.asleep")
             for key, (when, ring) in list(self.later.items()):
                 if when <= now:
                     del self.later[key]
@@ -116,7 +116,7 @@ class Alarms:
             for key, ring in list(self.rings.items()):
                 if now - ring["since"] >= RING_SECONDS:
                     self.stop(key)
-                    self.missed(ring, f"It rang for {RING_SECONDS // 60} minutes.")
+                    self.missed(ring, "alarm.rang")
 
     def ring(self, key, label, at=None, sound=1):
         with self.lock:

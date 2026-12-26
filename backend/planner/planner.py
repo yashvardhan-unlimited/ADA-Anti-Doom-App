@@ -7,13 +7,13 @@ import threading
 import time
 from dataclasses import asdict, fields, replace
 
-from .. import background
+from .. import background, lines
 from ..sarvam import describe
 from ..cards import NOTICE, QUESTION, REMINDER
 from ..timing import (ANSWER_SECONDS, DEMO, MOMENT_SECONDS, MORE_SECONDS, PREPARE_SECONDS, SHORTEST_TASK,
                       SNOOZE_SECONDS)
 from . import view
-from .rearrange import Broken, Change, miss, overdue, ready, rearrange, summary, when
+from .rearrange import Broken, Change, miss, overdue, ready, rearrange, told, when
 from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Block, Hours, Plan, Task,
                        add_copies, as_day, day_of, missing, movable, new_id, own_order, settle,
                        smallest, stamp, work_left)
@@ -60,11 +60,11 @@ class Planner:
         return Hours(tuple(s.get("weekday") or base.weekday), tuple(s.get("weekend") or base.weekend),
                      s.get("gap", base.gap))
 
-    def _save(self, plan, undo=None, text="", by="", why=""):
-        """undo: the timetable to go back to. text: one line about what changed."""
+    def _save(self, plan, undo=None, text="", by="", why="", told=()):
+        """undo: the timetable to go back to. text: one line about what changed. told: the same for a card in my language."""
         if undo is not None:
             row = self.store.push_undo(pack(undo))
-            self.store.set("plan_message", {"text": text, "undo": row, "by": by, "why": why})
+            self.store.set("plan_message", {"text": text, "undo": row, "by": by, "why": why, "told": told})
         self.plan = plan
         self.store.save_plan(**pack(plan))
 
@@ -490,17 +490,16 @@ class Planner:
             plan, changes = rearrange(still_open, now, hours)
         late = [Change(t.id, "missed") for t in still_open.tasks.values() if t.state != before.tasks[t.id].state]
         missed = [t for t in before.tasks.values() if t.missed]
-        lines = [f"{title} missed" for title in dict.fromkeys(self.gone)]
-        self.gone = []
         known = {c.task for c in late + changes}
-        lines += [f"{t.title} missed" for t in missed if t.id not in known]
-        text = " ".join(filter(None, [summary(late + changes, plan, now, hours) if late + changes else "",
-                                      ". ".join(lines) + "." if lines else ""]))
-        if not text:
+        gone = [*dict.fromkeys(self.gone), *(t.title for t in missed if t.id not in known)]
+        self.gone = []
+        what = told(late + changes, plan, now, hours) + [["missed", {"task": title}] for title in gone]
+        text = lines.changes(lines.ENGLISH, what)
+        if not what:
             return
         first = next((c for c in changes if c.kind in ("moved", "dropped", "shortened")), None)
         why = plan.tasks[first.task].reason.partition(": ")[2] if first else ""
-        self._save(plan, self._as_it_was(before), text, "Sarvam 105B" if choices else "", why)
+        self._save(plan, self._as_it_was(before), text, "Sarvam 105B" if choices else "", why, what)
         self._set_current()
         if late + changes:
             self.show(NOTICE, self.store.get("plan_message"))

@@ -9,7 +9,7 @@ from backend.voice import Voice, change_line, line, mic_in_use, nudge_line, remi
 
 
 def test_line_uses_my_name_and_task():
-    assert line({"name": "Yash", "language": "english"}, "Micrograd") == ("Yash, ADA here. Micrograd is waiting.", "en-IN")
+    assert line({"name": "Yash", "language": "english"}, "Micrograd")[:2] == ("Yash, ADA here. Micrograd is waiting.", "en-IN")
 
 
 def test_ada_speaks_with_the_name_of_my_robot():
@@ -23,7 +23,7 @@ def test_line_without_name_or_task_still_makes_sense():
 
 
 def test_hinglish_line_uses_hindi():
-    text, code = line({"name": "Yash", "language": "hinglish"}, "Micrograd")
+    text, code, _ = line({"name": "Yash", "language": "hinglish"}, "Micrograd")
     assert code == "hi-IN" and "Yash" in text and "Micrograd" in text
 
 
@@ -32,7 +32,7 @@ def test_nudge_says_what_i_paused_and_where():
     assert nudge_line(yash, "Micrograd", "12:40")[0] == "Yash, you paused Micrograd at 12:40. Continue?"
     assert nudge_line(yash, "", "")[0] == "Yash, you paused your study video. Continue?"
     assert nudge_line({**yash, "name": ""}, "Micrograd", "")[0] == "You paused Micrograd. Continue?"
-    text, code = nudge_line({"name": "Yash", "language": "hinglish"}, "Micrograd", "12:40")
+    text, code, _ = nudge_line({"name": "Yash", "language": "hinglish"}, "Micrograd", "12:40")
     assert code == "hi-IN" and "Micrograd" in text and "12:40" in text
 
 
@@ -43,20 +43,20 @@ def voice(folder, make, in_call=False):
 
 def test_same_line_is_made_once_and_played_each_time(tmp_path):
     made = []
-    v, played = voice(tmp_path, lambda text, code: made.append(text) or b"RIFF")
+    v, played = voice(tmp_path, lambda text, code, speaker: made.append(text) or b"RIFF")
     v.say("Hi", "en-IN")
     v.say("Hi", "en-IN")
     assert made == ["Hi"] and len(played) == 2 and played[0].read_bytes() == b"RIFF"
 
 
 def test_preparing_makes_no_sound(tmp_path):
-    v, played = voice(tmp_path, lambda text, code: b"RIFF")
+    v, played = voice(tmp_path, lambda text, code, speaker: b"RIFF")
     v.prepare("Hi", "en-IN")
     assert played == [] and len(list(tmp_path.glob("*.wav"))) == 1
 
 
 def test_failure_is_silent_and_leaves_no_file(tmp_path):
-    def fail(text, code):
+    def fail(text, code, speaker):
         raise TimeoutError
     v, played = voice(tmp_path, fail)
     v.say("Hi", "en-IN")
@@ -65,10 +65,10 @@ def test_failure_is_silent_and_leaves_no_file(tmp_path):
 
 def test_reminders_and_changes_in_both_languages():
     english, hinglish = {"name": "Yash", "language": "english"}, {"name": "Yash", "language": "hinglish"}
-    assert reminder_line(english, "DSA") == ("Yash, it's time for DSA.", "en-IN")
-    assert reminder_line(hinglish, "DSA") == ("Yash, DSA का time हो गया है।", "hi-IN")
-    assert change_line(english, ("moved", "DSA", "8 PM")) == ("Yash, DSA moved to 8 PM.", "en-IN")
-    assert change_line(hinglish, ("moved", "DSA", "tomorrow 8 PM")) == ("Yash, DSA अब कल 8 PM पर है।", "hi-IN")
+    assert reminder_line(english, "DSA")[:2] == ("Yash, it's time for DSA.", "en-IN")
+    assert reminder_line(hinglish, "DSA")[:2] == ("Yash, DSA का time हो गया है।", "hi-IN")
+    assert change_line(english, ("moved", "DSA", "8 PM"))[:2] == ("Yash, DSA moved to 8 PM.", "en-IN")
+    assert change_line(hinglish, ("moved", "DSA", "tomorrow 8 PM"))[:2] == ("Yash, DSA अब कल 8 PM पर है।", "hi-IN")
     for kind in ("shortened", "dropped"):
         assert "DSA" in change_line(english, (kind, "DSA", ""))[0] and "DSA" in change_line(hinglish, (kind, "DSA", ""))[0]
 
@@ -79,7 +79,7 @@ def test_a_long_title_is_cut_between_words():
 
 
 def test_ada_is_quiet_during_a_call(tmp_path):
-    v, played = voice(tmp_path, lambda text, code: b"RIFF", in_call=True)
+    v, played = voice(tmp_path, lambda text, code, speaker: b"RIFF", in_call=True)
     v.say("Hi", "en-IN")
     assert played == []
 
@@ -92,7 +92,7 @@ def test_two_lines_are_never_spoken_at_once(tmp_path):
         most.append(len(speaking))
         time.sleep(0.05)
         speaking.remove(path)
-    v = Voice(tmp_path, make=lambda text, code: b"RIFF", play=play, in_call=lambda: False)
+    v = Voice(tmp_path, make=lambda text, code, speaker: b"RIFF", play=play, in_call=lambda: False)
     before = set(threading.enumerate())
     v.say("One", "en-IN")
     v.say("Two", "en-IN")
@@ -105,7 +105,7 @@ def test_a_line_that_took_too_long_to_make_is_not_spoken(tmp_path, monkeypatch):
     clock = [100.0]
     monkeypatch.setattr(voice_module.time, "monotonic", lambda: clock[0])
 
-    def slow(text, code):
+    def slow(text, code, speaker):
         clock[0] += 16
         return b"RIFF"
     v, played = voice(tmp_path, slow)
@@ -135,7 +135,7 @@ def test_a_call_that_ended_with_a_power_cut_does_not_silence_ada_for_good():
 
 
 def test_the_line_is_known_only_while_it_really_plays(tmp_path):
-    v, seen = voice(tmp_path, lambda text, code: seen.append(("made", v.playing)) or b"RIFF")
+    v, seen = voice(tmp_path, lambda text, code, speaker: seen.append(("made", v.playing)) or b"RIFF")
     v.play = lambda path: seen.append(("played", v.playing))
     v.prepare("Hi", "en-IN")
     v.say("Hi", "en-IN")
@@ -143,7 +143,7 @@ def test_the_line_is_known_only_while_it_really_plays(tmp_path):
 
 
 def test_the_line_is_cleared_after_an_error(tmp_path):
-    v, _ = voice(tmp_path, lambda text, code: b"RIFF")
+    v, _ = voice(tmp_path, lambda text, code, speaker: b"RIFF")
 
     def broken(path):
         raise RuntimeError("no speakers")
@@ -154,7 +154,7 @@ def test_the_line_is_cleared_after_an_error(tmp_path):
 
 
 def test_a_line_that_is_not_spoken_is_never_shown(tmp_path):
-    v, played = voice(tmp_path, lambda text, code: b"RIFF", in_call=True)
+    v, played = voice(tmp_path, lambda text, code, speaker: b"RIFF", in_call=True)
     v.play = lambda path: played.append(v.playing)
     v.say("Hi", "en-IN")
     assert played == [] and v.playing == ""

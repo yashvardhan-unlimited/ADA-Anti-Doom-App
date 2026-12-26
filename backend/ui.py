@@ -12,12 +12,23 @@ from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageTk
 
-from . import logo, themes
+from . import lines, logo, themes
 from .logo import CLEAR
-from .timing import SNOOZE_SECONDS, minutes_text
+from .timing import SNOOZE_SECONDS
 
-NO_TASK = "No task set. Add one from ADA's dashboard."
-look = SimpleNamespace()  # the colours of the next window
+look = SimpleNamespace(language=lines.ENGLISH)  # the colours and the language of the next window
+
+
+def say(key, **blanks):
+    """A line of a card in my language."""
+    return lines.say(look.language, key, **blanks)
+
+
+def font_for(text, size, font="Segoe UI", style="normal"):
+    """Indian scripts get Windows' own font for them. With the others their signs above and below the line are cut off."""
+    if any("\u0900" <= letter <= "\u0d7f" for letter in text):
+        return "Nirmala UI", -size, "bold" if font != "Segoe UI" else style
+    return font, -size, style
 
 
 def wear(name):
@@ -73,7 +84,7 @@ def place_for(view):
 
 
 def next_line(task_title):
-    return f"Next: {task_title}" if task_title else NO_TASK
+    return say("next", task=task_title) if task_title else say("no_task")
 
 
 def panel(size, cut, fill, edge, behind):
@@ -139,7 +150,7 @@ def open_window(root, scale, title, big, detail, note, buttons, cover=False):
     words.pack(side="left")
 
     def line(text, colour, size, font="Segoe UI", below=2):
-        label = tk.Label(words, text=text, bg=look.box, fg=colour, font=(font, -px(size)), bd=0, padx=0, pady=0,
+        label = tk.Label(words, text=text, bg=look.box, fg=colour, font=font_for(text, px(size), font), bd=0, padx=0, pady=0,
                          anchor="w", justify="left", wraplength=px(340))
         label.pack(fill="x", pady=(0, px(below)))
         return label
@@ -149,12 +160,15 @@ def open_window(root, scale, title, big, detail, note, buttons, cover=False):
     if detail:
         line(detail, look.soft, 15)
     if note:
-        line(note, look.soft if note == NO_TASK else look.text, 15)
-    row = tk.Frame(words, bg=look.box)
-    row.pack(fill="x", pady=(px(14), 0))
-    font = Font(window, ("Segoe UI", -px(15), "bold"))
+        line(note, look.soft if note == say("no_task") else look.text, 15)
+    row, room = None, 0
     for i, (text, command) in enumerate(buttons):
+        font = Font(window, font_for(text, px(15), style="bold"))
         size = font.measure(text) + px(30), px(38)
+        if size[0] > room:  # long words, as in Tamil, go on in a second row
+            row, room = tk.Frame(words, bg=look.box), px(500)
+            row.pack(fill="x", pady=(px(8 if i else 14), 0))
+        room -= size[0] + px(8)
         still, lit = (picture(panel(size, px(9), *colours, look.box)) for colours in (look.other if i else look.first))
         button = tk.Button(row, text=text, command=command, image=still, compound="center", relief="flat", bd=0,
                            highlightthickness=0, padx=0, pady=0, cursor="hand2", font=font,
@@ -247,9 +261,9 @@ class Overlay:
         if not first:
             return
         (x1, y1, x2, y2), scale = place_for(None)
-        self.alarm = open_window(self.root, scale * 1.25, first["label"] or "Alarm", clock(first["at"] * 1000), "", "", [
-            ("Stop", lambda: on_stop(first["id"])),
-            (f"Snooze {minutes_text(SNOOZE_SECONDS)}", lambda: on_snooze(first["id"]))])
+        self.alarm = open_window(self.root, scale * 1.25, first["label"] or say("alarm"), clock(first["at"] * 1000), "", "", [
+            (say("alarm.stop"), lambda: on_stop(first["id"])),
+            (say("alarm.snooze", length=lines.length(look.language, SNOOZE_SECONDS)), lambda: on_snooze(first["id"]))])
         self.alarm.geometry(f"+{(x1 + x2 - self.alarm.winfo_reqwidth()) // 2}+{(y1 + y2 - self.alarm.winfo_reqheight()) // 2}")
         self.alarm.deiconify()
 
@@ -260,9 +274,9 @@ class Overlay:
         self.locked_until = locked_until
         if not self.cover:
             self.cover = open_window(
-                self.root, scale, "Feed locked", "0:00", f"Shorts and Reels open again at {clock(locked_until)}.",
-                next_line(task_title), [("Back to my task", lambda: self.on_start_task(view.hwnd)),
-                             ("Close this tab", lambda: self.on_close_tab(view.hwnd))], cover=True)
+                self.root, scale, say("lock.title"), "0:00", say("lock.until", time=clock(locked_until)),
+                next_line(task_title), [(say("lock.back"), lambda: self.on_start_task(view.hwnd)),
+                             (say("lock.close"), lambda: self.on_close_tab(view.hwnd))], cover=True)
             self.run_cover(self.cover)
         if view.covered != self.cover_area:
             x1, y1, x2, y2 = self.cover_area = view.covered

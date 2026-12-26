@@ -16,7 +16,7 @@ from .logo import CLEAR
 from .pet import HIDDEN, IDLE, PEEK, SUSPICIOUS
 from .pet_art import GRID, HEAD_ROWS, HIGH, SIT, TOP, WIDE, Design, draw, headroom
 from .pet_moves import Motion, Mouse, Typing, aim, steady
-from .ui import bare_window, close, look, panel
+from .ui import bare_window, close, font_for, look, panel
 from .window import last_input, mark
 
 FAST, SLOW = 1 / 15, 1 / 5     # seconds between two pictures: while something moves, and otherwise
@@ -263,7 +263,7 @@ class Pet:
             if not self.line and len(words) > 28:
                 words = words[:27].rstrip() + "…"
             style = (15, 10, 7, look.main) if self.line else (12, 6, 2, look.edge[1])
-            self.plate.config(text=words, font=("Segoe UI", -px(style[0])), padx=px(style[1]), pady=px(style[2]),
+            self.plate.config(text=words, font=font_for(words, px(style[0])), padx=px(style[1]), pady=px(style[2]),
                               highlightbackground=style[3], wraplength=px(260), bg=look.box, fg=look.text)
             broad, plate = self.plate.winfo_reqwidth(), self.plate.winfo_reqheight()
             at = beside(feet[0], broad, area)
@@ -396,7 +396,7 @@ class Talk:
         for part in (*self.reply.winfo_children(), *self.list.winfo_children()):
             part.destroy()
         if self.said:
-            tk.Label(self.reply, text=self.said, bg=look.box, fg=look.main, font=("Segoe UI", -px(14)), anchor="w", justify="left",
+            tk.Label(self.reply, text=self.said, bg=look.box, fg=look.main, font=font_for(self.said, px(14)), anchor="w", justify="left",
                      wraplength=px(300)).pack(side="left", fill="x")
             if self.undo is not None:
                 self.word(self.reply, "Undo", lambda: self.order("undo")).pack(side="right", anchor="n")
@@ -406,7 +406,7 @@ class Talk:
             line.pack(fill="x", pady=(px(4), 0))
             self.word(line, "\u2610", lambda task=task: self.tick(task), 18).pack(side="left", padx=(0, px(6)))
             title = task["title"] if len(task["title"]) <= 30 else task["title"][:29].rstrip() + "…"
-            tk.Label(line, text=title, bg=look.box, fg=look.text, font=("Segoe UI", -px(14)), bd=0).pack(side="left")
+            tk.Label(line, text=title, bg=look.box, fg=look.text, font=font_for(title, px(14)), bd=0).pack(side="left")
             tk.Label(line, text=self.helper.time_of(task), bg=look.box, fg=look.soft, font=("Segoe UI", -px(13)), bd=0).pack(side="right", padx=(px(12), 0))
         self.place()
 
