@@ -22,14 +22,14 @@ def run(motion, seconds, state=pet.IDLE, start=100.0, **more):
 
 # --- Its pictures ---
 
-def count(image, colour):
-    wanted = (*(int(colour[i:i + 2], 16) for i in (1, 3, 5)), 255)
-    return sum(image.getpixel((x, y)) == wanted for x in range(image.width) for y in range(image.height))
+def dots(image):
+    return [image.getpixel((x, y)) for x in range(image.width) for y in range(image.height)]
 
 
 def test_every_cell_of_the_battery_is_one_square():
-    lit = [count(draw(Design(), n, Figure(), 1), GLOWS["emerald"]) for n in range(pet.CELLS + 1)]
-    assert [n - lit[0] for n in lit] == list(range(pet.CELLS + 1))
+    empty = dots(draw(Design(), 0, Figure(), 2))
+    lit = [sum(a != b for a, b in zip(empty, dots(draw(Design(), n, Figure(), 2)))) for n in range(pet.CELLS + 1)]
+    assert lit == [4 * n for n in range(pet.CELLS + 1)]  # 2 x 2 dots
 
 
 @pytest.mark.parametrize("part", ["look", "head"])
@@ -49,7 +49,7 @@ def test_every_choice_looks_different():
 def test_my_own_colour_gets_a_light_and_a_dark_side():
     light, middle, dark = tones("#406080")
     assert middle == "#406080" and light == "#a0b0c0" and dark == "#203040"
-    assert count(draw(Design(body="#406080"), 9, Figure(), 1), "#406080") > 20
+    assert dots(draw(Design(body="#406080"), 9, Figure(), 2)).count((0x40, 0x60, 0x80, 255)) > 80
 
 
 def test_around_it_nothing_is_drawn():
@@ -59,8 +59,8 @@ def test_around_it_nothing_is_drawn():
 
 @pytest.mark.parametrize("hat", HATS)
 def test_my_task_never_covers_the_hat(hat):
-    top = draw(Design(hat=hat), 9, Figure(), 1).getbbox()[1]
-    assert top >= TOP + 3 + 2 - HATS[hat]
+    top = draw(Design(hat=hat), 9, Figure(), 2).getbbox()[1]
+    assert top / 2 >= TOP + 2.5 + 2 - HATS[hat]
 
 
 @pytest.mark.parametrize("name", MOVES)
@@ -69,8 +69,8 @@ def test_no_move_leaves_the_picture(name, hat):
     motion = Motion()
     motion.play(name, 100.0)
     for _, figure, _, _ in run(motion, MOVES[name][0], aim=(1, -1), level="calm")[::3]:
-        left, top, right, _ = draw(Design(hat=hat), 9, figure, 1).getbbox()
-        assert left > 0 and top > 0 and right < WIDE
+        left, top, right, _ = draw(Design(hat=hat), 9, figure, 2).getbbox()
+        assert left > 0 and top > 0 and right < WIDE * 2
 
 
 # --- How it moves ---
@@ -209,6 +209,11 @@ def test_it_notices_typing_without_knowing_the_keys():
     assert not any(keys.see(1 + n * 0.1, 600 + n, (n, 5)) for n in range(9))  # the mouse moves
     assert [keys.see(3 + n * 0.1, 700 + n, (9, 9)) for n in range(5)][-1]  # input, and the mouse rests
     assert not keys.see(6, 704, (9, 9))
+
+
+@pytest.mark.parametrize("figure", [Figure(), Figure(legs="stand", down=0), Figure(prop="book"), Figure(prop="laptop")])
+def test_its_feet_never_show_at_the_top(figure):
+    assert not draw(Design(hat="none"), 9, figure, 2).crop((0, 0, WIDE * 2, TOP * 2)).getbbox()  # the dark edge went around once
 
 
 def test_the_grid_has_room_for_everything():

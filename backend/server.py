@@ -107,7 +107,7 @@ MOODS = {"watching": pet.IDLE, "typing": pet.WORKING, "speaking": pet.TALKING, "
 FRAME = 0.1  # seconds
 
 
-def film(robot, mood, k=6):
+def film(robot, mood, k=8):
     """The pictures of one mood or move, for the Bot page to show one after the other, every FRAME seconds."""
     design, motion, found = pet_art.Design(*(robot[part] for part in pet_art.Design._fields)), Motion(), []
     seconds = MOVES[mood][0] + 0.5 if mood in MOVES else 5 if mood == "watching" else 3
@@ -133,7 +133,7 @@ def web_picture(image, up=0):
 
 @lru_cache
 def skins():
-    return [{"name": name, "design": design._asdict(), "picture": web_picture(pet_art.draw(design, 15, k=3))}
+    return [{"name": name, "design": design._asdict(), "picture": web_picture(pet_art.draw(design, 15, k=6))}
             for name, design in pet_art.SKINS.items()]
 
 

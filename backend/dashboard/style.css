@@ -402,12 +402,12 @@ figcaption { margin-bottom: 14px; font-weight: 600; }
 .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 12px 0 14px; }
 .skins button { display: grid; justify-items: center; gap: 2px; padding: 4px 4px 9px; background: radial-gradient(circle at 50% 80%, #14693f55, transparent 75%) var(--rail); box-shadow: inset 0 0 0 1px var(--edge); font-weight: 400; }
 .skins button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--main); font-weight: 600; }
-.skins img { image-rendering: pixelated; }
+.skins img { max-width: 100%; height: auto; }
 .bot { display: grid; grid-template-columns: minmax(230px, 300px) 1fr; gap: 0 16px; align-items: start; }
 #bot-page .panel { max-width: none; }
 .stage { text-align: center; }
-.stage .screen { margin-bottom: 12px; padding: 26px 0 0; border: 1px solid var(--edge); border-radius: 12px 2px; background: radial-gradient(circle at 50% 80%, #14693f66, transparent 70%) var(--rail); }
-.stage img { display: block; margin: 0 auto; image-rendering: pixelated; }
+.stage .screen { margin-bottom: 12px; padding: 6px 0 0; border: 1px solid var(--edge); border-radius: 12px 2px; background: radial-gradient(circle at 50% 80%, #14693f66, transparent 70%) var(--rail); }
+.stage img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .moods { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
 .moods button { padding: 5px 10px; font-size: 14px; font-weight: 400; }
 .moods button[aria-pressed=true] { background: var(--lit); box-shadow: inset 0 0 0 1px var(--main); }

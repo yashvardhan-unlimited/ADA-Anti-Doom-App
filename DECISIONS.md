@@ -89,7 +89,7 @@ Choices I made while building without you. Each one is easy to change.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
 
 ## The robot
-- **It is drawn in code on a grid of 24 squares.** No image files and no new packages. The parts are put together in real pixels, so the head and eyes glide and don't jump from square to square.
+- **It is drawn in code with 48 dots each way.** That is fine enough for shading, round corners and hands, and still looks like pixel art. No image files and no new packages. The parts are put together in real pixels, so the head and eyes glide and don't jump from square to square.
 - **At most 15 pictures a second while it moves, and none when nothing changes.** The whole app used 2 to 3% of one core with it.
 - **Its ideas for playing (stroking, hunting, dangling, typing along) come from desktop pets such as Comnyang.** The robot, its pictures and its moves are ADA's own.
 - **It types along without a keyboard hook.** Windows tells when the last input was, not what it was. The price: scrolling with the mouse at rest looks like typing.

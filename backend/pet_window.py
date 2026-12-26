@@ -258,7 +258,7 @@ class Pet:
     def arrange(self, words, area, feet, k, rows, rise, scale):
         """The task or the bubble above the head. At the edge of the screen the words move aside, and the robot stays."""
         px, wide, high = lambda n: round(n * scale), WIDE * k, rows * k
-        free = (TOP + 3 + SIT - HATS[self.design.hat]) * k - px(3)  # the empty part of the picture above its hat
+        free = round((TOP + 2.5 + SIT - HATS[self.design.hat]) * k) - px(2)  # the empty part of the picture above its hat
         left, right, above, plate = feet[0] - wide // 2, feet[0] - wide // 2 + wide, 0, 0
         if words:
             if not self.line and len(words) > 28:

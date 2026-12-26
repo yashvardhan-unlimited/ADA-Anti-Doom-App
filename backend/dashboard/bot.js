@@ -28,7 +28,7 @@ async function showSkins() {
   try { skins = await call('GET', 'robot/skins'); } catch (error) { skins = undefined; return oops(error); }
   $('skins').replaceChildren(...skins.map((skin) => {
     const button = make('button', '', { type: 'button', onclick: () => setRobot({ ...robot, ...skin.design }) });
-    button.append(make('img', '', { src: skin.picture, alt: '', width: 96, height: 102 }), make('span', skin.name));
+    button.append(make('img', '', { src: skin.picture, alt: '', width: 112, height: 119 }), make('span', skin.name));
     return button;
   }));
   markSkin();
