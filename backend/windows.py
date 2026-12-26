@@ -7,6 +7,7 @@ sys.coinit_flags = 0  # lets COM work without a window loop. Must be set before 
 
 import ctypes
 import re
+import time
 from ctypes import wintypes
 from datetime import datetime, timezone
 from typing import NamedTuple
@@ -26,6 +27,8 @@ from comtypes.gen import UIAutomationClient as UIA
 
 BROWSERS = {"chrome.exe", "msedge.exe", "brave.exe"}
 TAB_CLASSES = ("Tab", "EdgeTab", "BraveTab")
+CLOSE_CLASSES = ("TabCloseButton", "EdgeTabCloseButton")
+NEW_TAB_CLASSES = ("TabStripControlButton", "EdgeNewTabButton", "BraveNewTabButton", "NewTabButton")
 UIA_TIMEOUT_MS = 1000
 
 # If saved UI elements go stale, UI Automation raises COMError, and comtypes raises ValueError for empty ones.
@@ -35,6 +38,7 @@ user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 dwmapi = ctypes.WinDLL("dwmapi")
 user32.GetForegroundWindow.restype = wintypes.HWND
+user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
 kernel32.GetTickCount.restype = wintypes.DWORD
 user32.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
@@ -66,6 +70,16 @@ def window_area(hwnd):
     rect = wintypes.RECT()
     dwmapi.DwmGetWindowAttribute(hwnd, 9, ctypes.byref(rect), ctypes.sizeof(rect))
     return rect.left, rect.top, rect.right, rect.bottom
+
+
+KEYS = {"up": (0x26, 0x01480001), "down": (0x28, 0x01500001)}  # the key, and what Windows tells about its press
+
+
+def send_key(hwnd, name):
+    """One key for this window only. It isn't real input, so it can't end up in another app."""
+    key, details = KEYS[name]
+    user32.PostMessageW(hwnd, 0x0100, key, details)
+    user32.PostMessageW(hwnd, 0x0101, key, details | 0xC0000000)
 
 
 class LASTINPUTINFO(ctypes.Structure):
@@ -101,13 +115,18 @@ class BrowserReader:
         self.uia = comtypes.client.CreateObject(UIA.CUIAutomation8, interface=UIA.IUIAutomation2)
         self.uia.ConnectionTimeout = self.uia.TransactionTimeout = UIA_TIMEOUT_MS
         by = self.uia.CreatePropertyCondition
-        tab_class = by(UIA.UIA_ClassNamePropertyId, TAB_CLASSES[0])
-        for name in TAB_CLASSES[1:]:
-            tab_class = self.uia.CreateOrCondition(tab_class, by(UIA.UIA_ClassNamePropertyId, name))
+
+        def any_class(names):
+            found = by(UIA.UIA_ClassNamePropertyId, names[0])
+            for name in names[1:]:
+                found = self.uia.CreateOrCondition(found, by(UIA.UIA_ClassNamePropertyId, name))
+            return found
+        self.is_tab, self.is_close, self.is_new_tab = map(any_class, (TAB_CLASSES, CLOSE_CLASSES, NEW_TAB_CLASSES))
+        self.is_player = by(UIA.UIA_AutomationIdPropertyId, "shorts-player")
         self.is_box = by(UIA.UIA_ClassNamePropertyId, "OmniboxViewViews")
         self.is_page = by(UIA.UIA_AutomationIdPropertyId, "RootWebArea")
         self.is_front_tab = self.uia.CreateAndCondition(
-            tab_class, by(UIA.UIA_SelectionItemIsSelectedPropertyId, True))
+            self.is_tab, by(UIA.UIA_SelectionItemIsSelectedPropertyId, True))
         self.is_frame = self.uia.CreateOrCondition(
             by(UIA.UIA_ClassNamePropertyId, "BrowserRootView"),
             by(UIA.UIA_ClassNamePropertyId, "BraveBrowserRootView"))
@@ -169,6 +188,52 @@ class BrowserReader:
             if top <= bar.top < bar.bottom < bottom:  # not in full screen, where the bar is hidden
                 top = bar.bottom + (bar.bottom - bar.top) // 4
         return left, top, right, bottom
+
+    def player_area(self, hwnd):
+        """Where the Short is on screen, or None."""
+        try:
+            player = self._find(hwnd, self.is_player)
+            area = player.CurrentBoundingRectangle if player else None
+        except UIA_ERRORS:
+            return None
+        if not area or area.right - area.left < 50 or area.bottom - area.top < 50:
+            return None
+        return area.left, area.top, area.right, area.bottom
+
+    def close_tab(self, hwnd):
+        """Close the tab in front, but never the window: the only tab makes room for an empty one. Returns if it did."""
+        def press(element):
+            element.GetCurrentPattern(UIA.UIA_InvokePatternId).QueryInterface(UIA.IUIAutomationInvokePattern).Invoke()
+
+        def tabs():
+            return self.uia.ElementFromHandle(hwnd).FindAll(UIA.TreeScope_Descendants, self.is_tab).Length
+
+        def wait(done):
+            for _ in range(8):
+                if done():
+                    return True
+                time.sleep(0.05)
+            return False
+        try:
+            tab = self._find(hwnd, self.is_front_tab)
+            close = tab and tab.FindFirst(UIA.TreeScope_Descendants, self.is_close)
+            if not close:
+                return False
+            if tabs() < 2:
+                new = self._find(hwnd, self.is_new_tab)
+                if new:
+                    press(new)
+                    wait(lambda: tabs() > 1)
+            before = tabs()
+            if before < 2:
+                return False  # closing it would close the window
+            for _ in range(5):  # right after a new tab opens, the browser ignores the first press
+                press(close)
+                if wait(lambda: tabs() < before):
+                    break
+            return True
+        except UIA_ERRORS:
+            return False
 
     def is_private(self, hwnd):
         """Is this an incognito, InPrivate or Private window? If I can't tell, the answer is yes."""

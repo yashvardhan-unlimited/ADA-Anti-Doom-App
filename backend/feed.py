@@ -7,7 +7,8 @@ from . import rules
 class Decision(NamedTuple):
     locked: bool = False
     block: bool = False    # swallow the wheel and feed keys
-    covered: bool = False  # this Short isn't allowed: cover and pause it
+    covered: bool = False  # this Short isn't allowed: go back, or cover it
+    back: str = ""         # the key that leads back to the Short I may watch: "up", "down", or "" if there is none
     card: bool = False     # show the 5-second card
     direct: bool = False   # I opened this Short myself, from search or a link
 
@@ -45,4 +46,5 @@ class Feed:
         locked = rules.is_locked(self.state, now)
         covered = short != "" and short != self.allowed.get(tab)
         direct = short != "" and short == self.direct.get(tab)
-        return Decision(locked, block=locked, covered=covered, card=card, direct=direct)
+        back = "" if not covered or not self.allowed.get(tab) else "down" if short in self.state["seen"] else "up"
+        return Decision(locked, block=locked, covered=covered, back=back, card=card, direct=direct)

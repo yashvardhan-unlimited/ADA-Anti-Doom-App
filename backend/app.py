@@ -40,13 +40,14 @@ from .voice import Voice, change_line, line, mic_in_use, nudge_line, reminder_li
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
+BACK_EVERY, BACK_SECONDS = 0.8, 3  # one slide back takes 0.4 seconds
+PLAYER_SECONDS = 2  # a page that is still loading has no video yet
 QUIT_WAIT_MS = 2 * 60 * 1000
 CARD_SECONDS = 5
 QUESTION_SECONDS = 12  # a question needs longer than a notice
 PLANNER_SECONDS = 30   # I may be reading something when a task starts
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
-user32.GetForegroundWindow.restype = wintypes.HWND
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 kernel32.CreateMutexW.restype = wintypes.HANDLE
 kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
@@ -61,7 +62,7 @@ class View(NamedTuple):
     hwnd: int
     area: tuple
     on_shorts: bool
-    covered: bool
+    covered: tuple  # the part of the screen to cover, or None
     video: str     # the YouTube video or Short on screen, or None
     title: str     # its title
     key: str       # the app or website, as the focus tracker names it
@@ -82,6 +83,7 @@ class App:
         self.view = None            # set by the watcher
         self.cards = queue.Queue()  # new cards from other threads, on their way to the deck
         self.deck = Deck()
+        self.leaving = queue.Queue()  # (window, link): tabs to close, on their way to the watcher
         self.judge = Judge(self.store)
         # ADA doesn't talk over an alarm, or into a call.
         self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or mic_in_use())
@@ -112,9 +114,11 @@ class App:
         self.windows = windows
         self.reader = windows.BrowserReader()
         self.media = windows.Media()
-        self.next_pause = self.next_record = 0.0
+        self.next_pause = self.next_record = self.next_key = 0.0
+        self.kept_out_since, self.told_at = None, 0.0
         while not self.stopping.wait(POLL_SECONDS):
             try:
+                self.leave_tabs()
                 self.look()
             except Exception:
                 logging.exception("watcher")
@@ -132,8 +136,9 @@ class App:
             decision = self.look_at_page(hwnd, title, page)
         else:
             decision = Decision()
+            self.kept_out_since = None
             self.blocker.release()
-            self.view = View(hwnd, self.windows.window_area(hwnd), False, False, None, "", app) if hwnd else None
+            self.view = View(hwnd, self.windows.window_area(hwnd), False, None, None, "", app) if hwnd else None
 
         if time.monotonic() >= self.next_record:
             self.next_record = time.monotonic() + 1
@@ -196,20 +201,52 @@ class App:
 
         on_shorts = rules.short_id(page.url) is not None
         key = PRIVATE if self.reader.is_private(hwnd) else site_of(page.url)
-        self.view = View(hwnd, page.area, on_shorts, decision.covered, video_id(page.url), clean_title(title), key)
+        cover = self.keep_out(hwnd, page.area, decision.back) if decision.covered else None
+        if not decision.covered:
+            self.kept_out_since = None
+        self.view = View(hwnd, page.area, on_shorts, cover, video_id(page.url), clean_title(title), key)
         if decision.card:
+            self.told_at = time.monotonic()
             self.cards.put(Card(LOCK if decision.locked else ENTRY, self.view))
-        card = self.judge_video(page.tab, self.view, decision.direct)
+        elif decision.back and time.monotonic() >= self.told_at + BACK_SECONDS:  # why the next one doesn't come
+            self.told_at = time.monotonic()
+            self.cards.put(Card(LOCK, self.view))
+        card = None if decision.covered else self.judge_video(page.tab, self.view, decision.direct)
         if card:
             self.cards.put(Card(card, self.view))
-        if decision.covered and time.monotonic() >= self.next_pause:
+        if cover and time.monotonic() >= self.next_pause:
             self.next_pause = time.monotonic() + 0.5
             self.media.pause(title)
         return decision
 
+    def keep_out(self, hwnd, page_area, back):
+        """A Short that I may not watch got through: touchpads, touch and YouTube's arrows can't be blocked in advance.
+
+        ADA slides back to my last one, so the feed just ends there. If that isn't possible, this returns the area to cover."""
+        now = time.monotonic()
+        if self.kept_out_since is None:
+            self.kept_out_since, self.next_key = now, now
+        waited = now - self.kept_out_since
+        if back and waited < BACK_SECONDS:
+            if now >= self.next_key:
+                self.next_key = now + BACK_EVERY
+                if not self.reader.in_text_box():
+                    self.windows.send_key(hwnd, back)
+            return None
+        return self.reader.player_area(hwnd) or (page_area if waited >= PLAYER_SECONDS else None)
+
+    def leave_tabs(self):
+        """Tk asked to close a tab. Only this thread can do that."""
+        while not self.leaving.empty():
+            hwnd, link = self.leaving.get()
+            if self.windows.front_window()[0] == hwnd:  # ADA's windows never take the focus. If I went elsewhere, do nothing
+                self.reader.close_tab(hwnd)
+            if link:
+                webbrowser.open(link)
+
     def judge_video(self, tab, view, direct):
         """Check the video with Prism if it should be checked. Returns the card to show, or None."""
-        wanted = view.video and not view.covered and (direct or not view.on_shorts)
+        wanted = view.video and (direct or not view.on_shorts)
         if not wanted or view.key == PRIVATE:  # incognito titles never leave this laptop
             self.judge.leave(tab)
             return None
@@ -410,17 +447,10 @@ class App:
                                    [start, ("I need this video", lambda: None)], CARD_SECONDS)
 
     def close_tab(self, hwnd):
-        # ADA's windows never take the focus, so the browser is still in front. If it isn't, do nothing.
-        if user32.GetForegroundWindow() != hwnd:
-            return
-        for key, flags in [(0x11, 0), (0x57, 0), (0x57, 2), (0x11, 2)]:  # Ctrl down, W down, W up, Ctrl up
-            user32.keybd_event(key, 0, flags, 0)
+        self.leaving.put((hwnd, None))
 
     def start_task(self, hwnd):
-        self.close_tab(hwnd)
-        link = rules.clean_link(self.store.get("task", {}).get("link"))
-        if link:
-            self.root.after(400, webbrowser.open, link)  # after the tab has closed, or Ctrl+W could hit the new one
+        self.leaving.put((hwnd, rules.clean_link(self.store.get("task", {}).get("link"))))
 
     # --- Tray thread ---
 

@@ -49,6 +49,11 @@ Choices I made while building without you. Each one is easy to change.
 - **The sounds are the ones in Windows,** so the download stays small.
 - **The timetable opens on the day, not the week.** The free hours stand next to "Add line".
 
+## The end of the feed, changed on 26 December because you asked for it
+- **A locked feed ends at your last Short.** ADA sends the browser one Up key and slides back, instead of covering the page.
+- **Only the video is covered, and only if there is nothing to go back to,** as when you open Shorts while it is locked. If sliding back fails for 3 seconds, the cover comes too.
+- **"Back to my task" and "Close this tab" never close the browser window.** If Shorts is the only tab, an empty one opens first.
+
 ## The sheet and the goals, added on 26 December because you asked for them
 - **The timetable is the first page.** The list of all tasks is the second.
 - **There is no Add button.** Enter or leaving the line saves it, as in Google Sheets. Escape throws it away.

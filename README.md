@@ -58,8 +58,8 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 ### The Shorts limit
 
 - The first Short is free. Each move to a new Short is 1 scroll, and going back to one already seen is free.
-- After 3 scrolls in 60 minutes, the feed locks for 60 minutes. The current Short still plays. **Settings** has other numbers for both. A new choice never shortens a lock that is already running.
-- While locked, a Short opened from search or a link still plays, but it can't be scrolled on from.
+- After 3 scrolls in 60 minutes, the feed locks for 60 minutes. The current Short still plays, and the next ones stop coming: if you swipe on, ADA slides back to it. **Settings** has other numbers for both. A new choice never shortens a lock that is already running.
+- While locked, a Short opened from search or a link still plays, but it can't be scrolled on from. If you open the Shorts feed itself, "Feed locked" stands where the video would be. The rest of YouTube works as usual.
 - Normal YouTube videos are not affected, and you can always switch tabs or close them.
 - Quitting ADA during a lock takes 2 minutes.
 
@@ -153,7 +153,7 @@ Videos in incognito windows are never sent. Nothing is sent anywhere else, and t
 
 ## Limits
 
-- YouTube's on-screen arrows and touch swipes can't be blocked in advance. ADA covers and pauses the next Short instead.
+- Touchpad swipes, touch and YouTube's on-screen arrows can't be blocked in advance. The next Short shows for about half a second before ADA slides back.
 - While locked, the wheel doesn't scroll the comments under a Short.
 - ADA watches the window in front. Shorts in a second window beside it can still be scrolled with the wheel.
 - Only Chrome, Edge and Brave are supported, and only YouTube Shorts are limited. Reels count as a distraction but aren't locked.

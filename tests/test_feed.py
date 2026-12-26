@@ -115,3 +115,12 @@ def test_a_running_lock_stays_when_the_limit_changes():
     feed = locked_feed()
     feed.limit, feed.lock_ms = 10, 5 * MIN
     assert feed.see("t1", S + "d", T0 + 30 * MIN).locked
+
+
+def test_which_way_leads_back_to_my_last_short():
+    feed = locked_feed()  # a, b, c, d and then the lock
+    assert feed.see("t1", S + "d", T0 + 5000).back == ""
+    assert feed.see("t1", S + "e", T0 + 6000).back == "up"
+    assert feed.see("t1", S + "c", T0 + 7000).back == "down"  # I went to an earlier one
+    feed.see("t2", "youtube.com/shorts/", T0 + 8000)
+    assert feed.see("t2", S + "x", T0 + 8000).covered and feed.see("t2", S + "x", T0 + 8000).back == ""  # nothing to go back to

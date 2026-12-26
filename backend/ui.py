@@ -20,6 +20,7 @@ user32.GetDpiForWindow.argtypes = [wintypes.HWND]
 user32.SystemParametersInfoW.argtypes = [wintypes.UINT, wintypes.UINT, ctypes.c_void_p, wintypes.UINT]
 SPI_GETWORKAREA = 0x0030
 GWL_EXSTYLE = -20
+COVER_WIDTH = 420
 NO_ACTIVATE, TOOL_WINDOW = 0x08000000, 0x00000080
 
 
@@ -136,16 +137,18 @@ class Overlay:
         self.alarm.deiconify()
 
     def show_cover(self, view, task_title, locked_until):
-        """Cover the page. The tabs and the address bar stay usable, so I can always leave."""
+        """Cover the locked Short. The rest of YouTube stays usable, so I can always leave."""
         self.hide_card()
+        scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
         if not self.cover:
-            scale = (user32.GetDpiForWindow(view.hwnd) or 96) / 96
             self.cover = open_window(
                 self.root, scale, DARK, "Feed locked", f"The Shorts feed opens again at {clock(locked_until)}.",
                 next_line(task_title), [("Back to my task", lambda: self.on_start_task(view.hwnd)),
                              ("Close this tab", lambda: self.on_close_tab(view.hwnd))], True)
-        if view.area != self.cover_area:
-            x1, y1, x2, y2 = self.cover_area = view.area
+        if view.covered != self.cover_area:
+            x1, y1, x2, y2 = self.cover_area = view.covered
+            wider = max(0, round(COVER_WIDTH * scale) - (x2 - x1)) // 2  # room for the words over a small video
+            x1, x2 = x1 - wider, x2 + wider
             self.cover.geometry(f"{x2 - x1}x{y2 - y1}+{x1}+{y1}")
             self.cover.deiconify()
             if self.alarm:

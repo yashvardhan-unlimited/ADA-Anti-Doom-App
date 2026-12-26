@@ -26,6 +26,7 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 18 | The log file could grow without end | Low | None |
 | 19 | An older ADA that still ran kept showing its own server under the new page: no style and dead buttons | High | `test_running.py`, and `start.bat` over two older versions |
 | 20 | Opening ADA's window just after closing it could show nothing | Medium | `test_opens_even_while_the_last_window_is_still_closing` |
+| 21 | A swipe on the touchpad got past the lock, and then ADA covered the whole page. Its buttons closed the browser window if Shorts was the only tab | High | `test_the_next_short_slides_back_and_nothing_is_covered`, and real YouTube in Chrome, Edge and Brave |
 
 ## Still there
 
