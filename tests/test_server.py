@@ -124,7 +124,7 @@ def test_no_other_page_can_show_the_dashboard_inside_itself(client):
     for path in ("/", "/app.js", "/api/status"):
         reply = client.get(path, headers=ADA)
         assert reply.status_code == 200 and reply.headers["x-frame-options"] == "DENY"
-        assert reply.headers["cache-control"] == "no-cache"  # or a new ADA would show an old page
+        assert reply.headers["cache-control"] in ("no-cache", "no-store")  # or a new ADA would show an old page
 
 
 def test_the_dashboard_says_when_sarvam_refuses_my_key(client, monkeypatch):
@@ -148,3 +148,8 @@ def test_the_dashboard_says_when_sarvam_refuses_my_key(client, monkeypatch):
     assert "credits" in trouble()
     sarvam.time_limit(5)(lambda: "an answer")()
     assert trouble() == ""
+
+
+def test_no_browser_or_window_keeps_a_copy_of_my_data(client):
+    assert client.get("/api/status", headers=ADA).headers["cache-control"] == "no-store"
+    assert client.get("/app.js").headers["cache-control"] == "no-cache"

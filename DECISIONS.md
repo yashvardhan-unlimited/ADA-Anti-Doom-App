@@ -15,7 +15,10 @@ Choices I made while building without you. Each one is easy to change.
 - **Undo goes back one change at a time, for your edits too.** Otherwise undoing an old change would lose what you added later.
 
 ## Tasks, added on 26 December because you asked for it
-- **ADA's window is your own browser without tabs (`--app`).** It needs no new package and keeps the download small. If your browser can't do that, Edge does it.
+- **ADA is an installed app with its own window.** The window uses WebView2, which is part of Windows 11, through the `pywebview` package. Electron would add over 100 MB and a second language to the project.
+- **The window is a process of its own.** If it crashes, the Shorts lock keeps running. Closing it leaves ADA in the tray, like WhatsApp.
+- **There is one download, `ADA-Setup.exe`.** It installs for one person, so it never asks for administrator rights. It replaces the single `ADA.exe`, which had to unpack itself at every start.
+- **Uninstalling keeps your tasks,** so a reinstall brings them back. "Delete my data" removes them.
 - **You no longer choose a type.** ADA works it out: a deadline without a start time is split into blocks, and everything else stays in one piece.
 - **A new task takes 1 hour unless you change it.** So a name and Enter are enough, and every task gets a place in the timetable.
 - **A deadline without a time means the end of that day.**

@@ -1,53 +1,136 @@
-"""ADA's own window: the dashboard in Chrome, Edge or Brave, without tabs or an address bar."""
+"""ADA's own window: the dashboard in WebView2, which is part of Windows 11.
+
+It is a process of its own (`ADA.exe --window`), so whatever happens to it, the lock keeps working.
+"""
 import ctypes
 import logging
 import subprocess
+import sys
+import time
 import webbrowser
-import winreg
 from ctypes import wintypes
 from pathlib import Path
 
-BROWSERS = ("chrome.exe", "msedge.exe", "brave.exe")
-TITLE = "ADA"  # the <title> of the dashboard. In a normal tab, the browser adds its own name to it.
+from .store import data_dir
+
+FLAG = "--window"
+ROOT = Path(__file__).parents[1]
+ICON = ROOT / "assets" / "ada.ico"
+APP_ID = "ADA.AntiDoomApp"  # the same as the shortcut's, so the taskbar shows them as one app
+BACKGROUND = "#101418"      # as in style.css
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
-user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
-user32.FindWindowW.restype = wintypes.HWND
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+EACH = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+user32.EnumWindows.argtypes = [EACH, wintypes.LPARAM]
+user32.GetPropW.argtypes = [wintypes.HWND, wintypes.LPCWSTR]
+user32.GetPropW.restype = wintypes.HANDLE
+user32.SetPropW.argtypes = [wintypes.HWND, wintypes.LPCWSTR, wintypes.HANDLE]
 user32.IsIconic.argtypes = user32.SetForegroundWindow.argtypes = [wintypes.HWND]
 user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+user32.GetWindowPlacement.argtypes = user32.SetWindowPlacement.argtypes = [wintypes.HWND, ctypes.c_void_p]
 
 
-def _registry(root, path, name=""):
-    try:
-        with winreg.OpenKey(root, path) as key:
-            return winreg.QueryValueEx(key, name)[0]
-    except OSError:
-        return ""
+# --- For the rest of ADA ---
+
+def is_ours(hwnd):
+    return bool(user32.GetPropW(hwnd, APP_ID))
 
 
-def browser():
-    """The path of my own browser if it can show a page as an app, or else Edge, which every Windows 11 has."""
-    mine = _registry(winreg.HKEY_CURRENT_USER,
-                     r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice", "ProgId")
-    command = _registry(winreg.HKEY_CLASSES_ROOT, rf"{mine}\shell\open\command") if mine else ""
-    paths = [command.split('"')[1] if command.startswith('"') else "",
-             _registry(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe")]
-    return next((p for p in paths if Path(p).name.lower() in BROWSERS and Path(p).exists()), None)
+def find(url):
+    """The window that shows this address, or None."""
+    found = []
+
+    def look(hwnd, _):
+        if user32.GetPropW(hwnd, url):
+            found.append(hwnd)
+        return not found
+    user32.EnumWindows(EACH(look), 0)
+    return found[0] if found else None
+
+
+def bring_up(hwnd):
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+    user32.SetForegroundWindow(hwnd)
 
 
 def show(url):
     """Bring ADA's window to the front, or open it."""
+    hwnd = find(url)
+    if hwnd:
+        bring_up(hwnd)
+        return
+    program = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, str(ROOT / "ada.py")]
     try:
-        open_already = user32.FindWindowW("Chrome_WidgetWin_1", TITLE)
-        if open_already:
-            if user32.IsIconic(open_already):
-                user32.ShowWindow(open_already, 9)  # SW_RESTORE
-            user32.SetForegroundWindow(open_already)
-            return
-        path = browser()
-        if path:
-            subprocess.Popen([path, f"--app={url}", "--window-size=1240,900", "--no-first-run"])
-            return
+        subprocess.Popen([*program, FLAG, url])
     except OSError as error:
         logging.warning("window: %s", error)
-    webbrowser.open(url)
+        webbrowser.open(url)
+
+
+def close(url):
+    hwnd = find(url)
+    if hwnd:
+        user32.PostMessageW(hwnd, 0x10, 0, 0)  # WM_CLOSE
+
+
+# --- The window's own process ---
+
+def run(url):
+    """Show the window until I close it."""
+    kernel32.CreateMutexW(None, False, "ADA window " + url.rstrip("/").rpartition(":")[2])
+    if ctypes.get_last_error() == 183:  # I clicked twice, and the first one is still on its way
+        for _ in range(100):
+            hwnd = find(url)
+            if hwnd:
+                return bring_up(hwnd)
+            time.sleep(0.1)
+        return
+    try:
+        _run(url)
+    except Exception as error:  # no WebView2 or .NET: a browser can show the same page
+        logging.warning("window: %s: %s", type(error).__name__, error)
+        webbrowser.open(url)
+
+
+def _run(url):
+    user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    import webview
+    from webview.platforms import winforms
+    if not winforms.is_chromium:
+        raise RuntimeError("WebView2 is missing")
+
+    window = webview.create_window("ADA", url, width=1280, height=860, min_size=(420, 560),
+                                   background_color=BACKGROUND, text_select=True)
+    place = data_dir() / "window.place"  # where I left it, as Windows describes it
+    handle = lambda: window.native.Handle.ToInt32()
+
+    def prepare():
+        hwnd = handle()
+        for name in (url, APP_ID):
+            user32.SetPropW(hwnd, name, 1)
+        dark = ctypes.c_int(0x181410)  # BACKGROUND, with red and blue swapped
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), 35, ctypes.byref(dark), 4)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), 20, ctypes.byref(ctypes.c_int(1)), 4)
+        try:
+            saved = place.read_bytes()
+        except OSError:
+            return
+        if len(saved) == 44:
+            user32.SetWindowPlacement(hwnd, saved)  # Windows moves it if that screen is gone
+
+    def remember():
+        now = ctypes.create_string_buffer(44)
+        ctypes.memmove(now, ctypes.byref(wintypes.UINT(44)), 4)
+        if user32.GetWindowPlacement(handle(), now):
+            if now.raw[8] == 2:  # minimised: next time as before
+                now[8] = 1
+            place.write_bytes(now.raw)
+
+    window.events.before_show += prepare
+    window.events.closing += remember
+    # Its folder keeps my answer about the microphone. The API's replies are never stored there.
+    webview.start(gui="edgechromium", private_mode=False, storage_path=str(data_dir() / "window"), icon=str(ICON))

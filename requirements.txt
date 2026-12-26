@@ -8,3 +8,5 @@ fastapi==0.168.5
 uvicorn==0.58.0
 pystray==0.19.5
 pillow==13.0.0
+pywebview==6.2.1
+pythonnet==3.2.1

@@ -37,6 +37,8 @@ header .now strong { display: block; font-size: 18px; }
 header .now small { display: block; }
 header .now .task { flex: 1; min-width: 180px; overflow-wrap: anywhere; }
 nav { display: flex; gap: 4px; }
+nav i { display: none; }
+h1, nav, button { user-select: none; }
 nav button { padding: 8px 14px; border-radius: 8px 8px 0 0; background: none; color: var(--soft); }
 nav button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -3px var(--amber); }
 #alert, #trouble { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: #4a231c; }
@@ -177,6 +179,25 @@ a { color: var(--blue); }
 .axis { display: flex; justify-content: space-between; margin-left: 84px; font-size: 13px; color: var(--soft); }
 #tip { min-height: 1.5em; margin: 8px 0 0; font-size: 14px; }
 #settings-page form { max-width: 700px; }
+
+/* Wide windows: the top of the page becomes a sidebar */
+@media (min-width: 900px) {
+  body { max-width: none; padding: 8px 32px 40px 280px; }
+  main, #alert, #trouble { max-width: 1180px; margin-left: auto; margin-right: auto; }
+  header { position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; gap: 18px; width: 248px; margin: 0; padding: 20px 12px 16px;
+    overflow-y: auto; border: 0; border-right: 1px solid var(--line); background: #0b0e11; }
+  h1 { display: flex; gap: 10px; align-items: center; padding: 0 8px; }
+  h1::before { content: "A"; width: 32px; height: 32px; border-radius: 8px; background: var(--amber); color: var(--ink); line-height: 32px; text-align: center; }
+  nav { flex-direction: column; gap: 2px; }
+  nav button { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 8px; text-align: left; }
+  nav i { display: block; width: 20px; font: 18px/1 "Segoe Fluent Icons", "Segoe MDL2 Assets"; }
+  nav button:hover { background: var(--box); }
+  nav button[aria-selected=true] { background: var(--box); box-shadow: inset 3px 0 var(--amber); }
+  header .now { order: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 14px; margin: auto 0 0; padding: 0 8px; }
+  header .now strong { font-size: 16px; }
+  header .now .task { order: -1; flex: none; min-width: 0; }
+  #week { height: calc(100vh - 290px); }
+}
 
 /* Small windows: each row of the timetable becomes a small block */
 @media (max-width: 820px) {

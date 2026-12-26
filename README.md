@@ -40,13 +40,13 @@ The model suggests and ADA decides. Every choice from 105B is checked against fi
 
 You need Windows 11.
 
-**The app:** download `ADA.exe` from [Releases](https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases) and open it. There is nothing to install. Windows may warn that the publisher is unknown, because the file isn't signed. If you would rather not run it, use the source code instead.
+**The app:** download `ADA-Setup.exe` from [Releases](https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases) and open it. It adds ADA to the Start menu and needs no administrator rights. Windows may warn that the publisher is unknown, because the file isn't signed. If you would rather not run it, use the source code instead.
 
-**From source:** install Python 3.11 or later, then double-click `start.bat`. To build the app yourself, run `scripts\build.bat`. It makes `dist\ADA.exe`.
+**From source:** install Python 3.11 or later, then double-click `start.bat`. To build the app yourself, run `scripts\build.bat`. It needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) and makes `dist\ADA-Setup.exe`.
 
-The first time, ADA asks for your name, your language and a [Sarvam key](https://indus.sarvam.ai/key-management). The key is optional, and you can add it later in Settings. ADA then sits in the system tray, where its icon shows how many scrolls are left. Click the icon to open ADA. It has its own window, drawn by Chrome, Edge or Brave.
+The first time, ADA asks for your name, your language and a [Sarvam key](https://indus.sarvam.ai/key-management). The key is optional, and you can add it later in Settings. ADA then sits in the system tray, where its icon shows how many scrolls are left. Click the icon to open ADA's window. Closing the window leaves ADA running, so the Shorts limit still works. To stop it, right-click the tray icon and choose Quit.
 
-**To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you open `ADA.exe`. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
+**To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you start ADA. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
 
 ## How it works
 

@@ -36,4 +36,3 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual | Low | ADA tries Sarvam first |
 | Changing the laptop's clock changes the lock | Low | ADA has no other clock when offline |
 | A task dropped in one window can still be renamed in a second one | Low | Nothing is lost |
-| If ADA is ended from Task Manager, `ADA.exe` leaves an unpacked copy (about 80 MB) in the temp folder | Low | Quitting from the tray cleans it up. Windows' Disk Cleanup removes the rest |

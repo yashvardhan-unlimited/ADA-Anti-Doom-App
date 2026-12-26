@@ -79,7 +79,8 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             return JSONResponse({"detail": "Missing X-ADA-Client header"}, status_code=403)
         reply = await call_next(request)
         reply.headers["X-Frame-Options"] = "DENY"  # or a page could trick me into clicking on ADA inside it
-        reply.headers["Cache-Control"] = "no-cache"
+        # The page may be kept but is always checked. My tasks and history never are: "Delete my data" has to be true.
+        reply.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "no-cache"
         return reply
 
     @app.exception_handler(RequestValidationError)

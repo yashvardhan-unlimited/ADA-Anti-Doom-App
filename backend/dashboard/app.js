@@ -41,7 +41,7 @@ function openTab(tab, focus) {
 tabs.forEach((tab, n) => {
   tab.onclick = () => openTab(tab);
   tab.onkeydown = (e) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (step) openTab(tabs[(n + step + tabs.length) % tabs.length], true);
   };
 });

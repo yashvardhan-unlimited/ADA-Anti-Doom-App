@@ -103,6 +103,8 @@ class App:
 
     def look(self):
         hwnd, app, title = self.windows.front_window()
+        if window.is_ours(hwnd):
+            app = "ada.exe"  # also when it runs from source, as pythonw.exe
         page = self.reader.read(hwnd) if app in self.windows.BROWSERS else None
         if page:
             decision = self.look_at_page(hwnd, title, page)
@@ -443,6 +445,7 @@ class App:
             self.root.mainloop()
         finally:
             self.stopping.set()
+            window.close(DASHBOARD_URL)
             watcher.join(3)
             self.tracker.stop(time.time())
             icon.stop()

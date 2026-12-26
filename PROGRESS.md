@@ -9,7 +9,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | 2. Rearranging | Done |
 | 3. Sarvam 105B | Done. Tested with mocks and live calls |
 | 4. Voice | Done. A spoken plan went through Chrome, Saaras and 105B once, live |
-| Tasks list, week view, own window (26 December) | Done |
+| Tasks list, week view, own window and installer (26 December) | Done |
 | 5. Polish and download | Done. The release is prepared but **not published** |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
@@ -19,7 +19,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
-- ADA's own window opening in your own Chrome. It works in a separate Chrome and Edge
+- ADA's window on the real screen, its taskbar button, and the microphone question in it
 - Your own Chrome profile, and a real call while ADA wants to speak
 - The Windows warning on another laptop
 
@@ -28,8 +28,8 @@ For the next session: what is done, what is next, and what is known to be wrong.
 - Set `ADA_DATA_DIR` to an empty folder to try ADA without touching your real data, and `ADA_PORT` to run it next to your own ADA.
 
 ## Publish the release
-`dist\ADA.exe` on this laptop and the number in `docs\release-notes.md` already match. Do steps 1 and 2 only if the code changes.
+`dist\ADA-Setup.exe` on this laptop and the number in `docs\release-notes.md` already match. Do steps 1 and 2 only if the code changes.
 
-1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA.exe`.
-2. Run `certutil -hashfile dist\ADA.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
-3. `gh release create v1.0.0 dist\ADA.exe --title "ADA 1.0" --notes-file docs\release-notes.md`
+1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA-Setup.exe`. It needs Inno Setup 6; `build\inno` already has a copy on this laptop.
+2. Run `certutil -hashfile dist\ADA-Setup.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
+3. `gh release create v1.0.0 dist\ADA-Setup.exe --title "ADA 1.0" --notes-file docs\release-notes.md`
