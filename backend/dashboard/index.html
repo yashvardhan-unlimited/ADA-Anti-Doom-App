@@ -79,6 +79,29 @@
           <button id="week-view" type="button" class="quiet">Week</button>
         </div>
       </div>
+      <div id="planning">
+        <form id="quick" class="quick">
+          <label for="quick-text"><strong>Say or write your whole day</strong> <span id="quick-for" class="soft"></span></label>
+          <div id="late" class="note" hidden><span>No free time is left today.</span><button id="plan-tomorrow" type="button">Plan tomorrow</button></div>
+          <div class="composer">
+            <textarea id="quick-text" rows="1" maxlength="1000" placeholder="Tell me what you want to do and how long it takes. English, Hindi or a mix."></textarea>
+            <button id="speak" type="button" title="Say your plan out loud"><i aria-hidden="true">&#xE720;</i><span id="speak-text">Speak</span></button>
+            <button id="understand" class="quiet" title="Sarvam 105B turns your words into tasks">Fill the table</button>
+          </div>
+          <p id="examples" class="examples"><span class="soft">Try:</span>
+            <button type="button" class="quiet">Aaj Micrograd 2 ghante, phir DSA. Kal tak assignment.</button>
+            <button type="button" class="quiet">Gym at 7 am, OS revision for 2 hours, call Mom at 9 pm</button>
+            <button type="button" class="quiet">Lab report by Friday 5 pm, 3 hours</button></p>
+          <p id="quick-state" class="soft" role="status"></p>
+        </form>
+        <div id="drafts" hidden>
+          <h3>Is this right?</h3>
+          <p class="soft">Nothing is saved until you press Save.</p>
+          <div id="draft-list"></div>
+          <div class="line"><button id="add-drafts" type="button">Save</button>
+            <button id="cancel-drafts" type="button" class="quiet">Cancel</button></div>
+        </div>
+      </div>
       <div id="week-part" hidden>
         <div id="week"></div>
         <p class="hint soft">Click a free spot to add something there. Drag a task to another time. Coloured hours are your free time.</p>
@@ -96,25 +119,6 @@
       <div id="add-part" class="add-part">
         <button id="add-line" type="button" class="ghost" title="Ctrl+N"><i aria-hidden="true">&#xE710;</i>Add line</button>
         <span id="free-text" class="soft"></span>
-        <button id="say" type="button" class="ghost" aria-expanded="false" aria-controls="planning"><i aria-hidden="true">&#xE720;</i>Say or write your whole day</button>
-      </div>
-      <div id="planning" hidden>
-        <form id="quick" class="quick">
-          <label for="quick-text" class="hidden">Describe your whole day</label>
-          <div class="composer">
-            <textarea id="quick-text" rows="1" maxlength="1000" placeholder="Aaj Micrograd 2 ghante, phir DSA. Kal tak assignment."></textarea>
-            <button id="speak" type="button" class="ghost" title="Say your plan out loud"><i aria-hidden="true">&#xE720;</i><span id="speak-text">Speak</span></button>
-            <button id="understand" title="Sarvam 105B turns your words into tasks">Fill the table</button>
-          </div>
-          <p id="quick-state" class="soft" role="status"></p>
-        </form>
-        <div id="drafts" hidden>
-          <h3>Is this right?</h3>
-          <p class="soft">Nothing is saved until you press Save.</p>
-          <div id="draft-list"></div>
-          <div class="line"><button id="add-drafts" type="button">Save</button>
-            <button id="cancel-drafts" type="button" class="quiet">Cancel</button></div>
-        </div>
       </div>
       <details id="done-part" hidden><summary id="done-title"></summary><div class="sheet-box"><table class="sheet"><tbody id="done"></tbody></table></div></details>
       <details id="dropped-part" hidden><summary id="dropped-title"></summary><ul id="dropped"></ul></details>

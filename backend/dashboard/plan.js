@@ -159,12 +159,9 @@ $('add-drafts').onclick = async () => {
   }
 };
 
-$('say').onclick = () => {
-  const open = $('planning').hidden;
-  $('planning').hidden = !open;
-  $('say').setAttribute('aria-expanded', open);
-  if (open) $('quick-text').focus();
-};
+for (const example of $('examples').querySelectorAll('button')) {
+  example.onclick = () => { $('quick-text').value = example.textContent; $('quick-text').focus(); };
+}
 $('quick').onsubmit = async (e) => {
   e.preventDefault();
   const text = $('quick-text').value.trim();
@@ -172,7 +169,7 @@ $('quick').onsubmit = async (e) => {
   $('understand').disabled = true;
   $('quick-state').textContent = 'Reading your plan...';
   try {
-    const { tasks } = await call('POST', 'understand', { text });
+    const { tasks } = await call('POST', 'understand', { text, day: PLAN.day > PLAN.today ? PLAN.day : null });
     $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or add a line yourself.';
     addDrafts(tasks);
     if (tasks.length) {
@@ -562,6 +559,7 @@ function addLine(title = '') {
   if (title) guess();
 }
 $('add-line').onclick = () => addLine();
+$('plan-tomorrow').onclick = () => { goTo(dayAfter(PLAN.today, 1)); $('quick-text').focus(); };
 
 async function showPlan() {
   let plan;
@@ -579,9 +577,12 @@ async function showPlan() {
   const focused = document.activeElement?.dataset?.key;
   let number = 0;
   $('todo').replaceChildren(...plan.rows.filter((row) => !row.free).map((row) => taskRow(row, ++number)));
-  $('add-part').hidden = plan.day < plan.today;
+  $('add-part').hidden = $('planning').hidden = plan.day < plan.today;
+  $('plan').classList.toggle('blank', !plan.rows.some((row) => !row.free) && !plan.done.length);   // then the box for my whole day is the main thing
   const free = plan.rows.filter((row) => row.free).map((row) => `${clock(row.start)} to ${clock(row.end)}`);
   $('free-text').textContent = free.length ? `Free: ${free.slice(0, 2).join(', ')}${free.length > 2 ? `, and ${free.length - 2} more` : ''}` : 'No free time left';
+  $('late').hidden = plan.day !== plan.today || free.length > 0;
+  $('quick-for').textContent = plan.day === plan.today ? '' : plan.day === dayAfter(plan.today, 1) ? 'for tomorrow' : `for ${longDay(plan.day)}`;
   $('done').replaceChildren(...plan.done.map((row) => taskRow(row)));
   $('done-part').hidden = !plan.done.length;
   $('done-title').textContent = `Completed (${plan.done.length})`;
