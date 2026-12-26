@@ -4,7 +4,7 @@ import pytest
 
 from backend import pet
 from backend.pet_art import (
-    BODIES, EXTRAS, EYES, GLOWS, GRID, HATS, HIGH, LEFT, PATTERNS, SKINS, TOP, WIDE, Design, Figure, draw, tones)
+    BODIES, EXTRAS, EYES, GLOWS, GRID, HATS, HIGH, LEFT, MASKS, PATTERNS, SKINS, TOP, WIDE, Design, Figure, draw, headroom, tones)
 from backend.pet_moves import BLINK_SECONDS, LEVELS, MOVES, REST, STUDY, Motion, Mouse, Typing, aim, glide, hop, lid_at, steady
 
 FRAME = 1 / 15
@@ -41,7 +41,7 @@ def test_every_choice_looks_different():
     # A pattern needs a second colour to show, and so do ears and limbs
     designs = ([Design(body=b) for b in BODIES] + [Design(trim=t) for t in BODIES] + [Design(pattern=p) for p in PATTERNS if p != "plain"]
                + [Design(glow=g) for g in GLOWS if g != "emerald"] + [Design(eyes=e) for e in EYES if e != "square"]
-               + [Design(hat=h) for h in HATS if h != "arrow"] + [Design(extra=x) for x in EXTRAS if x != "none"])
+               + [Design(hat=h) for h in HATS if h != "arrow"] + [Design(extra=x) for x in EXTRAS if x != "none"] + [Design(mask=m) for m in MASKS if m != "none"])
     assert len({draw(d, 9, Figure(), 2).tobytes() for d in designs}) == len(designs)
     assert len({draw(d, 9, Figure(), 2).tobytes() for d in SKINS.values()}) == len(SKINS) == 16
 
@@ -63,13 +63,29 @@ def test_my_task_never_covers_the_hat(hat):
     assert top / 2 >= TOP + 2.5 + 2 - HATS[hat]
 
 
+@pytest.mark.parametrize("name", SKINS)
+def test_my_task_never_covers_a_hero(name):
+    top = draw(SKINS[name], 9, Figure(), 2).getbbox()[1]
+    assert top / 2 >= TOP + 2.5 + 2 - headroom(SKINS[name])
+
+
+@pytest.mark.parametrize("mask", MASKS)
+def test_a_hero_looks_around_blinks_and_speaks(mask):
+    def face(**now):
+        return draw(Design(hat="none", mask=mask), 9, Figure(**now), 4).tobytes()
+    still = face()
+    for now in ({"look": (1, 0)}, {"lid": 0.6}, {"eyes": "shut"}, {"eyes": "happy"}, {"eyes": "dizzy"}, {"mouth": "talk", "step": 1}, {"mouth": "open"}):
+        assert face(**now) != still, now
+    assert face(mouth="talk", step=0) != face(mouth="talk", step=1)
+
+
 @pytest.mark.parametrize("name", MOVES)
-@pytest.mark.parametrize("hat", ["bunny", "headphones"])
-def test_no_move_leaves_the_picture(name, hat):
+@pytest.mark.parametrize("design", [Design(hat="bunny"), Design(hat="headphones"), SKINS["Trickster"], SKINS["Claws"], SKINS["Thunder"], SKINS["Mercenary"]])
+def test_no_move_leaves_the_picture(name, design):
     motion = Motion()
     motion.play(name, 100.0)
     for _, figure, _, _ in run(motion, MOVES[name][0], aim=(1, -1), level="calm")[::3]:
-        left, top, right, _ = draw(Design(hat=hat), 9, figure, 2).getbbox()
+        left, top, right, _ = draw(design, 9, figure, 2).getbbox()
         assert left > 0 and top > 0 and right < WIDE * 2
 
 

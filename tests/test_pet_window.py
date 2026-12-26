@@ -1,10 +1,12 @@
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
 from backend import app as app_module
 from backend import pet
 from backend.app import App
+from backend.pet_art import HIGH, SKINS
 from backend.pet_window import MOST_STAY, Pet, beside, covers, home, inside
 from backend.store import Store
 
@@ -34,6 +36,15 @@ def test_a_monitor_left_of_the_main_one():
 def test_a_film_covers_the_whole_monitor_and_a_window_doesnt():
     whole = (0, 0, 1920, 1080)
     assert covers(whole, whole) and covers((-8, -8, 1928, 1088), whole) and not covers((0, 0, 1920, 1040), whole)
+
+
+@pytest.mark.parametrize("hero", ["Iron", "Trickster"])
+def test_the_task_stands_above_every_hero(hero):
+    robot = Pet.__new__(Pet)
+    robot.design, robot.line, robot.window, robot.robot, robot.plate = SKINS[hero], "", MagicMock(), MagicMock(), MagicMock()
+    robot.plate.winfo_reqwidth.return_value, robot.plate.winfo_reqheight.return_value = 120, 22
+    robot.arrange("Study DSA", SCREEN, (1800, 1040), 4, HIGH, 0, 1)
+    assert robot.window.geometry.called and robot.top < 1040 - 13 * 4 - 22
 
 
 # --- Its walk when the feed locks ---

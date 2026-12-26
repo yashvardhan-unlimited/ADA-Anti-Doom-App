@@ -14,7 +14,7 @@ It is a Windows app for students, built for the Sarvam Year-End Hackathon. You s
 
 ![Alarms: wake up on weekdays, and one for tonight](docs/alarms.png)
 
-![The robot: its panel with a new task, and its 16 skins](docs/robot.png)
+![The robot: its panel with a new task, and its 15 heroes](docs/robot.png)
 
 The pictures show made-up data.
 
@@ -145,7 +145,7 @@ It lives above the taskbar. Drag it anywhere, and it remembers the place. Its ba
 
 You can also tick off your next tasks there. The robot takes the keyboard only when you click into its text box, and gives it back afterwards. While you type there, a locked feed stays locked.
 
-The **Bot** page has 16 skins. You can also make your own from body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves, from calm to playful, and its name and size. The page also hides it and starts it with Windows.
+The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cyclops, Panther, Captain, Thunder, Giant, Claws, Mercenary, Sorcerer, Titan, Trickster, Symbiote and Tree. They are ADA's own drawings, inspired by comic book heroes. ADA is a student project and isn't connected with or approved by Marvel or any other owner of those characters. You can also make your own from a costume, body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves, from calm to playful, and its name and size. The page also hides it and starts it with Windows.
 
 ### Screen time
 
@@ -216,7 +216,7 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 |---|---|
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
-| `backend/pet.py`, `pet_art.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
+| `backend/pet.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |

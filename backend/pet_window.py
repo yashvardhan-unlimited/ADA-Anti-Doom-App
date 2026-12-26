@@ -14,7 +14,7 @@ from PIL import Image, ImageTk
 from . import background
 from .logo import CLEAR, MAIN
 from .pet import HIDDEN, IDLE, PEEK, SUSPICIOUS
-from .pet_art import GRID, HATS, HEAD_ROWS, HIGH, SIT, SIZES, TOP, WIDE, Design, draw
+from .pet_art import GRID, HEAD_ROWS, HIGH, SIT, SIZES, TOP, WIDE, Design, draw, headroom
 from .pet_moves import Motion, Mouse, Typing, aim, steady
 from .ui import BOX, FIRST_BUTTON, HEAD, OTHER_BUTTONS, SILVER, SOFT, TEXT, bare_window, close, panel
 from .window import last_input, mark
@@ -218,7 +218,7 @@ class Pet:
             self.shown = picture, rows
         words = "" if state == PEEK else self.line or self.task
         rise = max(0, figure.neck - 0.5) + SIT - figure.down  # my task stays above its head
-        placed = words, bool(self.line), (x, y), k, area, rows, round(rise * k), self.design.hat
+        placed = words, bool(self.line), (x, y), k, area, rows, round(rise * k), headroom(self.design)
         if placed != self.placed:
             self.placed = placed
             self.arrange(words, area, (x, y), k, rows, round(rise * k), scale)
@@ -258,7 +258,7 @@ class Pet:
     def arrange(self, words, area, feet, k, rows, rise, scale):
         """The task or the bubble above the head. At the edge of the screen the words move aside, and the robot stays."""
         px, wide, high = lambda n: round(n * scale), WIDE * k, rows * k
-        free = round((TOP + 2.5 + SIT - HATS[self.design.hat]) * k) - px(2)  # the empty part of the picture above its hat
+        free = round((TOP + 2.5 + SIT - headroom(self.design)) * k) - px(2)  # the empty part of the picture above its hat
         left, right, above, plate = feet[0] - wide // 2, feet[0] - wide // 2 + wide, 0, 0
         if words:
             if not self.line and len(words) > 28:

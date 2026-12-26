@@ -17,7 +17,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | Timetable as a sheet, goals and things to keep in mind (26 December) | Done |
 | Type and time from the words of a line (26 December) | Done. 105B's part is tested with mocks only |
 | Robot on the screen, its panel and the Bot page (26 December) | Done. Not yet in the installer |
-| 16 skins, head movement and playing with the robot (26 December) | Done. Not yet in the installer |
+| 15 hero costumes, head movement and playing with the robot (26 December) | Done. Not yet in the installer |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
 **The installer in `dist` doesn't contain the robot.** Before the release, do steps 1 and 2 of "Publish the release" below.

@@ -1,7 +1,7 @@
 // The Bot page: what ADA's robot looks like and how it moves. Every change is saved at once.
 const MOODS = { watching: 'Watching you', typing: 'Typing', speaking: 'Speaking', happy: 'Happy', suspicious: 'Suspicious', asleep: 'Asleep',
   stroked: 'Stroked', look: 'Looking around', wave: 'Waving', stretch: 'Stretching', dance: 'Dancing', hunt: 'Hunting', read: 'Reading', dizzy: 'Dizzy' };
-const LOOK = ['body', 'trim', 'pattern', 'glow', 'eyes', 'hat', 'extra'], COLOURS = ['body', 'trim'];
+const LOOK = ['body', 'trim', 'pattern', 'glow', 'eyes', 'hat', 'extra', 'mask'], COLOURS = ['body', 'trim'];
 const PARTS = [...LOOK, 'size', 'moves'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const bot = $('bot');
@@ -87,11 +87,8 @@ $('robot-startup').onchange = () => {
 };
 $('robot-home').onclick = () => call('DELETE', 'robot/place').then(() => saved('robot-saved', 'It is back in its corner'), oops);
 $('skin-surprise').onclick = () => {
-  const any = (part) => {
-    const values = [...bot.elements[part]].map((option) => option.value).filter((value) => value !== 'own');
-    return values[Math.floor(Math.random() * values.length)];
-  };
-  setRobot({ ...robot, ...Object.fromEntries(LOOK.map((part) => [part, any(part)])) });
+  const others = (skins || []).filter((skin, n) => $('skins').children[n].getAttribute('aria-pressed') !== 'true');
+  if (others.length) setRobot({ ...robot, ...others[Math.floor(Math.random() * others.length)].design });
 };
 
 $('robot-moods').append(...Object.entries(MOODS).map(([name, text]) => {

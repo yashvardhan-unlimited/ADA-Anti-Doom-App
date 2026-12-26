@@ -69,6 +69,7 @@ class Robot(BaseModel):
     eyes: Literal[pet_art.EYES] = "square"
     hat: Literal[tuple(pet_art.HATS)] = "arrow"
     extra: Literal[pet_art.EXTRAS] = "none"
+    mask: Literal[tuple(pet_art.MASKS)] = "none"  # the costume of a hero
     size: Literal[tuple(pet_art.SIZES)] = "normal"
     moves: Literal[tuple(LEVELS)] = "normal"  # how lively it is
 

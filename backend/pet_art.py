@@ -10,6 +10,7 @@ from typing import NamedTuple
 from PIL import Image, ImageChops, ImageDraw
 
 from .logo import DARK, MAIN
+from .pet_heroes import MASKS, MASK_INK, back, chest, headgear, mask_eyes, mask_face, mix
 
 DOTS = 2                   # each way in a square
 GRID = 24                  # the robot's own squares each way, 4 pixels each at 100% scaling: 96 in all
@@ -26,8 +27,8 @@ BODIES = {"steel": ("#dfe7e3", "#a9b8b0", "#5b6b64"), "emerald": ("#8fe3b4", "#2
           "crimson": ("#f3aaa0", "#b8483c", "#662019"), "violet": ("#d3c0f5", "#8468bd", "#45326e"),
           "arctic": ("#ffffff", "#dfe8ec", "#93a5ae"), "coal": ("#6b7680", "#343b42", "#191d21"),
           "ocean": "#2f86b8", "rose": "#e58aa8", "lime": "#8cc63f", "copper": "#c8743a", "banana": "#f2cf3b", "mint": "#8fd8c0"}
-GLOWS = {"emerald": MAIN, "ice": "#7fd4ff", "amber": "#ffc14d", "pink": "#ff8fc0", "red": "#ff6b5e", "white": "#f2f6f4"}
-PUPILS = {"emerald": "#168350", "ice": "#1c6fa8", "amber": "#a35f00", "pink": "#b93877", "red": "#a32a1f", "white": "#3c4a52"}
+GLOWS = {"emerald": MAIN, "ice": "#7fd4ff", "amber": "#ffc14d", "pink": "#ff8fc0", "red": "#ff5548", "white": "#f2f6f4", "violet": "#b48cff"}
+PUPILS = {"emerald": "#168350", "ice": "#1c6fa8", "amber": "#a35f00", "pink": "#b93877", "red": "#a32a1f", "white": "#3c4a52", "violet": "#6a3fc0"}
 # x, y: which dot
 PATTERNS = {"plain": lambda x, y: False, "stripes": lambda x, y: y % 6 < 3, "zebra": lambda x, y: (x + round(2 * sin(y / 2))) % 7 < 3,
             "checks": lambda x, y: (x // 3 + y // 3) % 2 == 0, "spots": lambda x, y: hypot((x + y // 7 * 4) % 8 - 3.5, y % 7 - 3) < 1.9,
@@ -51,26 +52,35 @@ class Design(NamedTuple):
     eyes: str = "square"
     hat: str = "arrow"
     extra: str = "none"
+    mask: str = "none"      # the face, headgear and costume of a hero, from pet_heroes.py
 
 
 SKINS = {
     "Classic": Design(),
-    "Scholar": Design("steel", "ocean", "plain", "ice", "round", "cap", "glasses"),
-    "Bee": Design("banana", "coal", "stripes", "amber", "round", "antenna"),
-    "Panda": Design("arctic", "coal", "plain", "white", "round", "ears"),
-    "Ninja": Design("coal", "crimson", "plain", "red", "glow", "none", "scarf"),
-    "Royal": Design("gold", "crimson", "plain", "amber", "square", "crown", "cape"),
-    "Space": Design("arctic", "ocean", "circuit", "ice", "visor", "antenna"),
-    "Frog": Design("lime", "emerald", "spots", "emerald", "round", "none", "bowtie"),
-    "Bunny": Design("rose", "arctic", "plain", "pink", "round", "bunny", "bowtie"),
-    "Dragon": Design("emerald", "gold", "camo", "amber", "square", "horns", "cape"),
-    "Winter": Design("crimson", "arctic", "plain", "white", "square", "santa", "scarf"),
-    "Circuit": Design("coal", "emerald", "circuit", "emerald", "visor", "none"),
-    "Garden": Design("mint", "copper", "plain", "pink", "dots", "sprout"),
-    "Party": Design("violet", "banana", "spots", "pink", "round", "party", "bowtie"),
-    "Cyclops": Design("copper", "midnight", "halves", "ice", "single", "propeller"),
-    "Angel": Design("arctic", "gold", "plain", "amber", "dots", "halo", "cape"),
+    "Iron": Design("#b3242c", "#d9a62e", "plain", "ice", hat="none", mask="iron"),
+    "Doom": Design("#2f6e40", "#8d9b95", "plain", "emerald", hat="none", extra="cape", mask="doom"),
+    "Spider": Design("#c9252d", "#2456a6", "plain", "ice", hat="none", mask="spider"),
+    "Cyclops": Design("#2350a0", "#e8b92e", "plain", "red", hat="none", mask="cyclops"),
+    "Panther": Design("#2b2d36", "#3b3e4a", "plain", "violet", hat="none", mask="panther"),
+    "Captain": Design("#2a5caa", "#c22f36", "plain", "ice", hat="none", mask="captain"),
+    "Thunder": Design("#4b5561", "#98a6ae", "plain", "ice", hat="none", extra="cape", mask="thunder"),
+    "Giant": Design("#5da53c", "#4f9133", "plain", "emerald", "round", "none", mask="giant"),
+    "Claws": Design("#efc22a", "#2a55a5", "plain", "ice", hat="none", mask="claws"),
+    "Mercenary": Design("#b9222a", "#2c2d33", "plain", "red", hat="none", mask="mercenary"),
+    "Sorcerer": Design("#27477f", "#d9a62e", "plain", "amber", hat="none", mask="sorcerer"),
+    "Titan": Design("#30497c", "#d9a62e", "plain", "violet", hat="none", mask="titan"),
+    "Trickster": Design("#256b45", "#d9a62e", "plain", "emerald", hat="none", extra="cape", mask="trickster"),
+    "Symbiote": Design("#1d1f27", "#2b2e39", "plain", "white", hat="none", mask="symbiote"),
+    "Tree": Design("#8a5a33", "#6d4526", "plain", "amber", "round", "none", mask="tree"),
 }
+
+
+CAPES = {"doom": "#3f9a59", "thunder": "#e0353d", "trickster": "#3a9a63"}  # the others have a cape in the colour of their light
+
+
+def headroom(design):
+    """Squares over the head that its hat needs."""
+    return max(HATS[design.hat], MASKS[design.mask])
 
 
 class Figure(NamedTuple):
@@ -88,10 +98,6 @@ class Figure(NamedTuple):
     prop: str = ""            # laptop or book
     fx: str = ""              # sleep, hearts, notes or alert
     step: int = 0
-
-
-def mix(colour, other, part):
-    return "#%02x%02x%02x" % tuple(round(a + (b - a) * part) for a, b in zip(bytes.fromhex(colour[1:]), bytes.fromhex(other[1:])))
 
 
 @lru_cache
@@ -168,8 +174,11 @@ def _pattern(pen, design):
 
 @_part
 def _cape(pen, design):
-    glow = GLOWS[design.glow]
-    cloth, fold = mix(glow, "#000000", 0.35), mix(glow, "#000000", 0.55)
+    back(pen, design.mask)
+    if design.extra != "cape":
+        return
+    glow = CAPES.get(design.mask, GLOWS[design.glow])
+    cloth, fold = mix(glow, "#000000", 0.2), mix(glow, "#000000", 0.45)
     pen.round(4.5, 14, 19.5, 18, cloth)
     pen.box(4, 16, 20, 19, cloth)
     pen.box(3, 19, 21, 21.5, cloth)
@@ -192,6 +201,7 @@ def _torso(pen, design, battery):
     pen.box(7, 21, 17, 21.5, dark)
     pen.box(16, 15.5, 16.5, 16, dark)  # screws
     pen.box(16, 19.5, 16.5, 20, dark)
+    chest(pen, design.mask)
     pen.round(7.5, 14.5, 15, 20, mix(dark, "#000000", 0.35), (0.5,))  # a battery that drains from the right
     pen.round(15, 16, 16, 18, mix(dark, "#000000", 0.35), (0.5,))
     pen.box(8, 15, 14.5, 19.5, DARK)
@@ -202,7 +212,8 @@ def _torso(pen, design, battery):
         pen.box(x, y, x + (cell < 4) * 0.5, y + 1, shine)
         pen.box(x + 0.5, y + 0.5, x + 1, y + 1, low if cell % 4 == 0 else glow)
     if design.extra in ("scarf", "cape"):
-        cloth, fold = mix(glow, "#000000", 0.12), mix(glow, "#000000", 0.45)
+        own = CAPES.get(design.mask, glow)
+        cloth, fold = mix(own, "#000000", 0.12), mix(own, "#000000", 0.45)
         pen.round(6, 13.5, 18, 15, cloth, (0.5,))
         pen.box(6.5, 14.5, 17.5, 15, fold)
         if design.extra == "scarf":
@@ -259,6 +270,14 @@ def _arms(pen, design, left, right):
         pen.box(x, y - 0.5, x + 1.5, y, mix(hand, "#ffffff", 0.4))
         thumb = x + 2.5 if way < 0 else x - 1
         pen.box(thumb, y + 0.5 * (angle < 1), thumb + 0.5, y + 1 + 0.5 * (angle < 1), hand)
+        if design.mask == "claws":
+            for finger in (0, 1, 2):
+                for n in range(2, 6):
+                    pen.box(x + finger * abs(cos(angle)) + way * n / 2 * sin(angle), y + finger * abs(sin(angle)) - 0.25 + n / 2 * cos(angle),
+                            x + finger * abs(cos(angle)) + way * n / 2 * sin(angle) + 0.5, y + finger * abs(sin(angle)) + 0.25 + n / 2 * cos(angle), "#e3ebee")
+        elif design.mask == "titan" and way > 0:  # the glove with its stones
+            for n, gem in enumerate(("#b48cff", "#ff5548", "#7fd4ff", "#5fdc7a")):
+                pen.box(x - 0.5 + n * 0.75, y + 0.5, x + n * 0.75, y + 1, gem)
 
 
 @_part
@@ -367,6 +386,7 @@ def _shell(pen, design):
         pen.round(x, 6.5, x + 2, 10.5, ear, (0.5,))
         pen.box(inner, 7.5, inner + 1, 9.5, mix(ear, "#ffffff", 0.3))
     _hat(pen, design)
+    headgear(pen, design.mask, False)
     pen.round(4, 3, 20, 14, main, (1.5, 1, 0.5))
     _pattern(pen, design)
     half, low = mix(light, main, 0.5), mix(dark, main, 0.5)
@@ -379,6 +399,7 @@ def _shell(pen, design):
     pen.box(19, 5, 19.5, 13, low)
     pen.box(5.5, 13.5, 18.5, 14, dark)
     pen.box(5, 13, 19, 13.5, low)
+    headgear(pen, design.mask, True)
     if design.hat == "headphones":
         pen.round(4, 1.5, 20, 3, "#3a454d", (1, 0.5))
         pen.box(6, 1.5, 17, 2, "#74838c")
@@ -407,6 +428,18 @@ def _signs(pen, design, fx, step):
 
 # --- The face, in real pixels ---
 
+QUIET = ("iron", "doom", "spider", "panther", "mercenary", "symbiote")  # no mouth to see until they use it
+
+
+def _screen(box, soft, design):
+    """A dark screen for a face, with a rim and a reflection."""
+    soft(5.5, 4.5, 18.5, 13.5, mix(tones(design.body)[2], "#000000", 0.5), 1)
+    soft(6, 5, 18, 13, DARK, 0.5)
+    box(6.5, 12, 17.5, 12.5, mix(DARK, GLOWS[design.glow], 0.08))
+    box(7, 5.25, 9.5, 5.6, "#33423b")
+    box(10, 5.25, 10.6, 5.6, "#33423b")
+
+
 def _face(image, design, figure, k):
     pen, glow, extra = ImageDraw.Draw(image), GLOWS[design.glow], design.extra
     # When the head turns, the face moves further than the head
@@ -424,36 +457,38 @@ def _face(image, design, figure, k):
         box(x1 + corner, y1, x2 - corner, y2, colour)
         box(x1, y1 + corner, x2, y2 - corner, colour)
 
-    # The screen, with a rim and a reflection
-    soft(5.5, 4.5, 18.5, 13.5, mix(tones(design.body)[2], "#000000", 0.5), 1)
-    soft(6, 5, 18, 13, DARK, 0.5)
-    box(6.5, 12, 17.5, 12.5, mix(DARK, glow, 0.08))
-    box(7, 5.25, 9.5, 5.6, "#33423b")
-    box(10, 5.25, 10.6, 5.6, "#33423b")
+    ink = MASK_INK.get(design.mask, glow)
+    inside = pupil if ink == glow else mix(ink, "#000000", 0.5)
+    if design.mask != "none":
+        mask_face(box, soft, design.mask, figure)
+    else:
+        _screen(box, soft, design)
 
     if figure.mouth == "talk":
         wide, high = ((1, 0), (2, 1), (1.5, 1), (2, 0.5))[figure.step]
-        soft(12 - wide, 11 - high / 4, 12 + wide, 11.8 + high, glow)
+        soft(12 - wide, 11 - high / 4, 12 + wide, 11.8 + high, ink)
         if high >= 1:
-            box(12 - wide / 2, 11.9, 12 + wide / 2, 11.5 + high, pupil)
+            box(12 - wide / 2, 11.9, 12 + wide / 2, 11.5 + high, inside)
     elif figure.mouth == "open":
-        soft(10.8, 10.4, 13.2, 12.6, glow)
-        soft(11.3, 10.9, 12.7, 12.2, pupil, 0.25)
+        soft(10.8, 10.4, 13.2, 12.6, ink)
+        soft(11.3, 10.9, 12.7, 12.2, inside, 0.25)
     elif figure.mouth in ("smile", "sad"):
         up = 0.5 if figure.mouth == "smile" else -0.5
         for x, y in ((9, -1.5), (9.5, -0.6), (14, -0.6), (14.5, -1.5)):
-            box(x, 11.3 + y * up, x + 0.6, 12 + y * up, glow)
-        box(10, 11.3 + 0.1 * up, 14.05, 12 + 0.1 * up, glow)
+            box(x, 11.3 + y * up, x + 0.6, 12 + y * up, ink)
+        box(10, 11.3 + 0.1 * up, 14.05, 12 + 0.1 * up, ink)
     elif figure.mouth == "flat":
-        box(10, 11.2, 14.5, 11.9, glow)
-    elif figure.eyes != "shut":
-        soft(11, 11, 13, 12, glow, 0.25)
+        box(10, 11.2, 14.5, 11.9, ink)
+    elif figure.eyes != "shut" and design.mask not in QUIET:
+        soft(11, 11, 13, 12, ink, 0.25)
     if figure.fx == "hearts":  # it blushes
         for x in (6.4, 15.4):
             soft(x, 10.2, x + 2.2, 11.2, "#c25a73", 0.3)
 
     (aside, up), lid = figure.look, figure.lid
     shut = figure.eyes == "shut" or lid > 0.85
+    if design.mask != "none" and mask_eyes(box, soft, design.mask, figure, glow, shut):
+        return
     if design.eyes == "visor" and not figure.eyes:
         top, bottom = 6.3 + 1.4 * lid, 9.7 - 1.4 * lid
         soft(6.7, top, 17.3, bottom, pupil)
@@ -465,15 +500,15 @@ def _face(image, design, figure, k):
     for x in (10,) if one else (7, 13):
         if figure.eyes == "happy":  # two arcs
             for a, b in ((0, 8), (0.4, 7.2), (1, 6.6), (2.2, 6.6), (2.8, 7.2), (3.2, 8)):
-                box(x + a, b, x + a + 0.9, b + 1, glow)
+                box(x + a, b, x + a + 0.9, b + 1, ink)
         elif figure.eyes == "dizzy":
             for n in range(7):
-                box(x + n / 2, 6 + n / 2, x + n / 2 + 0.8, 6.8 + n / 2, glow)
-                box(x + 3 - n / 2, 6 + n / 2, x + 3.8 - n / 2, 6.8 + n / 2, glow)
+                box(x + n / 2, 6 + n / 2, x + n / 2 + 0.8, 6.8 + n / 2, ink)
+                box(x + 3 - n / 2, 6 + n / 2, x + 3.8 - n / 2, 6.8 + n / 2, ink)
         elif shut:
-            box(x + 0.4, 8.3, x + 3.6, 9, glow)
-            box(x, 7.9, x + 0.6, 8.6, glow)
-            box(x + 3.4, 7.9, x + 4, 8.6, glow)
+            box(x + 0.4, 8.3, x + 3.6, 9, ink)
+            box(x, 7.9, x + 0.6, 8.6, ink)
+            box(x + 3.4, 7.9, x + 4, 8.6, ink)
         elif design.eyes in ("glow", "dots"):  # these have no pupils, so they move as a whole
             inset = 0.4 if design.eyes == "glow" else 1
             left, right, top, bottom = x + inset + aside, x + 4 - inset + aside, 5.6 + inset + 3 * lid, 10.4 - inset - lid
@@ -508,7 +543,7 @@ def draw(design, battery, figure=Figure(), k=4):
     image = Image.new("RGBA", (WIDE * k, HIGH * k))
     put = lambda part, y=0: image.paste(part, (0, y), part)
     edge = mix(tones(design.body)[2], "#000000", 0.6)
-    if design.extra == "cape":
+    if design.extra == "cape" or design.mask in ("mercenary", "sorcerer"):
         put(_cape(k, edge, design), down)
     legs = _legs(k, edge, design, figure.legs, step if figure.legs in ("walk", "dangle") else 0)
     if figure.legs != "sit":
