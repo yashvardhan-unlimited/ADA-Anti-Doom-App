@@ -201,3 +201,11 @@ def test_no_usable_type_is_an_error_after_one_try(model, reply):
     with pytest.raises((ValueError, TimeoutError)):
         llm.kind_of("Something odd")
     assert len(model.asked) == 1
+
+
+def test_the_model_gets_a_calendar_so_that_it_never_counts_days_itself(model):
+    model.replies = [tasks({"title": "Test", "kind": "session"})]
+    llm.understand("Test next Friday", NOW)  # a Saturday
+    asked = model.asked[0]["messages"][1]["content"]
+    assert "This week: Sat 2026-12-26 (today), Sun 2026-12-27 (tomorrow). Next week: Mon 2026-12-28 (in 2 days)" in asked
+    assert "Fri 2027-01-01" in asked

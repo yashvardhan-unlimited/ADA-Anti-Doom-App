@@ -13,7 +13,8 @@ def data_dir():
     return Path(os.environ.get("ADA_DATA_DIR") or Path(os.environ["LOCALAPPDATA"], "ADA"))
 
 
-KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and "undo", which a backup leaves out
+KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and SPARE, which a backup leaves out
+SPARE = ("undo", "answers")
 
 
 class Store:
@@ -28,6 +29,9 @@ class Store:
         self.db.execute("""CREATE TABLE IF NOT EXISTS videos (
             id TEXT PRIMARY KEY, title TEXT NOT NULL, channel TEXT NOT NULL, study REAL NOT NULL,
             mine INTEGER, asked INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT (unixepoch()))""")
+        # Prism's answers for each task: is it study, and does it help with the task (NULL: there was no task)
+        self.db.execute("""CREATE TABLE IF NOT EXISTS answers (
+            video TEXT NOT NULL, task TEXT NOT NULL, study REAL NOT NULL, fits REAL, PRIMARY KEY (video, task))""")
         self.db.execute("CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL)")
         self.db.execute("""CREATE TABLE IF NOT EXISTS events (
             id INTEGER PRIMARY KEY, session INTEGER NOT NULL, start REAL NOT NULL, end REAL NOT NULL,
@@ -59,7 +63,7 @@ class Store:
         with self.lock:
             with self.db:
                 self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
-                for table in (*KEPT, "undo"):
+                for table in (*KEPT, *SPARE):
                     self.db.execute(f"DELETE FROM {table}")
             self.db.execute("VACUUM")  # so nothing is left behind in the file
             self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -78,7 +82,8 @@ class Store:
             self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
             self.db.executemany("INSERT INTO settings VALUES (?, ?)",
                                 [(key, json.dumps(value)) for key, value in data["settings"].items() if key != "shorts"])
-            self.db.execute("DELETE FROM undo")
+            for table in SPARE:
+                self.db.execute(f"DELETE FROM {table}")
             for table in KEPT:
                 columns = {row["name"]: kinds[row["type"]] for row in self.db.execute(f"PRAGMA table_info({table})")}
                 self.db.execute(f"DELETE FROM {table}")
@@ -98,9 +103,20 @@ class Store:
                 "SELECT * FROM videos ORDER BY added DESC, rowid DESC LIMIT ?", (count,))]
 
     def add_video(self, video_id, title, channel, study):
+        """study: Prism's newest answer. My own correction stays."""
         with self.lock, self.db:
-            self.db.execute("INSERT OR IGNORE INTO videos (id, title, channel, study) VALUES (?, ?, ?, ?)",
-                            (video_id, title, channel, study))
+            self.db.execute("""INSERT INTO videos (id, title, channel, study) VALUES (?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE SET study = excluded.study""", (video_id, title, channel, study))
+
+    def answer(self, video_id, task):
+        """(study, fits) from Prism for this video and this task, or None if it wasn't asked yet."""
+        with self.lock:
+            row = self.db.execute("SELECT study, fits FROM answers WHERE video = ? AND task = ?", (video_id, task)).fetchone()
+        return tuple(row) if row else None
+
+    def add_answer(self, video_id, task, study, fits):
+        with self.lock, self.db:
+            self.db.execute("INSERT OR REPLACE INTO answers VALUES (?, ?, ?, ?)", (video_id, task, study, fits))
 
     def correct_video(self, video_id, study):
         with self.lock, self.db:

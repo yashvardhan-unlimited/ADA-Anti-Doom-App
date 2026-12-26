@@ -30,7 +30,7 @@ from .running import VERSION
 from .store import data_dir
 from .sarvam import planner_llm, saaras
 from .timing import DEMO, LOCK_SECONDS
-from .videos import label_of
+from .videos import ASIDE, is_aside, label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
@@ -199,7 +199,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     @app.get("/api/status")
     def status():
         now = int(time.time() * 1000)
-        state, settings = store.get("shorts"), get_settings(store)
+        state, settings, task = store.get("shorts"), get_settings(store), store.get("task", {}).get("title", "")
         return {
             "version": VERSION,
             "release": __version__,
@@ -220,7 +220,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "ringing": alarms.ringing(),
             "has_key": bool(sarvam.read_key()),
             "trouble": sarvam.last["trouble"],
-            "videos": [{"id": v["id"], "title": v["title"], "label": label_of(v)} for v in store.recent_videos()],
+            "videos": [{"id": v["id"], "title": v["title"], "label": ASIDE if is_aside(store, v, task) else label_of(v)} for v in store.recent_videos()],
         }
 
     @app.put("/api/task")

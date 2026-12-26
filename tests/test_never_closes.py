@@ -42,7 +42,7 @@ class Watcher:
         self.app.leave_tabs()
 
 
-CARDS = [(cards.LOCK, None), (cards.ENTRY, None), (cards.DISTRACTION, None), (cards.UNSURE, None), (cards.GROUP, None),
+CARDS = [(cards.LOCK, None), (cards.ENTRY, None), (cards.DISTRACTION, None), (cards.UNSURE, None), (cards.ASIDE, None), (cards.GROUP, None),
          (cards.GOALS, "Read more"), (cards.QUESTION, "finished"), (cards.QUESTION, "decide"), (cards.REMINDER, "b"),
          (cards.NUDGE, SimpleNamespace(video="abc", title="A lesson", position=60)),
          (cards.NOTICE, {"text": "Moved", "why": "", "undo": 1, "by": ""})]

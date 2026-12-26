@@ -67,7 +67,7 @@ Each task has:
   and filler such as "karna hai", "complete karne hai", "khatam", "phir", "then", "I have to"
 - kind: "deadline" if it has to be ready by a time or day ("tak", "by", "before", "due", "submit"),
   "moment" if it is only a point in time and takes no time to speak of (wake up, call someone, take medicine),
-  "session" for everything else, also for "finish X today"
+  "session" for everything else, also for "finish X today", and for a class, test, exam or meeting at a time
 - day: YYYY-MM-DD, for a session or moment
 - start: HH:MM in 24-hour time, only for a session or moment, and only if a start time was said
 - minutes: the length of a session, or the work a deadline needs, only if it was said
@@ -79,7 +79,7 @@ Rules:
 - Never guess. Use null for everything that wasn't said, above all for minutes, start and due_time.
 - These are plans, so they are about the future: "kal" means tomorrow and "parso" means the day after tomorrow.
 - "in 2 days" and "2 din mein" mean the day after tomorrow. "in 3 hours" and "3 ghante mein" mean 3 hours from now, not a length.
-- "next Monday" is the Monday of next week. Weeks begin on Monday.
+- Look up every weekday in the calendar. "next Friday" is the Friday under "next week".
 - No day said means today, or tomorrow if that time has already passed today.
 - An hour from 1 to 7 without "subah", "morning" or "AM" is in the afternoon or evening: "6 baje" is 18:00.
 - "subah" is morning, "dopahar" noon, "shaam" evening, "raat" night. "raat 9 baje" is 21:00.
@@ -104,6 +104,15 @@ def _ask(messages, **more):
                                         request_options=options(SECONDS), **more).choices[0].message
 
 
+def _calendar(today):
+    """This week and the next, because the model often gets the day of a date wrong."""
+    names = {today: " (today)", today + timedelta(days=1): " (tomorrow)", today + timedelta(days=2): " (in 2 days)"}
+    week = lambda days: ", ".join(f"{d:%a %Y-%m-%d}{names.get(d, '')}" for d in days)
+    monday = today + timedelta(days=7 - today.weekday())
+    return (f"Calendar. This week: {week(today + timedelta(days=n) for n in range((monday - today).days))}. "
+            f"Next week: {week(monday + timedelta(days=n) for n in range(7))}.")
+
+
 TODAY_RULE = "- No day said means today, or tomorrow if that time has already passed today."
 
 
@@ -112,7 +121,7 @@ def understand(text, now=None, day=None):
 
     day: the later day that I'm planning, if it isn't today."""
     now = datetime.fromtimestamp(now or time.time())
-    today = f"{now:%A, %Y-%m-%d}, {now:%H:%M}, time zone UTC{now.astimezone():%z}"
+    today = f"{now:%A, %Y-%m-%d}, {now:%H:%M}, time zone UTC{now.astimezone():%z}\n{_calendar(now.date())}"
     rules = UNDERSTAND.replace(TODAY_RULE, f"- The student is planning {day:%A, %Y-%m-%d}. No day said means that day.") if day else UNDERSTAND
     messages = [{"role": "system", "content": rules}, {"role": "user", "content": f"Now: {today}\n\nPlan: {text}"}]
     for last_try in (False, True):

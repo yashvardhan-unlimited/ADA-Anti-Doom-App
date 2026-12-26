@@ -135,3 +135,15 @@ def test_working_lasts_until_the_last_of_two_calls_ends():
     assert sarvam.working()
     second.__exit__(None, None, None)
     assert not sarvam.working()
+
+
+@pytest.mark.parametrize("task, questions, expected", [("Micrograd", {"is_study", "fits_task"}, (0.9, 0.1)), ("", {"is_study"}, (0.9, None))])
+def test_prism_is_asked_about_my_task_in_the_same_call(task, questions, expected, monkeypatch):
+    sent = []
+
+    def create(**request):
+        sent.append(request)
+        return SimpleNamespace(answers={"is_study": SimpleNamespace(noul=0.9), "fits_task": SimpleNamespace(noul=0.1)})
+    monkeypatch.setattr(prism, "client", lambda: SimpleNamespace(decisions=SimpleNamespace(create=create)))
+    assert prism.study_probability("Mughal history", "A channel", task) == expected
+    assert len(sent) == 1 and set(sent[0]["questions"]) == questions and sent[0]["state"]["current_task"] == task

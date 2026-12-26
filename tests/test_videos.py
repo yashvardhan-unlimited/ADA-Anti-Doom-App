@@ -2,7 +2,7 @@
 import pytest
 
 from backend.store import Store
-from backend.videos import Judge, clean_title, video_id
+from backend.videos import Judge, clean_title, is_aside, video_id
 
 TASK = "Micrograd"
 
@@ -40,11 +40,11 @@ class Setup:
         self.asked.append(args)
         if isinstance(self.answer, Exception):
             raise self.answer
-        return self.answer
+        return self.answer if isinstance(self.answer, tuple) else (self.answer, None)
 
-    def watch(self, seconds, video="v1", title="T", channel="C", start=0, tab="t"):
+    def watch(self, seconds, video="v1", title="T", channel="C", start=0, tab="t", task=TASK):
         """Stay on one video, looking twice a second. Returns the cards that were asked for."""
-        looks = [self.judge.see(tab, video, title, lambda: channel, TASK, start + i / 2)
+        looks = [self.judge.see(tab, video, title, lambda: channel, task, start + i / 2)
                  for i in range(int(seconds * 2) + 1)]
         return [card for card in looks if card]
 
@@ -121,3 +121,41 @@ def test_a_failed_call_is_quiet_and_tried_again_later(setup):
 def test_labels_survive_a_restart(setup, tmp_path):
     setup.watch(5)
     assert Judge(Store(tmp_path), ask=None).label("v1") == "study"
+
+
+def test_a_lesson_about_something_else_is_study_but_not_for_this_task(setup):
+    setup.answer = (0.9, 0.05)
+    assert setup.watch(30) == ["aside"]                       # one card for each visit
+    assert setup.judge.label("v1") == "study"                 # never a distraction
+    assert is_aside(setup.store, setup.store.video("v1"), TASK)
+
+
+def test_another_task_is_a_new_question_and_each_answer_is_kept(setup):
+    setup.answer = (0.9, 0.05)
+    setup.watch(10)
+    setup.answer = (0.9, 0.95)
+    assert setup.watch(10, start=20, task="Guitar") == []     # my task changed while I watched
+    assert [task for *_, task in setup.asked] == [TASK, "Guitar"]
+    setup.judge.leave("t")
+    assert setup.watch(10, start=40) == ["aside"] and len(setup.asked) == 2
+    assert not is_aside(setup.store, setup.store.video("v1"), "guitar ")
+
+
+def test_a_distraction_for_one_task_can_be_study_for_another(setup):
+    setup.answer = (0.1, 0.02)
+    assert setup.watch(10) == ["distraction"]
+    setup.answer = (0.2, 0.9)                                 # my task is about this match
+    assert setup.watch(10, start=20, task="Match report") == [] and setup.judge.label("v1") == "study"
+    setup.judge.leave("t")
+    assert setup.watch(10, start=40) == ["distraction"]
+
+
+@pytest.mark.parametrize("mine, cards", [(True, []), (False, ["distraction"])])
+def test_my_correction_wins_for_every_task(setup, mine, cards):
+    setup.answer = (0.9, 0.05)
+    setup.watch(10)
+    setup.judge.correct("v1", mine)
+    for n, task in enumerate([TASK, "Guitar", ""], 1):
+        setup.judge.leave("t")
+        assert setup.watch(10, start=n * 100, task=task) == cards
+    assert len(setup.asked) == 1 and not is_aside(setup.store, setup.store.video("v1"), TASK)

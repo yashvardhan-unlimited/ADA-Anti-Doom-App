@@ -51,7 +51,7 @@ for (const tile of document.querySelectorAll('[data-tab]')) tile.onclick = () =>
 
 // --- Videos and focus ---
 
-const LABELS = { study: 'Study', distraction: 'Distraction', unsure: 'Not sure' };
+const LABELS = { study: 'Study', aside: 'Study, but not for this task', distraction: 'Distraction', unsure: 'Not sure' };
 let videosShown;
 
 function showVideos(videos) {

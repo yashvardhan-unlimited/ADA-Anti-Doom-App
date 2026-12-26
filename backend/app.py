@@ -20,7 +20,7 @@ from PIL import ImageDraw, ImageFont
 from . import logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, window
 from .alarms import Alarms
 from .blocker import InputBlocker
-from .cards import DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
+from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
 from .focus.groups import site_of
 from .focus.engine import AWAY_SECONDS
@@ -501,6 +501,9 @@ class App:
         if kind == DISTRACTION:
             self.overlay.show_card(view, "This looks like a distraction", view.title, next_line(task),
                                    [start, ("This is for study", study)], CARD_SECONDS)
+        elif kind == ASIDE:
+            self.overlay.show_card(view, "Study, but not for this task", view.title, next_line(task),
+                                   [start, ("It helps my task", study)], CARD_SECONDS)
         elif kind == UNSURE:
             self.overlay.show_card(view, "Is this for study?", view.title, "I'll remember your answer.",
                                    [("Yes, study", study), ("No", distraction)], QUESTION_SECONDS)

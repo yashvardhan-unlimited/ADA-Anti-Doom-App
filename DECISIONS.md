@@ -131,3 +131,10 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **Reels are covered, not slid back.** Instagram needs a sign-in, so I couldn't test sliding on the real site. ADA pauses and covers only the Reel. You get back to your last one by scrolling up.
 - **Opening the Reels feed while it is locked is covered,** but a link to one Reel, or a Reel from a message, still plays. That is the rule Shorts already have.
 - **ADA finds the Reel by its shape,** because Instagram gives its videos no name. If it can't find one, it covers the middle of the page, so the menu still works.
+- **The Undo message stands in the sidebar, not over the page.** Anything that floats can cover something.
+- **"Next Friday" is the Friday of next week,** and weeks begin on Monday. "On Friday" is the coming one.
+- **"DSA in 3 hours" is a start time, "DSA 3 hours" is a length.**
+- **While you look at a later day, words without a day are about that day.** Otherwise "Plan tomorrow" would fill today.
+- **Prism gets two questions in one request: is it study, and does it help with the task?** So it costs no extra calls, only one for each new pair of video and task.
+- **A video that your task needs counts as study,** even if it looks like fun, such as match highlights for a match report.
+- **Backups leave out Prism's answers for each task.** ADA can ask again. Your own corrections are in the backup.
