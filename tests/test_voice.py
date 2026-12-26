@@ -172,3 +172,68 @@ def test_recording_my_screen_is_no_call(app, call):
     finally:
         for name in (rf"{root}\NonPackaged\{app}", rf"{root}\NonPackaged", root):
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, name)
+
+
+# --- An answer in a talk ---
+
+def talking(folder, make=lambda *a: b"RIFF", in_call=False, play=None):
+    played = []
+
+    def play_until(path, hushed):
+        played.append((path.read_bytes(), v.playing))
+        if play:
+            play(hushed)
+    v = Voice(folder / "audio", make=make, play=None, in_call=lambda: in_call, play_until=play_until)
+    return v, played
+
+
+def test_an_answer_is_spoken_and_not_kept(tmp_path):
+    v, played = talking(tmp_path)
+    v.tell("Hi", "en-IN")
+    assert played == [(b"RIFF", "Hi")] and v.playing == "" and not list((tmp_path / "audio").iterdir())
+
+
+def test_i_can_interrupt_an_answer(tmp_path):
+    heard = threading.Event()
+    v, played = talking(tmp_path, play=lambda hushed: heard.set() or hushed.wait(5))
+    speaking = threading.Thread(target=v.tell, args=("A long story", "en-IN"))
+    begin = time.monotonic()
+    speaking.start()
+    assert heard.wait(3)
+    v.hush()
+    speaking.join(3)
+    assert not speaking.is_alive() and time.monotonic() - begin < 3
+
+
+def test_an_answer_that_i_stopped_while_it_was_made_is_never_heard(tmp_path):
+    v, played = talking(tmp_path, make=lambda *a: v.hush() or b"RIFF")
+    v.tell("Hi", "en-IN")
+    assert played == []
+
+
+def test_no_answer_into_a_call_and_none_without_sarvam(tmp_path):
+    v, played = talking(tmp_path, in_call=True)
+    v.tell("Hi", "en-IN")
+
+    def broken(*args):
+        raise ConnectionError
+    silent, too = talking(tmp_path, make=broken)
+    silent.tell("Hi", "en-IN")
+    assert played == too == [] and silent.trouble
+
+
+def test_ada_listening_to_me_is_no_call(monkeypatch):
+    root = r"Software\ADA-test-own"
+    try:
+        for name in (voice_module.OWN, r"C:#Zoom#zoom.exe"):
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{root}\{name}") as key:
+                winreg.SetValueEx(key, "LastUsedTimeStart", 0, winreg.REG_QWORD, int((time.time() + 11644473600) * 10**7))
+                winreg.SetValueEx(key, "LastUsedTimeStop", 0, winreg.REG_QWORD, 0)
+            assert mic_in_use(root) == ("Zoom" in name)
+    finally:
+        for name in (voice_module.OWN, r"C:#Zoom#zoom.exe"):
+            try:
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, rf"{root}\{name}")
+            except OSError:
+                pass
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, root)

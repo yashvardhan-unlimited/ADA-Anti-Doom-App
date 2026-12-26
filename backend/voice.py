@@ -5,6 +5,7 @@ import logging
 import shutil
 import threading
 import time
+import wave
 import winreg
 import winsound
 from pathlib import Path
@@ -29,8 +30,18 @@ def _since_boot(filetime):
     return filetime / 10**7 - 11644473600 > time.time() - kernel32.GetTickCount64() / 1000 - 60
 
 
+def _own_name():
+    """This program as Windows writes it in that list."""
+    path = ctypes.create_unicode_buffer(1024)
+    kernel32.GetModuleFileNameW(None, path, 1024)
+    return path.value.replace("\\", "#").lower()
+
+
+OWN = _own_name()  # while I talk to ADA, she isn't in a call
+
+
 def mic_in_use(root=MIC_USE):
-    """Is any app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet.
+    """Is any other app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet.
     With SCREEN_USE: does any app share my screen?
 
     After a power cut the 0 stays, so an older start doesn't count.
@@ -38,7 +49,7 @@ def mic_in_use(root=MIC_USE):
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root) as key:
             count = winreg.QueryInfoKey(key)[0]
-            names = [name for name in (winreg.EnumKey(key, n) for n in range(count)) if not any(app in name.lower() for app in RECORDERS)]
+            names = [name for name in (winreg.EnumKey(key, n) for n in range(count)) if name.lower() != OWN and not any(app in name.lower() for app in RECORDERS)]
             try:
                 stopped, started = (winreg.QueryValueEx(key, f"LastUsedTime{what}")[0] for what in ("Stop", "Start"))
                 if stopped == 0 and _since_boot(started):
@@ -117,9 +128,19 @@ def play_file(path):
     winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_NODEFAULT)
 
 
+def play_until(path, hushed):
+    """Returns when the line has been spoken, or at once when I interrupt it."""
+    with wave.open(str(path)) as file:
+        seconds = file.getnframes() / file.getframerate()
+    winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_NODEFAULT | winsound.SND_ASYNC)
+    if hushed.wait(seconds + 0.2):  # an alarm that began meanwhile goes on, because then nobody hushes her
+        winsound.PlaySound(None, 0)
+
+
 class Voice:
-    def __init__(self, folder, make=bulbul.speak, play=play_file, run=background.run, in_call=mic_in_use):
+    def __init__(self, folder, make=bulbul.speak, play=play_file, run=background.run, in_call=mic_in_use, play_until=play_until):
         self.folder, self.make, self.play, self.run, self.in_call = Path(folder), make, play, run, in_call
+        self.play_until, self.hushed = play_until, threading.Event()
         self.lock = threading.Lock()      # so the same line is never made twice at once
         self.speaking = threading.Lock()  # one line after the other
         self.playing = ""                 # the words that are being spoken right now, for the robot
@@ -131,6 +152,36 @@ class Voice:
 
     def say(self, text, language_code, speaker=bulbul.SPEAKER):
         self.run(self._say, text, language_code, speaker)
+
+    def tell(self, text, language_code, speaker=bulbul.SPEAKER):
+        """Say an answer. Returns when it is spoken or hushed. It isn't kept: nobody says the same thing twice."""
+        hushed = self.hushed = threading.Event()
+        path = self.folder / "answer.wav"
+        try:
+            audio = self.make(text, language_code, speaker)
+        except sarvam.NoKey:
+            return
+        except Exception as error:
+            logging.warning("Bulbul: %s", sarvam.describe(error))
+            self.trouble = sarvam.refusal(error)
+            return
+        with self.speaking:
+            if hushed.is_set() or self.in_call():
+                return
+            try:
+                self.folder.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(audio)
+                self.playing = text
+                self.play_until(path, hushed)
+            except (RuntimeError, wave.Error):
+                self.trouble = "Windows couldn't play ADA's voice. Check your speakers."
+            finally:
+                self.playing = ""
+                path.unlink(missing_ok=True)
+
+    def hush(self):
+        """I interrupt her."""
+        self.hushed.set()
 
     def forget(self):
         """Delete every spoken line."""
