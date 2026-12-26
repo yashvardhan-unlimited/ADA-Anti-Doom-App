@@ -49,6 +49,18 @@ For the next session: what is done, what is next, and what is known to be wrong.
 **Checked with:** 65 new tests, all browser checks, pictures of the new cards in every language, and the whole app on a hidden desktop. The cover goes away when the watcher hangs, when the Guard hangs, and when ADA crashes. No live calls.
 **Not tested:** a real game in full screen, a real call, and a film on Netflix.
 
+### Job 5: from project to product
+
+Plan:
+1. `store.py`: a version number, upgrades with a copy first, a daily copy for 7 days, and going back to the newest good copy.
+2. `health.py`: one supervisor for ADA's threads (restart, at most 3 times in 10 minutes, then a message), the Health section, and the problem report.
+3. `sarvam/meter.py`: calls per product and day, and a daily limit.
+4. `updates.py`: a daily look, download on a button press, SHA-256 before opening.
+5. Installer: uninstalling stops ADA and asks about my data. Test over an older version, with a test name and test folder.
+6. Accessibility check of every page and theme, at 100% to 200%.
+7. GitHub Actions on Windows, `PRIVACY.md`, `CHANGELOG.md`, `SECURITY.md`.
+8. One hour of measuring CPU, memory and start time, in the background.
+
 ## Before that night
 
 | Part | State |

@@ -1,8 +1,11 @@
 """Everything ADA remembers, in one SQLite file on this laptop."""
+import contextlib
 import json
 import os
+import shutil
 import sqlite3
 import threading
+import time
 from dataclasses import astuple
 from pathlib import Path
 
@@ -15,39 +18,135 @@ def data_dir():
 
 KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and SPARE, which a backup leaves out
 SPARE = ("undo", "answers")
+HERE = ("shorts", "update", "update_asked", "calls")  # settings about this laptop, not about me. A backup leaves them alone
+KEEP_DAYS, KEEP_OTHERS = 7, 3
+
+
+class NewerData(Exception):
+    """A newer ADA made this file. An older one could spoil it, so it stays closed."""
+
+
+def _check(db):
+    found = db.execute("PRAGMA quick_check(1)").fetchone()[0]
+    if found != "ok":
+        raise sqlite3.DatabaseError(found)
+
+
+def _first(db):
+    db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    # study = Prism's probability. mine = my correction: 1 study, 0 distraction, NULL none.
+    db.execute("""CREATE TABLE IF NOT EXISTS videos (
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, channel TEXT NOT NULL, study REAL NOT NULL,
+        mine INTEGER, asked INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT (unixepoch()))""")
+    # Prism's answers for each task: is it study, and does it help with the task (NULL: there was no task)
+    db.execute("""CREATE TABLE IF NOT EXISTS answers (
+        video TEXT NOT NULL, task TEXT NOT NULL, study REAL NOT NULL, fits REAL, PRIMARY KEY (video, task))""")
+    db.execute("CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL)")
+    db.execute("""CREATE TABLE IF NOT EXISTS events (
+        id INTEGER PRIMARY KEY, session INTEGER NOT NULL, start REAL NOT NULL, end REAL NOT NULL,
+        app TEXT NOT NULL, site TEXT NOT NULL, title TEXT NOT NULL, video TEXT NOT NULL,
+        shorts TEXT NOT NULL, playing INTEGER NOT NULL, idle INTEGER NOT NULL)""")
+    # The timetable. Each row holds one task, one block or one earlier timetable as JSON.
+    db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, place INTEGER NOT NULL, data TEXT NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS undo (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL)")
+    # Screen time: one row for each stay in an app or on a website
+    db.execute("CREATE TABLE IF NOT EXISTS screen (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL NOT NULL, key TEXT NOT NULL)")
+    db.execute("CREATE INDEX IF NOT EXISTS screen_by_end ON screen (end)")
+    db.execute("CREATE INDEX IF NOT EXISTS events_by_session ON events (session, start)")
+
+
+# UPGRADES[n] takes the file from version n to n + 1. Never change one that people have. Add the next one below it.
+UPGRADES = [_first]
 
 
 class Store:
     def __init__(self, folder=None):
-        folder = Path(folder or data_dir())
-        folder.mkdir(parents=True, exist_ok=True)
+        self.folder = Path(folder or data_dir())
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.backups = self.folder / "backups"
         self.lock = threading.Lock()  # the watcher, the server and the window all use this one connection
-        self.db = sqlite3.connect(folder / "ada.db", check_same_thread=False)
-        self.db.row_factory = sqlite3.Row
-        self.db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        # study = Prism's probability. mine = my correction: 1 study, 0 distraction, NULL none.
-        self.db.execute("""CREATE TABLE IF NOT EXISTS videos (
-            id TEXT PRIMARY KEY, title TEXT NOT NULL, channel TEXT NOT NULL, study REAL NOT NULL,
-            mine INTEGER, asked INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT (unixepoch()))""")
-        # Prism's answers for each task: is it study, and does it help with the task (NULL: there was no task)
-        self.db.execute("""CREATE TABLE IF NOT EXISTS answers (
-            video TEXT NOT NULL, task TEXT NOT NULL, study REAL NOT NULL, fits REAL, PRIMARY KEY (video, task))""")
-        self.db.execute("CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL)")
-        self.db.execute("""CREATE TABLE IF NOT EXISTS events (
-            id INTEGER PRIMARY KEY, session INTEGER NOT NULL, start REAL NOT NULL, end REAL NOT NULL,
-            app TEXT NOT NULL, site TEXT NOT NULL, title TEXT NOT NULL, video TEXT NOT NULL,
-            shorts TEXT NOT NULL, playing INTEGER NOT NULL, idle INTEGER NOT NULL)""")
-        # The timetable. Each row holds one task, one block or one earlier timetable as JSON.
-        self.db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, place INTEGER NOT NULL, data TEXT NOT NULL)")
-        self.db.execute("CREATE TABLE IF NOT EXISTS blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
-        self.db.execute("CREATE TABLE IF NOT EXISTS undo (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL)")
-        # Screen time: one row for each stay in an app or on a website
-        self.db.execute("CREATE TABLE IF NOT EXISTS screen (id INTEGER PRIMARY KEY, start REAL NOT NULL, end REAL NOT NULL, key TEXT NOT NULL)")
-        self.db.execute("CREATE INDEX IF NOT EXISTS screen_by_end ON screen (end)")
-        self.db.execute("CREATE INDEX IF NOT EXISTS events_by_session ON events (session, start)")
+        self.restored = None  # the file was damaged: the day of the copy that took its place, or "" if there was none
+        self.db = None
+        try:
+            self._open()
+        except sqlite3.OperationalError:  # locked, or the disk is full. The file itself is fine
+            raise
+        except sqlite3.DatabaseError:
+            self._repair()
+
+    def _open(self):
+        self.db = db = sqlite3.connect(self.folder / "ada.db", check_same_thread=False)
+        db.row_factory = sqlite3.Row
+        _check(db)
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version > len(UPGRADES):
+            db.close()
+            raise NewerData
+        if version < len(UPGRADES):
+            if db.execute("SELECT 1 FROM sqlite_master").fetchone():
+                self._copy(f"before-{version + 1}-{time.strftime('%Y-%m-%d')}.db")
+                self._tidy("before-*", KEEP_OTHERS)
+            try:
+                with db:  # all of it or nothing
+                    db.execute("BEGIN IMMEDIATE")
+                    for upgrade in UPGRADES[version:]:
+                        upgrade(db)
+                    db.execute(f"PRAGMA user_version = {len(UPGRADES)}")
+            except Exception:
+                db.close()
+                raise
         # ADA writes every second during a session. This keeps those writes cheap.
-        self.db.execute("PRAGMA journal_mode = WAL")
-        self.db.execute("PRAGMA synchronous = NORMAL")
+        db.execute("PRAGMA journal_mode = WAL")
+        db.execute("PRAGMA synchronous = NORMAL")
+
+    def _repair(self):
+        """Keep the damaged file, and go on with the newest copy that is whole."""
+        self.db.close()
+        self.backups.mkdir(exist_ok=True)
+        file, stamp = self.folder / "ada.db", time.strftime("%Y-%m-%d %H%M%S")
+        for end in ("", "-wal", "-shm"):
+            part = Path(f"{file}{end}")
+            if part.exists():
+                part.replace(self.backups / f"damaged {stamp}.db{end}")
+        self._tidy("damaged *.db", KEEP_OTHERS)
+        copies = [*self.backups.glob("day-*.db"), *self.backups.glob("before-*.db")]
+        for copy in sorted(copies, key=lambda path: (path.stem[-10:], path.stat().st_mtime), reverse=True):
+            shutil.copyfile(copy, file)
+            try:
+                self._open()
+            except (sqlite3.DatabaseError, NewerData):
+                self.db.close()
+                file.unlink()
+            else:
+                self.restored = copy.stem[-10:]
+                return
+        self._open()
+        self.restored = ""
+
+    def _copy(self, name):
+        self.backups.mkdir(exist_ok=True)
+        part = self.backups / "unfinished"
+        part.unlink(missing_ok=True)
+        with contextlib.closing(sqlite3.connect(part)) as copy:
+            self.db.backup(copy)
+            copy.execute("PRAGMA journal_mode = DELETE")  # one file, without helpers
+        part.replace(self.backups / name)
+
+    def _tidy(self, names, keep):
+        for old in sorted(self.backups.glob(names))[:-keep]:
+            for end in ("", "-wal", "-shm"):
+                Path(f"{old}{end}").unlink(missing_ok=True)
+
+    def back_up(self, day=None):
+        """One copy a day, for a week. Cheap to call often."""
+        name = f"day-{day or time.strftime('%Y-%m-%d')}.db"
+        if (self.backups / name).exists():
+            return
+        with self.lock:
+            _check(self.db)
+            self._copy(name)
+        self._tidy("day-*.db", KEEP_DAYS)
 
     def get(self, key, default=None):
         with self.lock:
@@ -67,11 +166,12 @@ class Store:
                     self.db.execute(f"DELETE FROM {table}")
             self.db.execute("VACUUM")  # so nothing is left behind in the file
             self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            shutil.rmtree(self.backups, ignore_errors=True)
 
     def dump(self):
-        """Everything but the scroll count, for a backup."""
+        """Everything that a backup holds."""
         with self.lock:
-            settings = {row["key"]: json.loads(row["value"]) for row in self.db.execute("SELECT * FROM settings WHERE key != 'shorts'")}
+            settings = {row["key"]: json.loads(row["value"]) for row in self.db.execute(f"SELECT * FROM settings WHERE key NOT IN {HERE}")}
             tables = {table: [dict(row) for row in self.db.execute(f"SELECT * FROM {table}")] for table in KEPT}
         return {"settings": settings, "tables": tables}
 
@@ -79,9 +179,9 @@ class Store:
         """The opposite of dump(). It replaces all or nothing, and a locked feed stays locked."""
         kinds = {"TEXT": str, "INTEGER": int, "REAL": (int, float)}
         with self.lock, self.db:
-            self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
+            self.db.execute(f"DELETE FROM settings WHERE key NOT IN {HERE}")
             self.db.executemany("INSERT INTO settings VALUES (?, ?)",
-                                [(key, json.dumps(value)) for key, value in data["settings"].items() if key != "shorts"])
+                                [(key, json.dumps(value)) for key, value in data["settings"].items() if key not in HERE])
             for table in SPARE:
                 self.db.execute(f"DELETE FROM {table}")
             for table in KEPT:
