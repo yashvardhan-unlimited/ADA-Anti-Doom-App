@@ -159,3 +159,19 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **105B writes its reason in the language of the cards.** A reason from ADA's own rules is translated from the saved lines.
 - **Indian scripts use Nirmala UI,** which comes with Windows. In ADA's usual fonts the signs above and below the letters were cut off.
 - **Plans may be in any language, not only the chosen one,** because many people mix them.
+
+### Job 4: the Guard
+- **One question for each app, not two.** The types replace the four groups on the Screen time page. Your earlier choices stay, and the focus tracker's group follows from the type.
+- **YouTube is Movies, but only a video that Prism calls a distraction counts for the task check.** A video that isn't judged yet may be a lesson, so ADA stays quiet.
+- **The Shorts feed counts as fun for the task check.** It has its own limit in scrolls, so it doesn't use up the 45 minutes of Social.
+- **Study and Work have no limit.** ADA wouldn't cover your homework.
+- **"To spare" is until the last moment at which the work still fits,** with the free hours, your classes and the breaks between tasks. A time you chose yourself has to start then.
+- **With two deadlines, ADA names the one that is due first,** because that is the one to begin with.
+- **A look of less than a minute isn't worth a reminder.**
+- **A planner reminder counts as one of the reminders,** so ADA never speaks twice within 10 minutes about the same thing.
+- **A day ends when your free time ends.** If you're free until 1 AM, half past midnight still belongs to yesterday's limit.
+- **The limits, "5 more minutes" and "Not today" survive a restart of ADA.** Otherwise a restart would be a way around Strict.
+- **The emergency unlock lasts for the rest of the day.** An emergency shouldn't need a second one.
+- **The title bar isn't covered,** and a cover goes away by itself if a part of ADA hangs for 3 seconds.
+- **"Move the task" isn't offered** for work that is due today or for a repeating task, because it has no later place.
+- **I wrote the Guard's lines in the ten languages myself,** without Mayura, to save calls for the next jobs. They are in the page for native speakers too.

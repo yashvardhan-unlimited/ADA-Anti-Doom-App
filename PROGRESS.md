@@ -34,6 +34,21 @@ For the next session: what is done, what is next, and what is known to be wrong.
 **Checked with:** tests for missing lines and blanks, 53 live calls, and pictures of every card in every language.
 **Not tested:** a person speaking them, and native speakers reading the lines. The short name DSA was misheard in Hindi and Odia.
 
+### Job 4: the Guard, on `next`
+**Plan:**
+1. `focus/groups.py`: each app and website gets one of 8 types. My choices stay, and the study groups follow from the type.
+2. `planner/spare.py`: the latest moment at which I have to start, from the timetable and its free hours.
+3. `Planner.postponed`, `postpone` and `start_now`: move a task to a later day, and show first what that changes.
+4. `guard.py`: heads-up, limit, task check, strength, one reminder in 10 minutes, "Not today". No windows in it, so every rule can be tested.
+5. `app.py` and `ui.py`: its cards, its voice, and the cover for Strict. A thread of its own.
+6. Screen time page: today's history, the type of each app, limits and strength.
+7. New lines in all languages.
+8. Tests with a pretend clock, the whole app on the hidden desktop, and a crash while something is covered.
+
+**Done:** all 8 steps.
+**Checked with:** 65 new tests, all browser checks, pictures of the new cards in every language, and the whole app on a hidden desktop. The cover goes away when the watcher hangs, when the Guard hangs, and when ADA crashes. No live calls.
+**Not tested:** a real game in full screen, a real call, and a film on Netflix.
+
 ## Before that night
 
 | Part | State |

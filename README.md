@@ -27,6 +27,7 @@ The pictures show made-up data.
 - **Turns your words into a timetable,** typed or spoken, in English, Hinglish and [ten Indian languages](#languages).
 - **Rearranges the day when you miss something.** You can undo every change.
 - **Shows your screen time and attention span** for today and the last 7 days, by hour, app and website.
+- **Guards your tasks while you have fun.** ADA stays quiet as long as there is time to spare, says when you need to stop, and has daily limits for social media, games and more.
 - **Rings alarms,** once or on the days you choose. A task can ring when it starts.
 - **Has a small robot on your screen.** It shows your scrolls and your task, and you can tell it what to do, so you rarely need to open ADA.
 - **Measures your study sessions:** effective study time, streaks, recovery time and your biggest distraction.
@@ -168,6 +169,26 @@ The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cycl
 
 ADA notes once per second which app or website is in front, and stops when you leave the laptop for 5 minutes. A YouTube video you are watching still counts. **Attention span** here is the average time you stay on one app or website before you switch. Looks shorter than 5 seconds don't count as a switch. You can turn screen time off in Settings.
 
+The same page has the **history** of the day: which app or website, when you opened it, when you left, and for how long. Only names and times, never titles.
+
+### The Guard
+
+![The Guard: a limit is reached, no spare time is left for a task, and the cover of Strict](docs/guard.png)
+
+**Fun is fine while your tasks are safe.** Every app and website has a type: Study, Work, Social, Chat, Music, Games, Movies or Other. You can change each one on the Screen time page.
+
+| While you're on Social, Games, Movies or Other | ADA |
+|---|---|
+| There is enough spare time, or nothing is waiting | Stays quiet |
+| Less than 30 minutes to spare | Says once when you need to stop, and for which task |
+| No spare time | Asks: **Start now**, **15 more minutes** or **Move the task**. It shows first what moving it would change |
+
+- **Spare time** is the free time left before each deadline and before the end of today, minus the work that is left.
+- **Daily limits:** Social 30 minutes for the heads-up and 45 for the limit, Games 45 and 60. Change them, or add one for another type or a single app.
+- **How ADA is,** for each type: **Gentle** shows a card, **Firm** also speaks. **Strict** also pauses the app and covers it after the limit, with 5 more minutes twice a day and an emergency unlock after 30 seconds. Strict is off until you choose it.
+- ADA speaks up at most once in 10 minutes. **Not today** ends it for that task or limit.
+- ADA never closes an app. She never covers a call, an exam browser, Windows itself or an app she doesn't know. The title bar of a covered app stays free, so you can always leave.
+
 ### Study sessions
 
 Press **Start studying**. Until you stop, ADA notes once per second what is in front.
@@ -180,7 +201,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 | Break | Music or chat, for up to 5 minutes. After that it counts as distracted |
 | Away | No input for 5 minutes, unless a study video is playing. Those 5 minutes are removed from study time |
 
-**Effective study** is studying plus practising. **Average streak** is how long you stay on it before a distraction. **Recovery time** is how long you take to come back. If ADA doesn't know an app or website, it asks once, and you can change every answer on the dashboard.
+**Effective study** is studying plus practising. **Average streak** is how long you stay on it before a distraction. **Recovery time** is how long you take to come back. If ADA doesn't know an app or website, it asks once, and you can change every answer on the Screen time page.
 
 ### Themes, backup and shortcuts
 
@@ -216,6 +237,8 @@ Videos in incognito windows are never sent. Nothing else is sent, and there are 
 - While locked, the wheel doesn't scroll the comments under a Short.
 - ADA watches the window in front. Shorts in a second window beside it can still be scrolled with the wheel.
 - Only Chrome, Edge and Brave are supported, and only YouTube Shorts and Instagram Reels are limited. Reels were tested on a copy of Instagram's page addresses, not on the real site.
+- The Guard sees only the app in front. A game played with a controller counts as "away" after 5 minutes, because Windows reports no input. Some games in exclusive full screen may hide ADA's cards and cover.
+- Without a key, ADA can't tell a lesson from a film on YouTube, so the Guard leaves YouTube videos alone.
 - Screen time starts on the day you install this version. It can't see what you did before.
 - You can always stop ADA. It helps you keep a promise to yourself, and doesn't lock you out of your laptop.
 - A spoken plan can be up to 28 seconds long.
@@ -239,6 +262,7 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 | Folder | What it holds |
 |---|---|
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The lock for Shorts and Reels |
+| `backend/guard.py`, `planner/spare.py` | The Guard: its rules, and how much time is to spare |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
 | `backend/themes.py`, `ui.py` | Every colour of the page and the windows, and the cards |
 | `backend/backup.py`, `updates.py` | One file with all of your data, and the question if there is a newer ADA |

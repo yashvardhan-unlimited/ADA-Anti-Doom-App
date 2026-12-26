@@ -4,11 +4,11 @@ Not in this version:
 
 - Android app
 - Phone sync
-- Instagram Reels limit
 - Black-and-white Shorts
 - Sleep mode
 - Alarms that wake a sleeping laptop, or ring while ADA is closed
-- A daily limit for one app or website
+- A switch that turns the Guard's task check off. For now, "Not today" does it for one task
+- The Guard for games played with a controller
 - Google Calendar and Google Tasks sync
 - Subtasks
 
