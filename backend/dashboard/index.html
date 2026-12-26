@@ -84,7 +84,7 @@
       <ul id="warnings" class="warnings"></ul>
       <div class="sheet-box">
         <table id="table" class="sheet">
-          <thead><tr><th>#</th><th>Done</th><th>Task</th><th>Start</th><th>Finish</th><th>Length</th><th>Deadline</th>
+          <thead><tr><th>#</th><th>Done</th><th>Task</th><th>Type</th><th>Start</th><th>Finish</th><th>Length</th><th>Deadline</th>
             <th>Priority</th><th>Notes</th><th><span class="hidden">Change</span></th></tr></thead>
           <tbody id="todo"></tbody>
           <tbody id="fresh"></tbody>
@@ -283,7 +283,7 @@
       <label data-for="work">Takes <input name="minutes" autocomplete="off" placeholder="1h 30m" list="lengths"></label>
       <label>Priority <select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
       <label>Repeat <select name="repeat"><option value="never">Never</option><option value="daily">Every day</option><option value="weekdays">Monday to Friday</option><option value="weekly">Every week</option></select></label>
-      <label class="tick wide"><input name="reminder" type="checkbox"> Only remind me. It takes no time</label>
+      <label class="tick wide"><input name="reminder" type="checkbox"> Start: only a time, such as waking up</label>
       <label class="tick wide"><input name="alarm" type="checkbox"> Ring an alarm when it starts</label>
       <label class="wide">Details <textarea name="notes" rows="2" maxlength="2000"></textarea></label>
       <details class="wide"><summary>Link and earliest start</summary>

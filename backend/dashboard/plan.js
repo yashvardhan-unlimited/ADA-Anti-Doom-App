@@ -1,6 +1,7 @@
 // The sheet: one day of the timetable, its empty lines, and the form for one task.
 
 const PLAN = { day: null, today: null, shown: '', editing: false, week: false };
+const TYPES = { moment: 'Start', session: 'Event', deadline: 'Deadline' };
 const PRIORITIES = { high: 'High', medium: 'Medium', low: 'Low' };
 const STATUS = { upcoming: 'Upcoming', now: '▶ Now', done: '✓ Done', missed: '✕ Missed', moved: '↷ Moved', check: '? Check this',
   asking: '? Did you finish?', decide: '? You decide', no_room: '! No room' };
@@ -230,6 +231,12 @@ function cell(row, name, text, field, save, label) {
   return button;
 }
 
+const choice = (options, value) => () => {
+  const select = document.createElement('select');
+  for (const [name, text] of Object.entries(options)) select.append(make('option', text, { value: name }));
+  select.value = value;
+  return select;
+};
 const input = (type, value) => () => make('input', '', { type, value });
 const td = (...inside) => { const cell = document.createElement('td'); cell.append(...inside.filter((x) => x !== null && x !== '')); return cell; };
 
@@ -241,6 +248,14 @@ function saveLength(row, text) {
   const minutes = minutesOf(text);
   if (!minutes) return oops(new Error('Write a length such as 45m or 1h 30m.'));
   return editRow(row, { minutes });
+}
+
+/** A Start needs a time, a Deadline needs a date, and an Event can do without. */
+function saveType(row, kind) {
+  const minutes = row.form.minutes || 60;
+  if (kind === 'moment') return editRow(row, { kind, start: row.form.start || (row.start ? hhmm(row.start) : '09:00'), due: '', not_before: '', minutes: null });
+  if (kind === 'deadline') return editRow(row, { kind, start: '', due: row.form.due || `${PLAN.day}T23:59`, minutes });
+  return editRow(row, { kind, due: '', minutes });
 }
 
 /** Work with a deadline and no start of its own is split up. Without a deadline it's one piece again. */
@@ -322,25 +337,21 @@ function taskRow(row, number) {
   if (row.start) start.title = row.fixed ? 'You chose this time, so it stays.' : 'ADA chose this time.';
   const finish = locked || deadline || !row.end ? plain(row.end && clock(row.end))
     : td(cell(row, 'finish', clock(row.end), input('time', hhmm(row.end)), (value) => saveFinish(row, value), 'Finish'));
-  const size = locked || row.kind === 'moment' ? plain(row.kind === 'moment' ? 'Reminder' : span(row.minutes))
+  const size = locked || row.kind === 'moment' ? plain(span(row.minutes))
     : td(cell(row, 'length', span(row.minutes), input('text', span(row.form.minutes)), (value) => saveLength(row, value), deadline ? 'Work needed in all' : 'Length'));
   const [until, left] = row.due.replace(/^due /, '').split(', ');
   const due = row.kind === 'moment' ? null
     : cell(row, 'deadline', upper(until) || '–', input('datetime-local', row.form.due), (value) => saveDue(row, value), 'Deadline');
   if (!until) due?.classList.add('chosen');
   if (left) due.append(make('small', left));
-  const priority = () => {
-    const select = document.createElement('select');
-    for (const [value, text] of Object.entries(PRIORITIES)) select.append(make('option', text, { value }));
-    select.value = row.priority;
-    return select;
-  };
   const notes = cell(row, 'notes', row.form.notes || '–', () => make('textarea', '', { value: row.form.notes, rows: 3, maxLength: 2000 }), (value) => editRow(row, { notes: value }), 'Notes');
   if (!row.form.notes) notes.classList.add('chosen');
 
-  const importance = cell(row, 'priority', PRIORITIES[row.priority], priority, (value) => editRow(row, { priority: value }), 'Priority');
+  const importance = cell(row, 'priority', PRIORITIES[row.priority], choice(PRIORITIES, row.priority), (value) => editRow(row, { priority: value }), 'Priority');
   if (row.priority !== 'high') importance.classList.add('chosen');
-  line.append(td(String(number ?? '')), td(tick), title, start, finish, size, td(due),
+  const type = locked ? plain(TYPES[row.kind]) : td(cell(row, 'type', TYPES[row.kind], choice(TYPES, row.kind), (value) => saveType(row, value), 'Type'));
+  type.className = 'type ' + row.kind;
+  line.append(td(String(number ?? '')), td(tick), title, type, start, finish, size, td(due),
     td(importance), td(notes), changesCell(row));
 
   if (canMove(row)) {
@@ -362,39 +373,125 @@ function taskRow(row, number) {
 const inMinutes = (time) => time.split(':').reduce((h, m) => h * 60 + Number(m));
 const asTime = (minutes) => [Math.floor(minutes / 60) % 24, minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
 
+const NOT_FOR = { moment: ['finish', 'length', 'due_day', 'due_time'], session: [], deadline: ['start', 'finish'] };   // cells a type has no use for
+
+/** While I type the task, ADA fills in its type and time. What I fill in myself always stays. */
 function addLine(title = '') {
   const open = $('fresh').querySelector('tr');
   if (open && !title) { open.querySelector('input').focus(); return; }
   const line = make('tr', '');
   const text = (label, placeholder, maxLength) => make('input', '', { ariaLabel: label, placeholder, maxLength, autocomplete: 'off' });
-  const field = { title: text('Task', 'New task', 120), start: make('input', '', { type: 'time', ariaLabel: 'Start' }),
+  const field = { title: text('Task', 'New task', 120), kind: choice(TYPES, 'session')(), start: make('input', '', { type: 'time', ariaLabel: 'Start' }),
     finish: make('input', '', { type: 'time', ariaLabel: 'Finish' }), length: text('Length', '1h', 20),
     due_day: make('input', '', { type: 'date', ariaLabel: 'Deadline date' }), due_time: make('input', '', { type: 'time', ariaLabel: 'Deadline time', hidden: true }),
-    priority: make('select', '', { ariaLabel: 'Priority' }), notes: text('Notes', 'Notes', 2000) };
-  for (const [value, name] of Object.entries(PRIORITIES)) field.priority.append(make('option', name, { value }));
-  field.priority.value = 'medium';
+    priority: choice(PRIORITIES, 'medium')(), notes: text('Notes', 'Notes', 2000) };
+  field.kind.ariaLabel = 'Type';
+  field.priority.ariaLabel = 'Priority';
   field.title.value = title;
-  const typed = () => ['title', 'start', 'finish', 'length', 'due_day', 'notes'].some((name) => field[name].value.trim());
+  const hint = make('small', '', { className: 'why', role: 'status' });
+  const mine = new Set();   // the fields I filled in
+  let found = null;         // ADA's last guess
+  let last = { work: Promise.resolve() };
+  let timer = 0;
+  const name = () => field.title.value.trim();
+  const typed = () => name() || ['start', 'finish', 'length', 'due_day', 'notes'].some((part) => mine.has(part) && field[part].value.trim());
+
+  const put = (part, value) => {
+    if (mine.has(part)) return;
+    field[part].value = value;
+    field[part].classList.toggle('guess', Boolean(value));
+  };
+  const agree = () => {   // start, finish and length always agree, and only the cells of this type are open
+    const minutes = minutesOf(field.length.value);
+    if (field.start.value && minutes && field.kind.value === 'session') {
+      field.finish.value = asTime(inMinutes(field.start.value) + minutes);
+      field.finish.classList.toggle('guess', !mine.has('start') && !mine.has('length'));
+    }
+    for (const part of ['start', 'finish', 'length', 'due_day', 'due_time']) {
+      const off = NOT_FOR[field.kind.value].includes(part);
+      if (off) { field[part].value = ''; mine.delete(part); }
+      field[part].disabled = off && field[part] !== document.activeElement;   // or the line would lose the focus
+    }
+    field.due_time.hidden = !field.due_day.value;
+  };
+  const explain = () => {
+    const { kind, start, due_day } = field;
+    const passed = found && !found.said.includes('day') && clock(new Date(`${found.day}T${start.value || '00:00'}`) / 1000);
+    hint.textContent = !name() ? '' : kind.value === 'moment' && !start.value ? 'What time? Fill in Start.'
+      : kind.value === 'deadline' && !due_day.value ? 'By when? Fill in Deadline.'
+        : kind.value === 'session' && !start.value && found?.needs === 'start' ? 'What time? Leave Start empty and ADA finds a free hour.'
+          : start.value && found && found.day !== PLAN.day
+            ? `${found.day === dayAfter(PLAN.today, 1) ? 'Tomorrow' : longDay(found.day)}${passed ? `, because ${passed} has passed` : ''}.` : '';
+    if (found?.by && !mine.has('kind')) hint.textContent += ` Type chosen by ${found.by}.`;
+  };
+  const look = async (body, key) => {
+    let got;
+    if (body.ask) hint.textContent = 'ADA is thinking...';
+    try { got = await call('POST', 'guess', body); } catch { return; }   // the line works without a guess
+    if (last.key !== key || !line.isConnected) return;
+    found = { ...got, from: body.title };
+    put('kind', got.kind);
+    put('start', got.start);
+    put('length', got.start || got.minutes !== 60 ? span(got.minutes) : '');
+    if (!mine.has('length') && !got.start) put('finish', '');
+    if (!mine.has('due_day')) {
+      const [day = '', time = ''] = got.due.split('T');
+      put('due_day', day);
+      put('due_time', time);
+    }
+    agree();
+    explain();
+  };
+  /** ask: Sarvam 105B too, if ADA doesn't know the words. The same line is never looked up twice. */
+  const guess = (ask = false) => {
+    clearTimeout(timer);
+    const own = (part) => (mine.has(part) ? field[part].value : '');
+    const body = { title: name(), day: PLAN.day, kind: own('kind'), start: own('start'), due: Boolean(own('due_day')),
+      minutes: minutesOf(own('length')) || (own('finish') && 60) || '' };
+    const key = JSON.stringify(body);
+    if (last.key !== key) last = { key, work: look(body, key) };
+    const now = last;
+    if (ask && !now.asked) {
+      now.asked = true;
+      now.work = now.work.then(() => (now === last && name() && found && !found.sure ? look({ ...body, ask }, key) : null));
+    }
+    return now.work;
+  };
 
   const read = () => {
-    const minutes = field.length.value.trim() ? minutesOf(field.length.value) : 60;
+    const kind = field.kind.value;
+    const minutes = kind === 'moment' ? null : field.length.value.trim() ? minutesOf(field.length.value) : 60;
     const start = field.start.value || (field.finish.value && minutes ? asTime(inMinutes(field.finish.value) - minutes + 1440) : '');
     const due = field.due_day.value && `${field.due_day.value}T${field.due_time.value || '23:59'}`;
-    return { title: field.title.value.trim(), kind: due && !start ? 'deadline' : 'session', day: PLAN.day, start, due, minutes,
-      priority: field.priority.value, notes: field.notes.value, repeat: 'never' };
+    return { title: found?.from === name() ? found.title : name(), kind, day: found && (start || found.said.includes('day')) ? found.day : PLAN.day,
+      start, due, minutes, priority: field.priority.value, notes: field.notes.value, repeat: 'never' };
+  };
+  /** Marks a cell that I have to fill in. go: I pressed Enter, so go there. */
+  const want = (part, go, wrong = true) => {
+    field[part].classList.toggle('wrong', wrong);
+    line.busy = false;
+    if (go) field[part].focus();
   };
   /** next: open another line afterwards, as in a sheet */
   const save = async (next) => {
     if (line.busy) return;
-    const task = read();
-    field.title.classList.toggle('wrong', !task.title);
-    field.length.classList.toggle('wrong', !task.minutes);
-    if (!task.title || !task.minutes) {
-      if (next) field[task.title ? 'length' : 'title'].focus();
-      if (task.title) oops(new Error('Write a length such as 45m or 1h 30m.'));
+    line.busy = true;   // or leaving the line would save it a second time
+    if (!name()) { want('title', next); return; }
+    if (field.length.value.trim() && !minutesOf(field.length.value)) {
+      want('length', next);
+      oops(new Error('Write a length such as 45m or 1h 30m.'));
       return;
     }
-    line.busy = true;   // or leaving the line would save it a second time
+    await guess(true);
+    if (!line.isConnected) return;   // Escape
+    const task = read();
+    if (task.kind === 'moment' && !task.start) { want('start', next); return; }
+    if (task.kind === 'deadline' && !task.due) { want('due_day', next); return; }
+    if (next && task.kind === 'session' && !task.start && found?.needs === 'start' && !line.told) {   // only once: ADA can find a time
+      line.told = true;
+      want('start', next, false);
+      return;
+    }
     try {
       await call('POST', 'tasks', { tasks: [task] });
     } catch (error) {
@@ -406,14 +503,20 @@ function addLine(title = '') {
     await refresh();
     if (next) addLine();
   };
-  line.oninput = ({ target }) => {   // start, finish and length always agree
-    target.classList.remove('wrong');
-    const minutes = minutesOf(field.length.value);
-    const start = field.start.value && inMinutes(field.start.value);
-    if (target === field.finish && field.start.value && field.finish.value) field.length.value = span((inMinutes(field.finish.value) - start + 1440) % 1440);
-    else if ((target === field.start || target === field.length) && field.start.value && minutes) field.finish.value = asTime(start + minutes);
-    field.due_time.hidden = !field.due_day.value;
+  line.oninput = ({ target }) => {
+    const part = Object.keys(field).find((key) => field[key] === target);
+    if (part !== 'title') mine.add(part);
+    target.classList.remove('wrong', 'guess');
+    if (part === 'finish' && field.start.value && target.value) {
+      mine.add('length');
+      field.length.value = span((inMinutes(target.value) - inMinutes(field.start.value) + 1440) % 1440);
+      field.length.classList.remove('guess', 'wrong');
+    } else if (part !== 'title' && part !== 'notes') agree();
+    explain();
+    clearTimeout(timer);
+    timer = setTimeout(guess, 150);
   };
+  field.title.onblur = () => name() && guess(true);
   line.onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); save(true); }
     if (e.key === 'Escape') { line.remove(); $('add-line').focus(); }
@@ -424,12 +527,19 @@ function addLine(title = '') {
     else line.remove();
   }));
   const more = make('button', '⋯', { type: 'button', title: 'Repeat, alarm, link and more', ariaLabel: 'Repeat, alarm, link and more' });
-  more.onclick = () => { const values = read(); line.remove(); newTask({ ...values, minutes: values.minutes || 60 }); };
+  more.onclick = async () => {
+    line.busy = true;
+    await guess();
+    const values = read();
+    line.remove();
+    newTask({ ...values, minutes: values.minutes || 60 });
+  };
   const changes = td(more);
   changes.className = 'changes';
-  line.append(td(), td(), td(field.title), td(field.start), td(field.finish), td(field.length), td(field.due_day, field.due_time), td(field.priority), td(field.notes), changes);
+  line.append(td(), td(), td(field.title, hint), td(field.kind), td(field.start), td(field.finish), td(field.length), td(field.due_day, field.due_time), td(field.priority), td(field.notes), changes);
   $('fresh').append(line);
   field.title.focus();
+  if (title) guess();
 }
 $('add-line').onclick = () => addLine();
 

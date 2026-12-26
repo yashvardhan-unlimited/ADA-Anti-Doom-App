@@ -171,3 +171,24 @@ def test_missed_deadline_work_and_moments(model):
 
 def test_nothing_missed_asks_nothing(model):
     assert llm.choose(plan_of(session("DSA")), NOW, HOURS) == [] and not model.asked
+
+
+def test_the_type_of_a_line_that_ada_does_not_know(model):
+    model.replies = ['Sure: {"kind": "moment", "time": "8:00", "minutes": 0}', '{"kind": "session", "time": null, "minutes": 45}',
+                     '{"kind": "deadline", "time": "17:00", "minutes": 90}']
+    assert llm.kind_of("Feed the dog 1") == {"kind": "moment", "time": "08:00", "minutes": None}
+    assert llm.kind_of("Feed the dog 2") == {"kind": "session", "time": "", "minutes": 45}
+    assert llm.kind_of("Feed the dog 3") == {"kind": "deadline", "time": "", "minutes": 90}  # I say when it's due
+    asked = model.asked[0]
+    assert asked["request_options"] == {"timeout_in_seconds": 4, "max_retries": 0} and asked["reasoning_effort"] == "none"
+    assert asked["messages"][1]["content"] == "Feed the dog 1" and SAT not in str(asked)
+    llm.kind_of("Feed the dog 1")
+    assert len(model.asked) == 3  # the same words are only sent once
+
+
+@pytest.mark.parametrize("reply", ["no idea", "", None, '{"kind": "party"}', '{"kind": "moment", "time": "99:00"}', TimeoutError()])
+def test_no_usable_type_is_an_error_after_one_try(model, reply):
+    model.replies = [reply]
+    with pytest.raises((ValueError, TimeoutError)):
+        llm.kind_of("Something odd")
+    assert len(model.asked) == 1

@@ -10,6 +10,7 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from .. import sarvam
 from ..rules import clean_link
+from .guess import guess
 from .planner import Refused
 from .schedule import MOMENT, Task, at
 
@@ -84,12 +85,24 @@ class Words(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
 
 
+class Line(BaseModel):
+    """A new line of the sheet while I type it. Empty: I haven't chosen that myself."""
+    title: str = Field(max_length=120)
+    day: Day
+    kind: Annotated[Literal["moment", "session", "deadline"] | None, _empty] = None
+    start: Annotated[time | None, _empty] = None
+    minutes: Annotated[int | None, _empty] = Field(None, ge=0, le=6000)
+    due: bool = False
+    ask: bool = False  # Sarvam too, if ADA doesn't know the words
+
+
 class Undo(BaseModel):
     id: int
 
 
-def add_routes(app, planner, understand, transcribe):
-    """understand(text) -> filled-in forms. transcribe(audio, its type) -> text. Both ask Sarvam."""
+def add_routes(app, planner, understand, transcribe, kind_of):
+    """understand(text) -> filled-in forms. transcribe(audio, its type) -> text. kind_of(title) -> its type and usual time.
+    All three ask Sarvam."""
     def ask(what, job, *args):
         if not sarvam.read_key():
             raise Refused(f"{what} needs a Sarvam key. Add one in Settings.")
@@ -118,6 +131,19 @@ def add_routes(app, planner, understand, transcribe):
     @app.post("/api/tasks")
     def add(new: NewTasks):
         return {"ids": planner.add([form.task(planner.hours()) for form in new.tasks])}
+
+    @app.post("/api/guess")
+    def guess_line(line: Line):
+        """The type and time of a new line. Nothing is saved."""
+        def ai(title):
+            try:
+                return kind_of(title)
+            except Exception as error:  # the line works without it
+                logging.warning("The type of a line: %s", sarvam.describe(error))
+        key = bool(sarvam.read_key())
+        found = guess(line.title, line.day, planner.clock(), planner.hours(), planner.plan.tasks.values(), ai if line.ask and key else None,
+                      {"kind": line.kind, "start": line.start and f"{line.start:%H:%M}", "minutes": line.minutes, "due": line.due})
+        return {**found, "sure": found["sure"] or not key}
 
     @app.post("/api/understand")
     def read(words: Words):

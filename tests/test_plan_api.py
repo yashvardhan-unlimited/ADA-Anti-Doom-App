@@ -117,3 +117,57 @@ def test_impossible_dates_are_refused(client, bad):  # the browser sends year 2 
     assert add(client, {**DSA, **bad}).status_code == 422
     if "day" in bad:
         assert client.get(f"/api/plan?day={bad['day']}").status_code == 422
+
+
+@pytest.fixture
+def guesser(tmp_path, monkeypatch):
+    """guesser(title, ...) -> the guess. guesser.asked = what the AI was asked."""
+    store, asked = Store(tmp_path), []
+
+    def kind_of(title):
+        asked.append(title)
+        if "Fail" in title:
+            raise TimeoutError
+        return {"kind": "moment", "time": "18:00", "minutes": None}
+    monkeypatch.setattr("backend.sarvam.read_key", lambda: guesser.key)
+    client = TestClient(create_app(store, planner=Planner(store, clock=lambda: t(SAT, "08:59"), run=lambda job, *a: job(*a)), kind_of=kind_of),
+                        base_url="http://127.0.0.1:8765", headers=ADA)
+
+    def guesser(title, **more):
+        return client.post("/api/guess", json={"title": title, "day": SAT, **more}).json()
+    guesser.key, guesser.asked, guesser.client = "a key", asked, client
+    return guesser
+
+
+def test_a_line_gets_its_type_and_time(guesser):
+    line = guesser("wakeup")
+    assert (line["kind"], line["start"], line["day"], line["sure"]) == ("moment", "07:00", SUN, True)
+    assert guesser("wakeup", kind="session")["kind"] == "session" and guesser("wakeup", start="10:30")["day"] == SAT
+    assert guesser("DSA", start="", minutes="")["start"] == ""
+    assert rows(guesser.client) == rows(guesser.client, SUN) == []  # nothing is saved
+
+
+def test_the_ai_is_asked_only_when_told_to_and_only_for_new_words(guesser):
+    assert not guesser("Feed the dog")["sure"] and guesser.asked == []
+    line = guesser("Feed the dog", ask=True)
+    assert (line["kind"], line["start"], line["by"]) == ("moment", "18:00", "Sarvam 105B") and guesser.asked == ["Feed the dog"]
+    guesser("wakeup", ask=True)
+    assert guesser.asked == ["Feed the dog"]
+
+
+def test_a_guess_never_fails_without_the_ai(guesser):
+    assert guesser("fail please", ask=True)["kind"] == "session"
+    guesser.key, guesser.asked[:] = "", []
+    line = guesser("Feed the dog", ask=True)
+    assert line["kind"] == "session" and line["sure"] and guesser.asked == []  # no key: no use in asking again
+
+
+def test_the_guess_remembers_what_i_added(guesser):
+    add(guesser.client, {"title": "Feed the dog", "kind": "moment", "day": SAT, "start": "19:15"})
+    assert (guesser("feed the dog")["kind"], guesser("feed the dog")["start"]) == ("moment", "19:15")
+
+
+def test_a_guess_needs_the_header(guesser):
+    assert guesser.client.post("/api/guess", json={"title": "x" * 121, "day": SAT}).status_code == 422
+    guesser.client.headers.pop("X-ADA-Client")
+    assert guesser.client.post("/api/guess", json={"title": "x", "day": SAT}).status_code == 403

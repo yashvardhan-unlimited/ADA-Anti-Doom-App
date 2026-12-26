@@ -79,7 +79,8 @@ def lock_seconds(settings):
 
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
-               transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None):
+               transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
+               kind_of=planner_llm.kind_of):
     """on_change is called after I save my settings, and on_forget after I delete my data."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
@@ -202,5 +203,5 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
 
     alarm_clock.add_routes(app, alarms)
     my_goals.add_routes(app, goals or my_goals.Goals(store))
-    add_routes(app, planner, understand, transcribe)
+    add_routes(app, planner, understand, transcribe, kind_of)
     return app
