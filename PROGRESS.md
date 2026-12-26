@@ -20,7 +20,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 **Next:** Yash tests by hand, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
 
-**Live Sarvam calls used:** 37 of 40, plus 8 requests that a test sent without a key and Sarvam refused. Use mocks from here on.
+**Live Sarvam calls used:** 40 of 40, plus 8 requests that a test sent without a key and Sarvam refused. Use mocks from here on.
 
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
