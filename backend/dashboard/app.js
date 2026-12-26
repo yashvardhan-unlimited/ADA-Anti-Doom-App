@@ -36,6 +36,7 @@ function openTab(tab, focus) {
   window.refresh?.();   // these aren't there yet while the page loads
   window.showAlarms?.();
   window.showScreen?.();
+  window.showHealth?.();
   history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }
@@ -167,6 +168,7 @@ async function show() {
     $('count').textContent = 'ADA is not running';
     $('detail').textContent = 'Start it again to see your day.';
     $('trouble').hidden = false;
+    window.stopListening?.();   // the microphone mustn't stay on for an ADA that is gone
     $('trouble').textContent = 'ADA has stopped, so nothing is saved, no alarm rings and Shorts and Reels are open. Start ADA again. This page then goes on by itself.';
     return;
   }
@@ -176,6 +178,8 @@ async function show() {
   showVideos(s.videos);
   showRinging(s);
   showRobot(s.robot, s.startup);
+  showUpdate(s.update);
+  showCalls(s);
   if (s.page) openTab($(`tab-${s.page}`));   // I asked the robot to open it
   $('demo').hidden = !s.demo;
   $('release').textContent = s.release;
@@ -244,6 +248,7 @@ $('settings').onsubmit = (e) => {
   call('PUT', 'settings', {
     ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])),
     ...Object.fromEntries(LOOKS.map((name) => [name, elements[name].value])), screen_time: $('screen-on').checked,
+    updates: $('updates').checked, calls: Number($('calls').value),
     name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
   }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; show(); }, (error) => saved('settings-saved', error.message));
@@ -266,6 +271,8 @@ function fillSettings(s) {
   known = s;
   for (const name of [...CHOICES, ...LOOKS]) $('settings').elements[name].value = s[name];
   $('screen-on').checked = s.screen_time;
+  $('updates').checked = s.updates;
+  $('calls').value = s.calls;
   $('name').value = s.name;
   $('language').value = s.language;
   $('voice').checked = s.voice;
@@ -295,7 +302,7 @@ $('welcome-form').onsubmit = async (e) => {
   }
 };
 
-// --- Backup, updates and shortcuts ---
+// --- Export, import, updates, health and shortcuts ---
 
 $('backup').onclick = async () => {
   try {
@@ -314,7 +321,7 @@ $('restore-file').onchange = async (e) => {
   try {
     restoring = JSON.parse(await file.text());
     if (restoring.program !== 'ADA') throw new Error();
-  } catch { return oops(new Error("That file isn't a backup from ADA.")); }
+  } catch { return oops(new Error("That file isn't a file from ADA.")); }
   $('restore-what').textContent = `${file.name}, made on ${restoring.made}, tasks in it: ${restoring.tables?.tasks?.length ?? 0}.`;
   $('restore-error').textContent = '';
   $('restore-sure').showModal();
@@ -327,11 +334,70 @@ $('update').onclick = async () => {
   $('update-found').hidden = false;
   $('update-found').textContent = 'Asking GitHub...';
   try {
-    const { text, link } = await call('GET', 'update');
-    $('update-found').replaceChildren(text, ...(link ? [' ', make('a', 'Get it', { href: link, target: '_blank', rel: 'noopener' })] : []));
+    $('update-found').textContent = (await call('GET', 'update')).text;
+    if ((await show())?.update) { $('update-title').tabIndex = -1; $('update-title').focus(); }
   } catch (error) { $('update-found').textContent = error.message; }
   $('update').disabled = false;
 };
+
+let update;   // the newer version that is shown
+function showUpdate(found) {
+  $('update-badge').hidden = !found;
+  if (JSON.stringify(found) === JSON.stringify(update)) return;
+  update = found;
+  $('update-new').hidden = !found;
+  if (!found) return;
+  $('update-title').textContent = `Update available: ADA ${found.version}`;
+  $('update-news').textContent = found.news || 'The release has no notes.';
+  $('update-page').href = found.link;
+  $('update-get').hidden = !found.safe;
+  $('update-get').textContent = found.ready ? 'Open the installer' : 'Download it';
+  $('update-state').textContent = found.ready ? 'Downloaded and checked. Windows installs it when you open it, and your data stays.'
+    : found.safe ? '' : 'ADA can\'t check this one by herself, so download it from the release page.';
+}
+$('update-get').onclick = async () => {
+  $('update-get').disabled = true;
+  if (!update.ready) $('update-state').textContent = 'Downloading. This can take a few minutes...';
+  try { await call('POST', `update/${update.ready ? 'open' : 'download'}`); } catch (error) { $('update-state').textContent = error.message; }
+  $('update-get').disabled = false;
+  show();
+};
+
+function showCalls({ calls, settings }) {
+  const total = Object.values(calls).reduce((sum, n) => sum + n, 0);
+  const text = total ? `Today: ${total} of ${settings.calls}. ${Object.entries(calls).map(([name, n]) => `${name} ${n}`).join(', ')}.` : `None yet today, of ${settings.calls}.`;
+  if ($('calls-today').textContent !== text) $('calls-today').textContent = text;
+}
+
+const HEALTH = { ok: '✓', off: '–', bad: '!' };
+async function showHealth() {
+  if ($('settings-page').hidden) return;
+  try {
+    $('health').replaceChildren(...(await call('GET', 'health')).map(({ name, state, text }) => {
+      const pair = make('div', '', { className: state });
+      const sign = make('b', HEALTH[state]);
+      sign.setAttribute('aria-hidden', 'true');
+      const title = make('dt', '');
+      title.append(sign, name);
+      pair.append(title, make('dd', text));
+      return pair;
+    }));
+  } catch (error) { $('health').replaceChildren(make('dd', error.message)); }
+}
+$('health-again').onclick = showHealth;
+$('report').onclick = () => call('GET', 'report').then(({ text }) => {
+  $('report-text').value = text;
+  $('report-copied').textContent = '';
+  $('report-show').showModal();
+  $('report-text').setSelectionRange(0, 0);
+  $('report-text').scrollTop = 0;
+}, oops);
+$('report-copy').onclick = async () => {
+  $('report-text').select();
+  try { await navigator.clipboard.writeText($('report-text').value); } catch { document.execCommand('copy'); }
+  saved('report-copied', 'Copied');
+};
+$('report-close').onclick = () => $('report-show').close();
 $('folder').onclick = () => call('POST', 'folder').catch(oops);
 
 $('keys-open').onclick = () => $('keys').showModal();

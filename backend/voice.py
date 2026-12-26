@@ -120,6 +120,7 @@ class Voice:
         self.lock = threading.Lock()      # so the same line is never made twice at once
         self.speaking = threading.Lock()  # one line after the other
         self.playing = ""                 # the words that are being spoken right now, for the robot
+        self.trouble = ""                 # why the last line couldn't be made or played, for the Health section
 
     def prepare(self, text, language_code, speaker=bulbul.SPEAKER):
         """Make the audio now, so that it can start at once later."""
@@ -143,6 +144,9 @@ class Voice:
                     self.playing = text
                     try:
                         self.play(path)
+                    except RuntimeError:  # Windows has nothing to play it on
+                        self.trouble = "Windows couldn't play ADA's voice. Check your speakers."
+                        raise
                     finally:
                         self.playing = ""
 
@@ -156,9 +160,11 @@ class Voice:
                     self.folder.mkdir(parents=True, exist_ok=True)
                     path.with_suffix(".part").write_bytes(audio)
                     path.with_suffix(".part").replace(path)
+                    self.trouble = ""
                 except sarvam.NoKey:
                     return None
                 except Exception as error:
                     logging.warning("Bulbul: %s", sarvam.describe(error))
+                    self.trouble = sarvam.refusal(error)
                     return None
         return path

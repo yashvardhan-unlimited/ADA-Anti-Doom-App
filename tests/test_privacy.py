@@ -13,12 +13,12 @@ from backend.focus.tracker import Tracker
 from backend.server import create_app
 from backend.store import Store
 
-RUN = r"Software\ADA automated test"
+RUN = rf"Software\ADA automated test {os.getpid()}"
 
 
 @pytest.fixture
 def mine(monkeypatch):
-    monkeypatch.setattr(credentials, "NAME", "ADA automated test")
+    monkeypatch.setattr(credentials, "NAME", f"ADA automated test {os.getpid()}")
     monkeypatch.setattr(startup, "RUN", RUN)
     yield
     credentials.delete()

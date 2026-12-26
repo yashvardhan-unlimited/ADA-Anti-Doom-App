@@ -470,6 +470,17 @@ kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px soli
   #week { height: calc(100vh - 220px); }
 }
 
+/* Settings: a new version, Health, and the problem report */
+#update-badge { margin-left: auto; padding: 1px 8px; border-radius: 6px 2px; background: var(--main); color: var(--ink); font-weight: 600; }
+#update-news { max-height: 220px; margin: 10px 0 14px; padding: 12px; overflow: auto; border-radius: 9px 2px; background: var(--rail); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+#health { display: grid; gap: 12px; margin: 10px 0 16px; }
+#health > div { display: grid; grid-template-columns: 170px 1fr; gap: 2px 14px; }
+#health dt { font-weight: 600; } #health dd { margin: 0; color: var(--soft); }
+#health b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; background: var(--grey); color: var(--text); font-size: 13px; }
+#health .ok b { background: var(--green); color: var(--rail); } #health .bad b { background: var(--danger); color: #fff; } #health .bad dd { color: var(--text); }
+#report-text { height: 50vh; margin: 10px 0 14px; font: 13px/1.5 Consolas, monospace; }
+@media (max-width: 620px) { #health > div { grid-template-columns: 1fr; } #health dd { margin-left: 30px; } }
+
 @media (max-width: 1040px) { .days h2 { flex-basis: 100%; } }
 
 @media (max-width: 820px), (min-width: 900px) and (max-width: 1100px) {

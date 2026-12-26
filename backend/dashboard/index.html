@@ -28,7 +28,7 @@
       <button role="tab" id="tab-alarms" aria-controls="alarms-page"><i aria-hidden="true">&#xEA8F;</i>Alarms</button>
       <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
       <button role="tab" id="tab-bot" aria-controls="bot-page"><i aria-hidden="true">&#xE99A;</i>Bot</button>
-      <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings</button>
+      <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings<small id="update-badge" hidden>Update</small></button>
     </nav>
   </header>
   <p id="trouble" role="status" hidden></p>
@@ -279,6 +279,12 @@
 
     <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <div class="page-head"><h2>Settings</h2></div>
+      <div id="update-new" class="panel" hidden>
+        <h3 id="update-title"></h3>
+        <pre id="update-news" tabindex="0" aria-label="What is new"></pre>
+        <div class="line"><button id="update-get" type="button"></button><a id="update-page" target="_blank" rel="noopener">Open the release page</a></div>
+        <p id="update-state" class="soft" role="status"></p>
+      </div>
       <form id="settings" class="panel">
         <h3>Look</h3>
         <fieldset class="choices"><legend>Theme</legend>
@@ -316,6 +322,13 @@
             <label>From <input id="weekend-from" type="time" required></label><label>To <input id="weekend-to" type="time" required></label></fieldset>
           <label>Minutes between tasks <input id="gap" type="number" min="0" max="120" required></label>
         </div>
+        <h3>Sarvam calls</h3>
+        <p id="calls-today" class="soft"></p>
+        <div class="fields"><label>At most, for one day <input id="calls" type="number" min="0" max="5000" required></label></div>
+        <p class="soft">Each call costs Sarvam credits. At the limit, ADA goes on without AI until midnight. 0 means no AI at all.</p>
+        <h3>Updates</h3>
+        <label class="tick"><input id="updates" type="checkbox"> Look for a new version once a day</label>
+        <p class="soft">ADA asks GitHub, and sends nothing about you. She never downloads or installs anything by herself.</p>
         <button id="settings-save" disabled>Save changes</button><span id="settings-saved" class="soft" role="status"></span>
       </form>
       <form id="key-form" class="panel" autocomplete="off">
@@ -332,10 +345,16 @@
         <button id="forget" type="button" class="quiet danger">Delete my data</button>
       </div>
       <div class="panel">
-        <h3>Backup</h3>
+        <h3>Export and import</h3>
         <p class="soft">One file with your timetable, alarms, goals, history and settings. It never holds your Sarvam key. Keep it safe: anyone who has it can read it.</p>
-        <div class="line"><button id="backup" type="button" class="quiet">Save a backup</button>
-          <button id="restore" type="button" class="quiet">Restore a backup</button><input id="restore-file" type="file" accept=".json,application/json" hidden></div>
+        <p class="soft">ADA also makes a copy on this laptop every day and keeps it for a week. If her data is ever damaged, she goes back to the last good copy.</p>
+        <div class="line"><button id="backup" type="button" class="quiet">Export my data</button>
+          <button id="restore" type="button" class="quiet">Import</button><input id="restore-file" type="file" accept=".json,application/json" hidden></div>
+      </div>
+      <div class="panel">
+        <h3>Health</h3>
+        <dl id="health" aria-live="polite"></dl>
+        <div class="line"><button id="health-again" type="button" class="quiet">Check again</button><button id="report" type="button" class="quiet">Copy a problem report</button></div>
       </div>
       <div class="panel">
         <h3>About ADA</h3>
@@ -344,7 +363,7 @@
           <button id="folder" type="button" class="quiet">Open ADA's folder</button></div>
         <p id="update-found" role="status" hidden></p>
         <p class="soft"><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App" target="_blank" rel="noopener">ADA on GitHub</a> ·
-          <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/issues/new" target="_blank" rel="noopener">Report a problem</a>. The file ada.log in ADA's folder can help. Read it before you share it, because GitHub is public.</p>
+          <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/issues/new" target="_blank" rel="noopener">Report a problem</a>. Paste a problem report there, not the file ada.log, because GitHub is public.</p>
       </div>
     </section>
   </main>
@@ -388,15 +407,21 @@
   </dialog>
   <dialog id="forget-sure" aria-labelledby="forget-title">
     <h2 id="forget-title">Delete everything?</h2>
-    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings and Sarvam key from this laptop. It can't be undone. A locked Shorts feed stays locked.</p>
+    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings, ADA's daily copies and your Sarvam key from this laptop. It can't be undone. Files that you exported stay where you saved them. A locked Shorts feed stays locked.</p>
     <div class="line"><button id="forget-yes" type="button" class="danger">Delete it all</button><button id="forget-no" type="button" class="quiet">Keep it</button></div>
   </dialog>
   <dialog id="restore-sure" aria-labelledby="restore-title">
-    <h2 id="restore-title">Restore this backup?</h2>
+    <h2 id="restore-title">Import this file?</h2>
     <p id="restore-what"></p>
-    <p>It takes the place of everything ADA has now. Save a backup first if you want to keep that. A locked Shorts feed stays locked, and your Sarvam key stays.</p>
+    <p>It takes the place of everything ADA has now. Export your data first if you want to keep that. A locked Shorts feed stays locked, and your Sarvam key stays.</p>
     <p id="restore-error" class="error" role="alert"></p>
-    <div class="line"><button id="restore-yes" type="button">Restore</button><button id="restore-no" type="button" class="quiet">Cancel</button></div>
+    <div class="line"><button id="restore-yes" type="button">Import</button><button id="restore-no" type="button" class="quiet">Cancel</button></div>
+  </dialog>
+  <dialog id="report-show" aria-labelledby="report-title">
+    <h2 id="report-title">Problem report</h2>
+    <p>This is everything in it. It holds no tasks, apps, titles or names, and no key. ADA sends it nowhere: you copy it and paste it where you like.</p>
+    <textarea id="report-text" rows="14" readonly aria-label="The whole report"></textarea>
+    <div class="line"><button id="report-copy" type="button">Copy</button><button id="report-close" type="button" class="quiet">Close</button><span id="report-copied" class="soft" role="status"></span></div>
   </dialog>
   <dialog id="keys" aria-labelledby="keys-title">
     <h2 id="keys-title">Keyboard shortcuts</h2>

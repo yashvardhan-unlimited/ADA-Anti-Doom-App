@@ -102,6 +102,7 @@ function speaking(on) {
 const MOST_SECONDS = 28;   // Sarvam takes clips of up to 30 seconds
 let recorder = null;
 
+window.stopListening = () => recorder?.stop();
 $('speak').onclick = async () => {
   if (recorder) { recorder.stop(); return; }
   let stream;

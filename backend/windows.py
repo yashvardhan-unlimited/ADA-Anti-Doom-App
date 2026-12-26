@@ -292,6 +292,11 @@ class BrowserReader:
             return False
 
 
+def start_com():
+    """For each new thread that uses this file. Importing it does so only for the first one."""
+    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
+
+
 class Media:
     """What is playing, from the Windows media session."""
 

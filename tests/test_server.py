@@ -1,7 +1,10 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 
 from backend import credentials, sarvam
+from backend.sarvam.meter import Meter
 from backend.server import create_app
 from backend.store import Store
 
@@ -10,7 +13,7 @@ ADA = {"X-ADA-Client": "dashboard"}
 
 @pytest.fixture(autouse=True)
 def test_credential(monkeypatch):
-    monkeypatch.setattr(credentials, "NAME", "ADA automated test")
+    monkeypatch.setattr(credentials, "NAME", f"ADA automated test {os.getpid()}")
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     credentials.delete()
     yield
@@ -27,7 +30,8 @@ def client(store):
     return TestClient(create_app(store), base_url="http://127.0.0.1:8765")
 
 
-def test_status_of_a_new_install(client):
+def test_status_of_a_new_install(client, monkeypatch):
+    monkeypatch.setattr(sarvam, "meter", Meter())
     status = client.get("/api/status", headers=ADA).json()
     assert status.pop("has_key") in (True, False) and status.pop("startup") in (True, False)
     assert status.pop("version") and status.pop("release")
@@ -35,7 +39,8 @@ def test_status_of_a_new_install(client):
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "next": None, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
-                     "screen_time": True, "theme": "classic", "accent": "green"},
+                     "screen_time": True, "updates": True, "calls": 200, "theme": "classic", "accent": "green"},
+        "calls": {}, "update": None,
         "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": [], "page": "", "theme": "classic-green",
         "robot": {"show": True, "name": "ADA", "body": "steel", "trim": "same", "pattern": "plain", "glow": "emerald",
                   "eyes": "square", "hat": "arrow", "extra": "none", "mask": "none", "size": 100, "moves": "normal"}}

@@ -4,7 +4,11 @@ Threads: Tk (this file's run), the watcher, the web server, the tray icon, and t
 """
 import ctypes
 import logging
+import os
 import queue
+import sqlite3
+import subprocess
+import sys
 import threading
 import time
 import tkinter as tk
@@ -27,15 +31,18 @@ from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .goals import Goals
+from .health import WINDOW, Errors, Keeper, Part, checks, online
 from .guard import MORE_MINUTES, SPARE, STOP, WAIT_MINUTES, Guard
 from .pet_window import Pet, is_fullscreen
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
 from .sarvam import planner_llm
+from .sarvam.meter import Meter
 from .server import PORT, create_app, get_robot, get_settings, lock_seconds
-from .store import Store, data_dir
+from .store import NewerData, Store, data_dir
 from .timing import ANSWER_SECONDS, MORE_SECONDS, NUDGE_GAP_SECONDS, SNOOZE_SECONDS
+from .updates import Updates
 from .ui import Overlay, clock, next_line, say
 from .videos import DISTRACTION as FUN, Judge, clean_title, video_id
 from .voice import Voice, change_line, guard_line, line, mic_in_use, nudge_line, paused_line, reminder_line
@@ -51,6 +58,8 @@ PLANNER_SECONDS = 30   # I may be reading something when a task starts
 HAPPY_SECONDS = 2
 STALE_SECONDS = 3      # the watcher or the Guard hangs, so its cover goes away
 TITLE_BAR = 40         # of the app that is covered. It stays free, so I can always leave or close it
+COPY_EVERY = 600       # seconds between two looks if today's copy of my data is there
+FROZEN_SECONDS = 60    # the windows stopped moving, so only a new start helps
 PET_REST_SECONDS = 30  # after an error the robot stays away for so long
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -110,6 +119,14 @@ class App:
             kind_of=lambda title: planner_llm.kind_of(title) if sarvam.read_key() else None)
         self.quit_at = None
         self.stopping = threading.Event()
+        self.keeper = Keeper(self.stopping, self.part_failed)
+        self.errors = Errors(data_dir() / "errors.json")
+        self.updates = Updates(self.store, data_dir())
+        self.recording = True     # did the last second of screen time go well?
+        self.next_copy, self.broken = 0.0, False
+        self.moved = self.watched = time.monotonic()  # when the windows last moved, and when that was last checked
+        self.server = None
+        sarvam.meter = Meter(self.store, lambda: get_settings(self.store)["calls"], self.limit_reached)
         self.use_settings()
 
     def use_settings(self):
@@ -134,22 +151,22 @@ class App:
 
     # --- Watcher thread ---
 
-    def watch(self):
+    def open_eyes(self):
         from . import windows  # imported here so that COM belongs to this thread
+        windows.start_com()
         self.windows = windows
         self.reader = windows.BrowserReader()
         self.media = windows.Media()
         self.next_pause = self.next_record = self.next_key = 0.0
         self.kept_out_since, self.told_at = None, 0.0
-        while not self.stopping.wait(POLL_SECONDS):
-            try:
-                self.leave_tabs()
-                self.look()
-            except Exception:
-                logging.exception("watcher")
-                self.view = None
-                self.blocker.release()
-                self.stopping.wait(1)
+
+    def watch(self):
+        self.leave_tabs()
+        self.look()
+
+    def let_go(self):
+        """After any error: no cover and no blocked input."""
+        self.view = None
         self.blocker.release()
 
     def front_window(self):
@@ -182,7 +199,9 @@ class App:
                 self.remind_of_goals()
                 if self.tracker.session:
                     self.record(app, title, page, decision)
+                self.recording = True
             except Exception:
+                self.recording = False
                 logging.exception("recording")  # the lock must keep working without the focus tracker
 
     def record_screen(self, app):
@@ -355,35 +374,66 @@ class App:
     # --- Planner thread ---
 
     def keep_time(self):
-        while not self.stopping.wait(1):
+        self.planner.tick()
+        if time.monotonic() >= self.next_copy:
+            self.next_copy = time.monotonic() + COPY_EVERY
+            if get_settings(self.store)["updates"]:
+                self.updates.daily()
             try:
-                self.planner.tick()
-            except Exception:
-                logging.exception("planner")  # the lock must keep working without the planner
-                self.stopping.wait(30)
+                self.store.back_up()
+            except Exception as error:
+                logging.exception("today's copy")
+                if isinstance(error, sqlite3.DatabaseError) and not isinstance(error, sqlite3.OperationalError) and not self.broken:
+                    self.broken = True
+                    self.tell("data.title", "data.now")
 
-    def keep_alarms(self):
-        """A thread of its own: an alarm mustn't wait for the timetable, or for Sarvam."""
-        while not self.stopping.wait(1):
-            try:
-                self.alarms.tick()
-            except Exception:
-                logging.exception("alarms")
+    # The alarms have a thread of their own, because an alarm mustn't wait for the timetable or for Sarvam.
 
     def keep_guard(self):
         """A thread of its own too, so that neither the Shorts lock nor an alarm waits for it."""
-        while not self.stopping.wait(1):
-            try:
-                view, (key, kind), (idle, playing) = self.view, self.fun_in_front(), self.away
-                self.guard.tick(key, kind, idle < AWAY_SECONDS or playing)
-                if view and self.guard.cover:
-                    self.leaving.put((view.hwnd, "pause"))
-                elif view and view.key != PRIVATE and self.guard.should_ask(view.key):
-                    self.cards.put(Card(GROUP, view))
-            except Exception:
-                logging.exception("guard")
-                self.guard.cover = None
-                self.stopping.wait(30)
+        view, (key, kind), (idle, playing) = self.view, self.fun_in_front(), self.away
+        self.guard.tick(key, kind, idle < AWAY_SECONDS or playing)
+        if view and self.guard.cover:
+            self.leaving.put((view.hwnd, "pause"))
+        elif view and view.key != PRIVATE and self.guard.should_ask(view.key):
+            self.cards.put(Card(GROUP, view))
+
+    def uncover(self):
+        self.guard.cover = None
+
+    # --- When something goes wrong ---
+
+    def tell(self, title, text, why="", **blanks):
+        """A card about ADA herself."""
+        language = ui.look.language
+        self.cards.put(Card(NOTICE, None, {"title": lines.say(language, title), "text": lines.say(language, text, **blanks),
+                                           "why": lines.say(language, why, **blanks) if why else "", "undo": None, "by": ""}))
+
+    def part_failed(self, name):
+        if name == "page":
+            self.tell("trouble.title", "trouble.text", "trouble.why", port=PORT)
+        else:
+            self.tell("part.title", f"part.{name}", "part.again", length=lines.length(ui.look.language, WINDOW))
+
+    def limit_reached(self):
+        self.tell("calls.title", "calls.text", "calls.change", count=get_settings(self.store)["calls"])
+
+    def health(self):
+        settings = get_settings(self.store)
+        return checks(settings, self.keeper, bool(sarvam.read_key()), sarvam.last, self.voice.trouble, self.recording, online(),
+                      sum(sarvam.meter.count().values()) >= settings["calls"])
+
+    def watch_windows(self):
+        """Only this thread can take a frozen cover away: by ending ADA, and starting it again."""
+        now, before = time.monotonic(), self.watched
+        self.watched = now
+        if now - before > FROZEN_SECONDS / 2:  # the laptop was asleep, and so were the windows
+            self.moved = now
+        elif now - self.moved > FROZEN_SECONDS:
+            logging.error("the windows are frozen")
+            recent = [at for at in self.store.get("restarts", []) if time.time() - at < WINDOW]
+            self.store.set("restarts", [*recent, time.time()])
+            start_again() if len(recent) < 3 else os._exit(1)
 
     # --- Tk thread ---
 
@@ -394,6 +444,8 @@ class App:
         except Exception:
             logging.exception("windows")
             wait = 1000
+            self.press(lambda: self.overlay.hide_cover())
+        self.moved = time.monotonic()
         self.root.after(wait, self.follow)  # whatever happens, or the cover would never come back
 
     def update_windows(self):
@@ -690,13 +742,16 @@ class App:
         icon.visible = True
         shown = None
         while not self.stopping.wait(1):
-            self.wears = themes.name_of(get_settings(self.store))  # "Same as Windows" can change at any time
-            window.paint(DASHBOARD_URL, self.wears)
-            text = self.status()
-            if (text, self.tracker.session) != shown:
-                shown = (text, self.tracker.session)
-                icon.icon, icon.title = self.draw_icon(), f"ADA: {text}"
-                icon.update_menu()
+            try:
+                self.wears = themes.name_of(get_settings(self.store))  # "Same as Windows" can change at any time
+                window.paint(DASHBOARD_URL, self.wears)
+                text = self.status()
+                if (text, self.tracker.session) != shown:
+                    icon.icon, icon.title = self.draw_icon(), f"ADA: {text}"
+                    icon.update_menu()
+                    shown = (text, self.tracker.session)
+            except Exception:
+                logging.exception("tray")
 
     # --- Start and stop ---
 
@@ -706,31 +761,32 @@ class App:
         for log in data_dir().glob("ada.log*"):
             log.write_text("")  # ADA still has it open
 
-    def wait_for(self, server, open_dashboard, tries=100):
-        """Open the dashboard once it is there, or say why it isn't."""
-        if server.started:
-            if open_dashboard:
-                window.show(DASHBOARD_URL)
-        elif tries:
-            self.root.after(100, self.wait_for, server, open_dashboard, tries - 1)
+    def wait_for_page(self):
+        """Open the dashboard once it is there. If it never comes, part_failed() says why."""
+        if self.server and self.server.started:
+            window.show(DASHBOARD_URL)
         else:
-            self.cards.put(Card(NOTICE, None, {
-                "title": say("trouble.title"), "text": say("trouble.text", port=PORT), "undo": None, "by": "",
-                "why": say("trouble.why")}))
+            self.root.after(100, self.wait_for_page)
+
+    def serve(self):
+        self.server = uvicorn.Server(uvicorn.Config(self.api, host="127.0.0.1", port=PORT, log_config=None))
+        self.server.run()
+        if not self.stopping.is_set():
+            raise RuntimeError("the web server ended")
 
     def run(self, open_dashboard=False):
-        api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
+        self.api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
-                         wanted=self.wanted_page, guard=self.guard)
-        config = uvicorn.Config(api, host="127.0.0.1", port=PORT, log_config=None)
-        server = uvicorn.Server(config)
-        threading.Thread(target=server.run, daemon=True).start()
+                              wanted=self.wanted_page, guard=self.guard, new_version=self.updates, health=self.health, errors=self.errors.recent)
+        for part in (Part("page", self.serve, every=0, patience=None),
+                     Part("lock", self.watch, POLL_SECONDS, self.open_eyes, self.let_go, patience=20),
+                     Part("timetable", self.keep_time),
+                     Part("alarms", self.alarms.tick),
+                     Part("guard", self.keep_guard, clean=self.uncover)):
+            self.keeper.add(part)
         self.speak(self.voice.prepare)
-        watcher = threading.Thread(target=self.watch, daemon=True)
-        watcher.start()
-        threading.Thread(target=self.keep_time, daemon=True).start()
-        threading.Thread(target=self.keep_alarms, daemon=True).start()
-        threading.Thread(target=self.keep_guard, daemon=True).start()
+        if self.store.restored is not None:
+            self.tell("data.title", "data.text" if self.store.restored else "data.none", "data.kept", day="/".join(reversed(self.store.restored.split("-"))))
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
             pystray.MenuItem("Open ADA", lambda: window.show(DASHBOARD_URL), default=True),
@@ -743,17 +799,30 @@ class App:
         self.root.report_callback_exception = lambda *error: logging.error("window", exc_info=error)
         self.overlay = Overlay(self.root, self.start_task, self.close_tab)
         self.follow()
-        self.wait_for(server, open_dashboard)
+        if open_dashboard:
+            self.wait_for_page()
+        self.moved = self.watched = time.monotonic()
+        self.keeper.add(Part("windows", self.watch_windows, every=5))
+        threading.Thread(target=self.keeper.watch, daemon=True).start()
         try:
             self.root.mainloop()
         finally:
             self.stopping.set()
             self.alarms.forget()  # only the sound stops. My list stays
             window.close(DASHBOARD_URL)
-            watcher.join(3)
+            self.keeper.parts["lock"].thread.join(3)
+            self.blocker.release()
             self.tracker.stop(time.time())
             icon.stop()
-            server.should_exit = True
+            if self.server:
+                self.server.should_exit = True
+
+
+def start_again():
+    """A new ADA in the place of this one, which can't be saved."""
+    frozen = getattr(sys, "frozen", False)
+    subprocess.Popen([sys.executable, *([] if frozen else [str(window.ROOT / "ada.py")]), startup.QUIET])
+    os._exit(1)  # everything is saved already, and Windows takes away its windows and hooks
 
 
 def main(open_dashboard=True):
@@ -777,4 +846,18 @@ def main(open_dashboard=True):
     log = RotatingFileHandler(folder / "ada.log", maxBytes=1_000_000, backupCount=1, encoding="utf-8")
     logging.basicConfig(handlers=[log], level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     startup.refresh()
-    App().run(open_dashboard)
+    try:
+        app = App()
+    except NewerData:
+        return complain("Your data comes from a newer version of ADA. Nothing was changed. Install the newest ADA to use it.")
+    except Exception:
+        logging.exception("start")
+        return complain(f"ADA couldn't start. Your data is still in {folder}, and ada.log there says why.")
+    logging.getLogger().addHandler(app.errors)
+    threading.excepthook = lambda found: logging.error("thread", exc_info=found[:3])
+    app.run(open_dashboard)
+
+
+def complain(text):
+    """Before ADA has windows of her own."""
+    user32.MessageBoxW(None, text, "ADA", 0x10030)  # a warning sign, in front

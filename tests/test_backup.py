@@ -1,16 +1,14 @@
-"""Save a backup, restore it, and look for updates."""
+"""Save a backup and restore it."""
 import copy
-import io
 import json
 import re
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 
 import pytest
 from fastapi.testclient import TestClient
 
 import backend
-from backend import server, updates
+from backend import server
 from backend.alarms import Alarms
 from backend.planner.planner import Planner
 from backend.server import create_app
@@ -89,25 +87,6 @@ def test_a_damaged_file_changes_nothing(full, what):
 
 def test_another_website_gets_no_backup(full):
     assert TestClient(full.app, base_url="http://127.0.0.1:8765").get("/api/backup").status_code == 403
-
-
-# --- Updates ---
-
-@pytest.mark.parametrize("tag, text, link", [("v1.0.0", "newest", False), ("v0.9", "newest", False), ("v1.0.1", "ADA 1.0.1 is here", True), ("v10.0", "ADA 10.0", True)])
-def test_updates(monkeypatch, tag, text, link):
-    monkeypatch.setattr(updates, "__version__", "1.0.0")
-    monkeypatch.setattr(updates.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(json.dumps({"tag_name": tag, "html_url": "https://evil.example"}).encode()))
-    found = updates.look()
-    assert text in found["text"] and found["link"] == (updates.HOME + "/releases/latest" if link else "")
-
-
-@pytest.mark.parametrize("error, text", [(HTTPError("", 404, "", {}, None), "No release"), (HTTPError("", 403, "", {}, None), "couldn't"), (URLError("off"), "couldn't"), (TimeoutError(), "couldn't")])
-def test_no_answer_about_updates(monkeypatch, error, text):
-    def fail(request, timeout):
-        assert timeout <= 10 and request.headers == {"User-agent": "ADA", "Accept": "application/vnd.github+json"}
-        raise error
-    monkeypatch.setattr(updates.urllib.request, "urlopen", fail)
-    assert text in updates.look()["text"]
 
 
 def test_the_installer_has_the_same_version():

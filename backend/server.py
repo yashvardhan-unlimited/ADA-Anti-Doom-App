@@ -4,6 +4,7 @@ import io
 import math
 import mimetypes
 import os
+import sys
 import time
 from datetime import date
 from functools import lru_cache
@@ -23,6 +24,7 @@ from . import guard as my_guard
 from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates
 from .focus.screen import Screen
 from .focus.tracker import Tracker
+from .health import report
 from .pet_moves import LEVELS, MOVES, Motion, steady
 from .planner.api import add_routes
 from .planner.planner import Planner
@@ -55,6 +57,8 @@ class Settings(BaseModel):
     scrolls: int = Field(rules.LIMIT, ge=1, le=20)  # Shorts before the feed locks
     lock_minutes: int = Field(60, ge=5, le=240)
     screen_time: bool = True
+    updates: bool = True  # ask GitHub once a day
+    calls: int = Field(200, ge=0, le=5000)  # the most Sarvam calls for one day
     theme: Literal[themes.THEMES] = "classic"
     accent: Literal[tuple(themes.ACCENTS)] = "green"
 
@@ -147,14 +151,15 @@ def lock_seconds(settings):
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None):
+               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, health=lambda: [], errors=lambda: []):
     """on_change is called after I save my settings, and on_forget after I delete my data.
-    wanted() -> the page that I asked the robot to open, once."""
+    wanted() -> the page that I asked the robot to open, once. health() and errors(): see health.py."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
     alarms = alarms or alarm_clock.Alarms(store)
     screen = screen or Screen(store)
     guard = guard or my_guard.Guard(store, planner)
+    new_version = new_version or updates.Updates(store, store.folder)
     # Read once, so a running ADA never shows the page of a newer one that it doesn't understand.
     files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", "simple.css", *FILES)}
     page = lambda name: Response(files[name], media_type=mimetypes.guess_type(name)[0])
@@ -217,6 +222,8 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "ringing": alarms.ringing(),
             "has_key": bool(sarvam.read_key()),
             "trouble": sarvam.last["trouble"],
+            "calls": sarvam.meter.count(),
+            "update": new_version.available(),
             "videos": [{"id": v["id"], "title": v["title"], "label": ASIDE if is_aside(store, v, task) else label_of(v)} for v in store.recent_videos()],
         }
 
@@ -278,6 +285,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         credentials.delete()
         sarvam.last["trouble"] = ""
         startup.turn(False)
+        new_version.forget()
         on_forget()
 
     @app.get("/api/backup")
@@ -297,7 +305,22 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
 
     @app.get("/api/update")
     def update():
-        return updates.look()
+        return {"text": new_version.look()}
+
+    @app.post("/api/update/{what}")
+    def get_update(what: Literal["download", "open"]):
+        try:
+            new_version.download() if what == "download" else new_version.open()
+        except (updates.Unsafe, OSError):
+            raise HTTPException(422, "ADA couldn't get a safe copy, so she deleted it. You can use the release page instead.")
+
+    @app.get("/api/health")
+    def how_it_is():
+        return health()
+
+    @app.get("/api/report")
+    def problem_report():
+        return {"text": report(get_settings(store), health(), errors(), not getattr(sys, "frozen", False), DEMO)}
 
     @app.post("/api/folder")
     def open_folder():

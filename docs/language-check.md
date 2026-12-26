@@ -103,6 +103,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | डैशबोर्ड नहीं खुल रहा | The dashboard can't open | `trouble.title` |
 | कोई और प्रोग्राम पोर्ट {port} इस्तेमाल कर रहा है। | Another program uses port {port}. | `trouble.text` |
 | Shorts और Reels की लिमिट अब भी काम कर रही है। वह प्रोग्राम बंद करें, फिर ADA को बंद करके दोबारा चालू करें। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| आपका data खराब हो गया था | Your data was damaged | `data.title` |
+| ADA ने {day} की copy वापस लगा दी है। | ADA went back to the copy from {day}. | `data.text` |
+| कोई copy नहीं थी, इसलिए ADA खाली शुरू हो रही है। | There was no copy, so ADA starts empty. | `data.none` |
+| खराब file अभी भी ADA के folder में है। | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA को बंद करके फिर से खोलिए, ताकि वह खुद को ठीक कर सके। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA का एक हिस्सा बार-बार रुक रहा है | A part of ADA keeps failing | `part.title` |
+| Shorts lock काम नहीं कर रहा है। | The Shorts lock isn't working. | `part.lock` |
+| Timetable काम नहीं कर रहा है। | The timetable isn't working. | `part.timetable` |
+| Alarm काम नहीं कर रहे हैं। | The alarms aren't working. | `part.alarms` |
+| Guard काम नहीं कर रहा है। | The Guard isn't working. | `part.guard` |
+| ADA {length} बाद फिर कोशिश करेगी। आप ADA को बंद करके फिर से खोल भी सकते हैं। | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| आज की Sarvam limit पूरी हो गई | Today's Sarvam limit is reached | `calls.title` |
+| आज {count} calls हो गईं। ADA कल तक बिना AI के काम करेगी। | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| आप Settings में limit बदल सकते हैं। | You can change the limit in Settings. | `calls.change` |
 | {task} अभी बाकी है। | {task} is still left. | `say.left` |
 | आज {what} के {length} हो गए | {length} of {what} today | `limit.title` |
 | आपकी limit {length} है। | Your limit is {length}. | `limit.detail` |
@@ -230,6 +244,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ড্যাশবোর্ড খুলছে না | The dashboard can't open | `trouble.title` |
 | অন্য একটা প্রোগ্রাম পোর্ট {port} ব্যবহার করছে। | Another program uses port {port}. | `trouble.text` |
 | Shorts আর Reels-এর লিমিট এখনও কাজ করছে। ওই প্রোগ্রামটা বন্ধ করুন, তারপর ADA বন্ধ করে আবার চালু করুন। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| আপনার data নষ্ট হয়ে গিয়েছিল | Your data was damaged | `data.title` |
+| ADA {day}-এর copy ফিরিয়ে এনেছে। | ADA went back to the copy from {day}. | `data.text` |
+| কোনো copy ছিল না, তাই ADA খালি অবস্থায় শুরু হচ্ছে। | There was no copy, so ADA starts empty. | `data.none` |
+| নষ্ট file-টি এখনও ADA-র folder-এ আছে। | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA বন্ধ করে আবার খুলুন, তাহলে এটি নিজেকে ঠিক করতে পারবে। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA-র একটি অংশ বারবার থেমে যাচ্ছে | A part of ADA keeps failing | `part.title` |
+| Shorts lock কাজ করছে না। | The Shorts lock isn't working. | `part.lock` |
+| Timetable কাজ করছে না। | The timetable isn't working. | `part.timetable` |
+| Alarm কাজ করছে না। | The alarms aren't working. | `part.alarms` |
+| Guard কাজ করছে না। | The Guard isn't working. | `part.guard` |
+| ADA {length} পরে আবার চেষ্টা করবে। আপনি ADA বন্ধ করে আবার খুলতেও পারেন। | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| আজকের Sarvam limit শেষ | Today's Sarvam limit is reached | `calls.title` |
+| আজ {count}টি call হয়েছে। ADA কাল পর্যন্ত AI ছাড়াই চলবে। | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| Settings-এ limit বদলাতে পারেন। | You can change the limit in Settings. | `calls.change` |
 | {task} এখনও বাকি আছে। | {task} is still left. | `say.left` |
 | আজ {what} {length} হয়ে গেছে | {length} of {what} today | `limit.title` |
 | আপনার limit {length}। | Your limit is {length}. | `limit.detail` |
@@ -357,6 +385,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | டாஷ்போர்டு திறக்கவில்லை | The dashboard can't open | `trouble.title` |
 | வேறொரு புரோகிராம் போர்ட் {port}-ஐப் பயன்படுத்துகிறது. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels வரம்பு இன்னும் வேலை செய்கிறது. அந்த புரோகிராமை மூடிவிட்டு, ADA-வை மூடி மீண்டும் தொடங்குங்கள். | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| உங்கள் data சேதமடைந்திருந்தது | Your data was damaged | `data.title` |
+| ADA {day} அன்று எடுத்த copy-க்குத் திரும்பியது. | ADA went back to the copy from {day}. | `data.text` |
+| எந்த copy-யும் இல்லை, அதனால் ADA காலியாகத் தொடங்குகிறது. | There was no copy, so ADA starts empty. | `data.none` |
+| சேதமடைந்த file இன்னும் ADA-வின் folder-இல் உள்ளது. | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA-வை மூடி மீண்டும் திறங்கள், அப்போது அது தன்னைச் சரிசெய்துகொள்ளும். | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA-வின் ஒரு பகுதி அடிக்கடி நின்றுவிடுகிறது | A part of ADA keeps failing | `part.title` |
+| Shorts lock வேலை செய்யவில்லை. | The Shorts lock isn't working. | `part.lock` |
+| Timetable வேலை செய்யவில்லை. | The timetable isn't working. | `part.timetable` |
+| Alarm வேலை செய்யவில்லை. | The alarms aren't working. | `part.alarms` |
+| Guard வேலை செய்யவில்லை. | The Guard isn't working. | `part.guard` |
+| ADA {length} கழித்து மீண்டும் முயற்சிக்கும். நீங்கள் ADA-வை மூடி மீண்டும் திறக்கலாம். | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| இன்றைய Sarvam limit முடிந்தது | Today's Sarvam limit is reached | `calls.title` |
+| இன்று {count} calls ஆகிவிட்டன. நாளை வரை ADA AI இல்லாமல் வேலை செய்யும். | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| Settings-இல் limit-ஐ மாற்றலாம். | You can change the limit in Settings. | `calls.change` |
 | {task} இன்னும் பாக்கி இருக்கு. | {task} is still left. | `say.left` |
 | இன்னைக்கு {what} {length} ஆயிடுச்சு | {length} of {what} today | `limit.title` |
 | உங்க limit {length}. | Your limit is {length}. | `limit.detail` |
@@ -484,6 +526,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | డాష్‌బోర్డ్ తెరుచుకోవడం లేదు | The dashboard can't open | `trouble.title` |
 | వేరే ప్రోగ్రామ్ పోర్ట్ {port} వాడుతోంది. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels లిమిట్ ఇంకా పనిచేస్తోంది. ఆ ప్రోగ్రామ్ మూసి, ADA ని మూసి మళ్ళీ మొదలుపెట్టండి. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| మీ data పాడైపోయింది | Your data was damaged | `data.title` |
+| ADA {day} నాటి copy కి తిరిగి వెళ్లింది. | ADA went back to the copy from {day}. | `data.text` |
+| ఏ copy లేదు, కాబట్టి ADA ఖాళీగా మొదలవుతోంది. | There was no copy, so ADA starts empty. | `data.none` |
+| పాడైన file ఇంకా ADA folder లో ఉంది. | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA ని మూసి మళ్లీ తెరవండి, అప్పుడు అది తనను తాను సరిచేసుకుంటుంది. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA లో ఒక భాగం పదే పదే ఆగిపోతోంది | A part of ADA keeps failing | `part.title` |
+| Shorts lock పని చేయడం లేదు. | The Shorts lock isn't working. | `part.lock` |
+| Timetable పని చేయడం లేదు. | The timetable isn't working. | `part.timetable` |
+| Alarm లు పని చేయడం లేదు. | The alarms aren't working. | `part.alarms` |
+| Guard పని చేయడం లేదు. | The Guard isn't working. | `part.guard` |
+| ADA {length} తర్వాత మళ్లీ ప్రయత్నిస్తుంది. మీరు ADA ని మూసి మళ్లీ తెరవవచ్చు కూడా. | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| ఈరోజు Sarvam limit పూర్తయింది | Today's Sarvam limit is reached | `calls.title` |
+| ఈరోజు {count} calls అయ్యాయి. రేపటి వరకు ADA AI లేకుండా పని చేస్తుంది. | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| Settings లో limit మార్చవచ్చు. | You can change the limit in Settings. | `calls.change` |
 | {task} ఇంకా మిగిలి ఉంది. | {task} is still left. | `say.left` |
 | ఈ రోజు {what} {length} అయ్యాయి | {length} of {what} today | `limit.title` |
 | మీ limit {length}. | Your limit is {length}. | `limit.detail` |
@@ -611,6 +667,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತಿಲ್ಲ | The dashboard can't open | `trouble.title` |
 | ಬೇರೊಂದು ಪ್ರೋಗ್ರಾಂ ಪೋರ್ಟ್ {port} ಬಳಸುತ್ತಿದೆ. | Another program uses port {port}. | `trouble.text` |
 | Shorts ಮತ್ತು Reels ಮಿತಿ ಈಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ. ಆ ಪ್ರೋಗ್ರಾಂ ಮುಚ್ಚಿ, ನಂತರ ADA ಮುಚ್ಚಿ ಮತ್ತೆ ಶುರು ಮಾಡಿ. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| ನಿಮ್ಮ data ಹಾಳಾಗಿತ್ತು | Your data was damaged | `data.title` |
+| ADA {day} ರ copy ಗೆ ಹಿಂತಿರುಗಿದೆ. | ADA went back to the copy from {day}. | `data.text` |
+| ಯಾವುದೇ copy ಇರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ADA ಖಾಲಿಯಾಗಿ ಶುರುವಾಗುತ್ತಿದೆ. | There was no copy, so ADA starts empty. | `data.none` |
+| ಹಾಳಾದ file ಇನ್ನೂ ADA ದ folder ನಲ್ಲಿದೆ. | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA ಅನ್ನು ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಿರಿ, ಆಗ ಅದು ತನ್ನನ್ನು ತಾನೇ ಸರಿಪಡಿಸಿಕೊಳ್ಳುತ್ತದೆ. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA ದ ಒಂದು ಭಾಗ ಪದೇ ಪದೇ ನಿಲ್ಲುತ್ತಿದೆ | A part of ADA keeps failing | `part.title` |
+| Shorts lock ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. | The Shorts lock isn't working. | `part.lock` |
+| Timetable ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. | The timetable isn't working. | `part.timetable` |
+| Alarm ಗಳು ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. | The alarms aren't working. | `part.alarms` |
+| Guard ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. | The Guard isn't working. | `part.guard` |
+| ADA {length} ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ನೀವು ADA ಅನ್ನು ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಲೂಬಹುದು. | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| ಇಂದಿನ Sarvam limit ಮುಗಿದಿದೆ | Today's Sarvam limit is reached | `calls.title` |
+| ಇಂದು {count} calls ಆಗಿವೆ. ನಾಳೆಯವರೆಗೆ ADA AI ಇಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ. | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| Settings ನಲ್ಲಿ limit ಬದಲಾಯಿಸಬಹುದು. | You can change the limit in Settings. | `calls.change` |
 | {task} ಇನ್ನೂ ಬಾಕಿ ಇದೆ. | {task} is still left. | `say.left` |
 | ಇವತ್ತು {what} {length} ಆಯ್ತು | {length} of {what} today | `limit.title` |
 | ನಿಮ್ಮ limit {length}. | Your limit is {length}. | `limit.detail` |
@@ -738,6 +808,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ഡാഷ്‌ബോർഡ് തുറക്കുന്നില്ല | The dashboard can't open | `trouble.title` |
 | മറ്റൊരു പ്രോഗ്രാം പോർട്ട് {port} ഉപയോഗിക്കുന്നു. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels പരിധി ഇപ്പോഴും പ്രവർത്തിക്കുന്നുണ്ട്. ആ പ്രോഗ്രാം അടയ്ക്കുക, എന്നിട്ട് ADA അടച്ച് വീണ്ടും തുടങ്ങുക. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| നിങ്ങളുടെ data കേടായിരുന്നു | Your data was damaged | `data.title` |
+| ADA {day}-ലെ copy-യിലേക്ക് മടങ്ങി. | ADA went back to the copy from {day}. | `data.text` |
+| ഒരു copy-യും ഇല്ലായിരുന്നു, അതിനാൽ ADA ശൂന്യമായി തുടങ്ങുന്നു. | There was no copy, so ADA starts empty. | `data.none` |
+| കേടായ file ഇപ്പോഴും ADA-യുടെ folder-ൽ ഉണ്ട്. | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA അടച്ച് വീണ്ടും തുറക്കൂ, അപ്പോൾ അത് സ്വയം ശരിയാക്കും. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA-യുടെ ഒരു ഭാഗം വീണ്ടും വീണ്ടും നിന്നുപോകുന്നു | A part of ADA keeps failing | `part.title` |
+| Shorts lock പ്രവർത്തിക്കുന്നില്ല. | The Shorts lock isn't working. | `part.lock` |
+| Timetable പ്രവർത്തിക്കുന്നില്ല. | The timetable isn't working. | `part.timetable` |
+| Alarm പ്രവർത്തിക്കുന്നില്ല. | The alarms aren't working. | `part.alarms` |
+| Guard പ്രവർത്തിക്കുന്നില്ല. | The Guard isn't working. | `part.guard` |
+| ADA {length} കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കും. നിങ്ങൾക്ക് ADA അടച്ച് വീണ്ടും തുറക്കുകയും ചെയ്യാം. | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| ഇന്നത്തെ Sarvam limit കഴിഞ്ഞു | Today's Sarvam limit is reached | `calls.title` |
+| ഇന്ന് {count} calls ആയി. നാളെ വരെ ADA AI ഇല്ലാതെ പ്രവർത്തിക്കും. | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| Settings-ൽ limit മാറ്റാം. | You can change the limit in Settings. | `calls.change` |
 | {task} ഇനിയും ബാക്കിയുണ്ട്. | {task} is still left. | `say.left` |
 | ഇന്ന് {what} {length} ആയി | {length} of {what} today | `limit.title` |
 | നിങ്ങളുടെ limit {length} ആണ്. | Your limit is {length}. | `limit.detail` |
@@ -865,6 +949,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | डॅशबोर्ड उघडत नाही | The dashboard can't open | `trouble.title` |
 | दुसरा एक प्रोग्राम पोर्ट {port} वापरत आहे. | Another program uses port {port}. | `trouble.text` |
 | Shorts आणि Reels ची मर्यादा अजूनही काम करते. तो प्रोग्राम बंद करा, मग ADA बंद करून पुन्हा सुरू करा. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| तुमचा data खराब झाला होता | Your data was damaged | `data.title` |
+| ADA ने {day} ची copy परत आणली आहे. | ADA went back to the copy from {day}. | `data.text` |
+| कोणतीही copy नव्हती, म्हणून ADA रिकामी सुरू होत आहे. | There was no copy, so ADA starts empty. | `data.none` |
+| खराब file अजूनही ADA च्या folder मध्ये आहे. | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA बंद करून पुन्हा उघडा, म्हणजे ती स्वतःला दुरुस्त करेल. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA चा एक भाग सारखा थांबत आहे | A part of ADA keeps failing | `part.title` |
+| Shorts lock काम करत नाही. | The Shorts lock isn't working. | `part.lock` |
+| Timetable काम करत नाही. | The timetable isn't working. | `part.timetable` |
+| Alarm काम करत नाहीत. | The alarms aren't working. | `part.alarms` |
+| Guard काम करत नाही. | The Guard isn't working. | `part.guard` |
+| ADA {length} नंतर पुन्हा प्रयत्न करेल. तुम्ही ADA बंद करून पुन्हा उघडूही शकता. | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| आजची Sarvam limit संपली | Today's Sarvam limit is reached | `calls.title` |
+| आज {count} calls झाले. ADA उद्यापर्यंत AI शिवाय काम करेल. | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| तुम्ही Settings मध्ये limit बदलू शकता. | You can change the limit in Settings. | `calls.change` |
 | {task} अजून बाकी आहे. | {task} is still left. | `say.left` |
 | आज {what} {length} झाले | {length} of {what} today | `limit.title` |
 | तुमची limit {length} आहे. | Your limit is {length}. | `limit.detail` |
@@ -992,6 +1090,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ડેશબોર્ડ ખૂલતું નથી | The dashboard can't open | `trouble.title` |
 | બીજો કોઈ પ્રોગ્રામ પોર્ટ {port} વાપરે છે. | Another program uses port {port}. | `trouble.text` |
 | Shorts અને Reels ની લિમિટ હજી કામ કરે છે. તે પ્રોગ્રામ બંધ કરો, પછી ADA બંધ કરીને ફરી ચાલુ કરો. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| તમારો data બગડી ગયો હતો | Your data was damaged | `data.title` |
+| ADA એ {day} ની copy પાછી મૂકી છે. | ADA went back to the copy from {day}. | `data.text` |
+| કોઈ copy નહોતી, તેથી ADA ખાલી શરૂ થાય છે. | There was no copy, so ADA starts empty. | `data.none` |
+| બગડેલી file હજી ADA ના folder માં છે. | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA બંધ કરીને ફરી ખોલો, જેથી તે પોતાને ઠીક કરી શકે. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA નો એક ભાગ વારંવાર અટકી જાય છે | A part of ADA keeps failing | `part.title` |
+| Shorts lock કામ કરતું નથી. | The Shorts lock isn't working. | `part.lock` |
+| Timetable કામ કરતું નથી. | The timetable isn't working. | `part.timetable` |
+| Alarm કામ કરતા નથી. | The alarms aren't working. | `part.alarms` |
+| Guard કામ કરતું નથી. | The Guard isn't working. | `part.guard` |
+| ADA {length} પછી ફરી પ્રયત્ન કરશે. તમે ADA બંધ કરીને ફરી ખોલી પણ શકો છો. | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| આજની Sarvam limit પૂરી થઈ | Today's Sarvam limit is reached | `calls.title` |
+| આજે {count} calls થયા. ADA આવતીકાલ સુધી AI વગર કામ કરશે. | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| તમે Settings માં limit બદલી શકો છો. | You can change the limit in Settings. | `calls.change` |
 | {task} હજી બાકી છે. | {task} is still left. | `say.left` |
 | આજે {what} {length} થઈ ગઈ | {length} of {what} today | `limit.title` |
 | તમારી limit {length} છે. | Your limit is {length}. | `limit.detail` |
@@ -1119,6 +1231,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਡੈਸ਼ਬੋਰਡ ਨਹੀਂ ਖੁੱਲ੍ਹ ਰਿਹਾ | The dashboard can't open | `trouble.title` |
 | ਕੋਈ ਹੋਰ ਪ੍ਰੋਗਰਾਮ ਪੋਰਟ {port} ਵਰਤ ਰਿਹਾ ਹੈ। | Another program uses port {port}. | `trouble.text` |
 | Shorts ਅਤੇ Reels ਦੀ ਲਿਮਿਟ ਹਾਲੇ ਵੀ ਕੰਮ ਕਰ ਰਹੀ ਹੈ। ਉਹ ਪ੍ਰੋਗਰਾਮ ਬੰਦ ਕਰੋ, ਫਿਰ ADA ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਚਾਲੂ ਕਰੋ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| ਤੁਹਾਡਾ data ਖਰਾਬ ਹੋ ਗਿਆ ਸੀ | Your data was damaged | `data.title` |
+| ADA ਨੇ {day} ਦੀ copy ਵਾਪਸ ਲਗਾ ਦਿੱਤੀ ਹੈ। | ADA went back to the copy from {day}. | `data.text` |
+| ਕੋਈ copy ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ADA ਖਾਲੀ ਸ਼ੁਰੂ ਹੋ ਰਹੀ ਹੈ। | There was no copy, so ADA starts empty. | `data.none` |
+| ਖਰਾਬ file ਅਜੇ ਵੀ ADA ਦੇ folder ਵਿੱਚ ਹੈ। | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA ਨੂੰ ਬੰਦ ਕਰਕੇ ਫਿਰ ਖੋਲ੍ਹੋ, ਤਾਂ ਜੋ ਉਹ ਆਪਣੇ ਆਪ ਨੂੰ ਠੀਕ ਕਰ ਸਕੇ। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA ਦਾ ਇੱਕ ਹਿੱਸਾ ਵਾਰ-ਵਾਰ ਰੁਕ ਰਿਹਾ ਹੈ | A part of ADA keeps failing | `part.title` |
+| Shorts lock ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। | The Shorts lock isn't working. | `part.lock` |
+| Timetable ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। | The timetable isn't working. | `part.timetable` |
+| Alarm ਕੰਮ ਨਹੀਂ ਕਰ ਰਹੇ। | The alarms aren't working. | `part.alarms` |
+| Guard ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। | The Guard isn't working. | `part.guard` |
+| ADA {length} ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੇਗੀ। ਤੁਸੀਂ ADA ਨੂੰ ਬੰਦ ਕਰਕੇ ਫਿਰ ਖੋਲ੍ਹ ਵੀ ਸਕਦੇ ਹੋ। | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| ਅੱਜ ਦੀ Sarvam limit ਪੂਰੀ ਹੋ ਗਈ | Today's Sarvam limit is reached | `calls.title` |
+| ਅੱਜ {count} calls ਹੋ ਗਈਆਂ। ADA ਕੱਲ੍ਹ ਤੱਕ AI ਤੋਂ ਬਿਨਾਂ ਕੰਮ ਕਰੇਗੀ। | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| ਤੁਸੀਂ Settings ਵਿੱਚ limit ਬਦਲ ਸਕਦੇ ਹੋ। | You can change the limit in Settings. | `calls.change` |
 | {task} ਅਜੇ ਬਾਕੀ ਹੈ। | {task} is still left. | `say.left` |
 | ਅੱਜ {what} ਦੇ {length} ਹੋ ਗਏ | {length} of {what} today | `limit.title` |
 | ਤੁਹਾਡੀ limit {length} ਹੈ। | Your limit is {length}. | `limit.detail` |
@@ -1246,6 +1372,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ଡ୍ୟାସବୋର୍ଡ ଖୋଲୁନାହିଁ | The dashboard can't open | `trouble.title` |
 | ଅନ୍ୟ ଏକ ପ୍ରୋଗ୍ରାମ ପୋର୍ଟ {port} ବ୍ୟବହାର କରୁଛି। | Another program uses port {port}. | `trouble.text` |
 | Shorts ଓ Reels ର ସୀମା ଏବେ ବି କାମ କରୁଛି। ସେହି ପ୍ରୋଗ୍ରାମ ବନ୍ଦ କରନ୍ତୁ, ତାପରେ ADA ବନ୍ଦ କରି ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
+| ଆପଣଙ୍କ data ଖରାପ ହୋଇଯାଇଥିଲା | Your data was damaged | `data.title` |
+| ADA {day} ର copy କୁ ଫେରିଯାଇଛି। | ADA went back to the copy from {day}. | `data.text` |
+| କୌଣସି copy ନଥିଲା, ତେଣୁ ADA ଖାଲି ଆରମ୍ଭ ହେଉଛି। | There was no copy, so ADA starts empty. | `data.none` |
+| ଖରାପ file ଏବେ ବି ADA ର folder ରେ ଅଛି। | The damaged file is still in ADA's folder. | `data.kept` |
+| ADA କୁ ବନ୍ଦ କରି ପୁଣି ଖୋଲନ୍ତୁ, ତାହେଲେ ସେ ନିଜକୁ ଠିକ କରିପାରିବ। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ADA ର ଗୋଟିଏ ଅଂଶ ବାରମ୍ବାର ବନ୍ଦ ହୋଇଯାଉଛି | A part of ADA keeps failing | `part.title` |
+| Shorts lock କାମ କରୁନାହିଁ। | The Shorts lock isn't working. | `part.lock` |
+| Timetable କାମ କରୁନାହିଁ। | The timetable isn't working. | `part.timetable` |
+| Alarm କାମ କରୁନାହିଁ। | The alarms aren't working. | `part.alarms` |
+| Guard କାମ କରୁନାହିଁ। | The Guard isn't working. | `part.guard` |
+| ADA {length} ପରେ ପୁଣି ଚେଷ୍ଟା କରିବ। ଆପଣ ADA କୁ ବନ୍ଦ କରି ପୁଣି ଖୋଲିପାରିବେ ମଧ୍ୟ। | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| ଆଜିର Sarvam limit ସରିଗଲା | Today's Sarvam limit is reached | `calls.title` |
+| ଆଜି {count}ଟି call ହେଲା। ADA କାଲି ପର୍ଯ୍ୟନ୍ତ AI ବିନା କାମ କରିବ। | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| ଆପଣ Settings ରେ limit ବଦଳାଇପାରିବେ। | You can change the limit in Settings. | `calls.change` |
 | {task} ଏବେ ବି ବାକି ଅଛି। | {task} is still left. | `say.left` |
 | ଆଜି {what} {length} ହୋଇଗଲା | {length} of {what} today | `limit.title` |
 | ଆପଣଙ୍କ limit {length}। | Your limit is {length}. | `limit.detail` |
