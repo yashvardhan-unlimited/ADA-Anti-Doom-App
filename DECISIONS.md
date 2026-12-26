@@ -34,7 +34,9 @@ Choices I made while building without you. Each one is easy to change.
 - **The question card stays for 1 minute.** You can still answer on the dashboard for the full 5 minutes.
 
 ## How it looks
-- **Green, because you asked for it.** The brightest green is only for "now" and the main button. The page, the cards, the window and the extension use the same colours.
+- **Dark steel, silver edges and emerald, with cut corners.** You asked for a look inspired by Marvel's Doomsday. The shapes and the logo are our own: no Marvel art, logo or name is in the app, because the repo is public. Bright green means "now", the main button or a countdown. The page, the cards, the window and the extension use the same colours.
+- **The logo is an arrow pointing up that is also an A**, silver on a green plate. `backend/logo.py` holds its corners, and `python -m backend.logo` draws the icon files again. The tray icon shows the scrolls left on the same plate, because that number is more useful there. The plate is grey while the feed is locked.
+- **Popups show how long they stay.** A green line on the lower edge gets shorter. The lock shows a countdown.
 - **The message with Undo floats at the bottom and goes away after 12 seconds.** It waits while you are in another window, so a change ADA made while you were away is still there. Ctrl+Z undoes it later too.
 - **Ctrl+N opens a new line.**
 - **The dots are your scrolls.** A used one goes out. Above 10 there is only the number.
