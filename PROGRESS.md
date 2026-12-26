@@ -2,6 +2,17 @@
 
 For the next session: what is done, what is next, and what is known to be wrong.
 
+## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
+
+**Live Sarvam calls tonight:** 13 of 100 (0 of 60 for Job 3).
+
+### Job 1: repairs, on `main`
+**Done:** ADA never closes anything by herself, Reels share the limit with Shorts, planning the whole day is the main box, "Plan tomorrow", Prism looks at the current task, the Undo message has its own place, the sidebar says when the next task starts, "in 2 days" and "next Monday". The version was already in Settings. README, pictures and the installer are up to date.
+**Checked with:** all tests, a pretend Instagram in the real Chrome on a hidden desktop, 13 live calls to Prism and 105B, and screenshots.
+**Not tested:** the real Instagram, because it needs a sign-in.
+
+## Before that night
+
 | Part | State |
 |---|---|
 | 0. Fixes | Done |
@@ -16,16 +27,14 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | New logo, and steel and emerald look for the app and the popups (26 December) | Done |
 | Timetable as a sheet, goals and things to keep in mind (26 December) | Done |
 | Type and time from the words of a line (26 December) | Done. 105B's part is tested with mocks only |
-| Robot on the screen, its panel and the Bot page (26 December) | Done. Not yet in the installer |
-| 15 hero costumes, head movement and playing with the robot (26 December) | Done. Not yet in the installer |
-| Themes, any size for the robot, backup, update check and shortcuts (27 December) | Done. Not yet in the installer |
+| Robot on the screen, its panel and the Bot page (26 December) | Done. |
+| 15 hero costumes, head movement and playing with the robot (26 December) | Done. |
+| Themes, any size for the robot, backup, update check and shortcuts (27 December) | Done. |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
-
-**The installer in `dist` doesn't contain the robot, the themes or the backup.** Before the release, do steps 1 and 2 of "Publish the release" below.
 
 **Next:** Yash tests by hand, builds the installer again, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
 
-**Live Sarvam calls used:** 40 of 40, plus 8 requests that a test sent without a key and Sarvam refused. Use mocks from here on.
+**Live Sarvam calls used before that night:** 40 of 40, plus 8 requests that a test sent without a key and Sarvam refused.
 
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
@@ -43,8 +52,6 @@ For the next session: what is done, what is next, and what is known to be wrong.
 - Set `ADA_DATA_DIR` to an empty folder to try ADA without touching your real data, and `ADA_PORT` to run it next to your own ADA.
 
 ## Publish the release
-The code has changed since `dist\ADA-Setup.exe` was built: the robot is missing in it. So start with step 1.
-
 1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA-Setup.exe`. It needs Inno Setup 6; `build\inno` already has a copy on this laptop.
 2. Run `certutil -hashfile dist\ADA-Setup.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
    If the version changes, change it in `backend/__init__.py` and `scripts/ada.iss`. A test checks that they agree.

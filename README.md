@@ -8,7 +8,7 @@ It is a Windows app for students, built for the Sarvam Year-End Hackathon. You s
 
 ![All tasks in one list](docs/tasks.png)
 
-![ADA's cards: the feed is locked, did you finish, and your day changed](docs/cards.png)
+![ADA's cards: a lesson that isn't for this task, the feed is locked, did you finish, and your day changed](docs/cards.png)
 
 ![Screen time: today's total, attention span, the hours of the day and the last week](docs/screen.png)
 
@@ -20,8 +20,8 @@ The pictures show made-up data.
 
 ## What it does
 
-- **Locks the Shorts feed after 3 scrolls** for an hour. You can choose 1 to 20 scrolls and 15 minutes to 4 hours. It works in Chrome, Edge and Brave, in every account and in incognito. There is nothing to add to the browser.
-- **Checks whether a video is for study.** ADA stays quiet for a lecture and speaks up for a distraction.
+- **Locks YouTube Shorts and Instagram Reels after 3 scrolls** for an hour. Both share one count. You can choose 1 to 20 scrolls and 15 minutes to 4 hours. It works in Chrome, Edge and Brave, in every account and in incognito. There is nothing to add to the browser.
+- **Checks whether a video is for study.** ADA stays quiet for a lecture that helps with your task and speaks up for a distraction. A lesson about something else is "Study, but not for this task".
 - **Keeps your tasks and your timetable.** Give a task a start, a deadline or both, tick it off when it's done, and see the week at a glance. Classes can repeat every week.
 - **Keeps your goals in sight.** Goals for the week, goals for the month and things to keep in mind stand under the timetable. What you don't finish comes along, and ADA reminds you once a day.
 - **Turns your words into a timetable,** typed or spoken, in English, Hindi or Hinglish.
@@ -35,7 +35,7 @@ The pictures show made-up data.
 
 | Product | In ADA |
 |---|---|
-| **Prism** | Decides whether a video helps with your task |
+| **Prism** | Decides whether a video is study, and whether it helps with your current task |
 | **Bulbul** | Speaks: the lock, reminders and changes, with your name and your task |
 | **Sarvam 105B** | Turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
 | **Saaras** | Writes down a plan that you speak |
@@ -58,17 +58,21 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 ## How it works
 
-### The Shorts limit
+### The limit for Shorts and Reels
 
 - The first Short is free. Each move to a new Short is 1 scroll, and going back to one already seen is free.
 - After 3 scrolls in 60 minutes, the feed locks for 60 minutes. The current Short still plays, and the next ones stop coming: if you swipe on, ADA slides back to it. **Settings** has other numbers for both. A new choice never shortens a lock that is already running.
 - While locked, a Short opened from search or a link still plays, but it can't be scrolled on from. If you open the Shorts feed itself, "Feed locked" stands where the video would be. The rest of YouTube works as usual.
+- **Instagram Reels** follow the same rules. A Reel from a link or a message plays, and scrolling on counts. While locked, ADA pauses the next Reel and covers only the Reel. Posts, stories and messages always work.
 - Normal YouTube videos are not affected, and you can always switch tabs or close them.
+- **ADA never closes a tab, a window or an app by herself.** "Start task" and "Back to my task" pause the video and open your task's link in a new tab, or the timetable. Only "Close this tab" closes one.
 - Quitting ADA during a lock takes 2 minutes.
 
 ### The timetable
 
-The timetable is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too.
+**Say or write your whole day** at the top of the Timetable. Press Speak or type, and Sarvam fills the table. You check it before anything is saved. Late at night, when no free time is left, ADA offers to plan tomorrow.
+
+The timetable itself is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too.
 
 **ADA fills in the type and the time while you type the name,** the way Google Forms picks the answer type from your question:
 
@@ -81,7 +85,8 @@ The timetable is a sheet. Press **Add line**, type into the columns and press En
 - Green values are guesses. Change any of them, and what you fill in yourself stays.
 - If there is no usual time, as in "call Rohan", the cell stays empty and ADA asks you to fill it.
 - If the time has already passed today, the line goes to tomorrow, and ADA says so.
-- Hinglish works too: "kal subah 6 baje uthna", "11 se 1 baje DSA", "assignment kal tak".
+- Hinglish works too: "kal subah 6 baje uthna", "11 se 1 baje DSA", "assignment kal tak", "2 din mein".
+- "in 3 hours" is a start time, "3 hours" is a length, and "next Friday" is the Friday of next week.
 - ADA knows common words by itself and remembers what you added before. For other words it asks Sarvam 105B, if you have a key.
 
 What ADA does with each kind of line:
@@ -95,10 +100,9 @@ What ADA does with each kind of line:
 | A line of type Start | Reminds you at that time, such as "Wake up 7:00" | It is marked missed |
 
 - **Click any cell** to change it. The three dots have the rest: repeat, alarm and link. Turn on the alarm there if a wake-up should ring.
-- **Delete a task** with the bin at the end of its row, also in All tasks and for completed tasks. **Undo** at the bottom brings it back. For a repeating task, ADA asks if you mean this one or all later ones too.
+- **Delete a task** with the bin at the end of its row, also in All tasks and for completed tasks. **Undo** brings it back. It is in the sidebar, where the last change stands. For a repeating task, ADA asks if you mean this one or all later ones too.
 - **All tasks** lists everything by day. Tick the circle to complete a task, and untick it if it isn't done after all.
 - **Week** shows seven days. Click a free spot to add something there, and drag a task to give it another time.
-- **Say or write your whole day** lets Sarvam fill the table. You check it before anything is saved.
 - A time you choose stays. ADA places everything else in your free hours, which you set in Settings.
 - When a task ends, ADA asks if you finished. With no answer in 5 minutes, it looks at your study time. If you studied for at least half of the task, the row says "Check this". Otherwise it counts as missed.
 - When time is short, High is protected, Medium may become shorter, and Low may be dropped. ADA moves a task at most 3 times by itself, then asks you.
@@ -198,14 +202,14 @@ Videos in incognito windows are never sent. Nothing else is sent, and there are 
 - Touchpad swipes, touch and YouTube's on-screen arrows can't be blocked in advance. The next Short shows for about half a second before ADA slides back.
 - While locked, the wheel doesn't scroll the comments under a Short.
 - ADA watches the window in front. Shorts in a second window beside it can still be scrolled with the wheel.
-- Only Chrome, Edge and Brave are supported, and only YouTube Shorts are limited. Reels count as a distraction but aren't locked.
+- Only Chrome, Edge and Brave are supported, and only YouTube Shorts and Instagram Reels are limited. Reels were tested on a copy of Instagram's page addresses, not on the real site.
 - Screen time starts on the day you install this version. It can't see what you did before.
 - You can always stop ADA. It helps you keep a promise to yourself, and doesn't lock you out of your laptop.
 - A spoken plan can be up to 28 seconds long.
 
 ## What's next
 
-- Instagram Reels, and other browsers.
+- Other browsers.
 - A weekly look at how your attention span changes.
 - A signed download.
 
@@ -221,7 +225,7 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 
 | Folder | What it holds |
 |---|---|
-| `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
+| `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The lock for Shorts and Reels |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
 | `backend/themes.py`, `ui.py` | Every colour of the page and the windows, and the cards |
 | `backend/backup.py`, `updates.py` | One file with all of your data, and the question if there is a newer ADA |

@@ -29,6 +29,8 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 21 | A swipe on the touchpad got past the lock, and then ADA covered the whole page. Its buttons closed the browser window if Shorts was the only tab | High | `test_the_next_short_slides_back_and_nothing_is_covered`, and real YouTube in Chrome, Edge and Brave |
 | 22 | There was no way to delete a task: "Drop" was hidden in the details, and the task stayed in a list | High | `test_a_deleted_task_is_gone_and_undo_brings_it_back`, `test_any_task_can_be_deleted` |
 | 23 | "Start task" and "Back to my task" closed the browser tab | High | `test_never_closes.py` |
+| 24 | Prism judged a video once and kept that answer for every task | High | `test_videos.py`, and live calls |
+| 25 | The Undo message covered the buttons under it | Medium | Checked in a browser at four sizes |
 
 ## Still there
 
