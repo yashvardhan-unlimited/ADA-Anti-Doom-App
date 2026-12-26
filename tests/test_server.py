@@ -32,7 +32,7 @@ def test_status_of_a_new_install(client):
     assert status.pop("has_key") in (True, False) and status.pop("startup") in (True, False)
     assert status.pop("version") and status.pop("release")
     assert status == {
-        "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
+        "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "next": None, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,
                      "weekday": ["09:00", "23:30"], "weekend": ["09:00", "23:30"], "scrolls": 3, "lock_minutes": 60,
                      "screen_time": True, "theme": "classic", "accent": "green"},

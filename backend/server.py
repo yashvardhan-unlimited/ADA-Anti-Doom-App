@@ -207,6 +207,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             "scroll_limit": settings["scrolls"],
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
+            "next": planner.coming(),
             "settings": settings,
             "theme": themes.name_of(settings),
             "robot": get_robot(store),

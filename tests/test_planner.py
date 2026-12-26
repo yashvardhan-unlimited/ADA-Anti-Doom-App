@@ -315,6 +315,16 @@ def test_the_current_task_follows_the_timetable(world):
     assert task() == "ML"
 
 
+def test_when_the_next_task_starts(world):
+    assert world.planner.coming() is None
+    world.planner.add([session("Micrograd", start=t(SUN, "10:00"), day=SUN), Task("Wake up", MOMENT, SUN, start=t(SUN, "07:00"), id="w")])
+    assert world.planner.coming() == {"title": "Micrograd", "when": "tomorrow 10 AM", "running": False}
+    world.at(SUN, "10:20")
+    assert world.planner.coming() is None
+    world.planner.add([session("DSA", start=t(SUN, "18:30"), day=SUN)])
+    assert world.planner.coming() == {"title": "DSA", "when": "6:30 PM", "running": True}
+
+
 def test_a_task_set_before_there_was_a_timetable_stays(world):
     world.store.set("task", {"title": "Micrograd", "link": ""})
     world.at(SAT, "10:00")

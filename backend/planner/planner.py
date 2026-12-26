@@ -549,6 +549,10 @@ class Planner:
             found = view.day_view(self.plan, day or day_of(now, hours), now, hours)
             return {**found, "message": self.message(), "now": now, "thinking": self.thinking, "demo": DEMO}
 
+    def coming(self):
+        with self.lock:
+            return view.coming(self.plan, self.clock(), self.hours())
+
     def tasks(self):
         with self.lock:
             now, hours = self.clock(), self.hours()

@@ -173,6 +173,13 @@ def current(plan, now):
     return max(running, key=lambda b: b.start) if running else blocks[0] if blocks else None
 
 
+def coming(plan, now, hours):
+    """The next task that hasn't started, and when it does. Moments don't count here either."""
+    block = next((b for b in plan.blocks if b.state == PLANNED and b.start > now and plan.tasks[b.task].kind != MOMENT), None)
+    return block and {"title": plan.tasks[block.task].title, "when": when(block.start, now, hours),
+                      "running": current(plan, now).start <= now}  # is another one going on now?
+
+
 def day_view(plan, day, now, hours):
     todo, done = rows(plan, day, now, hours)
     return {
