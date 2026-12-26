@@ -15,9 +15,9 @@ from typing import NamedTuple
 
 import pystray
 import uvicorn
-from PIL import Image, ImageDraw, ImageFont
+from PIL import ImageDraw, ImageFont
 
-from . import rules, running, sarvam, startup, ui, window
+from . import logo, rules, running, sarvam, startup, ui, window
 from .alarms import Alarms
 from .blocker import InputBlocker
 from .cards import DISTRACTION, ENTRY, GOALS, GROUP, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
@@ -479,12 +479,10 @@ class App:
 
     def draw_icon(self):
         locked = rules.is_locked(self.feed.state, now_ms())
-        image = Image.new("RGBA", (64, 64))
-        draw = ImageDraw.Draw(image)
+        image = logo.draw(64, arrow=False, plate=logo.GREYS if locked else logo.GREENS)
         left = self.scrolls_left()
-        draw.rounded_rectangle((0, 0, 63, 63), 14, fill=ui.GREY if locked else ui.MAIN)
-        draw.text((32, 32), str(left), anchor="mm",
-                  fill=ui.TEXT if locked else ui.INK, font=ImageFont.truetype("segoeuib.ttf", 48 if left < 10 else 38))
+        ImageDraw.Draw(image).text((32, 32), str(left), anchor="mm", fill="white",
+                                   font=ImageFont.truetype("segoeuib.ttf", 48 if left < 10 else 38))
         return image
 
     def run_tray(self, icon):

@@ -27,7 +27,7 @@ from .videos import label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "logo.svg")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
