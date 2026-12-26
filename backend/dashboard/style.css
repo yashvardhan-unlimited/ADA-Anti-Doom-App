@@ -438,9 +438,7 @@ kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px soli
 .stage { text-align: center; }
 .stage .screen { margin-bottom: 12px; padding: 6px 0 0; border: 1px solid var(--edge); border-radius: 12px 2px; background: radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--aura) 40%, transparent), transparent 70%) var(--rail); }
 .stage img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
-.moods { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
-.moods button { padding: 5px 10px; font-size: 14px; font-weight: 400; }
-.moods button[aria-pressed=true] { background: var(--lit); box-shadow: inset 0 0 0 1px var(--main); }
+.mood { text-align: left; }
 .choices b { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; }
 .orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px 18px; margin: 14px 0; }
 .orders dt { margin-bottom: 4px; color: var(--soft); }

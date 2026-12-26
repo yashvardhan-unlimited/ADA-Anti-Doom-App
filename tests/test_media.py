@@ -88,3 +88,29 @@ def test_progress_of_a_finished_or_another_video():
     ("A song (Official Video) - YouTube - Google Chrome", False), ("Maths - Google Chrome - Yash (college)", False)])
 def test_incognito_windows_are_recognised_in_every_language(name, private):
     assert windows.private_name(name) is private
+
+
+@pytest.mark.parametrize("sessions, front, music", [
+    ([("Spotify.exe", "x", PLAYING)], "code.exe", True), ([("Spotify.exe", "x", PAUSED)], "code.exe", False), ([], "code.exe", False),
+    ([("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "x", PLAYING)], "spotify.exe", True),  # its own window in front
+    ([("Chrome", "x", PLAYING)], "code.exe", True),      # something plays behind what I do
+    ([("Chrome", "x", PLAYING)], "chrome.exe", False),   # a video, not music
+    ([("vlc.exe", "x", PLAYING)], "vlc.exe", False), ([("vlc.exe", "x", PLAYING), ("Spotify.exe", "x", PLAYING)], "vlc.exe", True)])
+def test_music_is_what_plays_behind_or_in_a_music_app(sessions, front, music):
+    media = object.__new__(windows.Media)
+    asked = []
+    media.manager = Fake(get_sessions=lambda: [Fake(source_app_user_model_id=app, get_playback_info=lambda status=status: Fake(playback_status=status),
+                                                    try_get_media_properties_async=lambda: asked.append(app)) for app, _, status in sessions])
+    assert media.music(front, front == "spotify.exe") is music
+    assert not asked  # it never asks for the title
+
+
+def test_a_music_website_in_front_is_music_too():
+    media = object.__new__(windows.Media)
+    media.manager = Fake(get_sessions=lambda: [Fake(source_app_user_model_id="Chrome", get_playback_info=lambda: Fake(playback_status=PLAYING))])
+    assert media.music("chrome.exe", True) and not media.music("chrome.exe", False)
+
+
+def test_the_power_is_known_or_nothing():
+    plugged, percent = windows.power()
+    assert (plugged, percent) == (None, None) or (plugged in (True, False) and 0 <= percent <= 100)

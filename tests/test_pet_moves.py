@@ -3,19 +3,20 @@ import random
 import pytest
 
 from backend import pet
+from backend.pet import HOLDS, Act, react
 from backend.pet_art import (
     BODIES, EXTRAS, EYES, GLOWS, GRID, HATS, HIGH, LEFT, MASKS, PATTERNS, SKINS, TOP, WIDE, Design, Figure, draw, headroom, tones)
-from backend.pet_moves import BLINK_SECONDS, LEVELS, MOVES, REST, STUDY, Motion, Mouse, Typing, aim, glide, hop, lid_at, steady
+from backend.pet_moves import BLINK_SECONDS, LEVELS, MOVES, POSES, REST, STUDY, Motion, Mouse, aim, glide, hop, lid_at, steady
 
 FRAME = 1 / 15
 
 
-def run(motion, seconds, state=pet.IDLE, start=100.0, **more):
+def run(motion, seconds, act=pet.IDLE, start=100.0, **more):
     """[(now, figure, up, aside)] at 15 pictures per second."""
-    seen = []
+    seen, act = [], act if isinstance(act, Act) else Act(act, holds=HOLDS.get(act, ""))
     for n in range(round(seconds / FRAME)):
         now = start + n * FRAME
-        motion.plan(now, state, **more)
+        motion.plan(now, act, **more)
         seen.append((now, motion.figure(now), motion.up, motion.at["aside"]))
     return seen
 
@@ -162,13 +163,13 @@ def test_how_lively_it_is_is_my_choice(level, few, many):
 def test_it_only_reads_while_i_study():
     motion, played = Motion(random.Random(4)), set()
     for now in range(100, 300):
-        motion.plan(now, pet.IDLE, level="playful", studying=True)
+        motion.plan(now, Act(pet.IDLE), level="playful", studying=True)
         played.add(motion.move)
     assert played - {None} == set(STUDY[0]) == {"read"}
 
 
 def test_it_makes_no_moves_of_its_own_while_its_panel_is_open_or_i_watch_shorts():
-    for more in ({"still": True}, {"state": pet.SUSPICIOUS}, {"state": pet.PEEK}):
+    for more in ({"still": True}, {"act": pet.SHORTS}, {"act": pet.READING}):
         motion = Motion(random.Random(4))
         run(motion, 60, level="playful", **more)
         assert motion.move is None
@@ -177,20 +178,24 @@ def test_it_makes_no_moves_of_its_own_while_its_panel_is_open_or_i_watch_shorts(
 def test_when_nothing_happens_it_needs_few_pictures():
     motion = Motion(random.Random(4))
     run(motion, 1, level="calm")
-    assert not motion.plan(101.1, pet.IDLE, level="calm")
+    assert not motion.plan(101.1, Act(pet.IDLE), level="calm")
     motion.figure(101.1)
     motion.blink = 999
     run(motion, 1, start=101.1, level="calm")
     assert len({steady(f, 5) for _, f, _, _ in run(motion, 5, start=102.1, level="calm")}) == 1
-    assert motion.plan(107.2, pet.IDLE, aim=(1, 0), level="calm")  # the mouse moved
+    assert motion.plan(107.2, Act(pet.IDLE), aim=(1, 0), level="calm")  # the mouse moved
 
 
-@pytest.mark.parametrize("state, more, word, value", [
+@pytest.mark.parametrize("act, more, word, value", [
     (pet.WORKING, {}, "prop", "laptop"), (pet.TALKING, {}, "mouth", "talk"), (pet.SLEEPING, {}, "eyes", "shut"), (pet.LOCKED, {}, "legs", "walk"),
-    (pet.HAPPY, {}, "eyes", "happy"), (pet.SUSPICIOUS, {}, "mouth", "flat"), (pet.IDLE, {"typing": True}, "prop", "laptop"),
-    (pet.IDLE, {"purring": True}, "fx", "hearts"), (pet.IDLE, {"hold": 2.0}, "legs", "dangle"), (pet.SUSPICIOUS, {"typing": True}, "mouth", "flat")])
-def test_what_each_state_looks_like(state, more, word, value):
-    assert getattr(run(Motion(), 0.5, state, **more)[-1][1], word) == value
+    (pet.HAPPY, {}, "eyes", "happy"), (pet.SHORTS, {}, "mouth", "flat"), (pet.TYPING, {"taps": 4}, "prop", "keys"),
+    (pet.IDLE, {"purring": True}, "fx", "hearts"), (pet.HELD, {"hold": 2.0}, "legs", "dangle"), (pet.TALKING, {"hold": 2.0}, "legs", "dangle"),
+    (pet.TALKING, {"legs": "walk"}, "legs", "walk"), (pet.SHORTS, {"worry": 0.8}, "mouth", "sad"), (pet.FILM, {}, "prop", "popcorn"),
+    (pet.GAME, {}, "prop", "pad"), (pet.LESSON, {}, "prop", "notebook"), (pet.READING, {}, "prop", "book"), (pet.PROUD, {}, "item", "thumb"),
+    (pet.PROUD, {}, "full", True), (pet.DIZZY, {}, "eyes", "dizzy"), (react(done="high"), {}, "item", "flag"), (react(night=True), {}, "item", "lamp"),
+    (react(risk=True, doing="film"), {}, "prop", "watch popcorn"), (react(typing=True, focused=True), {}, "glows", True)])
+def test_what_each_state_looks_like(act, more, word, value):
+    assert getattr(run(Motion(), 0.6, act, **more)[-1][1], word) == value
 
 
 def test_a_new_state_ends_a_move():
@@ -227,14 +232,6 @@ def test_it_hunts_only_a_fast_pointer_near_it():
     assert rushes(25) and not rushes(4) and not rushes(25, far=9)
 
 
-def test_it_notices_typing_without_knowing_the_keys():
-    keys = Typing()
-    assert not any(keys.see(n * 0.1, 500, (5, 5)) for n in range(5))      # nothing happens
-    assert not any(keys.see(1 + n * 0.1, 600 + n, (n, 5)) for n in range(9))  # the mouse moves
-    assert [keys.see(3 + n * 0.1, 700 + n, (9, 9)) for n in range(5)][-1]  # input, and the mouse rests
-    assert not keys.see(6, 704, (9, 9))
-
-
 @pytest.mark.parametrize("figure", [Figure(), Figure(legs="stand", down=0), Figure(prop="book"), Figure(prop="laptop")])
 def test_its_feet_never_show_at_the_top(figure):
     assert not draw(Design(hat="none"), 9, figure, 2).crop((0, 0, WIDE * 2, TOP * 2)).getbbox()  # the dark edge went around once
@@ -242,3 +239,121 @@ def test_its_feet_never_show_at_the_top(figure):
 
 def test_the_grid_has_room_for_everything():
     assert WIDE == GRID + 2 * LEFT and set(REST) >= {"head_x", "head_y", "tilt", "neck"}
+
+
+# --- What it does because of me ---
+
+ACTS = [(does, way) for does, (_, ways) in POSES.items() for way in range(ways)]
+
+
+class Same:
+    """Always this variation."""
+
+    def __init__(self, way):
+        self.way = way
+
+    def choice(self, options):
+        return self.way if self.way in options else options[0]
+
+    def uniform(self, low, _):
+        return low
+
+
+@pytest.mark.parametrize("does, way", ACTS)
+def test_every_reaction_stays_in_the_picture_and_never_jumps(does, way):
+    motion = Motion(Same(way))
+    act = Act(does, ("cap", "glasses", "low", "phones"), HOLDS.get(does, ""))
+    seen = run(motion, 1, level="calm") + run(motion, 6, act, start=101.0, aim=(1, -1), taps=5, worry=0.8, still=True) + run(motion, 1.5, start=107.0, level="calm")
+    for (_, a, _, _), (_, b, _, _) in zip(seen, seen[1:]):
+        assert abs(b.head[0] - a.head[0]) < 2.2 and abs(b.head[1] - a.head[1]) < 1.5 and abs(b.neck - a.neck) < 1.8 and abs(b.tilt - a.tilt) < 0.12
+        if a.prop != b.prop:
+            assert (not a.prop or a.drop > 6) and (not b.prop or b.drop > 4)  # one goes down before the next comes up
+        for name, up in b.worn:
+            assert up - dict(a.worn).get(name, 5) > -3
+    for design in (Design(), SKINS["Trickster"], SKINS["Mercenary"]):
+        for _, figure, _, _ in seen[::6]:
+            left, top, right, _ = draw(design, 9, figure, 2).getbbox()
+            assert left > 0 and top > 0 and right <= WIDE * 2
+
+
+def test_the_variations_look_different_and_never_come_twice_in_a_row():
+    for does, (_, ways) in POSES.items():
+        looks = [tuple(steady(f, 5) for _, f, _, _ in run(Motion(Same(way)), 6, does, taps=4, worry=0.8, still=True)) for way in range(ways)]
+        assert len(set(looks)) == ways, does
+        motion, used = Motion(random.Random(2)), []
+        for n in range(12):
+            run(motion, 0.1, does, start=100.0 + n)
+            used.append(motion.way)
+            run(motion, 0.1, start=100.5 + n)
+        assert ways == 1 or all(a != b for a, b in zip(used, used[1:])) and len(set(used)) == ways
+
+
+def test_a_reaction_that_goes_on_changes_now_and_then():
+    motion = Motion(random.Random(1))
+    ways = []
+    for n in range(100):
+        motion.plan(100.0 + n, Act(pet.TYPING, holds="keys"), taps=3)
+        ways += [motion.way] if ways[-1:] != [motion.way] else []
+    assert 4 <= len(ways) <= 9
+
+
+def taps_of(motion, seconds, taps, start, **more):
+    steps = [f.step for _, f, _, _ in run(motion, seconds, pet.TYPING, start=start, taps=taps, **more)]
+    return sum(a != b for a, b in zip(steps, steps[1:]))
+
+
+def test_its_hands_follow_my_rhythm():
+    motion = Motion()
+    run(motion, 1, pet.TYPING, taps=2)
+    slow, fast, pause = taps_of(motion, 3, 2, 101.0), taps_of(motion, 3, 6, 104.0), taps_of(motion, 2, 0, 107.0)
+    assert 10 <= slow <= 14 and fast > 2 * slow and pause == 0
+    assert taps_of(motion, 3, 6, 109.0, studying=True) < fast * 0.7
+
+
+def test_everything_is_small_and_slow_while_i_study():
+    def travel(act, **more):
+        seen = [f for _, f, _, _ in run(Motion(Same(0)), 5, act, still=True, taps=5, **more)]
+        return sum(abs(b.head[0] - a.head[0]) + abs(b.head[1] - a.head[1]) + 10 * abs(b.tilt - a.tilt) for a, b in zip(seen, seen[1:]))
+    for act in (pet.TYPING, pet.MUSIC, pet.READING, pet.HAPPY, pet.DIZZY):
+        assert travel(act, studying=True) < 0.6 * travel(act)
+
+
+@pytest.mark.parametrize("does", POSES)
+def test_still_means_that_nothing_moves_by_itself(does):
+    motion = Motion(Same(0))
+    act = Act(does, ("phones",), HOLDS.get(does, ""))
+    run(motion, 2.5, act, level="calm", taps=7)
+    motion.blink = 999
+    pictures = {steady(f, 5) for _, f, _, _ in run(motion, 4, act, start=102.5, level="calm", taps=7)}
+    assert len(pictures) <= (4 if does in (pet.SLEEPING, pet.WORKING, pet.TALKING, pet.LOCKED) else 2)  # 2: the end of its glide
+
+
+def test_headphones_come_from_above_and_stay_on():
+    motion = Motion()
+    ups = [dict(f.worn)["phones"] for _, f, _, _ in run(motion, 1, react(music=True))]
+    assert ups[0] > 2 and ups == sorted(ups, reverse=True) and ups[-1] < 0.1
+    for signals in ({"typing": True}, {"line": "Hi"}, {"done": "task"}):
+        assert dict(run(motion, 0.5, react(music=True, **signals), start=102.0)[0][1].worn)["phones"] < 0.1
+    assert run(motion, 1.5, start=104.0)[-1][1].worn == ()
+
+
+def test_accessories_are_layers_that_combine():
+    plain, seen = dots(draw(Design(), 9, Figure(), 2)), set()
+    for worn in ((), ("phones",), ("glasses",), ("cap",), ("low",), ("plug",), ("phones", "glasses"), ("phones", "glasses", "cap", "low")):
+        seen.add(tuple(dots(draw(Design(), 9, Figure(worn=tuple((name, 0) for name in worn)), 2))))
+    assert len(seen) == 8 and tuple(plain) in seen
+
+
+def test_worry_shows_a_little_more_each_time():
+    faces = [dots(draw(Design(), 9, Figure(worry=worry), 4)) for worry in (0, 0.25, 0.5, 0.75, 1)]
+    changed = [sum(a != b for a, b in zip(faces[0], face)) for face in faces]
+    assert changed == sorted(changed) and len(set(changed)) == 5
+
+
+def test_a_low_battery_makes_it_tired():
+    assert run(Motion(Same(0)), 1, react(power="low"), aim=(0, 0))[-1][1].lid >= 0.35
+
+
+def test_the_nightcap_takes_the_place_of_the_hat():
+    capped = headroom(Design(hat="none"), (("cap", 0),))
+    assert capped >= 4 and draw(Design(hat="bunny"), 9, Figure(worn=(("cap", 0),)), 2) == draw(Design(hat="none"), 9, Figure(worn=(("cap", 0),)), 2)

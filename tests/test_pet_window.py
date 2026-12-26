@@ -7,7 +7,9 @@ from backend import app as app_module
 from backend import pet
 from backend.app import App
 from backend.pet_art import HIGH, SKINS
+from backend.pet_senses import Senses
 from backend.pet_window import MOST_STAY, Pet, beside, covers, home, inside
+from backend.planner.schedule import Hours, Task
 from backend.store import Store
 
 SCREEN = (0, 0, 1920, 1040)  # without the taskbar
@@ -84,6 +86,7 @@ class FakePet:
 
     def __init__(self, *_):
         self.seen, self.walks, self.walking, self.typing, self.lost, self.stand_in = [], 0, False, False, False, None
+        self.held = self.working = False
 
     def walk(self):
         self.walks += 1
@@ -106,7 +109,10 @@ def app(tmp_path, monkeypatch):
     app, now = App.__new__(App), [100.0]
     monkeypatch.setattr(app_module, "Pet", FakePet)
     monkeypatch.setattr(app_module.time, "monotonic", lambda: now[0])
-    app.now, app.store, app.pet, app.pet_rest, app.root = now, Store(tmp_path), None, 0.0, None
+    app.now, app.store, app.pet, app.pet_rest = now, Store(tmp_path), None, 0.0
+    app.root = SimpleNamespace(winfo_pointerxy=lambda: (5, 5))
+    app.senses, app.mood, app.happy_for, app.input = Senses(), dict(app_module.QUIET), "task", 5000
+    monkeypatch.setattr(app_module.window, "last_input", lambda: app.input)
     app.feed = SimpleNamespace(limit=3, lock_ms=0, state=None, scrolls_left=lambda now: 2)
     app.overlay = SimpleNamespace(card=None, cover=None, alarm=None)
     app.tracker = SimpleNamespace(session=None)
@@ -123,7 +129,15 @@ def app(tmp_path, monkeypatch):
 
 def state(app, **more):
     app.step(**more)
-    return app.pet.seen[-1][0]
+    return app.pet.seen[-1][0].does
+
+
+def soon(app, **mood):
+    """What it does 2 seconds after I changed to something else."""
+    app.mood |= mood
+    app.step()
+    app.now[0] += 2.1
+    return state(app)
 
 
 def test_it_gets_the_battery_the_task_and_my_choices(app):
@@ -132,7 +146,7 @@ def test_it_gets_the_battery_the_task_and_my_choices(app):
     assert app.step() == 50  # and says when it wants to move again
     app.step(locked_until=5)
     first, locked = app.pet.seen
-    assert first[:4] == (pet.IDLE, 14, "", "Micrograd") and locked[:2] == (pet.IDLE, 0)
+    assert first[:4] == (pet.Act(pet.IDLE), 14, "", "Micrograd") and locked[:2] == (pet.Act(pet.SCROLLED), 0)  # it was the last scroll
     assert first[6] is False  # I'm not studying
     assert first[4]["name"] == "Bolt" and first[4]["hat"] == "crown" and first[4]["body"] == "steel"
 
@@ -145,28 +159,111 @@ def test_what_it_does_follows_what_happens(app, monkeypatch):
     assert state(app) == pet.IDLE
     app.away = 0, False
     app.films = True
-    assert state(app) == pet.PEEK
-    app.view = SimpleNamespace(on_shorts=True)
-    assert state(app) == pet.SUSPICIOUS
-    app.view = None
-    app.deck.showing = app_module.Card(app_module.DISTRACTION, None)
-    assert state(app) == pet.SUSPICIOUS
-    app.cheer()
-    assert state(app) == pet.HAPPY
+    assert state(app) == pet.HIDDEN
+    app.films = False
     app.pet.typing = True
-    assert state(app) == pet.WORKING
+    assert state(app) == pet.TYPING
     app.pet.typing = False
+    assert soon(app, doing="film") == pet.FILM
+    assert soon(app, risk=True) == pet.LATE
+    assert soon(app, risk=False, doing="shorts") == pet.SHORTS
+    app.feed.scrolls_left = lambda now: 1
+    assert state(app) == pet.SCROLLED and app.pet.seen[-1][1] == 7
+    app.cheer(Task("DSA", "session", "2026-12-27"))
+    assert state(app) == pet.SCROLLED
+    app.now[0] += 1.6
+    assert state(app) == pet.HAPPY
+    app.now[0] += 1
+    app.mood |= {"doing": "", "music": True}
+    app.pet.working = True
+    assert soon(app) == pet.WORKING and app.pet.seen[-1][0].wears == ("phones",)
+    app.pet.working = False
     monkeypatch.setattr(app_module.sarvam, "working", lambda: True)
     assert state(app) == pet.WORKING
     app.voice.playing = "Feed locked"
     assert state(app) == pet.TALKING and app.pet.seen[-1][2] == "Feed locked"
     app.pet.walking = True
+    assert state(app) == pet.TALKING  # it speaks while it walks
+    app.voice.playing = ""
     assert state(app) == pet.LOCKED
+    app.mood |= {"call": True}
+    assert state(app) == pet.HIDDEN
+
+
+def test_only_real_apps_count_as_a_switch(app):
+    for n in range(30):  # Alt+Tab, ADA and incognito windows in between
+        app.view = SimpleNamespace(key=("code.exe", "explorer.exe", "code.exe", app_module.PRIVATE, "ada.exe")[n % 5])
+        app.now[0] += 1
+        assert state(app) == pet.IDLE
+    for n in range(9):
+        app.view = SimpleNamespace(key=("github.com", "code.exe")[n % 2])
+        app.now[0] += 1
+        app.step()
+    assert state(app) == pet.DIZZY
+
+
+def test_a_high_priority_task_gets_a_flag(app):
+    app.cheer(Task("DSA", "session", "2026-12-27", priority="high"))
+    assert state(app) == pet.HAPPY and app.pet.seen[-1][0].holds == "flag"
+
+
+def test_it_types_along_and_tells_how_fast(app):
+    app.step()
+    for n in range(40):
+        app.now[0] += 0.05
+        app.input += n % 3 == 0
+        app.step()
+    assert app.pet.seen[-1][0].does == pet.TYPING and 2 < app.pet.seen[-1][7] < 5
+
+
+# --- What the Guard's thread finds out for it ---
+
+@pytest.fixture
+def moody(app, monkeypatch):
+    app.program, app.media_too, app.mood_rest = "chrome.exe", SimpleNamespace(progress=lambda title: (True, 5, False), plays=lambda program: True, music=lambda *a: False), 0.0
+    app.windows = SimpleNamespace(power=lambda: (True, 80))
+    app.judge = SimpleNamespace(label=lambda video: "study")
+    app.guard = SimpleNamespace(presses=False, tick=lambda *a: None, cover=None, should_ask=lambda key: False, kind_of=lambda key: "movies")
+    app.planner = SimpleNamespace(hours=lambda: Hours())
+    app.tracker = SimpleNamespace(session=None, streak=lambda: 0)
+    monkeypatch.setattr(app_module, "mic_in_use", lambda root="mic": app.calls == root)
+    app.calls = ""
+    return app
+
+
+def test_a_study_video_is_a_lesson_and_an_incognito_one_is_nothing(moody):
+    moody.view = app_module.View(1, None, False, None, "abc", "Pointers in C", "youtube.com")
+    moody.keep_guard()
+    assert moody.mood["doing"] == "lesson"
+    moody.view = app_module.View(1, None, False, None, "abc", "", app_module.PRIVATE)
+    moody.media_too.progress = lambda title: (False, None, False)
+    moody.keep_guard()
+    assert moody.mood["doing"] == ""
+
+
+def test_a_call_or_a_shared_screen_hides_it_but_talking_to_ada_does_not(moody):
+    for calls in ("mic", app_module.SCREEN_USE):
+        moody.calls, moody.view = calls, None
+        moody.keep_guard()
+        assert moody.mood["call"]
+        moody.view = app_module.View(1, None, False, None, None, "", "ada.exe")
+        moody.keep_guard()
+        assert not moody.mood["call"]
+
+
+def test_an_error_in_its_mood_never_stops_the_guard(moody, caplog):
+    ticks = []
+    moody.guard.tick = lambda *a: ticks.append(a)
+    moody.view = app_module.View(1, None, False, None, "abc", "x", "youtube.com")
+    moody.media_too.progress = None
+    moody.keep_guard()
+    moody.keep_guard()
+    assert len(ticks) == 2 and moody.mood == app_module.QUIET and caplog.text.count("the robot's mood") == 1
 
 
 def test_happy_lasts_two_seconds(app):
     app.step()
-    app.cheer()
+    app.cheer(Task("DSA", "session", "2026-12-27"))
     app.now[0] += 1.9
     assert state(app) == pet.HAPPY
     app.now[0] += 0.2
@@ -228,7 +325,7 @@ def test_it_hides_behind_the_cover_and_an_alarm(app, window):
     app.step()
     setattr(app.overlay, window, object())
     app.step()
-    assert app.pet.seen[-1][0] == pet.HIDDEN
+    assert app.pet.seen[-1][0].does == pet.HIDDEN
 
 
 def test_hide_robot_only_changes_that_setting(app):
@@ -236,7 +333,7 @@ def test_hide_robot_only_changes_that_setting(app):
     app.store.set("robot", {"name": "Bolt"})
     app.hide_pet()
     app.step()
-    assert app.pet.seen[-1][0] == pet.HIDDEN
+    assert app.pet.seen[-1][0].does == pet.HIDDEN
     assert app.store.get("robot")["show"] is False and app.store.get("robot")["name"] == "Bolt"
 
 

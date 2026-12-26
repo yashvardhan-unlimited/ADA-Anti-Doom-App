@@ -26,13 +26,14 @@ from .alarms import RING_SECONDS, Alarms
 from .blocker import InputBlocker
 from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, GUARD, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .feed import Decision, Feed
-from .focus.groups import TYPES, site_of
+from .focus.groups import TYPES, is_neutral, site_of
 from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .goals import Goals
 from .health import WINDOW, Errors, Keeper, Part, checks, online
 from .guard import MORE_MINUTES, SPARE, STOP, WAIT_MINUTES, Guard
+from .pet_senses import Senses, doing_of, is_night, is_pdf
 from .pet_window import Pet, is_fullscreen
 from .planner.planner import Planner
 from .planner.rearrange import clock as time_text
@@ -45,7 +46,7 @@ from .timing import ANSWER_SECONDS, MORE_SECONDS, NUDGE_GAP_SECONDS, SNOOZE_SECO
 from .updates import Updates
 from .ui import Overlay, clock, next_line, say
 from .videos import DISTRACTION as FUN, Judge, clean_title, video_id
-from .voice import Voice, change_line, guard_line, line, mic_in_use, nudge_line, paused_line, reminder_line
+from .voice import SCREEN_USE, Voice, change_line, guard_line, line, mic_in_use, nudge_line, paused_line, reminder_line
 
 DASHBOARD_URL = f"http://127.0.0.1:{PORT}/"
 POLL_SECONDS = 0.1
@@ -81,9 +82,12 @@ class View(NamedTuple):
     video: str     # the YouTube video or Short on screen, or None
     title: str     # its title
     key: str       # the app or website, as the focus tracker names it
+    pdf: bool = False
 
 
 PRIVATE = "private window"
+# What the Guard's thread finds out for the robot, once per second
+QUIET = {"doing": "", "music": False, "risk": False, "call": False, "night": False, "plugged": None, "percent": None, "streak": 0}
 
 
 class App:
@@ -110,7 +114,8 @@ class App:
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.looked_at = 0.0      # when the watcher last saw the screen
         self.pet, self.pet_rest = None, 0.0  # the robot, and when it may come back after an error
-        self.happy_until = 0.0
+        self.senses, self.mood, self.mood_rest, self.media_too = Senses(), QUIET, 0.0, None
+        self.happy_until, self.happy_for = 0.0, "task"
         self.was_locked = None    # None: ADA has just started, so the robot doesn't walk for an old lock
         self.away = 0.0, False    # seconds without input, and if a video plays. From the watcher
         self.page = ""            # what the robot was told to open, for ADA's window
@@ -143,7 +148,8 @@ class App:
         if self.pet and not self.store.get("pet"):
             self.pet.lost = True
 
-    def cheer(self):
+    def cheer(self, task):
+        self.happy_for = "high" if task.priority == "high" else "task"
         self.happy_until = time.monotonic() + HAPPY_SECONDS
 
     def scrolls_left(self):
@@ -157,6 +163,7 @@ class App:
         self.windows = windows
         self.reader = windows.BrowserReader()
         self.media = windows.Media()
+        self.program = ""
         self.next_pause = self.next_record = self.next_key = 0.0
         self.kept_out_since, self.told_at = None, 0.0
 
@@ -181,6 +188,7 @@ class App:
 
     def look_at_front(self):
         hwnd, app, title = self.front_window()
+        self.program = app
         if window.is_ours(hwnd):
             app = "ada.exe"  # also when it runs from source, as pythonw.exe
         page = self.reader.read(hwnd) if app in self.windows.BROWSERS else None
@@ -267,7 +275,7 @@ class App:
         cover = self.keep_out(hwnd, page.area, decision.back, reel) if decision.covered else None
         if not decision.covered:
             self.kept_out_since = None
-        self.view = View(hwnd, page.area, on_shorts, cover, video_id(page.url), clean_title(title), key)
+        self.view = View(hwnd, page.area, on_shorts, cover, video_id(page.url), clean_title(title), key, key != PRIVATE and is_pdf(page.url))
         if decision.card:
             self.told_at = time.monotonic()
             self.cards.put(Card(LOCK if decision.locked else ENTRY, self.view))
@@ -397,6 +405,28 @@ class App:
             self.leaving.put((view.hwnd, "pause"))
         elif view and view.key != PRIVATE and self.guard.should_ask(view.key):
             self.cards.put(Card(GROUP, view))
+        if self.robot["show"] and time.monotonic() >= self.mood_rest:
+            try:
+                self.mood = self.find_mood(view, key, kind)
+            except Exception:  # the robot is a toy, and the Guard isn't
+                logging.exception("the robot's mood")
+                self.mood, self.media_too, self.mood_rest = QUIET, None, time.monotonic() + PET_REST_SECONDS
+
+    def find_mood(self, view, key, kind):
+        """For the robot: what I'm doing, from what ADA knows anyway. Nothing of it is saved."""
+        if not self.media_too:
+            from . import windows
+            windows.start_com()
+            self.media_too = windows.Media()
+        media, showing, video = self.media_too, self.deck.showing, view.video if view else None
+        plays = media.progress(view.title)[0] if video else kind == "movies" and media.plays(self.program)
+        plugged, percent = self.windows.power()
+        return {
+            "risk": self.guard.presses, "plugged": plugged, "percent": percent,
+            "doing": doing_of(bool(view and view.on_shorts or showing and showing.kind == DISTRACTION), key, kind, bool(view and view.pdf), video,
+                              self.judge.label(video) if video else None, plays),
+            "music": media.music(self.program, kind == "music"), "night": is_night(time.time(), self.planner.hours()), "streak": self.tracker.streak(),
+            "call": key != "ada.exe" and (mic_in_use() or mic_in_use(SCREEN_USE))}
 
     def uncover(self):
         self.guard.cover = None
@@ -542,21 +572,25 @@ class App:
             if robot and locked and self.was_locked is False:
                 robot.walk()
             self.was_locked = locked
+            now, mood, line, left = time.monotonic(), self.mood, self.voice.playing, 0 if locked else self.scrolls_left()
             idle, playing = self.away
-            line, showing = self.voice.playing, self.deck.showing
-            doing = pet.state_of(
-                on=self.robot["show"], covered=bool(self.overlay.cover or self.overlay.alarm), walking=bool(robot and robot.walking),
-                line=line, working=sarvam.working() or bool(robot and robot.typing), happy=time.monotonic() < self.happy_until,
-                on_shorts=bool(self.view and self.view.on_shorts), distraction=bool(showing and showing.kind == DISTRACTION),
-                fullscreen=bool(robot) and is_fullscreen(robot.screen()), idle_seconds=idle, playing=playing)
+            front = self.view.key if self.view else ""
+            found = self.senses.see(
+                now, window.last_input(), self.root.winfo_pointerxy(), "" if front == PRIVATE or is_neutral(front) else front, left=left,
+                idle=idle, playing=playing, **{name: mood[name] for name in ("doing", "plugged", "percent", "streak")})
+            found["typing"] |= bool(robot and robot.typing)
+            act = pet.react(
+                on=self.robot["show"], covered=bool(self.overlay.cover or self.overlay.alarm), call=mood["call"],
+                fullscreen=bool(robot) and is_fullscreen(robot.screen()), line=line, walking=bool(robot and robot.walking),
+                done=self.happy_for if now < self.happy_until else "", held=bool(robot and robot.held), risk=mood["risk"],
+                working=sarvam.working() or bool(robot and robot.working), music=mood["music"], night=mood["night"], **found)
             if not robot:
-                if doing == pet.HIDDEN:
+                if act.does == pet.HIDDEN:
                     return
                 robot = self.pet = Pet(self.root, lambda: self.store.get("pet"), lambda place: self.store.set("pet", place),
                                        self.helper, self.open_page, self.hide_pet)
-            level = pet.battery(self.scrolls_left(), self.feed.limit, locked)
-            return round(robot.update(doing, level, line, task, self.robot, self.overlay.card,
-                                      bool(self.tracker.session)) * 1000)
+            return round(robot.update(act, pet.battery(left, self.feed.limit, locked), line, task, self.robot, self.overlay.card,
+                                      bool(self.tracker.session), self.senses.taps, pet.worry(left, self.feed.limit, locked)) * 1000)
         except Exception:
             logging.exception("robot")
             self.pet_rest = time.monotonic() + PET_REST_SECONDS

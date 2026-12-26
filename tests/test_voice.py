@@ -158,3 +158,17 @@ def test_a_line_that_is_not_spoken_is_never_shown(tmp_path):
     v.play = lambda path: played.append(v.playing)
     v.say("Hi", "en-IN")
     assert played == [] and v.playing == ""
+
+
+@pytest.mark.parametrize("app, call", [("C:#Program Files#obs-studio#bin#64bit#obs64.exe", False), ("C:#Zoom.exe", True)])
+def test_recording_my_screen_is_no_call(app, call):
+    """Or ADA would be silent, and her robot gone, in every video about her."""
+    root = r"Software\ADA automated test recorder"
+    try:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{root}\NonPackaged\{app}") as key:
+            winreg.SetValueEx(key, "LastUsedTimeStart", 0, winreg.REG_QWORD, int((time.time() - 1 + 11644473600) * 10**7))
+            winreg.SetValueEx(key, "LastUsedTimeStop", 0, winreg.REG_QWORD, 0)
+        assert mic_in_use(root) is call
+    finally:
+        for name in (rf"{root}\NonPackaged\{app}", rf"{root}\NonPackaged", root):
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, name)

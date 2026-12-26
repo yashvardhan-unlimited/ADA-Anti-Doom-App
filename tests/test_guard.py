@@ -413,3 +413,33 @@ def test_the_page_shows_limits_and_spare_time(life):
 
 def test_every_type_has_a_group():
     assert set(module.GUARDED) < set(TYPES) and set(module.CHECKED) < set(module.GUARDED)
+
+
+# --- For the robot ---
+
+def test_it_presses_only_when_fun_meets_a_limit_or_a_task(life):
+    life.use(GAME, 40)
+    assert not life.guard.presses  # nothing is waiting, and the limit is far
+    life.use(GAME, 6)
+    assert life.guard.presses      # 45 of 60 minutes
+    life.use("code.exe", 0.1)
+    assert not life.guard.presses
+    life.use(GAME, 0.1)
+    assert life.guard.presses
+    life.guard.not_today("games")
+    life.use(GAME, 0.1)
+    assert not life.guard.presses  # I heard it
+
+
+def test_it_presses_when_a_task_has_to_start_soon(life):
+    life.add(deadline("Lab", due=life.now + 80 * 60, minutes=60))
+    life.use("vlc.exe", 0.1, playing=True)
+    assert life.guard.presses      # 20 minutes to spare
+    life.guard.wait()
+    life.use("vlc.exe", 0.1, playing=True)
+    assert not life.guard.presses  # "15 more minutes"
+    life.use("vlc.exe", 16, playing=True)
+    assert life.guard.presses
+    life.guard.not_today("Lab")
+    life.use("vlc.exe", 0.1, playing=True)
+    assert not life.guard.presses

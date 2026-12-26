@@ -129,6 +129,11 @@ class Tracker:
             self.nudged_at = now
             return paused
 
+    def streak(self):
+        """Seconds of study without drifting in this session."""
+        with self.lock:
+            return engine.streak_now(self._timeline(self.events())) if self.session else 0
+
     def effective_between(self, start, end):
         """Seconds of effective study in this stretch of time."""
         with self.lock:

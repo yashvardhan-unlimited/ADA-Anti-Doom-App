@@ -92,6 +92,19 @@ def idle_seconds():
     return ((kernel32.GetTickCount() - last_input()) & 0xFFFFFFFF) / 1000  # the counter wraps after 49 days
 
 
+class PowerStatus(ctypes.Structure):
+    _fields_ = [("plugged", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("percent", ctypes.c_ubyte), ("saver", ctypes.c_ubyte),
+                ("left", wintypes.DWORD), ("full", wintypes.DWORD)]
+
+
+def power():
+    """(is it plugged in, percent), or (None, None) without a battery."""
+    now = PowerStatus()
+    if not kernel32.GetSystemPowerStatus(ctypes.byref(now)) or now.plugged > 1 or now.percent > 100:
+        return None, None
+    return now.plugged == 1, now.percent
+
+
 class Page(NamedTuple):
     tab: tuple     # identifies the browser tab
     url: str
@@ -341,6 +354,14 @@ class Media:
 
     def plays(self, app):
         return any(session.get_playback_info().playback_status == PlaybackStatus.PLAYING for session in self._of(app))
+
+    def music(self, front, music_app):
+        """Does music play? That is, anything behind the program in front, or that one too if it is for music.
+
+        Only which program it is and if it plays: no titles, and nobody listens to the sound."""
+        name = front.removesuffix(".exe").lower()
+        return any(session.get_playback_info().playback_status == PlaybackStatus.PLAYING
+                   and (music_app or not name or name not in session.source_app_user_model_id.lower()) for session in self.manager.get_sessions())
 
     def pause_app(self, app):
         for session in self._of(app):

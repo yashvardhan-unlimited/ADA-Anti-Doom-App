@@ -271,12 +271,12 @@ def mask_eyes(box, soft, mask, figure, glow, shut):
     """Eyes that belong to a mask. Returns False if this one has ordinary eyes."""
     (aside, up), lid, happy = figure.look, figure.lid, figure.eyes == "happy"
     if mask == "doom":  # a grille for a mouth, with light behind it when he speaks
-        light = {"talk": (0.2, 0.7, 0.4, 0.9)[figure.step], "open": 0.8, "smile": 0.35}.get(figure.mouth, 0)
+        light = {"talk": (0.2, 0.7, 0.4, 0.9)[figure.step], "open": 0.8, "yawn": 1, "smile": 0.35}.get(figure.mouth, 0)
         soft(8.8, 11, 15.2, 13, mix("#1c2422", glow, light), 0.4)
         for n in range(5):
             box(9.7 + n * 1.1, 11.1, 10.1 + n * 1.1, 12.9, STEEL)
     elif mask == "symbiote":  # its grin is always there
-        wide = {"talk": (0.5, 1, 0.7, 1.2)[figure.step], "open": 1}.get(figure.mouth, 0.4)
+        wide = {"talk": (0.5, 1, 0.7, 1.2)[figure.step], "open": 1, "yawn": 1.4}.get(figure.mouth, 0.4)
         soft(7, 10.6, 17, 12.4 + wide, "#7d1f2c", 0.5)
         for n in range(9):
             box(7.3 + n * 1.08, 10.7, 7.9 + n * 1.08, 11.5, "#f3f5f4")

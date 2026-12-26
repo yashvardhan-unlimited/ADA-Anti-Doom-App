@@ -33,6 +33,7 @@ KNOWN = {name: kind for kind, names in BUILT_IN.items() for name in names.split(
 TYPES = ("study", "work", "social", "chat", "music", "games", "movies", "other")
 GROUPS = {"study": "study", "work": "practice", "social": "distraction", "chat": "break", "music": "break",
           "games": "distraction", "movies": "distraction", "other": None, "neutral": "neutral"}  # what each type means while I study
+READERS = ("acrobat.exe", "acrord32.exe", "sumatrapdf.exe", "foxitpdfreader.exe", "foxitreader.exe", "pdfxedit.exe", "okular.exe", "kindle.exe", "ebook-viewer.exe")
 OWN_GROUP = {"youtube.com": "break"}  # ADA looks at each of its videos
 # google.com means the search page only, so docs.google.com and others must not fall back to it.
 EXACT_ONLY = {"google.com"}
@@ -48,6 +49,11 @@ def _known(key):
         if parent in KNOWN and parent not in EXACT_ONLY:
             return parent, KNOWN[parent]
     return key, None
+
+
+def is_neutral(key):
+    """Windows itself, ADA, or a browser without a page."""
+    return _known(key)[1] == "neutral"
 
 
 def group_of(key, mine):

@@ -13,17 +13,18 @@ from PIL import Image, ImageTk
 
 from . import background
 from .logo import CLEAR
-from .pet import HIDDEN, IDLE, PEEK, SUSPICIOUS
-from .pet_art import GRID, HEAD_ROWS, HIGH, SIT, TOP, WIDE, Design, draw, headroom
-from .pet_moves import Motion, Mouse, Typing, aim, steady
+from .pet import HIDDEN, IDLE
+from .pet_art import GRID, HIGH, SIT, TOP, WIDE, Design, draw, headroom
+from .pet_moves import Motion, Mouse, aim, steady
 from .ui import bare_window, close, font_for, look, panel
-from .window import last_input, mark
+from .window import mark
 
 FAST, SLOW = 1 / 15, 1 / 5     # seconds between two pictures: while something moves, and otherwise
 LONGEST = 4.5                  # squares that its head can go up from where it sits
 AWAY_SECONDS = 1.5             # the panel closes when the pointer has been elsewhere for so long
 WALK_SPEED = 2.5               # times its own size per second
 POLL = 0.05                    # how often it looks where the mouse is
+OPEN_AFTER = 0.3               # after my click it bounces, and then its panel opens
 STAY_SECONDS, MOST_STAY = 3, 15  # in the middle of the screen, when the feed locks
 
 user32, shcore = ctypes.WinDLL("user32"), ctypes.WinDLL("shcore")
@@ -105,7 +106,7 @@ class Pet:
         self.feet = self.shown = self.placed = self.grab = self.talk = None
         self.photo = None
         self.photo_size, self.drawn, self.top, self.right = 0, 0.0, 0, True
-        self.motion, self.mouse, self.keys = Motion(), Mouse(), Typing()
+        self.motion, self.mouse, self.opens = Motion(), Mouse(), None
         self.aimed, self.hunted, self.pull, self.pulls = (0.0, 0.0), 0.0, 0.0, []
         self.battery, self.line, self.task = 0, "", ""
         self.name, self.design, self.size, self.level = "ADA", Design(), 1, "normal"
@@ -121,7 +122,7 @@ class Pet:
         if self.shown:
             self.close_talk()
             self.window.withdraw()
-            self.shown = self.placed = self.grab = self.feet = self.trip = None
+            self.shown = self.placed = self.grab = self.feet = self.trip = self.opens = None
 
     def walk(self):
         """The feed just locked: go to the middle, wait there while ADA speaks, and go home."""
@@ -134,18 +135,27 @@ class Pet:
 
     @property
     def typing(self):
-        """Am I typing in its own panel, or is it working on what I typed?"""
-        return bool(self.talk and self.talk.is_busy())
+        """Am I typing in its own panel?"""
+        return bool(self.talk and self.talk.is_typing())
+
+    @property
+    def working(self):
+        """Is it busy with what I typed there?"""
+        return bool(self.talk and self.talk.asked and not self.talk.answer)
+
+    @property
+    def held(self):
+        return bool(self.grab and self.grab[2])
 
     def screen(self):
         """The whole area of the monitor it is on, for is_fullscreen."""
         return monitor_at(*(self.feet or (0, 0)), MAIN_ONE)[2]
 
-    def update(self, state, battery, line, task, robot, card=None, studying=False):
+    def update(self, act, battery, line, task, robot, card=None, studying=False, taps=0.0, worry=0.0):
         """Called all the time. Returns after how many seconds it wants the next call.
 
-        line: what ADA says right now. robot: my choices on the Bot page. card: ADA's card on screen, which stays on top."""
-        if state == HIDDEN:
+        act, taps and worry: from pet.py and pet_senses.py. line: what ADA says right now. robot: my choices on the Bot page. card: ADA's card on screen, which stays on top."""
+        if act.does == HIDDEN:
             self.hide()
             return POLL
         now, new, motion = time.monotonic(), not self.shown, self.motion
@@ -153,21 +163,20 @@ class Pet:
             self.talk.watch(now)
         if new or self.lost:
             self.feet, self.lost = self.get_place(), False
-        before, self.battery, self.line, self.task = self.battery, battery, line, task
+        self.battery, self.line, self.task = battery, line, task
         self.name, self.size, self.level = robot["name"] or "ADA", robot["size"] / 100, robot["moves"]
         self.design = Design(*(robot[part] for part in Design._fields))
-        calm = self.level == "calm"
-        typing = self.feel(now)
-        if state == SUSPICIOUS and battery < before and not new and not calm:
-            motion.play("no", now)
-        elif state == IDLE and not (calm or studying or self.talk or self.grab or motion.move) and self.mouse.rushes() and now > self.hunted + 8:
+        self.feel(now)
+        if self.opens and now >= self.opens:
+            self.opens, self.talk = None, Talk(self)
+        if act.does == IDLE and not (self.level == "calm" or studying or self.talk or self.grab or motion.move) and self.mouse.rushes() and now > self.hunted + 8:
             self.hunted = now
             motion.play("hunt", now, 1 if self.mouse.seen[-1][1] > 0 else -1)
         elif not motion.move:  # its next walk goes where there is room
             motion.side = -1 if self.right else 1
-        changed = state != motion.state
-        busy = motion.plan(now, state, self.aimed, self.level, studying, self.mouse.purrs(now), typing and not calm,
-                           self.pull if self.grab and self.grab[2] else None, bool(self.talk or self.grab))
+        changed = act != motion.act
+        busy = motion.plan(now, act, self.aimed, self.level, studying, self.mouse.purrs(now), taps, self.pull if self.held else None,
+                           bool(self.talk or self.grab), worry, "walk" if self.trip else "")
         wait = self.drawn + (FAST if busy or self.trip else SLOW) - now
         if wait > 0 and not (new or changed):
             return min(wait, POLL)
@@ -179,48 +188,44 @@ class Pet:
         return POLL
 
     def feel(self, now):
-        """Where the mouse is, and if I seem to be typing somewhere."""
+        """Where the mouse is."""
         pointer = self.root.winfo_pointerxy()
         size = round(GRID * max(1, self.photo_size))
         feet = self.feet or (0, 0)
         self.mouse.see(now, (pointer[0] - feet[0]) / size, (pointer[1] - feet[1]) / size)
         self.aimed = aim(pointer, (feet[0], feet[1] - size * 5 // 8), size)
         self.pull *= 0.8  # my hand slows down
-        return self.keys.see(now, last_input(), pointer)
 
     def show(self, now):
         """Draw it again, but only what changed."""
         found = self.feet and monitor_at(self.feet[0], self.feet[1] - 1, NEAREST if self.grab else NOTHING)
-        area, scale, whole = found or monitor_at(0, 0, MAIN_ONE)
+        area, scale, _ = found or monitor_at(0, 0, MAIN_ONE)
         size = max(GRID, round(GRID * 4 * scale * self.size))
         k = size / GRID
         if not found:  # no place yet, or that monitor is gone
             self.feet = home(area, size)
         self.feet = inside(self.feet, area, size)
         self.right = self.feet[0] > (area[0] + area[2]) // 2
-        figure, state = self.motion.figure(now), self.motion.state
+        figure = self.motion.figure(now)
         self.drawn = now
         x, y = self.feet
         if self.trip:
             (x, y), stands = self.step_of_trip(now, area, size)
             if stands:
                 figure = figure._replace(legs="stand", mouth="talk" if self.line else "sad")
-        elif state == PEEK:
-            y = whole[3]
         else:
             x = inside((x + round(self.motion.at["aside"] * size), y), area, size)[0]
             y -= round(self.motion.up * size)
         picture = self.design, self.battery, steady(figure, k), k
-        rows = HEAD_ROWS if state == PEEK else HIGH
-        if (picture, rows) != self.shown:
-            self.paint(draw(*picture), k, rows)
-            self.shown = picture, rows
-        words = "" if state == PEEK else self.line or self.task
+        if picture != self.shown:
+            self.paint(draw(*picture), k)
+            self.shown = picture
+        words, room = self.line or self.task, headroom(self.design, figure.worn)
         rise = max(0, figure.neck - 0.5) + SIT - figure.down  # my task stays above its head
-        placed = words, bool(self.line), (x, y), k, area, rows, round(rise * k), headroom(self.design), look.name
+        placed = words, bool(self.line), (x, y), k, area, round(rise * k), room, look.name
         if placed != self.placed:
             self.placed = placed
-            self.arrange(words, area, (x, y), k, rows, round(rise * k), scale)
+            self.arrange(words, area, (x, y), k, room, round(rise * k), scale)
 
     def step_of_trip(self, now, area, size):
         """(its place on the way, is it standing)"""
@@ -244,8 +249,8 @@ class Pet:
         self.trip = None
         return start, True
 
-    def paint(self, image, k, rows):
-        flat = Image.new("RGB", (image.width, round(rows * k)), CLEAR)
+    def paint(self, image, k):
+        flat = Image.new("RGB", image.size, CLEAR)
         flat.paste(image, (0, 0), image)
         if self.photo and self.photo_size == k and self.photo.height() == flat.height:
             self.photo.paste(flat)  # the same picture with other pixels, so nothing piles up
@@ -254,10 +259,10 @@ class Pet:
         self.robot.config(image=self.photo)
         self.window.images[:] = [self.photo]
 
-    def arrange(self, words, area, feet, k, rows, rise, scale):
+    def arrange(self, words, area, feet, k, room, rise, scale):
         """The task or the bubble above the head. At the edge of the screen the words move aside, and the robot stays."""
-        px, wide, high = lambda n: round(n * scale), round(WIDE * k), round(rows * k)
-        free = round((TOP + 2.5 + SIT - headroom(self.design)) * k) - px(2)  # the empty part of the picture above its hat
+        px, wide, high = lambda n: round(n * scale), round(WIDE * k), round(HIGH * k)
+        free = round((TOP + 2.5 + SIT - room) * k) - px(2)  # the empty part of the picture above its hat
         left, right, above, plate = feet[0] - wide // 2, feet[0] - wide // 2 + wide, 0, 0
         if words:
             if not self.line and len(words) > 28:
@@ -298,7 +303,7 @@ class Pet:
             self.pull = max(-9, min(9, self.pull * 0.7 + step * 8))  # it swings behind my hand
             if abs(step) > 0.03 and (not self.pulls or step * self.pulls[-1][1] < 0):
                 self.pulls = [p for p in self.pulls if now - p[0] < 1.5] + [(now, step)]
-            self.motion.plan(now, self.motion.state, hold=self.pull)
+            self.motion.plan(now, self.motion.act, hold=self.pull)
             if now >= self.drawn + FAST:
                 self.show(now)
 
@@ -313,7 +318,9 @@ class Pet:
         elif self.talk:
             self.close_talk()
         elif was:
-            self.talk = Talk(self)
+            now = time.monotonic()
+            self.motion.play("bounce", now)
+            self.opens = now + OPEN_AFTER
 
     def close_talk(self):
         if self.talk:
@@ -444,8 +451,8 @@ class Talk:
     def key(self, _event):
         self.typed = time.monotonic()  # for the robot, which types along. Which key it was doesn't matter
 
-    def is_busy(self):
-        return bool(self.asked and not self.answer) or time.monotonic() - self.typed < 0.8
+    def is_typing(self):
+        return time.monotonic() - self.typed < 0.8
 
     def send(self, _event=None):
         text = "" if self.entry.hinting else self.entry.get()

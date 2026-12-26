@@ -1,7 +1,7 @@
 """Every row of ADA's state table and every measure. Times are in seconds from the start of a session."""
 import pytest
 
-from backend.focus.engine import (AWAY, BREAK, DISTRACTED, PRACTISING, STUDYING, UNSORTED, Event, measure, timeline)
+from backend.focus.engine import (AWAY, BREAK, DISTRACTED, PRACTISING, STUDYING, UNSORTED, Event, measure, streak_now, timeline)
 
 MIN = 60
 LABELS = {"lecture": "study", "thor": "distraction", "maybe": "unsure"}
@@ -166,3 +166,10 @@ def test_each_session_ends_its_own_streak():
 def test_measures_of_nothing():
     assert measure([]) == {"effective": 0, "streaks": [], "attention_span": None, "longest": None,
                            "recovery": None, "biggest_distraction": None}
+
+
+@pytest.mark.parametrize("parts, minutes", [
+    ([(10, "code"), (3, "spotify"), (10, "video:lecture")], 20), ([(10, "code"), (3, "spotify")], 10),  # a short break changes nothing
+    ([(10, "code"), (1, "game")], 0), ([(10, "code"), (1, "game"), (4, "code")], 4), ([(5, "code"), (5, "code", IDLE)], 0), ([], 0)])
+def test_the_streak_that_runs_now(parts, minutes):
+    assert streak_now(line(*parts)) == minutes * MIN

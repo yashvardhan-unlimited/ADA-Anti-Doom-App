@@ -16,6 +16,8 @@ from .sarvam import bulbul
 
 TOO_LATE_SECONDS = 15
 MIC_USE = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+SCREEN_USE = MIC_USE.replace("microphone", "graphicsCaptureWithoutBorder")  # who takes pictures of the screen, such as Chrome while I share it
+RECORDERS = ("obs64.exe", "obs32.exe", "screensketch", "clipchamp", "gamingoverlay", "gamebar")  # recording is no call
 
 
 kernel32 = ctypes.WinDLL("kernel32")
@@ -29,13 +31,14 @@ def _since_boot(filetime):
 
 def mic_in_use(root=MIC_USE):
     """Is any app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet.
+    With SCREEN_USE: does any app share my screen?
 
     After a power cut the 0 stays, so an older start doesn't count.
     """
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root) as key:
             count = winreg.QueryInfoKey(key)[0]
-            names = [winreg.EnumKey(key, n) for n in range(count)]
+            names = [name for name in (winreg.EnumKey(key, n) for n in range(count)) if not any(app in name.lower() for app in RECORDERS)]
             try:
                 stopped, started = (winreg.QueryValueEx(key, f"LastUsedTime{what}")[0] for what in ("Stop", "Start"))
                 if stopped == 0 and _since_boot(started):

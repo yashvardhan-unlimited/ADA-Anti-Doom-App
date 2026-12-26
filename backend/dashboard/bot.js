@@ -1,6 +1,12 @@
 // The Bot page: what ADA's robot looks like and how it moves. Every change is saved at once.
-const MOODS = { watching: 'Watching you', typing: 'Typing', speaking: 'Speaking', happy: 'Happy', suspicious: 'Suspicious', asleep: 'Asleep',
-  stroked: 'Stroked', look: 'Looking around', wave: 'Waving', stretch: 'Stretching', dance: 'Dancing', hunt: 'Hunting', read: 'Reading', dizzy: 'Dizzy' };
+const MOODS = {
+  'When you': { typing: 'Type', focused: 'Type for 10 minutes', stopped: 'Stop typing', music: 'Play music', typing_music: 'Type with music', reading: 'Read a PDF',
+    lesson: 'Watch a study video', film: 'Watch a film', film_late: 'Watch a film too long', game: 'Play a game', game_late: 'Play too long',
+    suspicious: 'Open Shorts', scrolling: 'Scroll Shorts', switching: 'Switch apps a lot', yawning: 'Do nothing for 2 minutes', asleep: 'Do nothing for 5 minutes',
+    back: 'Come back', happy: 'Finish a task', flag: 'Finish a High priority task', proud: 'Study for 25 minutes', plug: 'Plug in', low: 'Run low on battery',
+    night: 'Stay up late', bounce: 'Click it', dangling: 'Drag it', dizzy: 'Shake it', stroked: 'Stroke it', hunt: 'Tease it with the mouse' },
+  'By itself': { watching: 'Watching you', speaking: 'Speaking', thinking: 'Thinking', look: 'Looking around', wave: 'Waving', stretch: 'Stretching', dance: 'Dancing' },
+};
 const LOOK = ['body', 'trim', 'pattern', 'glow', 'eyes', 'hat', 'extra', 'mask'], COLOURS = ['body', 'trim'];
 const PARTS = [...LOOK, 'size', 'moves'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,12 +116,10 @@ $('skin-surprise').onclick = () => {
   if (others.length) setRobot({ ...robot, ...others[Math.floor(Math.random() * others.length)].design });
 };
 
-$('robot-moods').append(...Object.entries(MOODS).map(([name, text]) => {
-  const button = make('button', text, { type: 'button', className: 'quiet' });
-  button.setAttribute('aria-pressed', name === mood);
-  button.onclick = () => {
-    [mood, frame, drawn] = [name, 0, undefined];
-    for (const other of $('robot-moods').children) other.setAttribute('aria-pressed', other === button);
-  };
-  return button;
+$('robot-mood').append(...Object.entries(MOODS).map(([title, group]) => {
+  const part = make('optgroup', '', { label: title });
+  part.append(...Object.entries(group).map(([name, text]) => make('option', text, { value: name })));
+  return part;
 }));
+$('robot-mood').value = mood;
+$('robot-mood').onchange = (e) => { [mood, frame, drawn] = [e.target.value, 0, undefined]; };

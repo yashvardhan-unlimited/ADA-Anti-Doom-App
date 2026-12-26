@@ -91,6 +91,7 @@ class Guard:
         self.since = "", 0.0     # the kind of fun in front, and since when
         self.told_at = float("-inf")  # the last reminder, from anyone in ADA
         self.cover = None
+        self.presses = False     # fun is in front, and a limit or a task is close. For the robot
 
     # --- Today ---
 
@@ -126,7 +127,7 @@ class Guard:
         with self.lock:
             now = self.clock()
             if kind not in GUARDED or not here:
-                self.since, self.cover = ("", now), None
+                self.since, self.cover, self.presses = ("", now), None, False
                 return
             if self.since[0] != kind:
                 self.since = kind, now
@@ -137,6 +138,7 @@ class Guard:
             over = [(what, limit) for what, limit in limits if limit.most and used.get(what, 0) >= limit.most * 60]
             near = [(what, limit) for what, limit in limits if limit.near and used.get(what, 0) >= limit.near * 60]
             self.cover = self._cover(key, over, today, now) if strength == "strict" else None
+            self.presses = any(what not in today["hushed"] for what, _ in over + near) or self._task_is_close(kind, today, now)
             if self.cover or now - self.told_at < NUDGE_GAP_SECONDS:
                 return
             advice = (self._task_check(key, kind, today, now) or self._limit(OVER, key, over, used, today, now)
@@ -144,6 +146,10 @@ class Guard:
             if advice:
                 self.told_at = now
                 self.show(Advice(**{**advice.__dict__, "aloud": strength != "gentle"}))
+
+    def _task_is_close(self, kind, today, now):
+        found = self.planner.spare() if kind in CHECKED and now >= today["wait"] else None
+        return bool(found and found[0].id not in today["hushed"] and found[1] - now < CLOSE_SECONDS)
 
     def _cover(self, key, over, today, now):
         for what, limit in over:

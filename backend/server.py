@@ -110,23 +110,38 @@ def get_robot(store):
     return Robot(**store.get("robot", {})).model_dump()
 
 
-MOODS = {"watching": pet.IDLE, "typing": pet.WORKING, "speaking": pet.TALKING, "happy": pet.HAPPY, "suspicious": pet.SUSPICIOUS,
-         "asleep": pet.SLEEPING}  # and "stroked", and every move
+# What the Bot page can show: the signals for pet.react
+MOODS = {
+    "watching": {}, "typing": {"typing": True}, "focused": {"typing": True, "focused": True}, "stopped": {"stopped": True}, "music": {"music": True},
+    "typing_music": {"typing": True, "music": True}, "reading": {"doing": "reading"}, "lesson": {"doing": "lesson"}, "film": {"doing": "film"},
+    "film_late": {"doing": "film", "risk": True}, "game": {"doing": "game"}, "game_late": {"doing": "game", "risk": True}, "late": {"risk": True},
+    "suspicious": {"doing": "shorts"}, "scrolling": {"doing": "shorts", "scrolled": True}, "switching": {"dizzy": True}, "yawning": {"idle": pet.YAWN_AFTER},
+    "asleep": {"idle": 300}, "back": {"back": True}, "happy": {"done": "task"}, "flag": {"done": "high"}, "proud": {"proud": True},
+    "plug": {"power": "plug"}, "low": {"power": "low"}, "night": {"night": True}, "dangling": {"held": True}, "speaking": {"line": "Hi"},
+    "thinking": {"working": True}, "stroked": {}}
+LONG = {"watching": 5, "film": 6, "reading": 7, "lesson": 8, "film_late": 5, "game_late": 5, "late": 5, "scrolling": 5, "yawning": 4, "typing": 5}
 FRAME = 0.1  # seconds
 
 
-def film(robot, mood, k=8):
-    """The pictures of one mood or move, for the Bot page to show one after the other, every FRAME seconds."""
+def film(robot, mood, k=8, way=None):
+    """The pictures of one mood or move, for the Bot page to show one after the other, every FRAME seconds. way: which variation."""
     design, motion, found = pet_art.Design(*(robot[part] for part in pet_art.Design._fields)), Motion(), []
-    seconds = MOVES[mood][0] + 0.5 if mood in MOVES else 5 if mood == "watching" else 3
-    for n in range(round(seconds / FRAME)):
+    act, scrolling = pet.react(**MOODS.get(mood, {})), mood == "scrolling"
+    seconds = MOVES[mood][0] + 0.5 if mood in MOVES else LONG.get(mood, 3)
+    early = 0 if mood in MOVES or mood in ("back", "happy", "flag", "yawning", "stopped", "proud", "plug", "low", "night") else 8  # these begin here, and the others go on already
+    for n in range(-early, round(seconds / FRAME)):
         now = 100 + n * FRAME
         if n == 0 and mood in MOVES:
             motion.play(mood, now)
         around = (math.sin(n / 8), math.sin(n / 5) / 2) if mood in ("watching", "suspicious") else (0, 0)
-        motion.plan(now, MOODS.get(mood, pet.IDLE), around, "calm", purring=mood == "stroked")
+        left = max(0, 4 - max(0, n) // 10) if scrolling else 3
+        motion.plan(now, act, around, still=True, purring=mood == "stroked", taps=5 * act.does.startswith("typ"), hold=math.sin(n / 4) * 6 if act.does == pet.HELD else None,
+                    worry=pet.worry(left, 4) if scrolling or mood == "suspicious" else 0)
+        if way is not None and motion.vary:
+            motion.way, motion.vary = way, math.inf
         figure = motion.figure(now)
-        found.append(web_picture(pet_art.draw(design, 15, steady(figure, k), k), round(motion.up * pet_art.GRID * k)))
+        if n >= 0:
+            found.append(web_picture(pet_art.draw(design, pet.battery(left, 4), steady(figure, k), k), round(motion.up * pet_art.GRID * k)))
     return found
 
 
@@ -249,7 +264,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         on_change()
 
     @app.post("/api/robot/film")
-    def film_of(robot: Robot, mood: Literal[(*MOODS, "stroked", *MOVES)]):
+    def film_of(robot: Robot, mood: Literal[(*MOODS, *MOVES)]):
         """This design in motion, before or after I choose it. Nothing is saved."""
         return film(robot.model_dump(), mood)
 

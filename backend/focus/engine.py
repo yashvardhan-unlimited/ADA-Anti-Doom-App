@@ -114,6 +114,14 @@ def timeline(events, label, group):
     return _merge(segments)
 
 
+def streak_now(segments):
+    """Seconds of study since I last drifted off or left. measure() has the rules."""
+    streak = 0
+    for s in segments:
+        streak = 0 if s.state in (DISTRACTED, AWAY) else streak + (s.end - s.start) * (s.state in EFFECTIVE)
+    return streak
+
+
 def measure(timelines):
     """The day's numbers from one timeline for each study session."""
     streaks, recoveries, ended_by, time_on = [], [], {}, {}

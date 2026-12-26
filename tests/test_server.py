@@ -52,7 +52,7 @@ def test_my_robot(client, store):
     store.set("pet", (5, 5))
     assert client.put("/api/robot", headers=ADA, json=mine).status_code == 200
     assert client.get("/api/status", headers=ADA).json()["robot"] == {**mine, "name": "Bolt 9"}
-    for mood in ("typing", "stroked", "dance"):
+    for mood in ("typing", "stroked", "dance", "film_late", "scrolling"):
         film = client.post(f"/api/robot/film?mood={mood}", headers=ADA, json=mine).json()
         assert len(set(film)) > 5 and all(picture.startswith("data:image/png;base64,") for picture in film)
     assert client.post("/api/robot/film?mood=fly", headers=ADA, json=mine).status_code == 422

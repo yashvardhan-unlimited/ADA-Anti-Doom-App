@@ -200,15 +200,15 @@
         <div class="panel stage">
           <div class="screen"><img id="robot-picture" alt="Your robot" width="224" height="238"></div>
           <h3 id="robot-called"></h3>
-          <div id="robot-moods" class="moods" role="group" aria-label="Show me the robot when it does this"></div>
+          <label class="mood">See what it does <select id="robot-mood"></select></label>
         </div>
         <form id="bot" class="panel" autocomplete="off">
           <label class="tick"><input id="robot-show" type="checkbox"> Show the robot on my screen</label>
           <label>Its name <input id="robot-name" maxlength="20" placeholder="ADA"></label>
           <fieldset class="choices"><legend>How much it moves</legend>
-            <label title="Calm"><input type="radio" name="moves" value="calm"><span>Calm</span></label><label title="Normal"><input type="radio" name="moves" value="normal"><span>Normal</span></label><label title="Playful"><input type="radio" name="moves" value="playful"><span>Playful</span></label>
+            <label title="Lively"><input type="radio" name="moves" value="playful"><span>Lively</span></label><label title="Calm"><input type="radio" name="moves" value="normal"><span>Calm</span></label><label title="Still"><input type="radio" name="moves" value="calm"><span>Still</span></label>
           </fieldset>
-          <p class="soft">Calm: only its head and eyes follow you. While you study it stays quiet and reads a book.</p>
+          <p class="soft">Still: only its eyes move, and it holds what fits. While you study, everything it does is small and slow.</p>
           <div class="slide"><label for="size">Size</label><input id="size" name="size" type="range" min="50" max="250" value="100">
             <input id="size-number" type="number" min="50" max="250" aria-label="Size in percent" required> %</div>
           <p class="soft">From 50 to 250. The robot on your screen grows and shrinks while you slide.</p>
@@ -256,8 +256,17 @@
           <li><strong>Stroke its head</strong> with the mouse, back and forth. It purrs.</li>
           <li><strong>Move the mouse fast</strong> near it. It jumps after the pointer.</li>
           <li><strong>Drag it.</strong> It dangles from your hand. Shake it and it gets dizzy.</li>
-          <li><strong>Type anywhere.</strong> It types along. It only notices that there was input, never which key.</li>
         </ul>
+      </div>
+      <div class="panel">
+        <h3>What it notices</h3>
+        <ul class="plain">
+          <li><strong>That you type, never what.</strong> Windows only tells it when the last input was. The robot never sees the keys.</li>
+          <li><strong>That music plays, never the sound.</strong> Windows tells it which app plays or is paused. The robot nods in its own rhythm.</li>
+          <li><strong>That you read</strong>, from the app or an address that ends in .pdf. It doesn't look at the title or the text.</li>
+          <li><strong>The app or website in front</strong>, your tasks, your limits and the laptop's battery, which ADA knows anyway.</li>
+        </ul>
+        <p class="soft">None of this is saved or sent. The robot hides during calls, while you share your screen, and behind full-screen apps.</p>
       </div>
       <div class="panel">
         <h3>Start with the laptop</h3>
@@ -273,7 +282,7 @@
           <div><dt>Ask</dt><dd>what's next</dd><dd>scrolls left</dd><dd>screen time</dd></div>
           <div><dt>Do</dt><dd>start studying</dd><dd>open alarms</dd><dd>goal: finish unit 3</dd></div>
         </dl>
-        <p class="soft">When you share your screen, other people can see the robot, its task and its words. You can hide it here or in its panel.</p>
+        <p class="soft">ADA can't notice every way of sharing a screen. When it matters, hide the robot here or in its panel.</p>
       </div>
     </section>
 

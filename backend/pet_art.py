@@ -16,7 +16,6 @@ DOTS = 2                   # each way in a square
 GRID = 24                  # the robot's own squares each way, 4 pixels each at 100% scaling: 96 in all
 LEFT, TOP = 4, 10          # empty squares around it, for ears, raised arms and the long neck
 WIDE, HIGH = GRID + 2 * LEFT, GRID + TOP
-HEAD_ROWS = TOP + 16       # what shows when it only peeks over the edge
 SIT = 2                    # so many squares lower than when it stands
 STEPS = 4                  # pictures in each movement of hands, legs and mouth
 WHITE = "#eff4f1"
@@ -78,9 +77,12 @@ SKINS = {
 CAPES = {"doom": "#3f9a59", "thunder": "#e0353d", "trickster": "#3a9a63"}  # the others have a cape in the colour of their light
 
 
-def headroom(design):
+NIGHTCAP = 5  # squares over the head
+
+
+def headroom(design, worn=()):
     """Squares over the head that its hat needs."""
-    return max(HATS[design.hat], MASKS[design.mask])
+    return max(HATS[design.hat], MASKS[design.mask], NIGHTCAP * any(name == "cap" for name, _ in worn))
 
 
 class Figure(NamedTuple):
@@ -94,10 +96,16 @@ class Figure(NamedTuple):
     arms: tuple = (0.0, 0.0)  # left and right: 0 hangs down and 3 is up
     legs: str = "sit"         # sit, stand, walk or dangle
     eyes: str = ""            # happy, shut or dizzy
-    mouth: str = "dot"        # dot, flat, smile, sad, talk, open
-    prop: str = ""            # laptop or book
+    mouth: str = "dot"        # dot, flat, smile, sad, talk, open, yawn
+    prop: str = ""            # from PROPS, or "watch popcorn" and "watch pad"
     fx: str = ""              # sleep, hearts, notes or alert
     step: int = 0
+    drop: float = 0.0         # how far the prop still is below its place
+    item: str = ""            # in its right hand: flag, lamp or thumb
+    worn: tuple = ()          # (phones, glasses, cap, plug or low; how far it is above its place), one for each
+    worry: float = 0.0        # 0 to 1
+    glows: bool = False       # its eyes
+    full: bool = False        # its battery, for a moment
 
 
 @lru_cache
@@ -189,7 +197,7 @@ def _cape(pen, design):
 
 
 @_part
-def _torso(pen, design, battery):
+def _torso(pen, design, battery, full):
     light, main, dark = tones(design.body)
     glow = GLOWS[design.glow]
     pen.round(6, 14, 18, 21.5, main)
@@ -202,11 +210,13 @@ def _torso(pen, design, battery):
     pen.box(16, 15.5, 16.5, 16, dark)  # screws
     pen.box(16, 19.5, 16.5, 20, dark)
     chest(pen, design.mask)
+    if full:  # it shines
+        pen.round(7, 14, 15.5, 20.5, mix(glow, "#ffffff", 0.35), (0.5,))
     pen.round(7.5, 14.5, 15, 20, mix(dark, "#000000", 0.35), (0.5,))  # a battery that drains from the right
     pen.round(15, 16, 16, 18, mix(dark, "#000000", 0.35), (0.5,))
     pen.box(8, 15, 14.5, 19.5, DARK)
     shine, low = mix(glow, "#ffffff", 0.55), mix(glow, "#000000", 0.25)
-    for cell in range(battery):
+    for cell in range(20 if full else battery):
         x, y = 8.5 + cell // 4, 18 - cell % 4
         pen.box(x, y, x + 1, y + 1, glow)
         pen.box(x, y, x + (cell < 4) * 0.5, y + 1, shine)
@@ -251,7 +261,7 @@ def _legs(pen, design, legs, step):
 
 
 @_part
-def _arms(pen, design, left, right):
+def _arms(pen, design, left, right, item, step):
     hand, limb = limbs(design)
     bright, joint = mix(limb, hand, 0.45), mix(limb, "#000000", 0.3)
     for shoulder, way, angle in ((4, -1, left), (18, 1, right)):
@@ -270,14 +280,45 @@ def _arms(pen, design, left, right):
         pen.box(x, y - 0.5, x + 1.5, y, mix(hand, "#ffffff", 0.4))
         thumb = x + 2.5 if way < 0 else x - 1
         pen.box(thumb, y + 0.5 * (angle < 1), thumb + 0.5, y + 1 + 0.5 * (angle < 1), hand)
-        if design.mask == "claws":
+        if design.mask == "claws" and not (item and way > 0):
             for finger in (0, 1, 2):
                 for n in range(2, 6):
                     pen.box(x + finger * abs(cos(angle)) + way * n / 2 * sin(angle), y + finger * abs(sin(angle)) - 0.25 + n / 2 * cos(angle),
                             x + finger * abs(cos(angle)) + way * n / 2 * sin(angle) + 0.5, y + finger * abs(sin(angle)) + 0.25 + n / 2 * cos(angle), "#e3ebee")
+        if item and way > 0 and angle > 0.7:
+            _item(pen, design, item, x, y, step)
         elif design.mask == "titan" and way > 0:  # the glove with its stones
             for n, gem in enumerate(("#b48cff", "#ff5548", "#7fd4ff", "#5fdc7a")):
                 pen.box(x - 0.5 + n * 0.75, y + 0.5, x + n * 0.75, y + 1, gem)
+
+
+def _item(pen, design, item, x, y, step):
+    """In its right hand, which is at x, y."""
+    (hand, limb), glow = limbs(design), GLOWS[design.glow]
+    if item == "flag":
+        pen.box(x + 1, y - 8, x + 1.5, y + 2, "#d9c7a0")
+        pen.box(x + 1, y - 8.5, x + 1.5, y - 8, GLOWS["amber"])
+        for n in range(8):  # the cloth waves
+            up = (0, 0.5, 0.5, 0, 0, -0.5, -0.5, 0)[(n + 2 * step) % 8] * (n > 1)
+            pen.box(x + 1.5 + n / 2, y - 8 + up, x + 2 + n / 2, y - 4.5 + up, mix(glow, "#000000", 0.25 * (n % 4 > 1)))
+        pen.round(x - 0.5, y - 0.5, x + 2.5, y + 2, hand, (0.5,))
+    elif item == "thumb":
+        pen.round(x - 0.5, y - 1, x + 3.5, y + 2.5, hand, (0.5,))
+        pen.round(x - 0.5, y - 3.5, x + 1.5, y, hand, (0.5,))
+        pen.box(x, y - 3.5, x + 1, y - 3, mix(hand, "#ffffff", 0.5))
+        for n in range(3):
+            pen.box(x + 1.5, y + n, x + 3.5, y + 0.5 + n, limb)  # the other fingers
+    elif item == "lamp":
+        pen.box(x + 0.5, y + 1.5, x + 1.5, y + 3, "#8a6a2c")
+        pen.round(x - 0.5, y + 2.5, x + 2.5, y + 7, "#8a6a2c", (0.5,))
+        pen.box(x, y + 3.5, x + 2, y + 6, GLOWS["amber"])
+        pen.box(x + 0.5, y + 4, x + 1.5, y + 6, "#fff3c4")
+        pen.box(x + 0.5, y + 3.5 + step % 2 / 2, x + 1, y + 5, "#ffffff")
+        for dx, dy in ((-2, 3), (3.5, 3), (-2.5, 5), (4, 5)):
+            pen.box(x + dx, y + dy, x + dx + 0.5, y + dy + 0.5, GLOWS["amber"])
+
+
+PROPS = ("laptop", "keys", "book", "notebook", "popcorn", "pad", "watch", "watch popcorn", "watch pad")
 
 
 @_part
@@ -302,8 +343,84 @@ def _prop(pen, design, prop, step):
         for x, up in ((3, step in (0, 1)), (18, step in (2, 3))):  # one hand after the other
             pen.box(x + 0.5, 17, x + 2.5, 22 - up, limb)
             fist(x, 21 - up)
+    elif prop == "keys":
+        case, cap = "#2b363c", "#dfe7e3"
+        pen.round(3.5, 19.5, 20.5, 24, case, (0.5,))
+        pen.box(4, 19.5, 20, 20, "#5a6871")
+        lit = ((0, 1), (1, 3), (2, 10), (1, 9))[step]
+        for row, (y, inset) in enumerate(((20.5, 0), (21.5, 0.5), (22.5, 1))):
+            for n in range(11 - row):
+                x = 4.5 + inset + n * 1.4
+                pen.box(x, y, x + 1, y + 0.5, glow if (row, n) == lit else cap)
+        for x, up in ((4 + step / 4, step in (2, 3)), (16.5 - step % 2 / 2, step in (0, 1))):  # one hand after the other
+            y = 18.5 - 1.5 * up
+            pen.box(x + 0.5, 16, x + 2.5, y + 0.5, limb)
+            fist(x, y)
+    elif prop == "notebook":
+        pen.round(4.5, 17, 11.5, 24, "#3f7fc4", (0.5,))
+        pen.box(5, 18, 11, 23.5, "#f7f4e8")
+        for n in range(5):
+            pen.box(5.5 + n * 1.2, 16.5, 6 + n * 1.2, 18, "#74838c")  # its rings
+        for n, long in enumerate((4.5, 3.5, 4.5, 2)):
+            pen.box(5.5, 19 + n, 5.5 + long, 19.5 + n, "#7d92a8")
+        pen.box(3.5, 16, 5.5, 20, limb)
+        fist(2.5, 19.5)
+        x, y = ((15.5, 19), (9, 18.5), (10.5, 19), (8.5, 19.5))[step]
+        for n in range(8):  # a pencil that points at the page
+            pen.box(x - 2 + n / 2, y + 3.5 - n / 2, x - 1.5 + n / 2, y + 4 - n / 2, "#3a2a1a" if n == 0 else "#f3d9a4" if n == 1 else GLOWS["amber"])
+        for n in range(12):  # the arm, from its shoulder to the pencil
+            a, b = 18.5 + (x + 1 - 18.5) * n / 11, 15.5 + (y + 0.5 - 15.5) * n / 11
+            pen.box(round(a * 2) / 2, round(b * 2) / 2, round(a * 2) / 2 + 2, round(b * 2) / 2 + 1.5, limb)
+        fist(x, y)
+    elif prop == "popcorn":
+        _bucket(pen, 6.5, 17, 7)
+        pen.box(3.5, 16, 5.5, 20, limb)
+        fist(4, 19.5)
+        x, y = ((11.5, 15), (15, 13.5), (12.5, 11), (17.5, 18))[step]
+        for n in range(12):
+            a, b = 18.5 + (x + 1 - 18.5) * n / 11, 15.5 + (y + 0.5 - 15.5) * n / 11
+            pen.box(round(a * 2) / 2, round(b * 2) / 2, round(a * 2) / 2 + 2, round(b * 2) / 2 + 1.5, limb)
+        if step in (1, 2):
+            pen.round(x - 1, y - 1, x + 1, y + 1, "#fff0b8", (0.5,))
+        fist(x, y)
+    elif prop == "pad":
+        _gamepad(pen, glow, 6, 17.5 + step % 2 / 2, step)
+        for x, up in ((3.5, step in (1, 2)), (17.5, step in (2, 3))):
+            y = 18.5 + step % 2 / 2 - up / 2
+            pen.box(x + 0.5, 16, x + 2.5, y + 1, limb)
+            fist(x, y)
+    elif prop.startswith("watch"):
+        pen.box(3.5, 15.5, 5.5, 20, limb)  # the left arm, across its chest
+        pen.round(4, 18, 16, 20.5, limb, (0.5,))
+        pen.box(4.5, 18, 15, 18.5, mix(limb, hand, 0.45))
+        fist(15, 18)
+        pen.round(9, 14.5, 13, 23.5, "#8a4a2a", (0.5,))  # the strap
+        pen.box(9.5, 14.5, 10, 23.5, "#b8683c")
+        pen.round(7.5, 15.5, 14.5, 22.5, GLOWS["amber"], (1.5, 1, 0.5))
+        pen.round(8, 16, 14, 22, "#ffffff", (1.5, 1, 0.5))
+        for x, y in ((11, 16.5), (11, 21), (8.5, 19), (13, 19)):
+            pen.box(x - 0.5, y - 0.5 * (x != 11), x, y + 0.5 * (x == 11), "#74838c")
+        pen.box(10.5, 17, 11, 19.5, "#14161b")
+        pen.box(10.5, 19, 12.5, 19.5, "#d6453a")
+        if prop == "watch":  # it taps on it
+            y = 17 - step % 2
+            pen.box(18.5, 15.5, 20.5, y + 1.5, limb)
+            pen.box(16.5, y, 20, y + 1.5, limb)
+            fist(15, y - 0.5)
+            pen.box(13.5, y, 15.5, y + 0.5, hand)
+        else:
+            pen.box(18.5, 16, 20.5, 20, limb)
+            if prop.endswith("popcorn"):
+                _bucket(pen, 17, 20, 5)
+            else:
+                _gamepad(pen, glow, 16, 20.5, 0, 0.6)
+            fist(18.5, 19)
     else:
         cover = mix(glow, "#000000", 0.4)
+        if step:  # a page goes over
+            left, right = ((12.5, 17), (11.5, 13.5), (7, 11.5))[step - 1]
+            pen.box(left, 14 - (step == 2), right, 16.5, WHITE)
+            pen.box(left, 14 - (step == 2), right, 14.5 - (step == 2), "#c3cdc8")
         for x in (4.5, 12):
             pen.box(x, 16.5, x + 7.5, 23, cover)
             pen.box(x + 0.5, 16, x + 7, 17, WHITE)
@@ -315,6 +432,73 @@ def _prop(pen, design, prop, step):
         for x in (3, 18):
             pen.box(x + 0.5, 16, x + 2.5, 19, limb)
             fist(x, 18.5)
+
+
+def _bucket(pen, x, y, wide):
+    """Popcorn"""
+    for n in range(round((24 - y) * 2)):
+        inset = n * 0.5 // 3 * 0.5
+        for m in range(round((wide - 2 * inset) * 2)):
+            pen.box(x + inset + m / 2, y + n / 2, x + inset + m / 2 + 0.5, y + n / 2 + 0.5, "#d6453a" if m // 2 % 2 else "#ffffff")
+    pen.box(x, y, x + wide, y + 0.5, "#8c1a21")
+    for row in (1, 0):  # a heap
+        for n in range(round(wide / 1.5) - row):
+            a, b = x + (row + n) * 1.5 - 0.5 * row, y - 1 - row - (n % 2) * 0.5
+            pen.round(a, b, a + 1.5, b + 1.5, "#fff0b8", (0.5,))
+            pen.box(a + 0.5, b + 0.5, a + 1, b + 1, "#e8c25a")
+
+
+def _gamepad(pen, glow, x, y, step, size=1):
+    wide = 12 * size
+    pen.round(x, y, x + wide, y + 4 * size, "#39454d", (1, 0.5))
+    pen.box(x + 1, y, x + wide - 1, y + 0.5, "#74838c")
+    for a in (x, x + wide - 3.5 * size):
+        pen.round(a, y + 2 * size, a + 3.5 * size, y + 6 * size, "#39454d", (0.5,))
+    if size < 1:
+        pen.box(x + 1.5, y + 1, x + 2.5, y + 2, "#dfe7e3")
+        pen.box(x + 5, y + 1, x + 6, y + 2, GLOWS["red"])
+        return
+    pen.box(x + 5, y + 1, x + 7, y + 1.5, glow)
+    pen.box(x + 2, y + 2, x + 4.5, y + 2.5 + 0.5, "#dfe7e3")
+    pen.box(x + 3, y + 1, x + 4, y + 4, "#dfe7e3")
+    for n, (dx, dy, colour) in enumerate(((8.5, 1, "amber"), (9.5, 2, "red"), (7.5, 2, "ice"), (8.5, 3, "emerald"))):
+        pen.box(x + dx, y + dy, x + dx + 1, y + dy + 1, "#ffffff" if n == step else GLOWS[colour])
+
+
+@_part
+def _wear(pen, design, name):
+    """An accessory, over whatever else it wears on its head or beside it."""
+    glow = GLOWS[design.glow]
+    if name == "phones":
+        _phones(pen, glow)
+    elif name == "cap":  # a nightcap whose tip hangs down on the right
+        cloth, fold = "#5b6fc0", "#3f4f94"
+        for n, (a, b) in enumerate(((11, 15), (9, 17), (8, 18.5), (7, 20), (6.5, 21), (6, 21.5), (5.5, 21.5), (5, 21.5))):
+            pen.box(a, -1.5 + n / 2, b, -1 + n / 2, cloth)
+            pen.box(b - 1.5, -1.5 + n / 2, b, -1 + n / 2, fold)
+        for x, y in ((9.5, 0), (13, 0.5), (11, 1.5), (16, 1)):  # stars
+            pen.box(x, y, x + 0.5, y + 0.5, "#ffe9a8")
+        pen.box(19.5, 1.5, 22, 5, fold)
+        pen.round(20, 4.5, 23, 7, WHITE, (0.5,))
+        pen.round(4, 2, 20, 4, WHITE, (0.5,))
+        pen.box(5, 3.5, 19, 4, "#c3cdc8")
+    elif name == "plug":
+        pen.rows(-3, 3, ("..cc..cc..", "..cc..cc..", "..cc..cc..", "aaaaaaaaaa", "abbbbbbbba", "abbbbbbbba", ".abbbbbba.", "..aaaaaa..", "....aa....", "....aa....",
+                         "....aa....", "....aaa...", ".....aaaaa"), {"a": "#39454d", "b": glow, "c": "#dfe7e3"})
+    elif name == "low":
+        pen.rows(-3.5, 3, ("...aaaaa...", ".aaaaaaaaa.", ".accccccca.", ".accccccca.", ".accccccca.", ".accccccca.", ".accccccca.", ".abbbbbbba.", ".abbbbbbba.", ".aaaaaaaaa."),
+                 {"a": "#dfe7e3", "b": GLOWS["red"], "c": DARK})
+
+
+def _phones(pen, glow):
+    pen.round(4, 1.5, 20, 3, "#3a454d", (1, 0.5))
+    pen.box(6, 1.5, 17, 2, "#74838c")
+    for x in (3, 19):
+        pen.box(x, 3, x + 2, 6, "#3a454d")
+    for x in (1.5, 19):
+        pen.round(x, 5.5, x + 3.5, 11.5, glow)
+        pen.box(x + 0.5, 6.5, x + 1, 9.5, mix(glow, "#ffffff", 0.5))
+        pen.box(x + 2.5, 6.5, x + 3, 11, mix(glow, "#000000", 0.35))
 
 
 def _hat(pen, design):
@@ -401,14 +585,7 @@ def _shell(pen, design):
     pen.box(5, 13, 19, 13.5, low)
     headgear(pen, design.mask, True)
     if design.hat == "headphones":
-        pen.round(4, 1.5, 20, 3, "#3a454d", (1, 0.5))
-        pen.box(6, 1.5, 17, 2, "#74838c")
-        for x in (3, 19):
-            pen.box(x, 3, x + 2, 6, "#3a454d")
-        for x in (1.5, 19):
-            pen.round(x, 5.5, x + 3.5, 11.5, glow)
-            pen.box(x + 0.5, 6.5, x + 1, 9.5, mix(glow, "#ffffff", 0.5))
-            pen.box(x + 2.5, 6.5, x + 3, 11, mix(glow, "#000000", 0.35))
+        _phones(pen, glow)
 
 
 SIGNS = {"sleep": ("aaaaa", "...a.", "..a..", ".a...", "aaaaa"), "hearts": (".aa.aa.", "abaaaaa", "aaaaaaa", ".aaaaa.", "..aaa..", "...a..."),
@@ -444,7 +621,7 @@ def _face(image, design, figure, k):
     pen, glow, extra = ImageDraw.Draw(image), GLOWS[design.glow], design.extra
     # When the head turns, the face moves further than the head
     fx, fy = figure.head[0] * 0.7, max(-0.8, min(0.8, figure.head[1] * 0.5))
-    pupil, bright = PUPILS[design.glow], mix(glow, "#ffffff", 0.5)
+    pupil = PUPILS[design.glow]
 
     def box(x1, y1, x2, y2, colour):  # parts of a square are fine
         x1, y1, x2, y2 = (round(n * k) for n in (x1 + fx + LEFT, y1 + fy + TOP, x2 + fx + LEFT, y2 + fy + TOP))
@@ -472,6 +649,9 @@ def _face(image, design, figure, k):
     elif figure.mouth == "open":
         soft(10.8, 10.4, 13.2, 12.6, ink)
         soft(11.3, 10.9, 12.7, 12.2, inside, 0.25)
+    elif figure.mouth == "yawn":
+        soft(10.2, 9.9, 13.8, 13.2, ink, 0.8)
+        soft(10.8, 10.5, 13.2, 12.8, inside, 0.6)
     elif figure.mouth in ("smile", "sad"):
         up = 0.5 if figure.mouth == "smile" else -0.5
         for x, y in ((9, -1.5), (9.5, -0.6), (14, -0.6), (14.5, -1.5)):
@@ -485,7 +665,46 @@ def _face(image, design, figure, k):
         for x in (6.4, 15.4):
             soft(x, 10.2, x + 2.2, 11.2, "#c25a73", 0.3)
 
-    (aside, up), lid = figure.look, figure.lid
+    one = design.eyes == "single" and design.mask == "none"
+    if figure.glows and figure.lid < 0.85:  # light around the eyes
+        for x in (10,) if one else (7, 13):
+            soft(x - 0.7 - one, 5.2 - one * 0.5, x + 4.7 + one, 10.8 + one * 0.5, mix(glow, DARK, 0.3), 1)
+    _eyes(box, soft, design, figure, ink)
+    if figure.worry > 0.1:
+        _worries(box, design, figure.worry, one)
+    for up in [0] * (extra == "glasses") or [up for name, up in figure.worn if name == "glasses"]:
+        _glasses(box, one, -up, "#e2bd62" if design.mask in (*DARK_FACES, "spider") else "#2b2018")
+
+
+DARK_FACES = ("none", "panther", "symbiote", "mercenary")
+
+
+def _worries(box, design, worry, one):
+    """Brows that go up in the middle, and then sweat."""
+    ink = "#f2f6f4" if design.mask in DARK_FACES else "#2a1c14"
+    for x, inner in ((8.6, 1), (11.4, 0)) if one else ((7, 1), (13, 0)):
+        for n in range(8):
+            rise = (n if inner else 7 - n) / 7 * 1.6 * worry
+            box(x + n / 2, 5.5 - rise, x + n / 2 + 0.5, 6.1 - rise, ink)
+    for x, y, least in ((17.6, 4.4, 0.35), (5.4, 6, 0.7)):
+        if worry > least:
+            box(x + 0.4, y, x + 0.9, y + 0.6, "#8fd8ff")
+            box(x, y + 0.6, x + 1.3, y + 1.9, "#8fd8ff")
+            box(x + 0.2, y + 0.9, x + 0.6, y + 1.5, "#ffffff")
+
+
+def _glasses(box, one, y, frame):
+    for x in (10,) if one else (7, 13):
+        a, c = (x - 1.2, x + 5.2) if one else (x - 0.7, x + 4.7)
+        for left, top, right, low in ((a + 0.5, 5.1, c - 0.5, 5.7), (a + 0.5, 10.3, c - 0.5, 10.9), (a, 5.6, a + 0.6, 10.4), (c - 0.6, 5.6, c, 10.4)):
+            box(left, top + y, right, low + y, frame)
+    if not one:
+        box(11.6, 7.2 + y, 12.4, 7.8 + y, frame)
+
+
+def _eyes(box, soft, design, figure, ink):
+    glow, (aside, up), lid = GLOWS[design.glow], figure.look, figure.lid
+    pupil, bright, white = PUPILS[design.glow], mix(glow, "#ffffff", 0.5), mix(glow, "#ffffff", 0.7) if figure.glows else WHITE
     shut = figure.eyes == "shut" or lid > 0.85
     if design.mask != "none" and mask_eyes(box, soft, design.mask, figure, glow, shut):
         return
@@ -520,21 +739,15 @@ def _face(image, design, figure, k):
             left, right, top, bottom = x - one, x + 4 + one, 6 - one * 0.5 + 3 * lid, 10 + one * 0.5 - lid  # the upper lid does most
             middle, far, curved = (left + right) / 2, 1 + one * 0.8, design.eyes == "round" or one
             corner = 1 if curved and lid < 0.4 else 0.25
-            soft(left, top, right, bottom, WHITE, corner)
+            soft(left, top, right, bottom, white, corner)
             if corner == 1:
-                soft(left + 0.4, top + 0.4, right - 0.4, bottom - 0.4, WHITE, 0.2)
+                soft(left + 0.4, top + 0.4, right - 0.4, bottom - 0.4, white, 0.2)
             box(left + corner, top, right - corner, top + 0.4, "#b9c7c0")  # the shadow of the lid
             a, b, c, d = middle - 1.1 + aside * far, max(top, 6.9 + up), middle + 1.1 + aside * far, min(bottom, 9.1 + up)
             soft(a, b, c, d, pupil, 0.3)
             if d - b > 1.4:
                 box(a + 0.7, b + 0.7, c - 0.4, d - 0.4, mix(pupil, "#000000", 0.6))
                 box(a + 0.3, b + 0.3, a + 0.95, b + 0.95, "#ffffff")  # a glint
-        if extra == "glasses":
-            a, c = (x - 1.2, x + 5.2) if one else (x - 0.7, x + 4.7)
-            for box_ in ((a + 0.5, 5.1, c - 0.5, 5.7), (a + 0.5, 10.3, c - 0.5, 10.9), (a, 5.6, a + 0.6, 10.4), (c - 0.6, 5.6, c, 10.4)):
-                box(*box_, "#e2bd62")
-    if extra == "glasses" and not one:
-        box(11.6, 7.2, 12.4, 7.8, "#e2bd62")
 
 
 def draw(design, battery, figure=Figure(), k=4):
@@ -560,19 +773,27 @@ def draw(design, battery, figure=Figure(), k=4):
             pen.rectangle((aside - high, top, aside + wide + high - 1, top + high), fill=edge)
             pen.rectangle((aside, top, aside + wide - 1, top + high), fill=main if n % 2 else dark)
             pen.rectangle((aside, top, aside + int(k // 2), top + high), fill=light if n % 2 else main)
-    put(_torso(k, edge, design, battery), down)
+    put(_torso(k, edge, design, battery, figure.full), down)
     if figure.legs == "sit":  # in front of it
         put(legs)
-    head = _shell(k, edge, design).copy()
+    worn = dict(figure.worn)
+    head = _shell(k, edge, design._replace(hat="none") if worn.get("cap", 9) < 2 else design).copy()
     _face(head, design, figure, k)
+    for name in ("cap", "phones"):
+        if name in worn:
+            layer = _wear(k, edge, design, name)
+            head.paste(layer, (0, -round(worn[name] * k)), layer)
     lean, middle, low = figure.tilt, (LEFT + 12) * k, (TOP + 13) * k  # it leans around its neck
     if lean or x or y:
         head = head.transform(head.size, Image.AFFINE, (1, lean, -x - lean * (low + y), -lean, 1, -y + lean * (middle + x)), Image.NEAREST)
     put(head)
     if figure.prop:
-        put(_prop(k, edge, design, figure.prop, step))
+        put(_prop(k, edge, design, figure.prop, step), round(figure.drop * k))
     else:
-        put(_arms(k, edge, design, *(round(angle * 5) / 5 for angle in figure.arms)), down)
+        put(_arms(k, edge, design, *(round(angle * 5) / 5 for angle in figure.arms), figure.item, step if figure.item in ("flag", "lamp") else 0), down)
+    for name in ("plug", "low"):
+        if name in worn:
+            put(_wear(k, edge, design, name), round((figure.down - worn[name]) * k))
     if figure.fx:
         put(_signs(k, None, design, figure.fx, step), down)
     return image
