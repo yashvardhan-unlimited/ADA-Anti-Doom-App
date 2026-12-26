@@ -46,7 +46,7 @@ button i { vertical-align: -2px; }
 
 input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 11px; border: 1px solid var(--field);
   border-radius: 7px 2px; background: var(--rail); color: var(--text); font: inherit; }
-::placeholder { color: var(--soft); opacity: .8; }
+::placeholder { color: var(--soft); opacity: 1; }
 textarea { resize: vertical; }
 label { display: block; margin-bottom: 14px; color: var(--soft); }
 /* A switch */
