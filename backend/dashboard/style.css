@@ -89,7 +89,7 @@ nav i { display: none; }
 nav button, nav button:hover { padding: 8px 14px; border-radius: 0; background: none; color: var(--soft); filter: none; }
 nav button:hover { color: var(--text); }
 nav button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -3px var(--main); }
-#trouble { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--redbox); }
+#trouble { position: sticky; top: 8px; z-index: 4; margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--redbox); }
 
 /* Adding */
 .quick { margin-top: 20px; }
@@ -389,6 +389,12 @@ figcaption { margin-bottom: 14px; font-weight: 600; }
 #more-apps { margin-top: 14px; }
 
 /* Wide windows: the top of the page becomes a sidebar */
+#update-found { margin: 14px 0 0; }
+/* Keyboard shortcuts */
+.keys { display: grid; grid-template-columns: 1fr auto; gap: 12px 24px; margin: 0 0 20px; }
+.keys dd { margin: 0; color: var(--soft); text-align: right; }
+kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px solid var(--field); border-radius: 5px; background: var(--rail); color: var(--text); font: 13px/1.5 inherit; text-align: center; }
+
 /* The Bot page */
 .slide { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; color: var(--soft); }
 .slide label { margin: 0; }

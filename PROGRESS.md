@@ -18,9 +18,10 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | Type and time from the words of a line (26 December) | Done. 105B's part is tested with mocks only |
 | Robot on the screen, its panel and the Bot page (26 December) | Done. Not yet in the installer |
 | 15 hero costumes, head movement and playing with the robot (26 December) | Done. Not yet in the installer |
+| Themes, any size for the robot, backup, update check and shortcuts (27 December) | Done. Not yet in the installer |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
-**The installer in `dist` doesn't contain the robot.** Before the release, do steps 1 and 2 of "Publish the release" below.
+**The installer in `dist` doesn't contain the robot, the themes or the backup.** Before the release, do steps 1 and 2 of "Publish the release" below.
 
 **Next:** Yash tests by hand, builds the installer again, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
 
@@ -29,6 +30,8 @@ For the next session: what is done, what is next, and what is known to be wrong.
 ## Not tested by a person or on the real desktop
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
 - The robot with a real mouse: that a click on it doesn't take the keyboard from another app, dragging, shaking and stroking it, typing along, a second monitor, a real film in full screen, and that it appears after a restart of the laptop
+- The themes on the real screen: the title bar, the cards and the lock in light, and "Same as Windows" when Windows changes
+- "Check for updates" with the real GitHub. The tests use a pretend answer
 - ADA's window on the real screen, its taskbar button, and the microphone question in it
 - Sarvam 105B picking the type of a line, with the real service
 - The alarm sound. Tests are silent on purpose
@@ -44,4 +47,5 @@ The code has changed since `dist\ADA-Setup.exe` was built: the robot is missing 
 
 1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA-Setup.exe`. It needs Inno Setup 6; `build\inno` already has a copy on this laptop.
 2. Run `certutil -hashfile dist\ADA-Setup.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
+   If the version changes, change it in `backend/__init__.py` and `scripts/ada.iss`. A test checks that they agree.
 3. `gh release create v1.0.0 dist\ADA-Setup.exe --title "ADA 1.0" --notes-file docs\release-notes.md`

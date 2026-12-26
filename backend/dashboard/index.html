@@ -307,6 +307,21 @@
         <p class="soft">Your timetable, alarms, screen time, study history, videos and voice files are kept only on this laptop.</p>
         <button id="forget" type="button" class="quiet danger">Delete my data</button>
       </div>
+      <div class="panel">
+        <h3>Backup</h3>
+        <p class="soft">One file with your timetable, alarms, goals, history and settings. It never holds your Sarvam key. Keep it safe: anyone who has it can read it.</p>
+        <div class="line"><button id="backup" type="button" class="quiet">Save a backup</button>
+          <button id="restore" type="button" class="quiet">Restore a backup</button><input id="restore-file" type="file" accept=".json,application/json" hidden></div>
+      </div>
+      <div class="panel">
+        <h3>About ADA</h3>
+        <p>ADA: Anti Doom App, version <span id="release"></span></p>
+        <div class="line"><button id="update" type="button" class="quiet">Check for updates</button><button id="keys-open" type="button" class="quiet">Keyboard shortcuts</button>
+          <button id="folder" type="button" class="quiet">Open ADA's folder</button></div>
+        <p id="update-found" role="status" hidden></p>
+        <p class="soft"><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App" target="_blank" rel="noopener">ADA on GitHub</a> ·
+          <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/issues/new" target="_blank" rel="noopener">Report a problem</a>. The file ada.log in ADA's folder can help. Read it before you share it, because GitHub is public.</p>
+      </div>
     </section>
   </main>
 
@@ -356,6 +371,24 @@
     <h2 id="forget-title">Delete everything?</h2>
     <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings and Sarvam key from this laptop. It can't be undone. A locked Shorts feed stays locked.</p>
     <div class="line"><button id="forget-yes" type="button" class="danger">Delete it all</button><button id="forget-no" type="button" class="quiet">Keep it</button></div>
+  </dialog>
+  <dialog id="restore-sure" aria-labelledby="restore-title">
+    <h2 id="restore-title">Restore this backup?</h2>
+    <p id="restore-what"></p>
+    <p>It takes the place of everything ADA has now. Save a backup first if you want to keep that. A locked Shorts feed stays locked, and your Sarvam key stays.</p>
+    <p id="restore-error" class="error" role="alert"></p>
+    <div class="line"><button id="restore-yes" type="button">Restore</button><button id="restore-no" type="button" class="quiet">Cancel</button></div>
+  </dialog>
+  <dialog id="keys" aria-labelledby="keys-title">
+    <h2 id="keys-title">Keyboard shortcuts</h2>
+    <dl class="keys">
+      <dt>Add a line to the timetable</dt><dd><kbd>Ctrl</kbd> <kbd>N</kbd></dd>
+      <dt>Undo the last change</dt><dd><kbd>Ctrl</kbd> <kbd>Z</kbd></dd>
+      <dt>Open a page, from Timetable to Settings</dt><dd><kbd>Alt</kbd> <kbd>1</kbd> to <kbd>6</kbd></dd>
+      <dt>Save what I am typing, or leave it</dt><dd><kbd>Enter</kbd> or <kbd>Esc</kbd></dd>
+      <dt>Show this list</dt><dd><kbd>?</kbd></dd>
+    </dl>
+    <div class="line"><button id="keys-close" type="button" class="quiet">Close</button></div>
   </dialog>
   <dialog id="other" aria-labelledby="other-title">
     <form id="other-form" method="dialog">

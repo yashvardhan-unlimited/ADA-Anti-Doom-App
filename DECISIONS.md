@@ -105,6 +105,14 @@ Choices I made while building without you. Each one is easy to change.
 - **Its design and its place are stored apart from the settings,** because each can change while the other is being saved.
 - **When Windows starts ADA, only the robot appears.** You turn that on in the welcome form, on the Bot page or in Settings.
 
+## Themes, backup and updates, added on 27 December because you asked for them
+- **All colours are in `backend/themes.py`.** The page and the Windows cards take them from there, and a test measures the contrast of every text in all 15 looks.
+- **The logo stays green and silver in every theme.** It is how you recognise ADA.
+- **The robot's size is a number from 50 to 250%.** Larger ones would cover cards and cost more than 10% of a core.
+- **A backup leaves out the Sarvam key and the scroll count.** The key belongs in Credential Manager, and restoring an old file would otherwise open a locked feed.
+- **A backup is checked before it stays.** ADA reads everything once, and if anything fails your own data comes back.
+- **ADA looks for updates only when you press the button,** and never downloads one by itself.
+
 ## First run, privacy and download
 - **The welcome form suggests Hinglish.** It is the point of the app. You can choose English there or later.
 - **ADA opens the dashboard when you start it, but not when Windows starts it.**

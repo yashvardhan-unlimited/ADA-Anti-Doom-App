@@ -30,7 +30,7 @@ def client(store):
 def test_status_of_a_new_install(client):
     status = client.get("/api/status", headers=ADA).json()
     assert status.pop("has_key") in (True, False) and status.pop("startup") in (True, False)
-    assert status.pop("version")
+    assert status.pop("version") and status.pop("release")
     assert status == {
         "scrolls_left": 3, "scroll_limit": 3, "locked_until": None, "task": {"title": "", "link": ""}, "videos": [],
         "settings": {"name": "", "language": "english", "voice": True, "gap": 10,

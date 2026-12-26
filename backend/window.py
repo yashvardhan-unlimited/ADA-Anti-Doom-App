@@ -138,6 +138,7 @@ def _run(url):
         raise RuntimeError("WebView2 is missing")
 
     wears = (running.ask(url.rstrip("/").rpartition(":")[2]) or {}).get("theme", "classic-green")
+    webview.settings["ALLOW_DOWNLOADS"] = True  # "Save a backup" asks where to put it
     window = webview.create_window("ADA", url, width=1280, height=860, min_size=(420, 560),
                                    background_color=themes.look(wears)["bg"], text_select=True)
     place = data_dir() / "window.place"  # where I left it, as Windows describes it

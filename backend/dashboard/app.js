@@ -166,6 +166,8 @@ async function show() {
   } catch {
     $('count').textContent = 'ADA is not running';
     $('detail').textContent = 'Start it again to see your day.';
+    $('trouble').hidden = false;
+    $('trouble').textContent = 'ADA has stopped, so nothing is saved, no alarm rings and Shorts are open. Start ADA again. This page then goes on by itself.';
     return;
   }
   if (version && version !== s.version) location.reload();   // a newer ADA runs now
@@ -176,6 +178,7 @@ async function show() {
   showRobot(s.robot, s.startup);
   if (s.page) openTab($(`tab-${s.page}`));   // I asked the robot to open it
   $('demo').hidden = !s.demo;
+  $('release').textContent = s.release;
   $('trouble').hidden = !s.trouble;
   $('trouble').textContent = s.trouble && `${s.trouble} Until then, ADA can't speak, check videos or plan from words.`;
   $('key-state').textContent = s.has_key
@@ -287,6 +290,53 @@ $('welcome-form').onsubmit = async (e) => {
     $('welcome-error').textContent = error.message;
   }
 };
+
+// --- Backup, updates and shortcuts ---
+
+$('backup').onclick = async () => {
+  try {
+    const found = await call('GET', 'backup');
+    const link = make('a', '', { href: URL.createObjectURL(new Blob([JSON.stringify(found)], { type: 'application/json' })), download: `ADA backup ${found.made.slice(0, 10)}.json` });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch (error) { oops(error); }
+};
+let restoring;
+$('restore').onclick = () => $('restore-file').click();
+$('restore-file').onchange = async (e) => {
+  const [file] = e.target.files;
+  e.target.value = '';   // or the same file can't be chosen twice
+  if (!file) return;
+  try {
+    restoring = JSON.parse(await file.text());
+    if (restoring.program !== 'ADA') throw new Error();
+  } catch { return oops(new Error("That file isn't a backup from ADA.")); }
+  $('restore-what').textContent = `${file.name}, made on ${restoring.made}, tasks in it: ${restoring.tables?.tasks?.length ?? 0}.`;
+  $('restore-error').textContent = '';
+  $('restore-sure').showModal();
+};
+$('restore-no').onclick = () => $('restore-sure').close();
+$('restore-yes').onclick = () => call('POST', 'backup', restoring).then(() => location.reload(), (error) => { $('restore-error').textContent = error.message; });
+
+$('update').onclick = async () => {
+  $('update').disabled = true;
+  $('update-found').hidden = false;
+  $('update-found').textContent = 'Asking GitHub...';
+  try {
+    const { text, link } = await call('GET', 'update');
+    $('update-found').replaceChildren(text, ...(link ? [' ', make('a', 'Get it', { href: link, target: '_blank', rel: 'noopener' })] : []));
+  } catch (error) { $('update-found').textContent = error.message; }
+  $('update').disabled = false;
+};
+$('folder').onclick = () => call('POST', 'folder').catch(oops);
+
+$('keys-open').onclick = () => $('keys').showModal();
+$('keys-close').onclick = () => $('keys').close();
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || document.querySelector('dialog[open]')) return;
+  if (e.altKey && tabs[e.key - 1]) { e.preventDefault(); openTab(tabs[e.key - 1], true); }
+  if (e.key === '?' && !e.altKey && !e.target.matches('input:not([type=checkbox], [type=radio], [type=range]), textarea, select')) { e.preventDefault(); $('keys').showModal(); }
+});
 
 $('forget').onclick = () => $('forget-sure').showModal();
 $('forget-no').onclick = () => $('forget-sure').close();

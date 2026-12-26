@@ -9,7 +9,7 @@
 [Setup]
 AppId={#Id}
 AppName={#Name}
-AppVersion=1.0
+AppVersion=1.0.0
 AppPublisher=ADA: Anti Doom App
 AppPublisherURL=https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App
 DefaultDirName={localappdata}\Programs\{#Name}

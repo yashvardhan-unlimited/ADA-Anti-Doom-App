@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from PIL import Image
@@ -19,7 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
 from . import goals as my_goals
-from . import credentials, pet, pet_art, rules, sarvam, startup, themes
+from . import __version__, backup, credentials, pet, pet_art, rules, sarvam, startup, themes, updates
 from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .pet_moves import LEVELS, MOVES, Motion, steady
@@ -27,6 +27,7 @@ from .planner.api import add_routes
 from .planner.planner import Planner
 from .planner.schedule import Hours
 from .running import VERSION
+from .store import data_dir
 from .sarvam import planner_llm, saaras
 from .timing import DEMO, LOCK_SECONDS
 from .videos import label_of
@@ -201,6 +202,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         state, settings = store.get("shorts"), get_settings(store)
         return {
             "version": VERSION,
+            "release": __version__,
             "scrolls_left": rules.scrolls_left(state, now, settings["scrolls"]),
             "scroll_limit": settings["scrolls"],
             "locked_until": rules.fresh(state, now)["locked_until"],
@@ -279,6 +281,30 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         sarvam.last["trouble"] = ""
         startup.turn(False)
         on_forget()
+
+    @app.get("/api/backup")
+    def save_backup():
+        return backup.make(store)
+
+    @app.post("/api/backup")
+    def restore_backup(data: Annotated[dict, Body()]):
+        def check():
+            get_settings(store), get_robot(store), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None)
+        tracker.stop(time.time())
+        with planner.lock, alarms.lock:
+            alarms.forget()
+            backup.restore(store, data, check)
+        store.close_open_sessions()
+        on_change()
+
+    @app.get("/api/update")
+    def update():
+        return updates.look()
+
+    @app.post("/api/folder")
+    def open_folder():
+        """Where ADA keeps its data and its log."""
+        os.startfile(data_dir())
 
     @app.put("/api/videos/{video_id}")
     def correct_video(video_id: str, correction: Correction):

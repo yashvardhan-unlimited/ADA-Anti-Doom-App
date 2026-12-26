@@ -93,6 +93,12 @@ class Planner:
         with self.lock:
             self.plan, self.gone, self.prepared = Plan(), [], set()
 
+    def reload(self):
+        """The timetable in the store is another one now, from a backup."""
+        with self.lock:
+            self.forget()
+            self.plan = unpack(*self.store.load_plan())
+
     # --- My changes ---
 
     def _check(self, task):

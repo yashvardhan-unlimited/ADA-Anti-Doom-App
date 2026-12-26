@@ -145,7 +145,7 @@ It lives above the taskbar. Drag it anywhere, and it remembers the place. Its ba
 
 You can also tick off your next tasks there. The robot takes the keyboard only when you click into its text box, and gives it back afterwards. While you type there, a locked feed stays locked.
 
-The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cyclops, Panther, Captain, Thunder, Giant, Claws, Mercenary, Sorcerer, Titan, Trickster, Symbiote and Tree. They are ADA's own drawings, inspired by comic book heroes. ADA is a student project and isn't connected with or approved by Marvel or any other owner of those characters. You can also make your own from a costume, body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves, from calm to playful, and its name and size. The page also hides it and starts it with Windows.
+The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cyclops, Panther, Captain, Thunder, Giant, Claws, Mercenary, Sorcerer, Titan, Trickster, Symbiote and Tree. They are ADA's own drawings, inspired by comic book heroes. ADA is a student project and isn't connected with or approved by Marvel or any other owner of those characters. You can also make your own from a costume, body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves, from calm to playful, its name, and its size from 50 to 250%. The page also hides it and starts it with Windows.
 
 ### Screen time
 
@@ -165,6 +165,13 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 
 **Effective study** is studying plus practising. **Average streak** is how long you stay on it before a distraction. **Recovery time** is how long you take to come back. If ADA doesn't know an app or website, it asks once, and you can change every answer on the dashboard.
 
+### Themes, backup and shortcuts
+
+- **Settings → Look** has four themes: **Classic** (steel, with cut corners), a simple **Dark**, a simple **Light**, and **Same as Windows**. Each comes in green, blue, violet, orange or rose. The cards, the lock and the robot's panel change too.
+- **Settings → Backup** saves your timetable, alarms, goals, history and settings in one file, and restores it here or on another laptop. The file never holds your Sarvam key. Restoring a file never opens a locked feed, and a damaged file changes nothing.
+- **Settings → About ADA** shows the version, looks for a newer one, and opens the folder with ADA's log if you want to report a problem.
+- **Press ?** in ADA's window for the keyboard shortcuts.
+
 ## Privacy
 
 **ADA looks at** which app or website is in front, its title, whether a video is playing, and when you last used the keyboard or mouse. It keeps the names of apps and websites with their times for 90 days, for your screen time. You can turn that off. It keeps titles only while you study.
@@ -182,7 +189,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 | You press "Speak" | Your voice recording. ADA doesn't save it |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
-Videos in incognito windows are never sent. Nothing is sent anywhere else, and there are no accounts or analytics.
+Videos in incognito windows are never sent. Nothing else is sent, and there are no accounts or analytics. **Check for updates** asks GitHub for the number of the latest release, only when you press it.
 
 **On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, voice files, settings, robot and key. ADA starts with Windows only if you say so.
 
@@ -216,6 +223,8 @@ The tests never call Sarvam. To check a real key, copy `.env.example` to `.env`,
 |---|---|
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The Shorts lock |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
+| `backend/themes.py`, `ui.py` | Every colour of the page and the windows, and the cards |
+| `backend/backup.py`, `updates.py` | One file with all of your data, and the question if there is a newer ADA |
 | `backend/pet.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |

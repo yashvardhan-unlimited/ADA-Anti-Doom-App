@@ -13,6 +13,9 @@ def data_dir():
     return Path(os.environ.get("ADA_DATA_DIR") or Path(os.environ["LOCALAPPDATA"], "ADA"))
 
 
+KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and "undo", which a backup leaves out
+
+
 class Store:
     def __init__(self, folder=None):
         folder = Path(folder or data_dir())
@@ -56,10 +59,33 @@ class Store:
         with self.lock:
             with self.db:
                 self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
-                for table in ("videos", "sessions", "events", "tasks", "blocks", "undo", "screen"):
+                for table in (*KEPT, "undo"):
                     self.db.execute(f"DELETE FROM {table}")
             self.db.execute("VACUUM")  # so nothing is left behind in the file
             self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+    def dump(self):
+        """Everything but the scroll count, for a backup."""
+        with self.lock:
+            settings = {row["key"]: json.loads(row["value"]) for row in self.db.execute("SELECT * FROM settings WHERE key != 'shorts'")}
+            tables = {table: [dict(row) for row in self.db.execute(f"SELECT * FROM {table}")] for table in KEPT}
+        return {"settings": settings, "tables": tables}
+
+    def load(self, data):
+        """The opposite of dump(). It replaces all or nothing, and a locked feed stays locked."""
+        kinds = {"TEXT": str, "INTEGER": int, "REAL": (int, float)}
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM settings WHERE key != 'shorts'")
+            self.db.executemany("INSERT INTO settings VALUES (?, ?)",
+                                [(key, json.dumps(value)) for key, value in data["settings"].items() if key != "shorts"])
+            self.db.execute("DELETE FROM undo")
+            for table in KEPT:
+                columns = {row["name"]: kinds[row["type"]] for row in self.db.execute(f"PRAGMA table_info({table})")}
+                self.db.execute(f"DELETE FROM {table}")
+                for row in data["tables"][table]:
+                    if not (row.keys() <= columns.keys() and all(v is None or isinstance(v, columns[name]) for name, v in row.items())):
+                        raise ValueError(table)
+                    self.db.execute(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", list(row.values()))
 
     def video(self, video_id):
         with self.lock:
