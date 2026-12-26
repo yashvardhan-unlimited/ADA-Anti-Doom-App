@@ -224,3 +224,10 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **From cards about videos, 105B gets only the title of the card,** not of the video.
 - **If I sound really upset,** she mentions someone I trust, as you wrote. Only if someone speaks of hurting themselves, she also names Tele-MANAS (14416), India's free helpline. That isn't in your file, but leaving it out would be wrong.
 - **I never turned on your real microphone** while you slept. I only opened and closed it without recording.
+
+### Job 8: the timetable photo
+- **ADA draws a photo again before sending it.** Phones store the place and time inside a photo, and Sarvam doesn't need them.
+- **The screen says that Sarvam keeps the file for up to 8 days and that it costs money.** Both are in Sarvam's docs, and your file asked only for the first half.
+- **A PDF with more than 3 pages is refused,** because each page costs about ₹1. A PDF can hide its number of pages. Then only the text on the screen warns you.
+- **At most 60 tasks can be saved at once, not 30.** A full week of classes has more than 30.
+- **The form now says "Every Monday".** A date alone doesn't show if the day is right.

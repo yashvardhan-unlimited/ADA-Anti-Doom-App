@@ -41,6 +41,7 @@ The pictures show made-up data.
 | **Bulbul** | Speaks: ADA's answers, the lock, reminders and changes, with your name and your task |
 | **Sarvam 105B** | Answers when you talk to ADA, turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
 | **Saaras** | Writes down what you say to ADA, or a plan that you speak, and hears which language it is |
+| **Document AI** | Reads a photo or PDF of your class timetable |
 | **Mayura** | Translated ADA's lines once, before the release. Your copy never calls it |
 
 The model suggests and ADA decides. Every choice from 105B is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam is slow, offline or breaks a rule, ADA rearranges the day by itself.
@@ -78,6 +79,8 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 ### The timetable
 
 **Say or write your whole day** at the top of the Timetable. Press Speak or type, and Sarvam fills the table. You check it before anything is saved. Late at night, when no free time is left, ADA offers to plan tomorrow.
+
+**Add your classes from a photo or PDF** of the timetable, with the link below that box. Sarvam Document AI reads it, and you check every class before it is saved. Each one repeats every week. In a test with a tilted photo of a made-up timetable, all 16 classes were found with the right day and start, and one had a wrong end. The file goes to Sarvam, who keeps it for up to 8 days, and it costs about ₹1 per page.
 
 The timetable itself is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too.
 
@@ -255,6 +258,7 @@ The short version. [PRIVACY.md](PRIVACY.md) has all of it.
 | You press "Fill the table" | The text you wrote |
 | You add a line with words ADA doesn't know, also through the robot | The name of that task |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
+| You choose a photo or PDF of your timetable | The PDF, or the picture without its place and date. Sarvam keeps it for up to 8 days, ADA doesn't |
 | You talk to ADA | Your voice recording, then your words, the last 6 turns, today's tasks, free time and study time, and the type of the app in front, such as "games" |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 

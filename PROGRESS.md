@@ -4,7 +4,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
 
-**Live Sarvam calls tonight:** 95 of 100 (53 of 60 for Job 3).
+**Live Sarvam calls tonight:** 98 of 100 (53 of 60 for Job 3).
 
 ### Job 1: repairs, on `main`
 **Done:** ADA never closes anything by herself, Reels share the limit with Shorts, planning the whole day is the main box, "Plan tomorrow", Prism looks at the current task, the Undo message has its own place, the sidebar says when the next task starts, "in 2 days" and "next Monday". The version was already in Settings. README, pictures and the installer are up to date.
@@ -92,6 +92,13 @@ Plan:
 **Done:** all 6 steps.
 **Checked with:** 90 new tests (unclear speech, made-up actions, no internet, no key, a call, a brace too much, interrupting), and the whole app on a hidden desktop. 19 live calls: 14 for her character, 4 for one whole turn with a spoken Hinglish sentence, and 1 that failed because of my test script. The answer came after 1 second and her voice after 2.
 **Not tested:** your real microphone and a real voice. I didn't turn on the microphone at night.
+
+### Job 8: a photo of the timetable, on `next`
+**Plan:** 1. `sarvam/document.py`: an Extract job with a fixed form for the answer, and the classes as weekly tasks. 2. `/api/timetable`: check the file, take the hidden data out of photos, keep nothing. 3. A link under the plan box that says first where the file goes. 4. Tests with made-up timetables, one live job.
+
+**Done:** all 4 steps.
+**Checked with:** 37 new tests, 13 checks in a browser, and one live job (3 calls) with a tilted photo of a made-up timetable. 16 of 16 classes had the right name, day, start and room. One lab ended an hour too late.
+**Not tested:** a real photo, a live PDF, a timetable in an Indian language or written by hand.
 
 ## Before that night
 
