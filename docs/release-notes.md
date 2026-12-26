@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `f81a7bc0a7da49187ed239e75db913590d37e8e3080bd00698fb1d690dd25600`
+SHA-256: `e90c2181eecbf09bfeed669e45d70ad0e9401e575753b1aa37461f0392e2990c`
 
 ### Try it in a few minutes
 
@@ -29,13 +29,15 @@ set ADA_DEMO=1
 
 ### What is in this version
 
-- Locks the YouTube Shorts feed after 3 scrolls, or the number you choose, in every account and in incognito
+- Locks YouTube Shorts and Instagram Reels after 3 scrolls, or the number you choose, in every account and in incognito
 - Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
 - A timetable that works like a sheet: press Add line and type. ADA picks the type (Start, Event or Deadline) and the likely time from your words. You can also fill it from text or speech in English, Hindi or Hinglish
 - Rearranges the day when you miss something, tells you why, and lets you undo it
 - Screen time and attention span, by hour, day, app and website
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
 - Alarms, once or on chosen days, with snooze
+- A small robot on your screen, with 15 hero costumes, that shows your scrolls and takes your tasks
+- Four themes in five colours, and a backup in one file
 - Study sessions: effective study time, streaks, recovery time
 
 ### What ADA looks at

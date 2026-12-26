@@ -90,6 +90,7 @@ def test_demo_mode_changes_only_the_timings():
 
 
 def test_starting_with_windows_follows_ada_when_it_moves(mine, monkeypatch):
+    monkeypatch.delenv("ADA_DATA_DIR", raising=False)
     startup.refresh()
     assert not startup.is_on()  # still my choice
     monkeypatch.setattr(sys, "frozen", True, raising=False)
@@ -97,5 +98,10 @@ def test_starting_with_windows_follows_ada_when_it_moves(mine, monkeypatch):
     startup.turn(True)
     monkeypatch.setattr(sys, "executable", r"C:\Apps\ADA.exe")
     startup.refresh()
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN) as key:
+        assert winreg.QueryValueEx(key, startup.NAME)[0] == r'"C:\Apps\ADA.exe" --startup'
+    monkeypatch.setenv("ADA_DATA_DIR", r"C:\Test")
+    monkeypatch.setattr(sys, "executable", r"C:\Test\ADA.exe")
+    startup.refresh()  # a copy for testing changes nothing
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN) as key:
         assert winreg.QueryValueEx(key, startup.NAME)[0] == r'"C:\Apps\ADA.exe" --startup'

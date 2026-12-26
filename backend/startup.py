@@ -1,4 +1,5 @@
 """Starting ADA together with Windows. Off unless I turn it on."""
+import os
 import sys
 import winreg
 from pathlib import Path
@@ -24,8 +25,8 @@ def is_on():
 
 
 def refresh():
-    """ADA may have been moved to another folder since I turned this on."""
-    if is_on():
+    """ADA may have been moved to another folder since I turned this on. A copy for testing leaves it alone."""
+    if is_on() and not os.environ.get("ADA_DATA_DIR"):
         turn(True)
 
 
