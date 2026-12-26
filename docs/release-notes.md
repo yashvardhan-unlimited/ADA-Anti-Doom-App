@@ -6,7 +6,7 @@ ADA plans your day, knows whether you're studying or drifting, and brings you ba
 
 1. Download `ADA.exe` and open it. There is nothing to install.
 2. Tell ADA your name and language. A [Sarvam key](https://indus.sarvam.ai/key-management) is optional. It turns on ADA's voice, the video check and planning from words.
-3. ADA sits in the system tray, next to the clock. Click its icon to open the dashboard.
+3. ADA sits in the system tray, next to the clock. Click its icon to open ADA's window.
 
 **Windows may warn that the publisher is unknown,** because the file isn't signed. If you would rather not run it, the full source code is here and `start.bat` runs it with Python.
 
@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA.exe SHA256
 ```
 
-SHA-256: `7a77a3cdf24a4d61f73efa4545f34fa37bbbbb7c2118a0e460b3f3cb6dbcdb47`
+SHA-256: `fb0b9aca97e60c36b1ac523d0f08757e79c064d1120970c0e0b85054a38de040`
 
 ### Try it in a few minutes
 
@@ -30,7 +30,8 @@ ADA.exe
 ### What is in this version
 
 - Locks the YouTube Shorts feed after 3 scrolls, in every account and in incognito
-- A timetable with moments, sessions and deadlines, planned from text or speech in English, Hindi or Hinglish
+- Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
+- A timetable for the week and the day, which you can fill in by hand, or from text or speech in English, Hindi or Hinglish
 - Rearranges the day when you miss something, tells you why, and lets you undo it
 - Focus tracker: effective study time, attention span, recovery time
 
