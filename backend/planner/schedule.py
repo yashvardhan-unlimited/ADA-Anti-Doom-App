@@ -52,6 +52,7 @@ class Task:
     missed: bool = False      # it needs a new place
     asking: bool = False      # moved too often: I have to decide
     finished: float = None    # when I completed it
+    deleted: bool = False     # a copy of a repeating task that I deleted. Nobody sees it any more
     alarm: bool = False       # ring when it starts, and don't only show a card
     id: str = field(default_factory=new_id)
 
@@ -386,5 +387,5 @@ def add_copies(plan, now, hours):
             later = lambda moment: None if moment is None else moment + shift * 86400
             fresh.append(replace(task, id=new_id(), day=day.isoformat(), start=later(task.start), due=later(task.due),
                                  not_before=later(task.not_before), state=OPEN, short=None, moves=0, reason="",
-                                 missed=False, asking=False, origin=day.isoformat(), finished=None))
+                                 missed=False, asking=False, deleted=False, origin=day.isoformat(), finished=None))
     return plan.with_task(*fresh) if fresh else plan

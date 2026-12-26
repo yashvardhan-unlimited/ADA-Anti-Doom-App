@@ -92,6 +92,7 @@ What ADA does with each kind of line:
 | A line of type Start | Reminds you at that time, such as "Wake up 7:00" | It is marked missed |
 
 - **Click any cell** to change it. The three dots have the rest: repeat, alarm and link. Turn on the alarm there if a wake-up should ring.
+- **Delete a task** with the bin at the end of its row, also in All tasks and for completed tasks. **Undo** at the bottom brings it back. For a repeating task, ADA asks if you mean this one or all later ones too.
 - **All tasks** lists everything by day. Tick the circle to complete a task, and untick it if it isn't done after all.
 - **Week** shows seven days. Click a free spot to add something there, and drag a task to give it another time.
 - **Say or write your whole day** lets Sarvam fill the table. You check it before anything is saved.

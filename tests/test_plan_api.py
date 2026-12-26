@@ -73,8 +73,10 @@ def test_everything_i_can_do_with_a_row(client):
     assert [r["title"] for r in plan["done"]] == ["DSA"]
     assert client.post("/api/undo", json={"id": plan["message"]["undo"]}).status_code == 200
     assert client.delete("/api/tasks/" + first["task"]).status_code == 200
-    assert client.get("/api/plan").json()["dropped"][0]["title"] == "DSA"
-    assert client.post(f"/api/tasks/{first['task']}/restore").status_code == 200
+    plan = client.get("/api/plan").json()
+    assert plan["dropped"] == [] and [r["title"] for r in rows(client)] == ["ML"]
+    assert client.post(f"/api/tasks/{first['task']}/restore").status_code == 422
+    assert client.post("/api/undo", json={"id": plan["message"]["undo"]}).status_code == 200 and len(rows(client)) == 2
     assert client.post("/api/tasks/nothing/restore").status_code == 422
     assert client.post("/api/blocks/nothing/done", json={"done": True}).json()["detail"] == "That row is gone."
 

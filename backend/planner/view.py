@@ -163,7 +163,7 @@ def warnings(plan, day, now, hours):
 def dropped(plan, now, hours, days=7):
     since = (day_of(now, hours) - timedelta(days=days)).isoformat()
     return [{"task": t.id, "title": t.title, "reason": t.reason} for t in plan.tasks.values()
-            if t.state == DROPPED and t.day >= since][::-1]
+            if t.state == DROPPED and not t.deleted and t.day >= since][::-1]
 
 
 def current(plan, now):

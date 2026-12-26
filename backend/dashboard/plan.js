@@ -291,6 +291,25 @@ function asks(row) {
   return box;
 }
 
+/** Delete a task. Undo brings it back, so only a repeating one asks first: this one, or the later ones too? */
+function deleteTask(row) {
+  if (!row.form || row.form.repeat === 'never') return change('DELETE', 'tasks/' + row.task);
+  const dialog = $('delete');
+  $('delete-title').textContent = `Delete ${row.title}?`;
+  $('delete-one').onclick = () => { dialog.close(); change('DELETE', 'tasks/' + row.task); };
+  $('delete-all').onclick = () => { dialog.close(); change('DELETE', `tasks/${row.task}?coming=true`); };
+  $('delete-no').onclick = () => dialog.close();
+  return dialog.showModal();
+}
+
+function deleteButton(row) {
+  const button = make('button', '', { type: 'button', className: 'delete', title: 'Delete', ariaLabel: `Delete: ${row.title}` });
+  button.append(make('i', '\uE74D', { ariaHidden: 'true' }));
+  button.dataset.key = `${row.block || row.task} Delete`;
+  button.onclick = () => deleteTask(row);
+  return button;
+}
+
 function changesCell(row) {
   const cell = td();
   cell.className = 'changes';
@@ -307,6 +326,7 @@ function changesCell(row) {
     add('↓', 'Move down', () => move(false));
   }
   add('⋯', 'Details', () => openDetails(row));
+  cell.append(deleteButton(row));
   return cell;
 }
 
@@ -573,7 +593,7 @@ async function showPlan() {
     if (task.reason) text.append(make('small', task.reason));
     const button = make('button', 'Restore', { type: 'button' });
     button.onclick = () => change('POST', `tasks/${task.task}/restore`);
-    item.append(text, button);
+    item.append(text, button, deleteButton(task));
     return item;
   }));
   if (focused) [...document.querySelectorAll('[data-key]')].find((el) => el.dataset.key === focused)?.focus();
@@ -648,7 +668,6 @@ $('day').onchange = () => { if ($('day').value) goTo($('day').value, PLAN.week);
 /** row: a task that exists, or only { form } for a new one. */
 function openDetails(row, focus = 'title') {
   const form = taskForm(row.form);
-  const { repeat } = row.form;
   $('details-title').textContent = row.task ? 'Edit task' : 'New task';
   $('details-form').replaceChildren(form);
   $('details-error').textContent = '';
@@ -667,12 +686,10 @@ function openDetails(row, focus = 'title') {
   };
   $('details-save').onclick = save;
   const done = row.status === 'done';
-  for (const id of ['details-finish', 'details-drop']) $(id).hidden = !row.task;
+  for (const id of ['details-finish', 'details-delete']) $(id).hidden = !row.task;
   $('details-finish').textContent = done ? 'Not done yet' : 'Mark complete';
   $('details-finish').onclick = () => act('POST', `tasks/${row.task}/${done ? 'reopen' : 'finish'}`);
-  $('details-drop').onclick = () => act('DELETE', 'tasks/' + row.task);
-  $('details-drop-all').hidden = !row.task || repeat === 'never';
-  $('details-drop-all').onclick = () => act('DELETE', `tasks/${row.task}?coming=true`);
+  $('details-delete').onclick = () => { $('details').close(); deleteTask(row); };
   $('details').showModal();
   form.elements[focus].focus();
 }

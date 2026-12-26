@@ -63,6 +63,7 @@ function taskItem(row) {
   const box = asks(row);
   if (box) item.append(box);
   if (row.link) item.append(make('a', 'Open link', { href: row.link, target: '_blank', rel: 'noopener' }));
+  item.append(deleteButton(row));
   return item;
 }
 

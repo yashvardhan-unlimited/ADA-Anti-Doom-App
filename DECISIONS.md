@@ -10,7 +10,8 @@ Choices I made while building without you. Each one is easy to change.
 - **Deadline blocks get their times from ADA only.** You can reorder them or change the due time and the work, but not type a start time.
 - **A new task goes into the first free gap, and the others stay where they are.** They move only if there is no room.
 - **Making a task longer keeps its start.** The ones after it make room.
-- **A repeating task gets copies for the next 7 days.** Editing or dropping one copy changes only that one. Its details have "Drop every coming one".
+- **A repeating task gets copies for the next 7 days.** Editing or deleting one copy changes only that one. Delete asks if the later ones should go too.
+- **Delete removes a task for good, without a question,** because Undo brings it back. "Dropped" now only lists what ADA dropped, or what you dropped when ADA asked.
 - **A missed repeating task isn't moved to another day,** because the next day has its own copy.
 - **Undo goes back one change at a time, for your edits too.** Otherwise undoing an old change would lose what you added later.
 

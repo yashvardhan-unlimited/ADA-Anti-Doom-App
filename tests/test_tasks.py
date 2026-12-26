@@ -5,6 +5,7 @@ from backend.planner import view
 from backend.planner.planner import Refused
 from backend.planner.schedule import (CHECK, DEADLINE, DONE, MISSED, MOMENT, OPEN, PLANNED, SESSION, Task, add_copies,
                                       as_day, settle)
+from backend.planner.rearrange import Choice
 from tests.test_plan_api import DSA, add, client, rows  # noqa: F401 (client is a fixture)
 from tests.test_planner import World
 from tests.test_schedule import FRI, HOURS, SAT, SUN, deadline, plan_of, session, t, times
@@ -164,3 +165,68 @@ def test_a_restored_copy_doesnt_take_the_place_of_the_next_days_copy(world):
     world.planner.restore("Gym")  # now it's on Sunday, which has its own copy
     slots = [x.origin for x in world.plan.tasks.values()]
     assert slots[0] == SAT and len(set(slots)) == len(slots)
+
+
+# --- Deleting ---
+
+def test_a_deleted_task_is_gone_and_undo_brings_it_back(world):
+    world.planner.add([session("DSA"), session("ML")])
+    before = world.plan
+    world.planner.delete("DSA")
+    look = world.planner.look()
+    assert [r["title"] for r in look["rows"] if "title" in r] == ["ML"] and look["dropped"] == []
+    assert list(world.plan.tasks) == ["ML"] and {b.task for b in world.plan.blocks} == {"ML"}
+    assert "DSA deleted" in world.text()
+    world.open()
+    assert list(world.plan.tasks) == ["ML"]  # also after a restart
+    world.planner.undo(world.planner.message()["undo"])
+    assert world.plan == before
+
+
+def test_any_task_can_be_deleted(world):
+    world.planner.add([session("Done"), session("Now", start=t(SAT, "10:00")), deadline("Notes", 200, t(SUN, "18:00")),
+                       Task("Call", MOMENT, SAT, start=t(SAT, "12:00"), id="Call"), session("Dropped")])
+    world.planner.finish("Done")
+    world.planner.drop("Dropped")
+    world.at(SAT, "11:01")  # ADA asks if "Now" is finished
+    assert world.planner.look()["dropped"]
+    for name in ("Done", "Now", "Notes", "Call", "Dropped"):
+        world.planner.delete(name)
+        world.planner.tick(), world.planner.look(), world.planner.tasks(), world.planner.week()
+    assert not world.plan.tasks and not world.plan.blocks and not world.planner.look()["dropped"]
+
+
+def test_deleting_one_copy_of_a_repeating_task_leaves_the_others(world):
+    world.planner.add([session("Gym", 60, repeat="daily")])
+    copies = [x for x in world.plan.tasks.values()]
+    world.planner.delete(copies[-1].id)  # the newest is the one that later copies are made from
+    world.planner.delete("Gym")
+    world.planner.tick()
+    assert world.planner.look()["dropped"] == [] and "Gym" not in [r[0] for r in world.rows()]
+    shown = lambda: [x.day for x in world.plan.tasks.values() if x.state == OPEN]
+    assert shown() == [x.day for x in copies[1:-1]]
+    world.now = t(SUN, "10:00")
+    world.planner.tick()
+    assert len(shown()) == len(copies) - 1 and not world.plan.tasks[list(world.plan.tasks)[-1]].deleted
+
+
+def test_deleting_every_coming_copy_ends_the_series(world):
+    world.planner.add([session("Gym", 60, repeat="daily")])
+    second = list(world.plan.tasks)[1]
+    world.planner.delete(second, coming=True)
+    world.now = t(SUN, "10:00")
+    world.planner.tick()
+    assert list(world.plan.tasks) == ["Gym"]
+
+
+def test_a_task_deleted_while_the_ai_is_thinking(world):
+    world.planner.add([session("DSA", start=t(SAT, "10:00")), session("ML")])
+
+    def choose(plan, now, hours):
+        world.planner.delete("DSA")
+        return [Choice("move", "DSA", "it is due first", t(SAT, "15:00"))]
+    world.planner.choose = choose
+    world.at(SAT, "10:00")
+    world.planner.answer(world.block("DSA").id, "no")
+    world.planner.tick()
+    assert list(world.plan.tasks) == ["ML"]

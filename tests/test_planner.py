@@ -353,7 +353,7 @@ def test_stopping_a_repeating_task(world):
     world.planner.drop("Run")
     assert len(copies()) == 6
     second = copies()[0]
-    world.planner.drop(second.id, coming=True)
+    world.planner.delete(second.id, coming=True)
     assert copies() == []
     world.at(SUN, "09:00")
     assert copies() == []

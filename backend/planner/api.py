@@ -169,8 +169,8 @@ def add_routes(app, planner, understand, transcribe, kind_of):
         planner.edit(task_id, form.task(planner.hours()))
 
     @app.delete("/api/tasks/{task_id}")
-    def drop(task_id: str, coming: bool = False):
-        planner.drop(task_id, coming)
+    def delete(task_id: str, coming: bool = False):
+        planner.delete(task_id, coming)
 
     @app.post("/api/tasks/{task_id}/restore")
     def restore(task_id: str):

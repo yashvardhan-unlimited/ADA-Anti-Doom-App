@@ -225,14 +225,18 @@
     </div>
   </div>
 
+  <dialog id="delete" aria-labelledby="delete-title">
+    <h2 id="delete-title"></h2>
+    <p>This task repeats.</p>
+    <div class="line"><button id="delete-one" type="button">Only this one</button><button id="delete-all" type="button" class="quiet danger">This and all later ones</button><button id="delete-no" type="button" class="quiet">Cancel</button></div>
+  </dialog>
   <dialog id="details" aria-labelledby="details-title">
     <h2 id="details-title">Task</h2>
     <div id="details-form"></div>
     <p id="details-error" class="error" role="alert"></p>
     <div class="line foot">
       <button id="details-finish" type="button" class="ghost">Mark complete</button>
-      <button id="details-drop" type="button" class="ghost danger">Drop</button>
-      <button id="details-drop-all" type="button" class="ghost danger">Drop every coming one</button>
+      <button id="details-delete" type="button" class="ghost danger">Delete</button>
       <button id="details-close" type="button" class="quiet last">Cancel</button>
       <button id="details-save" type="button">Save</button>
     </div>

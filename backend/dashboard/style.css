@@ -172,7 +172,7 @@ section details { margin-top: 18px; }
 /* The day as a sheet: every cell is a field. A small window scrolls it sideways. */
 .sheet-box { position: relative; overflow-x: auto; border: 1px solid var(--edge); border-radius: 10px 10px 0 0; }
 details .sheet-box { margin-top: 10px; border-radius: 10px; }
-.sheet { min-width: 940px; table-layout: fixed; }
+.sheet { min-width: 950px; table-layout: fixed; }
 .sheet th { padding: 8px; background: var(--box); }
 .sheet td { height: 40px; padding: 2px; }
 .sheet th + th, .sheet td + td { border-left: 1px solid var(--line); }
@@ -183,8 +183,8 @@ details .sheet-box { margin-top: 10px; border-radius: 10px; }
 .sheet :is(th, td):nth-child(7) { width: 76px; }
 .sheet :is(th, td):nth-child(8) { width: 120px; }
 .sheet :is(th, td):nth-child(9) { width: 94px; }
-.sheet :is(th, td):nth-child(10) { width: 90px; }
-.sheet :is(th, td):nth-child(11) { width: 76px; }
+.sheet :is(th, td):nth-child(10) { width: 82px; }
+.sheet :is(th, td):nth-child(11) { width: 96px; }
 .sheet .circle { margin: auto; }
 .sheet .cell { min-height: 34px; }
 .sheet td:not(:has(.cell, input, select, textarea, button)) { padding: 2px 8px; }
@@ -204,9 +204,11 @@ details .sheet-box { margin-top: 10px; border-radius: 10px; }
 #fresh td { background: var(--box); }
 #fresh tr td { border-bottom: 1px solid var(--line); }
 tr.now-row td { background: var(--lit); }
-.changes { white-space: nowrap; text-align: center; }
-.changes button { padding: 4px 6px; background: none; color: var(--soft); }
-.changes button:hover { background: var(--grey); color: var(--text); }
+.changes { white-space: nowrap; text-align: right; }
+.delete { padding: 4px 6px; background: none; color: var(--soft); font-weight: 400; }
+.delete:hover { background: var(--redbox); color: var(--red); filter: none; }
+.changes button { padding: 4px 4px; background: none; color: var(--soft); }
+.changes button:not(.delete):hover { background: var(--grey); color: var(--text); }
 .add-part { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 4px; border: 1px solid var(--edge); border-top: 0; border-radius: 0 0 10px 10px; background: var(--box); }
 .add-part button { font-weight: 400; } .add-part i, .add-goal i { margin-right: 8px; font-size: 13px; vertical-align: -1px; }
 #add-line { color: var(--main); font-weight: 600; }

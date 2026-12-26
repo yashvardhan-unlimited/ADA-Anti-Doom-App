@@ -202,21 +202,28 @@ class Planner:
         same = [replace(t, repeat="never", series="") for t in plan.tasks.values() if task.series and t.series == task.series]
         return plan.with_task(*same), self._series(task)
 
-    def drop(self, task_id, coming=False):
-        """coming: also every later copy of a repeating task."""
+    def drop(self, task_id):
+        """Off the plan, but it can come back."""
         with self.lock:
             task = self._task(task_id)
-            gone = {task_id}
-            if coming and task.series:
-                gone |= {t.id for t in self.plan.tasks.values() if t.series == task.series and t.day >= task.day}
-            plan = self.plan.without(lambda b: b.task in gone and b.state != DONE)
-            stopped = {"repeat": "never"} if coming else {}
-            plan = plan.with_task(*(replace(plan.tasks[i], state=DROPPED, missed=False, asking=False, reason="Dropped by you",
-                                            **stopped) for i in gone))
+            plan = self.plan.without(lambda b: b.task == task_id and b.state != DONE)
+            self._save(plan.with_task(replace(task, state=DROPPED, missed=False, asking=False, reason="Dropped by you")),
+                       self.plan, f"{task.title} dropped.")
+            self._set_current()
+
+    def delete(self, task_id, coming=False):
+        """Gone, unless I undo it. coming: also every later copy of a repeating task."""
+        with self.lock:
+            task, tasks = self._task(task_id), self.plan.tasks
+            gone = {task_id} | {t.id for t in tasks.values() if coming and task.series and t.series == task.series and t.day >= task.day}
+            plan = self.plan.without(lambda b: b.task in gone)
+            plan = replace(plan, tasks={k: t for k, t in tasks.items() if k not in gone})
             if coming:
-                plan = plan.with_task(*(replace(t, repeat="never") for t in plan.tasks.values()
-                                        if task.series and t.series == task.series))
-            self._save(plan, self.plan, f"{task.title} dropped.")
+                plan = plan.with_task(*(replace(t, repeat="never") for t in plan.tasks.values() if task.series and t.series == task.series))
+            elif task.series:  # its day stays taken, or ADA would make this copy again. In its place, so the newest copy stays the newest
+                empty = replace(task, state=DROPPED, deleted=True, missed=False, asking=False)
+                plan = replace(plan, tasks={k: empty if k == task_id else t for k, t in tasks.items()})
+            self._save(plan, self.plan, f"{task.title} deleted.")
             self._set_current()
 
     def restore(self, task_id):
