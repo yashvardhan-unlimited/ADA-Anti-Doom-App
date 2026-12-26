@@ -6,7 +6,7 @@ from . import client, options, time_limit
 SPEAKER = "simran_enhi_companion"  # made for mixed English and Hindi
 
 
-@time_limit(20)
+@time_limit(20, "Bulbul")
 def speak(text, language_code, speaker=SPEAKER):
     """The spoken text as WAV bytes. Raises if Sarvam can't be reached."""
     response = client().text_to_speech.convert(

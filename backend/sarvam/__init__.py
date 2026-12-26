@@ -3,10 +3,12 @@ import contextlib
 import functools
 import os
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 
 from .. import credentials
+from .meter import Meter
 
 ENV_FILE = Path(__file__).parents[2] / ".env"
 
@@ -31,6 +33,10 @@ class NoKey(Exception):
     """ADA has no Sarvam key, so nothing may be sent."""
 
 
+class LimitReached(NoKey):
+    """Today's limit is used up. For the rest of ADA that is the same as having no key."""
+
+
 def client():
     key = read_key()
     if not key:
@@ -49,14 +55,19 @@ def options(seconds):
 
 
 REFUSED = (401, 402, 403, 429)
-last = {"trouble": ""}  # why Sarvam refuses my key, for the dashboard. Otherwise ADA would just be silent.
+last = {"trouble": "", "worked": 0.0}  # why Sarvam refuses my key, for the dashboard, and when it last answered
+meter = Meter()  # ADA replaces it by one that remembers
 
 
-def time_limit(seconds):
-    """Give up after this long in all. The SDK's own timeout starts again with every byte that arrives."""
+def time_limit(seconds, product=""):
+    """Give up after this long in all. The SDK's own timeout starts again with every byte that arrives.
+
+    With a product, the call is counted, and not made if today's limit is reached."""
     def limited(call):
         @functools.wraps(call)
         def answer(*args, **more):
+            if product and not meter.spend(product):
+                raise LimitReached
             done, result, error = threading.Event(), [], []
 
             def work():
@@ -69,10 +80,12 @@ def time_limit(seconds):
             if not done.wait(seconds):
                 raise TimeoutError
             if error:
+                if product and isinstance(error[0], NoKey):
+                    meter.refund(product)
                 if getattr(error[0], "status_code", None) in REFUSED:
                     last["trouble"] = refusal(error[0])
                 raise error[0]
-            last["trouble"] = ""
+            last.update(trouble="", worked=time.time())
             return result[0]
         return answer
     return limited
@@ -101,6 +114,8 @@ def working():
 
 def refusal(error):
     """What to tell me when a call failed."""
+    if isinstance(error, LimitReached):
+        return "Today's limit for Sarvam calls is reached. You can change it in Settings."
     status = getattr(error, "status_code", None)
     if status in (401, 403):
         return "Sarvam didn't accept your key. Check it in Settings."

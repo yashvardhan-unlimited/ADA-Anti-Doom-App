@@ -22,7 +22,7 @@ FITS = {
 }
 
 
-@time_limit(12)
+@time_limit(12, "Prism")
 def study_probability(title, channel, task):
     """(is it study, does it help with this task), each from 0 to 1. The second is None without a task.
 

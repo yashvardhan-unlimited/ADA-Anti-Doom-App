@@ -1,3 +1,4 @@
+import os
 import time
 from types import SimpleNamespace
 
@@ -11,7 +12,7 @@ from backend.voice import Voice
 @pytest.fixture(autouse=True)
 def test_credential(monkeypatch):
     """Use the real Credential Manager under another name, so my own key is never read or changed."""
-    monkeypatch.setattr(credentials, "NAME", "ADA automated test")
+    monkeypatch.setattr(credentials, "NAME", f"ADA automated test {os.getpid()}")
     credentials.delete()
     yield
     credentials.delete()

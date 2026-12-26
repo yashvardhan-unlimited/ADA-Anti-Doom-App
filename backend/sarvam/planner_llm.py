@@ -100,7 +100,7 @@ Example, if now is Monday, 2026-03-02, 15:00:
 
 
 @busy()
-@time_limit(SECONDS + 5)
+@time_limit(SECONDS + 5, "Sarvam 105B")
 def _ask(messages, **more):
     # "none" turns thinking off. None would leave it on, and then it can use up max_tokens without an answer.
     return client().chat.completions_v2(model=MODEL, messages=messages, max_tokens=4000, reasoning_effort="none",
@@ -156,7 +156,7 @@ class Kind(BaseModel):
 
 
 @busy()
-@time_limit(KIND_SECONDS + 1)
+@time_limit(KIND_SECONDS + 1, "Sarvam 105B")
 def _ask_kind(title):
     return client().chat.completions_v2(model=MODEL, messages=[{"role": "system", "content": KIND}, {"role": "user", "content": title}],
                                         max_tokens=100, temperature=0.1, reasoning_effort="none",
