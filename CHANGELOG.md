@@ -3,6 +3,7 @@
 ## 1.1.0, not released yet
 
 ### New
+- **Talk to ADA:** press, speak, and she answers aloud. She can start, move, finish, snooze, add and drop tasks, and asks before dropping. From the sidebar, the tray, or "Reply" on a card.
 - **The Guard:** daily limits for social media, games and films, and a warning when no spare time is left for a task. It can be gentle, firm or strict.
 - **Ten more languages** for ADA's voice and cards: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
 - **The robot reacts to what you do:** typing, music, reading, lessons, films, games, scrolling, late nights and finished tasks. It moves little while you study.

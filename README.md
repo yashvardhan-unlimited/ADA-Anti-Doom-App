@@ -29,6 +29,7 @@ The pictures show made-up data.
 - **Shows your screen time and attention span** for today and the last 7 days, by hour, app and website.
 - **Guards your tasks while you have fun.** ADA stays quiet as long as there is time to spare, says when you need to stop, and has daily limits for social media, games and more.
 - **Rings alarms,** once or on the days you choose. A task can ring when it starts.
+- **Talks with you.** Press a button, say "I'm tired, move DSA to tomorrow", and ADA answers aloud and does it.
 - **Has a small robot on your screen.** It shows your scrolls and your task, and you can tell it what to do, so you rarely need to open ADA.
 - **Measures your study sessions:** effective study time, streaks, recovery time and your biggest distraction.
 
@@ -37,9 +38,9 @@ The pictures show made-up data.
 | Product | In ADA |
 |---|---|
 | **Prism** | Decides whether a video is study, and whether it helps with your current task |
-| **Bulbul** | Speaks: the lock, reminders and changes, with your name and your task |
-| **Sarvam 105B** | Turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
-| **Saaras** | Writes down a plan that you speak, and hears which language it is |
+| **Bulbul** | Speaks: ADA's answers, the lock, reminders and changes, with your name and your task |
+| **Sarvam 105B** | Answers when you talk to ADA, turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
+| **Saaras** | Writes down what you say to ADA, or a plan that you speak, and hears which language it is |
 | **Mayura** | Translated ADA's lines once, before the release. Your copy never calls it |
 
 The model suggests and ADA decides. Every choice from 105B is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam is slow, offline or breaks a rule, ADA rearranges the day by itself.
@@ -112,6 +113,19 @@ What ADA does with each kind of line:
 - A time you choose stays. ADA places everything else in your free hours, which you set in Settings.
 - When a task ends, ADA asks if you finished. With no answer in 5 minutes, it looks at your study time. If you studied for at least half of the task, the row says "Check this". Otherwise it counts as missed.
 - When time is short, High is protected, Medium may become shorter, and Low may be dropped. ADA moves a task at most 3 times by itself, then asks you.
+
+### Talk to ADA
+
+Press **Talk to ADA** in the sidebar or in the menu of the tray icon, or **Reply** on a card. A red dot and a countdown show that the microphone is on. Say what you want and press **Send**. It goes off by itself after 20 seconds.
+
+- "Gym is done, what's next?" · "Yaar, DSA kal shaam ko 6 baje kar doon?" · "I don't feel like studying."
+- **She can** start, move, finish, snooze, add and drop a task, and start or stop a study session. The rules of the timetable check every change, and **Undo** takes it back.
+- **She asks first** before dropping anything, and when she isn't sure what you mean. No answer changes nothing.
+- **She can't** unlock the feed, change a limit or see your other days.
+- **Talk** and **Close** stop her voice at once.
+- She is an AI and can misunderstand you. The card shows the words she heard and what really changed.
+
+It needs your Sarvam key and the internet, and stays off while you are in a call.
 
 ### Languages
 
@@ -241,6 +255,7 @@ The short version. [PRIVACY.md](PRIVACY.md) has all of it.
 | You press "Fill the table" | The text you wrote |
 | You add a line with words ADA doesn't know, also through the robot | The name of that task |
 | You press "Speak" | Your voice recording. ADA doesn't save it |
+| You talk to ADA | Your voice recording, then your words, the last 6 turns, today's tasks, free time and study time, and the type of the app in front, such as "games" |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
 Videos in incognito windows are never sent. Nothing else is sent, and there are no accounts or analytics. Once a day ADA asks GitHub for the number of the latest release, unless you turn that off.
@@ -287,6 +302,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/updates.py`, `removal.py` | Looking for a newer ADA, and uninstalling |
 | `backend/pet.py`, `pet_senses.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
+| `backend/talk.py`, `microphone.py` | The talk with ADA: what she may do, and the recording |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |
 | `backend/sarvam/` | One small file for each Sarvam product, and the only place that uses the key |

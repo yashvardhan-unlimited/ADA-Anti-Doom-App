@@ -211,3 +211,16 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **Reading, a film or a game come before typing,** so one message in between doesn't take the book away.
 - **Its battery shows your scrolls,** except for 5 seconds after 25 good minutes, when it glows full.
 - **App switches don't count** Alt+Tab, ADA's own windows or private windows.
+
+### Job 7: Talk to ADA
+- **One small window for cards, sidebar and tray,** in the same place as the cards. So it also works when ADA's main window is closed.
+- **Windows' own functions record, into memory.** That needs no new package, and there is never a file.
+- **Pressing "Talk to ADA" starts to listen at once.** The press is the "push". "Send" or 20 seconds end it.
+- **She must quote my words that ask for a change,** and ADA checks that I really said them. In the first test she started DSA when I only said that Gym was done.
+- **ADA writes the labels of the buttons and the line with the ✓,** not 105B. So they always say what really happens. If a rule forbids a change, ADA says so instead of the nice answer.
+- **Dropping is possible, but always asks.** Your list doesn't name it as an action, but says that she asks before dropping.
+- **Several changes in one sentence become buttons.** One wrong guess is easier to undo than three.
+- **Her answers aren't kept as files,** unlike her other lines, because they are private and never repeat.
+- **From cards about videos, 105B gets only the title of the card,** not of the video.
+- **If I sound really upset,** she mentions someone I trust, as you wrote. Only if someone speaks of hurting themselves, she also names Tele-MANAS (14416), India's free helpline. That isn't in your file, but leaving it out would be wrong.
+- **I never turned on your real microphone** while you slept. I only opened and closed it without recording.

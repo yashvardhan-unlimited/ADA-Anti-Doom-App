@@ -4,7 +4,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 
 ## The night of 27 December (ADA_OVERNIGHT_JOBS.md)
 
-**Live Sarvam calls tonight:** 76 of 100 (53 of 60 for Job 3).
+**Live Sarvam calls tonight:** 95 of 100 (53 of 60 for Job 3).
 
 ### Job 1: repairs, on `main`
 **Done:** ADA never closes anything by herself, Reels share the limit with Shorts, planning the whole day is the main box, "Plan tomorrow", Prism looks at the current task, the Undo message has its own place, the sidebar says when the next task starts, "in 2 days" and "next Monday". The version was already in Settings. README, pictures and the installer are up to date.
@@ -79,6 +79,19 @@ Plan:
 **Done:** all 8 steps, and every row of the table.
 **Checked with:** all tests, two rounds on the drawings with seven costumes, and the whole app on a hidden desktop with pretend signals. Typing shows after about 0.5 s, music after 0.8 s, the greeting after 0.1 s. The whole app used 0.1 to 0.4% of the laptop's CPU in every reaction. Nothing of the signals was in the database. The lock, cover, Guard, alarms and planner still work. No live calls.
 **Not tested:** a real call, a real shared screen, a real full-screen game, Spotify itself, and a real PDF reader.
+
+### Job 7: Talk to ADA, on `next`
+**Plan:**
+1. `microphone.py`: record into memory with Windows' own functions, at most 20 seconds, never into a file.
+2. `sarvam/companion.py`: the character, what 105B gets to know, and a strict form for its answer.
+3. `talk.py`: one turn (listen, write down, think, act, speak), the few things she may do, asking first, interrupting.
+4. `voice.py`: say an answer without keeping it, and stop at once.
+5. The window with the red dot, "Reply" on the cards, the sidebar and the tray.
+6. Lines in all languages. Tests with mocks, the whole app on the hidden desktop, then a few live calls.
+
+**Done:** all 6 steps.
+**Checked with:** 90 new tests (unclear speech, made-up actions, no internet, no key, a call, a brace too much, interrupting), and the whole app on a hidden desktop. 19 live calls: 14 for her character, 4 for one whole turn with a spoken Hinglish sentence, and 1 that failed because of my test script. The answer came after 1 second and her voice after 2.
+**Not tested:** your real microphone and a real voice. I didn't turn on the microphone at night.
 
 ## Before that night
 

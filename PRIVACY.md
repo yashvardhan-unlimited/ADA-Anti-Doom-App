@@ -22,7 +22,7 @@ In an incognito window ADA keeps only "private window" and the time.
 
 - It never records which keys you press. While the feed is locked and Shorts is in front, it checks only for the mouse wheel, Up, Down, Page Up and Page Down in that window.
 - It never takes screenshots.
-- It never listens by itself. The microphone is on only after you press **Speak**, for at most 28 seconds, and the recording isn't saved.
+- It never listens by itself. The microphone is on only after you press **Speak** (at most 28 seconds), **Talk to ADA** or **Reply** (at most 20 seconds), and ADA shows it. The recording isn't saved.
 - It never keeps full web addresses.
 
 ## What leaves your laptop
@@ -36,6 +36,8 @@ In an incognito window ADA keeps only "private window" and the time.
 | You press "Fill the table" | The text you wrote |
 | You add a line with words ADA doesn't know | The name of that task |
 | You press "Speak" | Your voice recording |
+| You talk to ADA | Your voice recording. Then the words, the last 6 turns of the talk (also the card that you reply to), today's tasks (names, times, priorities, whether they are done), your free time and study time today, and the type of the app in front, such as "games". Not its name, no titles and no notes |
+| She answers | Her answer, to turn it into her voice. ADA doesn't keep that file |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
 What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy).
@@ -43,6 +45,8 @@ What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.
 **To GitHub, once a day.** ADA asks for the number of the newest release. It sends nothing about you, but GitHub sees your internet address, as every website does. You can turn this off in Settings → Updates.
 
 Nothing else is sent.
+
+ADA keeps the last 6 turns of a talk only in memory, for 10 minutes. She never saves them.
 
 ## Where it is
 
