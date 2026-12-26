@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `e90c2181eecbf09bfeed669e45d70ad0e9401e575753b1aa37461f0392e2990c`
+SHA-256: `073c956a4e71e328313a823c177f2311be866ce2a6d1130068ed9fc730c8320f`
 
 ### Try it in a few minutes
 
@@ -31,17 +31,20 @@ set ADA_DEMO=1
 
 - Locks YouTube Shorts and Instagram Reels after 3 scrolls, or the number you choose, in every account and in incognito
 - Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
-- A timetable that works like a sheet: press Add line and type. ADA picks the type (Start, Event or Deadline) and the likely time from your words. You can also fill it from text or speech in English, Hindi or Hinglish
+- A timetable that works like a sheet: press Add line and type. ADA picks the type (Start, Event or Deadline) and the likely time from your words. You can also fill it from text or speech in English, Hinglish and ten Indian languages, or add your classes from a photo or PDF
 - Rearranges the day when you miss something, tells you why, and lets you undo it
+- **Talk to ADA:** press, speak, and she answers aloud and does it. She asks before she drops anything
+- **The Guard:** daily limits, and a warning when no spare time is left for a task
 - Screen time and attention span, by hour, day, app and website
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
 - Alarms, once or on chosen days, with snooze
-- A small robot on your screen, with 15 hero costumes, that shows your scrolls and takes your tasks
-- Four themes in five colours, and a backup in one file
+- A small robot on your screen, with 15 hero costumes, that shows your scrolls, reacts to what you do and takes your tasks
+- A choice of voices, or one that you record yourself (beta)
+- Four themes in five colours, daily copies of your data, and an export in one file
 - Study sessions: effective study time, streaks, recovery time
 
 ### What ADA looks at
 
 Which app or website is in front and for how long, and the titles of YouTube videos. It never records what you type and never takes screenshots. Your history stays on your laptop. The README lists exactly what is sent to Sarvam when you add a key. **Settings → Delete my data** removes everything.
 
-To remove ADA, choose Delete my data, quit it from the tray, and uninstall it in Windows Settings → Apps. Uninstalling alone keeps your tasks.
+To remove ADA, uninstall it in Windows Settings → Apps. That stops ADA and asks whether to keep or delete your data. If you recorded a voice, delete it in ADA's Settings first.

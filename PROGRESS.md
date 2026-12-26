@@ -61,7 +61,7 @@ Plan:
 7. GitHub Actions on Windows, `PRIVACY.md`, `CHANGELOG.md`, `SECURITY.md`.
 8. One hour of measuring CPU, memory and start time, in the background.
 
-**Done:** steps 1 to 7. The hour of measuring runs while Job 6 is built, and its numbers go into the README.
+**Done:** all 8 steps. The hour of measuring was repeated in Job 11 with the final code, and its numbers are in the README.
 **Checked with:** 100 new tests, all browser checks, and the whole app on a hidden desktop: a damaged data file, the daily limit, a lock that fails again and again, a web server that dies, and windows that freeze. Installing over the older version, uninstalling a running ADA, and both answers about the data, with a test name. axe-core found no problem on any page in 8 theme and colour combinations and at 100% to 200%, and every control can be reached with the Tab key. GitHub ran all tests on Windows. No live calls.
 **Not tested:** a real download from GitHub, because no release exists yet. A real screen reader. A real disk failure.
 
@@ -113,6 +113,23 @@ Plan:
 **Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.
 **Not tested:** Supabase itself, because it needs your account, and anything on a phone.
 
+### Job 11: check everything, on `next`
+**Plan:** 1. Compare the app with the file. 2. The whole demo with a fresh data folder. 3. At most 3 rounds of trying to break it. 4. Search the whole Git history. 5. All tests on both branches, and both installers. 6. Documents and `MORNING.md`.
+
+**Done:** all 6 steps. Four flaws found and fixed (No. 26 to 29 in [FLAWS.md](FLAWS.md)). No big gaps against the file.
+**Checked with:**
+- **Tests:** `main` 1,363 in Python and 15 in JavaScript, `next` 1,981 and 15. None failed.
+- **The demo:** a typed plan, a real study video, the lock after 3 scrolls, a missed task moved with its reason, and Undo. On a hidden desktop, with a pretend Sarvam.
+- **Trying to break it:** over 40,000 random requests, about 11,000 random days in the planner, a restart during a lock, sleep, two windows, a damaged database, no internet, no key, long names in every language, and the lock in Chrome, Edge and Brave.
+- **History:** 1,340 Git objects. No key and nothing personal, except the author's name and email address that Git writes into each commit.
+- **Installers:** updating from `main`'s to `next`'s keeps all data. Uninstalling works with both answers. Both under a test name. No key is inside either one.
+**Not tested:** a spoken plan in the full demo, and everything in the list near the end of this file.
+
+| File in `dist` | Version | SHA-256 |
+|---|---|---|
+| `ADA-Setup-main-27-dec.exe` | 1.0.0 | `efacfc703f293ce8500f64542af1df9e47f0c66abfeef703fae648827ec2850c` |
+| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `073c956a4e71e328313a823c177f2311be866ce2a6d1130068ed9fc730c8320f` |
+
 ## Before that night
 
 | Part | State |
@@ -134,11 +151,17 @@ Plan:
 | Themes, any size for the robot, backup, update check and shortcuts (27 December) | Done. |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
-**Next:** Yash tests by hand, builds the installer again, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
+**Next:** Yash tests by hand with [MORNING.md](MORNING.md), merges `next`, builds the installer again, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
 
 **Live Sarvam calls used before that night:** 40 of 40, plus 8 requests that a test sent without a key and Sarvam refused.
 
 ## Not tested by a person or on the real desktop
+- The real Instagram, your real microphone and voice, how the voices sound, and a real cloned voice
+- A real photo of a timetable, a live PDF, and one written by hand or in an Indian language
+- A real call, a shared screen, a game or film in full screen, Spotify, Netflix and a real PDF reader while the robot and the Guard watch
+- Native speakers reading the lines, and a real screen reader
+- The website on Render and on a real phone, and the plans for Supabase and Android
+- Downloading an update, because no release exists yet
 - Speakers, the tray icon, and the wheel and key block with a real mouse and keyboard, since the new parts were added
 - The robot with a real mouse: that a click on it doesn't take the keyboard from another app, dragging, shaking and stroking it, typing along, a second monitor, a real film in full screen, and that it appears after a restart of the laptop
 - The themes on the real screen: the title bar, the cards and the lock in light, and "Same as Windows" when Windows changes
@@ -157,4 +180,4 @@ Plan:
 1. Quit any running ADA, then run `scripts\build.bat`. It makes `dist\ADA-Setup.exe`. It needs Inno Setup 6; `build\inno` already has a copy on this laptop.
 2. Run `certutil -hashfile dist\ADA-Setup.exe SHA256` and put the result in `docs\release-notes.md`. A new build has a new number.
    If the version changes, change it in `backend/__init__.py` and `scripts/ada.iss`. A test checks that they agree.
-3. `gh release create v1.0.0 dist\ADA-Setup.exe --title "ADA 1.0" --notes-file docs\release-notes.md`
+3. `gh release create v1.1.0 dist\ADA-Setup.exe --title "ADA 1.1" --notes-file docs\release-notes.md`. `docs\release-notes.md` on `next` describes 1.1.0. If you publish `main` without merging, use its own notes and v1.0.0.

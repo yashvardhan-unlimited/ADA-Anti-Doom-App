@@ -31,11 +31,22 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 23 | "Start task" and "Back to my task" closed the browser tab | High | `test_never_closes.py` |
 | 24 | Prism judged a video once and kept that answer for every task | High | `test_videos.py`, and live calls |
 | 25 | The Undo message covered the buttons under it | Medium | Checked in a browser at four sizes |
+| 26 | A copy of ADA started for testing pointed the real "Start with Windows" entry at itself | High | `c16a752`, on `main` too. Checked by installing and removing under a test name |
+| 27 | "Not done" for a task that was never ticked made a second block with the same number, and from then on the timetable couldn't be saved. ADA's own buttons can't cause it | High | `test_not_done_only_counts_for_something_that_is_ticked` |
+| 28 | In "Talk to ADA", a button with a very long task name made the window over 1,300 pixels wide | Medium | `test_a_long_name_is_cut_on_a_button`, and pictures in every language |
+| 29 | Screen time gave an error for a day in the year 9999 | Low | In `tests/test_server.py` |
 
 ## Still there
 
 | Flaw | Harm | Why it stays |
 |---|---|---|
+| Reels were only tested on a copy of Instagram's page addresses, never on the real site | High until tested | The real site needs a sign-in |
+| Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is her safe way out. The feed stays locked |
+| Document AI can read a wrong time. It had one wrong end in 16 classes | Medium | You check every class before it is saved |
+| Short names such as DSA can be misheard, for example in Hindi and Odia | Medium | You check every plan, and ADA asks when she isn't sure |
+| Uninstalling doesn't delete a recorded voice at Sarvam | Medium | An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first |
+| An older ADA stops with an error if one of the ten new languages is still chosen | Medium | It knows only English and Hinglish. Choose one of those before going back. Everything else in the data still opens there |
+| No. 27 and 29 are still in `main` | Low | `main` got only the repairs of Job 1. Merging `next` fixes it |
 | Shorts in a window **beside** the one I'm using can be scrolled with the wheel. ADA counts only the window in front | Medium | My rule is to block input only while Shorts is in front |
 | In a browser that isn't in English, a covered incognito Short may keep its sound | Low | Windows hides its title behind words that depend on the language |
 | Adding a deadline that can't fit pushes flexible tasks to later days | Medium | It follows the rule "deadlines at risk first". ADA shows a warning, and Undo works |

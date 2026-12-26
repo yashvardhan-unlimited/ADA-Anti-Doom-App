@@ -248,3 +248,10 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **Sign-in with Google,** and not by email. Supabase's own emails reach only members of the project.
 - **You could read other people's tasks in Supabase's dashboard.** The plan says so to everyone who signs in. Hiding them needs end-to-end encryption, which I left for later.
 - **On Android ADA only covers the video.** Google forbids apps like this to act by themselves in other apps.
+
+### Job 11: the check
+- **I ran `main`'s tests and its build in a second folder,** so the ADA that you use stayed on one branch.
+- **Flaws 27 and 29 are fixed only on `next`,** because `main` was for Job 1. ADA's own buttons can't cause them.
+- **The spoken part of the demo was typed.** Your microphone stays off at night, and the 100 live calls were used up.
+- **Long names are cut only on buttons.** Everywhere else you see the whole name.
+- **The installers are called `ADA-Setup-main-27-dec.exe` and `ADA-Setup-next-27-dec.exe`.** For the release, build again and call it `ADA-Setup.exe`, because the update check looks for that.

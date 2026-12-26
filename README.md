@@ -53,7 +53,7 @@ The model suggests and ADA decides. Every choice from 105B is checked against fi
 
 You need Windows 11.
 
-**The app:** download `ADA-Setup.exe` from [Releases](https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases) and open it. It adds ADA to the Start menu and needs no administrator rights. Windows may warn that the publisher is unknown, because the file isn't signed. If you would rather not run it, use the source code instead.
+**The app:** download `ADA-Setup.exe` from [Releases](https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases) and open it. It adds ADA to the Start menu and needs no administrator rights. Windows may warn that the publisher is unknown, because the file isn't signed. If you would rather not run it, or if there is no release yet, use the source code instead.
 
 **From source:** install Python 3.11 or later, then double-click `start.bat`. To build the app yourself, run `scripts\build.bat`. It needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) and makes `dist\ADA-Setup.exe`.
 
