@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try ADA: Anti Doom App</title>
+<meta name="description" content="Type your day in English or Hinglish. ADA makes a timetable, and moves what you miss.">
+<meta name="theme-color" content="#0b120f">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="" width="34" height="34"><h1>ADA</h1><span class="soft">Anti Doom App</span>
+  <nav><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases">Windows app</a>
+  <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">Code</a></nav>
+</header>
+
+<main>
+  <section id="try">
+    <h2>Plan your day. Miss something. Watch ADA fix it.</h2>
+    <form id="form">
+      <label for="text">What do you have to do? English or Hinglish, all in one go.</label>
+      <textarea id="text" rows="3" maxlength="600" required placeholder="Aaj DSA padhna hai 2 ghante, phir gym 7 baje…"></textarea>
+      <p id="examples"><span class="soft">Try:</span>
+        <button type="button" class="quiet">Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai</button>
+        <button type="button" class="quiet">Revise maths for 90 minutes, watch the OS lecture, dinner at 8:30 pm, call mom at 9:30 pm</button></p>
+      <button id="make">Make my timetable</button> <span id="busy" class="soft" role="status"></span>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="plan" hidden aria-labelledby="clock">
+    <div id="news" role="status" tabindex="-1"></div>
+    <h3 id="clock"></h3>
+    <div id="days"></div>
+    <ul id="notes" class="soft"></ul>
+  </section>
+
+  <section id="lock" aria-labelledby="lock-title">
+    <div>
+      <p class="tag">Simulation</p>
+      <h2 id="lock-title">Three scrolls, then the feed stops</h2>
+      <p>Scroll the pretend Shorts, or press the button. After three scrolls ADA locks the feed and shows your next task.</p>
+      <p class="soft">These aren't real videos, and this page can't lock anything. The Windows app does it on YouTube Shorts and Instagram Reels in Chrome, Edge and Brave.</p>
+      <p id="left"><span id="dots" aria-hidden="true"><b></b><b></b><b></b></span> <span id="left-text" role="status">3 scrolls left</span></p>
+      <p class="line"><button id="next" type="button">Next Short</button> <button id="again" type="button" class="quiet" hidden>Try the simulation again</button></p>
+    </div>
+    <div id="phone" tabindex="0" role="region" aria-label="Pretend Shorts">
+      <article class="s1"><p>Cat falls off the sofa, part 47</p></article>
+      <article class="s2"><p>5 desks you will never own</p></article>
+      <article class="s3"><p>Wait for the end. Wait for it.</p></article>
+      <article class="s4"><p>Okay, just one more…</p></article>
+      <article class="locked"><div class="box"><h3>Feed locked</h3><p>Shorts open again in an hour.</p><p id="task"></p>
+        <button id="back" type="button">Back to my plan</button></div></article>
+    </div>
+  </section>
+
+  <section id="more">
+    <h2>In the Windows app</h2>
+    <ul>
+      <li>The real lock, on YouTube Shorts and Instagram Reels.</li>
+      <li>A timetable that reminds you, asks if you finished, and moves what you missed.</li>
+      <li>A focus tracker that knows a lecture from a distraction.</li>
+      <li>You can speak your plan, and ADA answers aloud.</li>
+    </ul>
+    <p class="line"><a class="button" href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases">Get the Windows app</a>
+    <a class="button quiet" href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">See the code</a></p>
+  </section>
+</main>
+
+<footer class="soft">
+  <p>Your words go to this page's server and to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
+  To keep the page free for everyone, the server counts requests for each internet address until midnight. Times are Indian time.</p>
+</footer>
+<script src="app.js"></script>
+<script src="lock.js"></script>
+</body>
+</html>

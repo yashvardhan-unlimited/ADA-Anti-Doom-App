@@ -1,0 +1,5 @@
+# Only what the website needs. The versions are the same as in the app's requirements.txt.
+sarvamai==0.1.52
+fastapi==0.168.5
+uvicorn==0.58.0
+tzdata

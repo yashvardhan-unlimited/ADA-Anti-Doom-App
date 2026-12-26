@@ -3,7 +3,6 @@
 The page gets them as theme.css, and ui.py wears the same ones, so nothing is ever half light and half dark.
 """
 import colorsys
-import winreg
 from functools import lru_cache
 
 THEMES = ("auto", "classic", "dark", "light")
@@ -63,6 +62,7 @@ def look(name):
 
 
 def windows_is_light():
+    import winreg  # not on Linux, where the website borrows these colours
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
             return bool(winreg.QueryValueEx(key, "AppsUseLightTheme")[0])

@@ -1,5 +1,8 @@
-"""Keeps the Sarvam key in Windows Credential Manager, where Windows encrypts it for my account."""
+"""Keeps the Sarvam key in Windows Credential Manager, where Windows encrypts it for my account.
+
+The website in cloud/ runs on Linux, where there is none. There read() finds nothing."""
 import ctypes
+import sys
 from ctypes import wintypes
 
 NAME = "ADA Sarvam API key"
@@ -14,16 +17,20 @@ class CREDENTIAL(ctypes.Structure):
                 ("TargetAlias", wintypes.LPWSTR), ("UserName", wintypes.LPWSTR)]
 
 
-advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
-advapi32.CredReadW.argtypes = [
-    wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.POINTER(CREDENTIAL))]
-advapi32.CredWriteW.argtypes = [ctypes.POINTER(CREDENTIAL), wintypes.DWORD]
-advapi32.CredDeleteW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
-advapi32.CredFree.argtypes = [ctypes.c_void_p]
+advapi32 = None
+if sys.platform == "win32":
+    advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+    advapi32.CredReadW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.POINTER(CREDENTIAL))]
+    advapi32.CredWriteW.argtypes = [ctypes.POINTER(CREDENTIAL), wintypes.DWORD]
+    advapi32.CredDeleteW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
+    advapi32.CredFree.argtypes = [ctypes.c_void_p]
 
 
 def read():
     """The saved key, or '' if there is none."""
+    if not advapi32:
+        return ""
     found = ctypes.POINTER(CREDENTIAL)()
     if not advapi32.CredReadW(NAME, GENERIC, 0, ctypes.byref(found)):
         return ""
