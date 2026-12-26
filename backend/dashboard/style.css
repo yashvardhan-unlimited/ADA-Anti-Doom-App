@@ -84,6 +84,8 @@ header { margin: 0 -20px; padding: 0 20px; border-bottom: 1px solid var(--line);
 #now .scrolls strong { white-space: nowrap; }
 #now .scrolls.locked strong { color: var(--red); }
 #now .scrolls.locked small { font: 600 17px/1.5 var(--head); color: var(--text); font-variant-numeric: tabular-nums; }
+#talk { display: flex; gap: 10px; align-items: center; justify-content: center; }
+#talk i { font-size: 17px; }
 nav { display: flex; gap: 4px; }
 nav i { display: none; }
 nav button, nav button:hover { padding: 8px 14px; border-radius: 0; background: none; color: var(--soft); filter: none; }

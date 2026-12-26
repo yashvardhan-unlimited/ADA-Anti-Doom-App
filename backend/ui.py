@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw, ImageTk
 
 from . import lines, logo, themes
 from .logo import CLEAR
+from .microphone import SECONDS
+from .talk import ANSWER, LISTENING, THINKING
 from .timing import SNOOZE_SECONDS
 
 look = SimpleNamespace(language=lines.ENGLISH)  # the colours and the language of the next window
@@ -60,6 +62,7 @@ user32.SystemParametersInfoW.argtypes = [wintypes.UINT, wintypes.UINT, ctypes.c_
 SPI_GETWORKAREA = 0x0030
 GWL_EXSTYLE = -20
 COVER_WIDTH = 480
+MICROPHONE = "#e5484d"  # red while it is on
 NO_ACTIVATE, TOOL_WINDOW = 0x08000000, 0x00000080
 
 
@@ -204,7 +207,10 @@ class Overlay:
         self.root = root
         self.on_start_task = on_start_task
         self.on_close_tab = on_close_tab
-        self.card = self.cover = self.alarm = None
+        self.card = self.cover = self.alarm = self.talk = None
+        self.talked = None  # what the talk window says
+        self.reply = None   # (text, what to do) for the button "Reply", if the next card has one
+        self.words = ""     # the title and the detail of the last card
         self.alarm_id = None
         self.cover_area = self.cover_for = None  # where it is, and what it says
         self.locked_until = 0
@@ -239,6 +245,8 @@ class Overlay:
     def show_card(self, view, title, detail, note, buttons, seconds):
         """buttons = [(text, what to do)]. Every button also closes the card."""
         self.hide_card()
+        self.words = f"{title}\n{detail}"
+        buttons = [*buttons, *filter(None, [self.reply])]
         (x1, y1, x2, _), scale = place_for(view)
 
         def then_close(command):
@@ -271,6 +279,49 @@ class Overlay:
         self.alarm.geometry(f"+{(x1 + x2 - self.alarm.winfo_reqwidth()) // 2}+{(y1 + y2 - self.alarm.winfo_reqheight()) // 2}")
         self.alarm.deiconify()
 
+    def show_talk(self, view, shown, talk, on_settings):
+        """The talk with ADA, where the cards are. shown: from talk.py, or None."""
+        if shown is self.talked:
+            if self.talk:
+                self._talk_clock(shown)
+            return
+        if self.talk:
+            close(self.talk)
+        self.talk, self.talked = None, shown
+        if not shown:
+            return
+        self.hide_card()
+        (x1, y1, x2, _), scale = place_for(view)
+        cancel = (say("talk.close" if shown.stage == ANSWER else "talk.cancel"), talk.close)
+        if shown.stage == LISTENING:
+            words = say("talk.listening"), "\u25cf 0:00", say("talk.mic", count=SECONDS), "", [(say("talk.send"), talk.send), cancel]
+        elif shown.stage == THINKING:
+            words = say("talk.thinking"), "", say("talk.you", text=shown.heard) if shown.heard else "", "", [cancel]
+        else:
+            buttons = [(label, lambda n=n: talk.choose(n)) for n, (label, _) in enumerate(shown.choices)]
+            if shown.choices:
+                cancel = say("talk.leave"), talk.close
+            elif shown.settings:
+                buttons = [(say("talk.settings"), on_settings)]
+            else:
+                buttons = [(say("talk.again"), talk.start)]
+            if shown.undo is not None:
+                buttons.append((say("undo"), talk.undo))
+            words = shown.text or shown.fact, "", say("talk.you", text=shown.heard) if shown.heard else "", shown.fact if shown.text else "", [*buttons, cancel]
+        self.talk = open_window(self.root, scale, *words)
+        if self.talk.big:
+            self.talk.big.config(fg=MICROPHONE)
+        self._talk_clock(shown)
+        self.talk.geometry(f"+{(x1 + x2 - self.talk.winfo_reqwidth()) // 2}+{y1 + round(16 * scale)}")
+        self.talk.deiconify()
+
+    def _talk_clock(self, shown):
+        if shown.stage != THINKING:
+            left = max(0, shown.until - time.monotonic())
+            self.talk.show_left(left / (shown.until - shown.since))
+            if self.talk.big and self.talk.big.cget("text") != (text := f"\u25cf {countdown(left)}"):
+                self.talk.big.config(text=text)
+
     def show_cover(self, view, task_title, locked_until):
         """Cover the locked Short. The rest of YouTube stays usable, so I can always leave."""
         self.show_block(view, view.covered, ("lock", view.hwnd), say("lock.title"), say("lock.until", time=clock(locked_until)),
@@ -294,5 +345,6 @@ class Overlay:
             x1, x2 = x1 - wider, x2 + wider
             self.cover.geometry(f"{x2 - x1}x{y2 - y1}+{x1}+{y1}")
             self.cover.deiconify()
-            if self.alarm:
-                self.alarm.lift()  # or I couldn't stop it
+            for window in (self.talk, self.alarm):
+                if window:
+                    window.lift()  # or I couldn't use it

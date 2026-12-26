@@ -124,3 +124,34 @@ def test_no_other_code_can_close_a_tab_a_window_or_an_app():
             if re.search(ways, line):
                 found.setdefault(file.name, set()).add(line.strip())
     assert found == allowed
+
+
+# --- "Reply" on the cards ---
+
+@pytest.mark.parametrize("kind,data", CARDS)
+def test_every_card_that_i_can_answer_in_words_has_a_reply(monkeypatch, kind, data):
+    world, said = Watcher(monkeypatch), []
+    world.app.talk, world.app.deck = SimpleNamespace(start=said.append), cards.Deck()
+    monkeypatch.setattr(app_module.sarvam, "read_key", lambda: "key")
+    world.app.overlay.words = "Title\nA video that I watch"
+    found = world.app.reply_to(cards.Card(kind, VIEW, data))
+    if kind in (cards.GROUP, cards.UNSURE):
+        assert found is None
+        return
+    assert found[0] == "Reply"
+    found[1]()
+    private = kind not in (cards.QUESTION, cards.REMINDER, cards.NOTICE, cards.GUARD)
+    assert said == ["Title" if private else "Title\nA video that I watch"]
+    assert [card.kind for card in world.app.deck.waiting] == [kind] * (kind == cards.QUESTION)  # a question comes back
+    monkeypatch.setattr(app_module.sarvam, "read_key", lambda: "")
+    assert world.app.reply_to(cards.Card(kind, VIEW, data)) is None
+
+
+def test_starting_a_task_by_voice_pauses_only_fun(monkeypatch):
+    world = Watcher(monkeypatch)
+    for kind, paused in (("games", ["A Short"]), ("study", [])):
+        world.paused.clear()
+        monkeypatch.setattr(App, "fun_in_front", lambda self, kind=kind: ("x", kind))
+        world.app.begin_now("t")
+        world.app.leave_tabs()
+        assert world.paused == paused

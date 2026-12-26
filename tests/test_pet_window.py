@@ -361,10 +361,11 @@ def test_an_error_in_the_robot_never_stops_the_others(app, caplog):
     assert app.pet.seen
 
 
-def test_the_cover_still_comes_when_the_robot_is_broken(app, monkeypatch):
-    covered = []
+@pytest.mark.parametrize("talk", [SimpleNamespace(now=lambda: None, close=lambda: None), SimpleNamespace(close=lambda: None)])  # and with a broken talk
+def test_the_cover_still_comes_when_the_robot_is_broken(app, monkeypatch, talk):
+    covered, app.talk = [], talk
     app.alarms = SimpleNamespace(ringing=lambda: [], stop=None, snooze=None)
-    app.overlay = SimpleNamespace(card=None, cover=None, alarm=None, show_alarm=lambda *a: None,
+    app.overlay = SimpleNamespace(card=None, cover=None, alarm=None, show_alarm=lambda *a: None, show_talk=lambda *a: None,
                                   show_cover=lambda *a: covered.append(a))
     app.cards, app.deck, app.quit_at = app_module.queue.Queue(), app_module.Deck(), None
     app.view = SimpleNamespace(covered=(0, 0, 9, 9), on_shorts=True)

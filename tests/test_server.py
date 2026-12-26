@@ -233,3 +233,10 @@ def test_a_running_ada_keeps_serving_the_page_it_started_with(store, monkeypatch
     page = TestClient(create_app(store), base_url="http://127.0.0.1")
     (tmp_path / "index.html").write_text("new")
     assert page.get("/").text == "old" and page.get("/style.css").text == "old"
+
+
+def test_only_adas_own_page_can_turn_on_the_microphone(store):
+    pressed = []
+    page = TestClient(create_app(store, talk=lambda: pressed.append(1)), base_url="http://127.0.0.1:8765")
+    assert page.post("/api/talk").status_code == 403 and pressed == []
+    assert page.post("/api/talk", headers=ADA).status_code == 200 and pressed == [1]

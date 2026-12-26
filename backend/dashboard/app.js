@@ -156,6 +156,7 @@ async function showToday() {
   showTimeline(t.timeline.length ? t.timeline[t.timeline.length - 1] : []);
 }
 
+$('talk').onclick = () => call('POST', 'talk').catch(oops);   // she listens on her own card
 $('session').onclick = () => call('POST', 'session', { on: !sessionOn }).then(showToday, oops);
 
 // --- The top of the page ---

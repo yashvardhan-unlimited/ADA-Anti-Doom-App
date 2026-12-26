@@ -42,6 +42,7 @@ from .sarvam import planner_llm
 from .sarvam.meter import Meter
 from .server import PORT, create_app, get_robot, get_settings, lock_seconds
 from .store import NewerData, Store, data_dir
+from .talk import Talk
 from .timing import ANSWER_SECONDS, MORE_SECONDS, NUDGE_GAP_SECONDS, SNOOZE_SECONDS
 from .updates import Updates
 from .ui import Overlay, clock, next_line, say
@@ -86,6 +87,8 @@ class View(NamedTuple):
 
 
 PRIVATE = "private window"
+FUN_TYPES = ("games", "movies", "social")
+ABOUT_TASKS = {QUESTION, REMINDER, NOTICE, GUARD}  # 105B may read all of these cards when I reply. Of the others only the title
 # What the Guard's thread finds out for the robot, once per second
 QUIET = {"doing": "", "music": False, "risk": False, "call": False, "night": False, "plugged": None, "percent": None, "streak": 0}
 
@@ -105,13 +108,15 @@ class App:
         self.leaving = queue.Queue()  # (window, "pause" or "close"): what I pressed, on its way to the watcher
         self.judge = Judge(self.store)
         # ADA doesn't talk over an alarm, or into a call.
-        self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or mic_in_use())
+        self.voice = Voice(data_dir() / "audio", in_call=lambda: bool(self.alarms.ringing()) or self.talk.listening or mic_in_use())
         self.planner = Planner(
             self.store, self.tracker, show=self.show_plan,
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
+        self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,
+                         lambda: get_settings(self.store), self.voice.tell, self.voice.hush, mic_in_use)
         self.looked_at = 0.0      # when the watcher last saw the screen
         self.pet, self.pet_rest = None, 0.0  # the robot, and when it may come back after an error
         self.senses, self.mood, self.mood_rest, self.media_too = Senses(), QUIET, 0.0, None
@@ -365,6 +370,11 @@ class App:
                 return view.key, None  # it may be a lesson
         return view.key, kind
 
+    def type_in_front(self):
+        """For the talk with ADA: only the type, such as games."""
+        view = self.view
+        return "ADA" if view and view.key == "ada.exe" else "private" if view and view.key == PRIVATE else self.fun_in_front()[1]
+
     def missed_alarm(self, alarm, why):
         when = time_text(alarm.get("next") or alarm["at"])
         self.cards.put(Card(NOTICE, None, {"title": say("alarm.missed"), "text": f"{when}  {alarm['label']}".strip(),
@@ -487,6 +497,9 @@ class App:
         self.overlay.show_alarm(self.alarms.ringing(), self.alarms.stop, self.alarms.snooze)
         while not self.cards.empty():
             self.deck.add(self.cards.get())
+        talking = self.show_talk(view)
+        if talking:
+            self.deck.hide()  # the cards wait
         if view and view.covered and state["locked_until"]:
             self.deck.hide()
             self.overlay.show_cover(view, task, state["locked_until"])
@@ -497,8 +510,9 @@ class App:
             self.overlay.hide_cover()
             if not self.overlay.card:  # answered, or its time ran out
                 self.deck.closed()
-            card = self.deck.next(self.still_there)
+            card = None if talking else self.deck.next(self.still_there)
             if card:
+                self.overlay.reply = self.reply_to(card)
                 self.show_card(*card, task, state)
             elif not self.deck.showing:
                 self.overlay.hide_card()
@@ -506,6 +520,19 @@ class App:
         if self.quit_at and (now >= self.quit_at or not state["locked_until"]):
             self.root.quit()
         return self.update_pet(task, state)
+
+    def show_talk(self, view):
+        """The talk with ADA. Returns if there is one. An error in it never keeps a cover from coming."""
+        try:
+            if self.alarms.ringing():
+                self.talk.close(hush=False)  # the alarm took over the sound already
+            shown = self.talk.now()
+            self.overlay.show_talk(view, shown, self.talk, self.open_settings)
+            return bool(shown)
+        except Exception:
+            logging.exception("talk")
+            self.talk.close()
+            return False
 
     def guard_cover(self, view):
         """The Guard's cover for the app in front, or None. It is gone as soon as I'm elsewhere, or if a thread stopped."""
@@ -553,13 +580,18 @@ class App:
 
     def start_now(self, hwnd, task_id):
         """Pause the fun, and begin the task. What was open stays open."""
-        self.leaving.put((hwnd, "pause"))
+        if hwnd:
+            self.leaving.put((hwnd, "pause"))
         self.press(self.planner.start_now, task_id)
         task = self.planner.plan.tasks.get(task_id)
         if task and task.link:
             webbrowser.open(task.link)
         if not self.tracker.session:
             self.tracker.start(time.time())
+
+    def begin_now(self, task_id):
+        """I told ADA to start it. Only fun is paused, and not a lesson."""
+        self.start_now(self.view.hwnd if self.view and self.fun_in_front()[1] in FUN_TYPES else 0, task_id)
 
     def update_pet(self, task, state):
         """The robot. Whatever goes wrong here, the lock and the other windows go on.
@@ -729,6 +761,23 @@ class App:
             self.overlay.show_card(view, title, detail, next_line(task),
                                    [start, (say("need_video"), lambda: None)], CARD_SECONDS)
 
+    def reply_to(self, card):
+        """The button "Reply", or None for cards that only a button can answer."""
+        about_ada = card.kind == NOTICE and card.data.get("title")
+        if card.kind in (GROUP, UNSURE) or about_ada or not sarvam.read_key():
+            return None
+
+        def pressed():
+            self.deck.closed()
+            if card.kind == QUESTION:  # it comes back if it still needs an answer
+                self.deck.waiting.insert(0, card)
+            self.talk.start(self.overlay.words if card.kind in ABOUT_TASKS else self.overlay.words.partition("\n")[0])
+        return say("talk.reply"), pressed
+
+    def open_settings(self):
+        self.talk.close()
+        self.open_page("settings")
+
     def close_tab(self, hwnd):
         """Only the button "Close this tab" comes here. ADA never closes anything by herself."""
         self.leaving.put((hwnd, "close"))
@@ -791,6 +840,7 @@ class App:
 
     def forget(self):
         self.use_settings()
+        self.talk.forget()
         self.voice.forget()
         for log in data_dir().glob("ada.log*"):
             log.write_text("")  # ADA still has it open
@@ -811,7 +861,7 @@ class App:
     def run(self, open_dashboard=False):
         self.api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
-                              wanted=self.wanted_page, guard=self.guard, new_version=self.updates, health=self.health, errors=self.errors.recent)
+                              wanted=self.wanted_page, guard=self.guard, new_version=self.updates, talk=self.talk.start, health=self.health, errors=self.errors.recent)
         for part in (Part("page", self.serve, every=0, patience=None),
                      Part("lock", self.watch, POLL_SECONDS, self.open_eyes, self.let_go, patience=20),
                      Part("timetable", self.keep_time),
@@ -824,6 +874,7 @@ class App:
         icon = pystray.Icon("ADA", self.draw_icon(), "ADA", pystray.Menu(
             pystray.MenuItem(self.status, None, enabled=False),
             pystray.MenuItem("Open ADA", lambda: window.show(DASHBOARD_URL), default=True),
+            pystray.MenuItem("Talk to ADA", lambda: self.talk.start()),
             pystray.MenuItem(self.session_text, self.toggle_session),
             pystray.MenuItem(self.quit_text, self.ask_to_quit)))
         icon.run_detached(self.run_tray)

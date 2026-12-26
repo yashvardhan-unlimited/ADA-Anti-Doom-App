@@ -132,6 +132,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | आज के लिए इतना {what} काफ़ी है | Enough {what} for today | `cover.title` |
 | “{button}” दिन में दो बार चलता है। | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| जवाब दें | Reply | `talk.reply` |
+| मैं सुन रही हूँ | I'm listening | `talk.listening` |
+| Microphone ज़्यादा से ज़्यादा {count} second के लिए on है। Recording save नहीं होती। | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| भेजें | Send | `talk.send` |
+| रद्द करें | Cancel | `talk.cancel` |
+| सोचने दीजिए | Let me think | `talk.thinking` |
+| आप: {text} | You: {text} | `talk.you` |
+| बात करें | Talk | `talk.again` |
+| बंद करें | Close | `talk.close` |
+| Settings खोलें | Open Settings | `talk.settings` |
+| ऐसे ही रहने दें | Leave it as it is | `talk.leave` |
+| मुझे कुछ सुनाई नहीं दिया। कुछ नहीं बदला। | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| मैं समझ नहीं पाई। कुछ नहीं बदला। | I didn't get that. Nothing was changed. | `talk.unclear` |
+| बात करने के लिए मुझे आपकी Sarvam key चाहिए। उसे Settings में डाल सकते हैं। | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| अभी Sarvam तक नहीं पहुँच पा रही हूँ। कुछ नहीं बदला। | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| आप call में हैं, इसलिए मैं नहीं सुन रही। | You're in a call, so I'm not listening. | `talk.call` |
+| मैं microphone इस्तेमाल नहीं कर पा रही। Windows की microphone settings देखिए। | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| यह नहीं हो पाया, इसलिए कुछ नहीं बदला। | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} शुरू करें | Start {task} | `talk.start_task` |
+| {task} {length} बाद फिर | {task} again in {length} | `talk.snooze` |
+| {task} को {time} पर करें | Move {task} to {time} | `talk.move` |
+| {task} को बाद के किसी दिन पर करें | Move {task} to a later day | `talk.later` |
+| {task} हो गया | {task} is done | `talk.done` |
+| {task} हटाएँ | Drop {task} | `talk.drop_task` |
+| {task} जोड़ें | Add {task} | `talk.add_task` |
+| पढ़ाई शुरू करें | Start studying | `talk.start_study` |
+| पढ़ाई रोकें | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -273,6 +300,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | আজকের মতো {what} যথেষ্ট হয়েছে | Enough {what} for today | `cover.title` |
 | “{button}” দিনে দুবার কাজ করে। | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| উত্তর দিন | Reply | `talk.reply` |
+| আমি শুনছি | I'm listening | `talk.listening` |
+| Microphone সর্বাধিক {count} সেকেন্ড চালু থাকে। Recording save হয় না। | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| পাঠান | Send | `talk.send` |
+| বাতিল | Cancel | `talk.cancel` |
+| একটু ভাবি | Let me think | `talk.thinking` |
+| আপনি: {text} | You: {text} | `talk.you` |
+| কথা বলুন | Talk | `talk.again` |
+| বন্ধ করুন | Close | `talk.close` |
+| Settings খুলুন | Open Settings | `talk.settings` |
+| যেমন আছে থাক | Leave it as it is | `talk.leave` |
+| আমি কোনো কথা শুনতে পাইনি। কিছু বদলায়নি। | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| আমি বুঝতে পারিনি। কিছু বদলায়নি। | I didn't get that. Nothing was changed. | `talk.unclear` |
+| কথা বলতে আমার আপনার Sarvam key লাগবে। Settings-এ দিতে পারেন। | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| এখন Sarvam-এ পৌঁছাতে পারছি না। কিছু বদলায়নি। | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| আপনি call-এ আছেন, তাই আমি শুনছি না। | You're in a call, so I'm not listening. | `talk.call` |
+| আমি microphone ব্যবহার করতে পারছি না। Windows-এর microphone settings দেখুন। | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| এটা হলো না, তাই কিছু বদলায়নি। | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} শুরু করুন | Start {task} | `talk.start_task` |
+| {task} {length} পরে আবার | {task} again in {length} | `talk.snooze` |
+| {task} {time}-এ সরান | Move {task} to {time} | `talk.move` |
+| {task} পরের কোনো দিনে সরান | Move {task} to a later day | `talk.later` |
+| {task} হয়ে গেছে | {task} is done | `talk.done` |
+| {task} বাদ দিন | Drop {task} | `talk.drop_task` |
+| {task} যোগ করুন | Add {task} | `talk.add_task` |
+| পড়া শুরু করুন | Start studying | `talk.start_study` |
+| পড়া থামান | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -414,6 +468,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | இன்னைக்கு {what} போதும் | Enough {what} for today | `cover.title` |
 | “{button}” ஒரு நாளைக்கு ரெண்டு தடவை வேலை செய்யும். | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| பதில் சொல்லுங்க | Reply | `talk.reply` |
+| நான் கேட்டுட்டு இருக்கேன் | I'm listening | `talk.listening` |
+| Microphone அதிகபட்சம் {count} second on-ல இருக்கும். Recording save ஆகாது. | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| அனுப்புங்க | Send | `talk.send` |
+| ரத்து செய் | Cancel | `talk.cancel` |
+| யோசிக்கிறேன் | Let me think | `talk.thinking` |
+| நீங்க: {text} | You: {text} | `talk.you` |
+| பேசுங்க | Talk | `talk.again` |
+| மூடு | Close | `talk.close` |
+| Settings திறங்க | Open Settings | `talk.settings` |
+| இப்படியே இருக்கட்டும் | Leave it as it is | `talk.leave` |
+| எனக்கு எதுவும் கேக்கல. எதுவும் மாறல. | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| எனக்கு புரியல. எதுவும் மாறல. | I didn't get that. Nothing was changed. | `talk.unclear` |
+| பேச உங்க Sarvam key வேணும். Settings-ல சேர்க்கலாம். | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| இப்போ Sarvam-ஐ அடைய முடியல. எதுவும் மாறல. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| நீங்க call-ல இருக்கீங்க, அதனால நான் கேக்கல. | You're in a call, so I'm not listening. | `talk.call` |
+| என்னால microphone பயன்படுத்த முடியல. Windows microphone settings பாருங்க. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| அது நடக்கல, அதனால எதுவும் மாறல. | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} தொடங்கு | Start {task} | `talk.start_task` |
+| {task} {length} கழிச்சு மறுபடி | {task} again in {length} | `talk.snooze` |
+| {task}-ஐ {time}-க்கு மாத்து | Move {task} to {time} | `talk.move` |
+| {task}-ஐ வேற நாளுக்கு மாத்து | Move {task} to a later day | `talk.later` |
+| {task} முடிஞ்சுது | {task} is done | `talk.done` |
+| {task}-ஐ நீக்கு | Drop {task} | `talk.drop_task` |
+| {task} சேர் | Add {task} | `talk.add_task` |
+| படிக்க தொடங்கு | Start studying | `talk.start_study` |
+| படிப்பை நிறுத்து | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -555,6 +636,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ఈ రోజుకి {what} చాలు | Enough {what} for today | `cover.title` |
 | “{button}” రోజుకి రెండు సార్లు పనిచేస్తుంది. | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| జవాబు ఇవ్వండి | Reply | `talk.reply` |
+| నేను వింటున్నాను | I'm listening | `talk.listening` |
+| Microphone గరిష్ఠంగా {count} సెకన్లు on లో ఉంటుంది. Recording save అవ్వదు. | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| పంపండి | Send | `talk.send` |
+| రద్దు చేయండి | Cancel | `talk.cancel` |
+| ఆలోచిస్తున్నాను | Let me think | `talk.thinking` |
+| మీరు: {text} | You: {text} | `talk.you` |
+| మాట్లాడండి | Talk | `talk.again` |
+| మూసేయండి | Close | `talk.close` |
+| Settings తెరవండి | Open Settings | `talk.settings` |
+| ఇలాగే ఉండనివ్వండి | Leave it as it is | `talk.leave` |
+| నాకు ఏమీ వినిపించలేదు. ఏమీ మారలేదు. | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| నాకు అర్థం కాలేదు. ఏమీ మారలేదు. | I didn't get that. Nothing was changed. | `talk.unclear` |
+| మాట్లాడటానికి మీ Sarvam key కావాలి. Settings లో పెట్టవచ్చు. | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| ఇప్పుడు Sarvam అందుబాటులో లేదు. ఏమీ మారలేదు. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| మీరు call లో ఉన్నారు, అందుకే నేను వినడం లేదు. | You're in a call, so I'm not listening. | `talk.call` |
+| నేను microphone వాడలేకపోతున్నాను. Windows microphone settings చూడండి. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| అది జరగలేదు, అందుకే ఏమీ మారలేదు. | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} మొదలుపెట్టండి | Start {task} | `talk.start_task` |
+| {task} {length} తర్వాత మళ్ళీ | {task} again in {length} | `talk.snooze` |
+| {task} ని {time} కి మార్చండి | Move {task} to {time} | `talk.move` |
+| {task} ని ఇంకో రోజుకి మార్చండి | Move {task} to a later day | `talk.later` |
+| {task} అయిపోయింది | {task} is done | `talk.done` |
+| {task} తీసేయండి | Drop {task} | `talk.drop_task` |
+| {task} చేర్చండి | Add {task} | `talk.add_task` |
+| చదవడం మొదలుపెట్టండి | Start studying | `talk.start_study` |
+| చదవడం ఆపండి | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -696,6 +804,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ಇವತ್ತಿಗೆ {what} ಸಾಕು | Enough {what} for today | `cover.title` |
 | “{button}” ದಿನಕ್ಕೆ ಎರಡು ಸಲ ಕೆಲಸ ಮಾಡುತ್ತೆ. | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| ಉತ್ತರಿಸಿ | Reply | `talk.reply` |
+| ನಾನು ಕೇಳ್ತಿದ್ದೀನಿ | I'm listening | `talk.listening` |
+| Microphone ಹೆಚ್ಚಂದ್ರೆ {count} second on ಇರುತ್ತೆ. Recording save ಆಗಲ್ಲ. | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| ಕಳಿಸಿ | Send | `talk.send` |
+| ರದ್ದು ಮಾಡಿ | Cancel | `talk.cancel` |
+| ಯೋಚಿಸ್ತಿದ್ದೀನಿ | Let me think | `talk.thinking` |
+| ನೀವು: {text} | You: {text} | `talk.you` |
+| ಮಾತಾಡಿ | Talk | `talk.again` |
+| ಮುಚ್ಚಿ | Close | `talk.close` |
+| Settings ತೆರೆಯಿರಿ | Open Settings | `talk.settings` |
+| ಹೀಗೇ ಇರಲಿ | Leave it as it is | `talk.leave` |
+| ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ. | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| ನನಗೆ ಅರ್ಥ ಆಗಲಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ. | I didn't get that. Nothing was changed. | `talk.unclear` |
+| ಮಾತಾಡೋಕೆ ನಿಮ್ಮ Sarvam key ಬೇಕು. Settings ನಲ್ಲಿ ಹಾಕಬಹುದು. | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| ಈಗ Sarvam ಸಿಗ್ತಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| ನೀವು call ನಲ್ಲಿದ್ದೀರಿ, ಅದಕ್ಕೆ ನಾನು ಕೇಳ್ತಿಲ್ಲ. | You're in a call, so I'm not listening. | `talk.call` |
+| ನನಗೆ microphone ಬಳಸೋಕೆ ಆಗ್ತಿಲ್ಲ. Windows microphone settings ನೋಡಿ. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| ಅದು ಆಗಲಿಲ್ಲ, ಅದಕ್ಕೆ ಏನೂ ಬದಲಾಗಿಲ್ಲ. | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} ಶುರು ಮಾಡಿ | Start {task} | `talk.start_task` |
+| {task} {length} ಆದ್ಮೇಲೆ ಮತ್ತೆ | {task} again in {length} | `talk.snooze` |
+| {task} ಅನ್ನು {time} ಗೆ ಹಾಕಿ | Move {task} to {time} | `talk.move` |
+| {task} ಅನ್ನು ಬೇರೆ ದಿನಕ್ಕೆ ಹಾಕಿ | Move {task} to a later day | `talk.later` |
+| {task} ಮುಗೀತು | {task} is done | `talk.done` |
+| {task} ತೆಗೆದುಹಾಕಿ | Drop {task} | `talk.drop_task` |
+| {task} ಸೇರಿಸಿ | Add {task} | `talk.add_task` |
+| ಓದೋಕೆ ಶುರು ಮಾಡಿ | Start studying | `talk.start_study` |
+| ಓದು ನಿಲ್ಲಿಸಿ | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -837,6 +972,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ഇന്നത്തേക്ക് {what} മതി | Enough {what} for today | `cover.title` |
 | “{button}” ദിവസം രണ്ടു തവണ ഉപയോഗിക്കാം. | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| മറുപടി പറയൂ | Reply | `talk.reply` |
+| ഞാൻ കേൾക്കുന്നുണ്ട് | I'm listening | `talk.listening` |
+| Microphone പരമാവധി {count} second on ആയിരിക്കും. Recording save ചെയ്യില്ല. | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| അയയ്ക്കൂ | Send | `talk.send` |
+| റദ്ദാക്കൂ | Cancel | `talk.cancel` |
+| ആലോചിക്കട്ടെ | Let me think | `talk.thinking` |
+| നിങ്ങൾ: {text} | You: {text} | `talk.you` |
+| സംസാരിക്കൂ | Talk | `talk.again` |
+| അടയ്ക്കൂ | Close | `talk.close` |
+| Settings തുറക്കൂ | Open Settings | `talk.settings` |
+| ഇങ്ങനെ തന്നെ മതി | Leave it as it is | `talk.leave` |
+| ഞാൻ ഒന്നും കേട്ടില്ല. ഒന്നും മാറിയില്ല. | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| എനിക്ക് മനസ്സിലായില്ല. ഒന്നും മാറിയില്ല. | I didn't get that. Nothing was changed. | `talk.unclear` |
+| സംസാരിക്കാൻ നിങ്ങളുടെ Sarvam key വേണം. Settings-ൽ ചേർക്കാം. | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| ഇപ്പോൾ Sarvam കിട്ടുന്നില്ല. ഒന്നും മാറിയില്ല. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| നിങ്ങൾ call-ലാണ്, അതുകൊണ്ട് ഞാൻ കേൾക്കുന്നില്ല. | You're in a call, so I'm not listening. | `talk.call` |
+| എനിക്ക് microphone ഉപയോഗിക്കാൻ പറ്റുന്നില്ല. Windows microphone settings നോക്കൂ. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| അത് നടന്നില്ല, അതുകൊണ്ട് ഒന്നും മാറിയില്ല. | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} തുടങ്ങൂ | Start {task} | `talk.start_task` |
+| {task} {length} കഴിഞ്ഞ് വീണ്ടും | {task} again in {length} | `talk.snooze` |
+| {task} {time}-ലേക്ക് മാറ്റൂ | Move {task} to {time} | `talk.move` |
+| {task} വേറൊരു ദിവസത്തേക്ക് മാറ്റൂ | Move {task} to a later day | `talk.later` |
+| {task} കഴിഞ്ഞു | {task} is done | `talk.done` |
+| {task} ഒഴിവാക്കൂ | Drop {task} | `talk.drop_task` |
+| {task} ചേർക്കൂ | Add {task} | `talk.add_task` |
+| പഠനം തുടങ്ങൂ | Start studying | `talk.start_study` |
+| പഠനം നിർത്തൂ | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -978,6 +1140,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | आजसाठी {what} पुरे | Enough {what} for today | `cover.title` |
 | “{button}” दिवसातून दोनदा चालते. | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| उत्तर द्या | Reply | `talk.reply` |
+| मी ऐकतेय | I'm listening | `talk.listening` |
+| Microphone जास्तीत जास्त {count} second चालू असतो. Recording save होत नाही. | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| पाठवा | Send | `talk.send` |
+| रद्द करा | Cancel | `talk.cancel` |
+| विचार करते | Let me think | `talk.thinking` |
+| तुम्ही: {text} | You: {text} | `talk.you` |
+| बोला | Talk | `talk.again` |
+| बंद करा | Close | `talk.close` |
+| Settings उघडा | Open Settings | `talk.settings` |
+| आहे तसंच राहू द्या | Leave it as it is | `talk.leave` |
+| मला काही ऐकू आलं नाही. काही बदललं नाही. | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| मला कळलं नाही. काही बदललं नाही. | I didn't get that. Nothing was changed. | `talk.unclear` |
+| बोलण्यासाठी मला तुमची Sarvam key हवी. ती Settings मध्ये टाकू शकता. | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| आत्ता Sarvam पर्यंत पोहोचता येत नाही. काही बदललं नाही. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| तुम्ही call वर आहात, म्हणून मी ऐकत नाही. | You're in a call, so I'm not listening. | `talk.call` |
+| मला microphone वापरता येत नाही. Windows च्या microphone settings बघा. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| ते झालं नाही, म्हणून काही बदललं नाही. | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} सुरू करा | Start {task} | `talk.start_task` |
+| {task} {length} नंतर पुन्हा | {task} again in {length} | `talk.snooze` |
+| {task} {time} ला करा | Move {task} to {time} | `talk.move` |
+| {task} नंतरच्या दिवशी करा | Move {task} to a later day | `talk.later` |
+| {task} झालं | {task} is done | `talk.done` |
+| {task} काढून टाका | Drop {task} | `talk.drop_task` |
+| {task} जोडा | Add {task} | `talk.add_task` |
+| अभ्यास सुरू करा | Start studying | `talk.start_study` |
+| अभ्यास थांबवा | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -1119,6 +1308,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | આજ માટે {what} બસ | Enough {what} for today | `cover.title` |
 | “{button}” દિવસમાં બે વાર ચાલે છે. | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| જવાબ આપો | Reply | `talk.reply` |
+| હું સાંભળું છું | I'm listening | `talk.listening` |
+| Microphone વધુમાં વધુ {count} second ચાલુ રહે છે. Recording save થતું નથી. | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| મોકલો | Send | `talk.send` |
+| રદ કરો | Cancel | `talk.cancel` |
+| વિચારવા દો | Let me think | `talk.thinking` |
+| તમે: {text} | You: {text} | `talk.you` |
+| વાત કરો | Talk | `talk.again` |
+| બંધ કરો | Close | `talk.close` |
+| Settings ખોલો | Open Settings | `talk.settings` |
+| એમ જ રહેવા દો | Leave it as it is | `talk.leave` |
+| મને કંઈ સંભળાયું નહીં. કંઈ બદલાયું નથી. | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| મને સમજાયું નહીં. કંઈ બદલાયું નથી. | I didn't get that. Nothing was changed. | `talk.unclear` |
+| વાત કરવા માટે મને તમારી Sarvam key જોઈએ. Settings માં નાખી શકો છો. | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| અત્યારે Sarvam સુધી પહોંચી શકતી નથી. કંઈ બદલાયું નથી. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| તમે call માં છો, એટલે હું સાંભળતી નથી. | You're in a call, so I'm not listening. | `talk.call` |
+| હું microphone વાપરી શકતી નથી. Windows ની microphone settings જુઓ. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| એ થયું નહીં, એટલે કંઈ બદલાયું નથી. | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} શરૂ કરો | Start {task} | `talk.start_task` |
+| {task} {length} પછી ફરી | {task} again in {length} | `talk.snooze` |
+| {task} ને {time} પર ખસેડો | Move {task} to {time} | `talk.move` |
+| {task} ને પછીના દિવસે ખસેડો | Move {task} to a later day | `talk.later` |
+| {task} થઈ ગયું | {task} is done | `talk.done` |
+| {task} કાઢી નાખો | Drop {task} | `talk.drop_task` |
+| {task} ઉમેરો | Add {task} | `talk.add_task` |
+| ભણવાનું શરૂ કરો | Start studying | `talk.start_study` |
+| ભણવાનું બંધ કરો | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -1260,6 +1476,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਅੱਜ ਲਈ {what} ਬਹੁਤ ਹੋ ਗਿਆ | Enough {what} for today | `cover.title` |
 | “{button}” ਦਿਨ ਵਿੱਚ ਦੋ ਵਾਰ ਚੱਲਦਾ ਹੈ। | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| ਜਵਾਬ ਦਿਓ | Reply | `talk.reply` |
+| ਮੈਂ ਸੁਣ ਰਹੀ ਹਾਂ | I'm listening | `talk.listening` |
+| Microphone ਵੱਧ ਤੋਂ ਵੱਧ {count} second ਲਈ on ਹੈ। Recording save ਨਹੀਂ ਹੁੰਦੀ। | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| ਭੇਜੋ | Send | `talk.send` |
+| ਰੱਦ ਕਰੋ | Cancel | `talk.cancel` |
+| ਸੋਚਣ ਦਿਓ | Let me think | `talk.thinking` |
+| ਤੁਸੀਂ: {text} | You: {text} | `talk.you` |
+| ਗੱਲ ਕਰੋ | Talk | `talk.again` |
+| ਬੰਦ ਕਰੋ | Close | `talk.close` |
+| Settings ਖੋਲ੍ਹੋ | Open Settings | `talk.settings` |
+| ਇੰਝ ਹੀ ਰਹਿਣ ਦਿਓ | Leave it as it is | `talk.leave` |
+| ਮੈਨੂੰ ਕੁਝ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ। | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਈ। ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ। | I didn't get that. Nothing was changed. | `talk.unclear` |
+| ਗੱਲ ਕਰਨ ਲਈ ਮੈਨੂੰ ਤੁਹਾਡੀ Sarvam key ਚਾਹੀਦੀ ਹੈ। Settings ਵਿੱਚ ਪਾ ਸਕਦੇ ਹੋ। | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| ਹੁਣੇ Sarvam ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਪਾ ਰਹੀ। ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ। | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| ਤੁਸੀਂ call 'ਤੇ ਹੋ, ਇਸ ਲਈ ਮੈਂ ਨਹੀਂ ਸੁਣ ਰਹੀ। | You're in a call, so I'm not listening. | `talk.call` |
+| ਮੈਂ microphone ਨਹੀਂ ਵਰਤ ਪਾ ਰਹੀ। Windows ਦੀਆਂ microphone settings ਦੇਖੋ। | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| ਇਹ ਨਹੀਂ ਹੋਇਆ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ। | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} ਸ਼ੁਰੂ ਕਰੋ | Start {task} | `talk.start_task` |
+| {task} {length} ਬਾਅਦ ਫਿਰ | {task} again in {length} | `talk.snooze` |
+| {task} ਨੂੰ {time} 'ਤੇ ਕਰੋ | Move {task} to {time} | `talk.move` |
+| {task} ਨੂੰ ਬਾਅਦ ਦੇ ਦਿਨ 'ਤੇ ਕਰੋ | Move {task} to a later day | `talk.later` |
+| {task} ਹੋ ਗਿਆ | {task} is done | `talk.done` |
+| {task} ਹਟਾਓ | Drop {task} | `talk.drop_task` |
+| {task} ਜੋੜੋ | Add {task} | `talk.add_task` |
+| ਪੜ੍ਹਾਈ ਸ਼ੁਰੂ ਕਰੋ | Start studying | `talk.start_study` |
+| ਪੜ੍ਹਾਈ ਰੋਕੋ | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |
@@ -1401,6 +1644,33 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ଆଜି ପାଇଁ {what} ଯଥେଷ୍ଟ | Enough {what} for today | `cover.title` |
 | “{button}” ଦିନକୁ ଦୁଇଥର କାମ କରେ। | “{button}” works twice a day. | `cover.twice` |
 | Emergency unlock | Emergency unlock | `cover.unlock` |
+| ଉତ୍ତର ଦିଅନ୍ତୁ | Reply | `talk.reply` |
+| ମୁଁ ଶୁଣୁଛି | I'm listening | `talk.listening` |
+| Microphone ଅତି ବେଶୀରେ {count} second on ରହେ। Recording save ହୁଏ ନାହିଁ। | The microphone is on for at most {count} seconds. The recording isn't saved. | `talk.mic` |
+| ପଠାନ୍ତୁ | Send | `talk.send` |
+| ବାତିଲ କରନ୍ତୁ | Cancel | `talk.cancel` |
+| ଟିକେ ଭାବେ | Let me think | `talk.thinking` |
+| ଆପଣ: {text} | You: {text} | `talk.you` |
+| କଥା ହୁଅନ୍ତୁ | Talk | `talk.again` |
+| ବନ୍ଦ କରନ୍ତୁ | Close | `talk.close` |
+| Settings ଖୋଲନ୍ତୁ | Open Settings | `talk.settings` |
+| ଏମିତି ଥାଉ | Leave it as it is | `talk.leave` |
+| ମୁଁ କିଛି ଶୁଣି ପାରିଲି ନାହିଁ। କିଛି ବଦଳିନି। | I didn't hear any words. Nothing was changed. | `talk.nothing` |
+| ମୁଁ ବୁଝି ପାରିଲି ନାହିଁ। କିଛି ବଦଳିନି। | I didn't get that. Nothing was changed. | `talk.unclear` |
+| କଥା ହେବା ପାଇଁ ମୋତେ ଆପଣଙ୍କ Sarvam key ଦରକାର। Settings ରେ ଦେଇପାରିବେ। | I need your Sarvam key to talk. You can add it in Settings. | `talk.no_key` |
+| ଏବେ Sarvam ପାଖରେ ପହଞ୍ଚି ପାରୁନି। କିଛି ବଦଳିନି। | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| ଆପଣ call ରେ ଅଛନ୍ତି, ତେଣୁ ମୁଁ ଶୁଣୁନି। | You're in a call, so I'm not listening. | `talk.call` |
+| ମୁଁ microphone ବ୍ୟବହାର କରିପାରୁନି। Windows ର microphone settings ଦେଖନ୍ତୁ। | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+| ତାହା ହେଲା ନାହିଁ, ତେଣୁ କିଛି ବଦଳିନି। | That didn't work, so nothing was changed. | `talk.refused` |
+| {task} ଆରମ୍ଭ କରନ୍ତୁ | Start {task} | `talk.start_task` |
+| {task} {length} ପରେ ପୁଣି | {task} again in {length} | `talk.snooze` |
+| {task} କୁ {time} କୁ ନିଅନ୍ତୁ | Move {task} to {time} | `talk.move` |
+| {task} କୁ ପରେ କୌଣସି ଦିନକୁ ନିଅନ୍ତୁ | Move {task} to a later day | `talk.later` |
+| {task} ସରିଗଲା | {task} is done | `talk.done` |
+| {task} କାଢ଼ି ଦିଅନ୍ତୁ | Drop {task} | `talk.drop_task` |
+| {task} ଯୋଡ଼ନ୍ତୁ | Add {task} | `talk.add_task` |
+| ପଢ଼ା ଆରମ୍ଭ କରନ୍ତୁ | Start studying | `talk.start_study` |
+| ପଢ଼ା ବନ୍ଦ କରନ୍ତୁ | Stop studying | `talk.stop_study` |
 | Study | Study | `type.study` |
 | Work | Work | `type.work` |
 | Social | Social | `type.social` |

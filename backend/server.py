@@ -166,9 +166,9 @@ def lock_seconds(settings):
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, health=lambda: [], errors=lambda: []):
+               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, health=lambda: [], errors=lambda: []):
     """on_change is called after I save my settings, and on_forget after I delete my data.
-    wanted() -> the page that I asked the robot to open, once. health() and errors(): see health.py."""
+    wanted() -> the page that I asked the robot to open, once. talk() turns on the microphone. health() and errors(): see health.py."""
     tracker = tracker or Tracker(store)
     planner = planner or Planner(store, tracker, on_task=on_change)
     alarms = alarms or alarm_clock.Alarms(store)
@@ -353,6 +353,11 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     @app.post("/api/session")
     def session(session: Session):
         (tracker.start if session.on else tracker.stop)(time.time())
+
+    @app.post("/api/talk")
+    def talk_to_ada():
+        """I pressed the button in the sidebar. The answer is on ADA's own card."""
+        talk()
 
     @app.get("/api/screen")
     def screen_time(day: date | None = None):
