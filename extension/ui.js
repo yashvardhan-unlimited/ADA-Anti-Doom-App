@@ -7,15 +7,15 @@ globalThis.AdaUI = (() => {
     .card { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); width: 380px;
       max-width: calc(100vw - 32px); }
     /* The cover starts below YouTube's top bar, so search still works. */
-    .cover { position: fixed; inset: 56px 0 0 0; display: grid; place-items: center; background: #101418; }
-    .box { padding: 20px 22px; border-radius: 14px; background: #1b2229; color: #f3f6f8;
+    .cover { position: fixed; inset: 56px 0 0 0; display: grid; place-items: center; background: #131829; }
+    .box { padding: 20px 22px; border-radius: 14px; background: #1d2440; color: #f1f3fb;
       box-shadow: 0 8px 32px rgb(0 0 0 / .5); }
     .cover .box { width: 420px; max-width: calc(100vw - 32px); }
     h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
-    p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #b9c4cd; overflow-wrap: anywhere; }
-    b { color: #f3f6f8; }
+    p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #aeb8d6; overflow-wrap: anywhere; }
+    b { color: #f1f3fb; }
     button { margin-right: 8px; padding: 9px 14px; border: 0; border-radius: 8px; font-size: 14px;
-      font-weight: 600; cursor: pointer; background: #333e48; color: #f3f6f8; }
+      font-weight: 600; cursor: pointer; background: #2f3860; color: #f1f3fb; }
     button.main { background: #ffb84d; color: #241700; }
     button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }`;
 

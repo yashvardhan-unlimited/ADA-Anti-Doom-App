@@ -33,23 +33,28 @@ function taskItem(row) {
   const tick = make('input', '', { type: 'checkbox', className: 'circle', checked: done, title: done ? 'Not done yet' : 'Mark complete' });
   tick.setAttribute('aria-label', `${row.title} done`);
   tick.dataset.key = row.task + ' circle';
-  tick.onchange = () => change('POST', `tasks/${row.task}/${tick.checked ? 'finish' : 'reopen'}`);
+  tick.onchange = () => change('POST', `tasks/${row.task}/${tick.checked ? 'finish' : 'reopen'}`, undefined, 300);
 
   const open = make('button', '', { type: 'button', className: 'task-open' });
   open.dataset.key = row.task + ' open';
   open.onclick = () => openDetails(row);
   open.append(make('strong', row.title));
   if (row.form.notes) open.append(make('small', row.form.notes, { className: 'notes' }));
-  const facts = [];
-  if (done) facts.push(row.finished ? `Completed ${shortDay(row.finished)}, ${clock(row.finished)}` : 'Completed');
+  const facts = make('small', '', { className: 'facts' });
+  const fact = (icon, text, className = '') => {
+    const one = make('span', '', { className });
+    one.append(make('i', icon, { ariaHidden: 'true' }), text);
+    facts.append(one);
+  };
+  if (done) fact('\uE73E', row.finished ? `Completed ${shortDay(row.finished)}, ${clock(row.finished)}` : 'Completed');
   else if (row.start) {
     const old = row.group === 'needs' && isoDay(new Date(row.start * 1000)) !== PLAN.today ? shortDay(row.start) + ', ' : '';
-    facts.push(old + clock(row.start) + (row.end ? ` to ${clock(row.end)}` : ''));
-  } else facts.push(span(row.minutes));
-  if (row.due && !done) facts.push(upper(row.due));
-  if (REPEATS[row.form.repeat]) facts.push('↻ ' + REPEATS[row.form.repeat]);
-  if (row.priority !== 'medium' && !done) facts.push(PRIORITIES[row.priority] + ' priority');
-  open.append(make('small', facts.filter(Boolean).join('  ·  ')));
+    fact('\uE823', old + clock(row.start) + (row.end ? ` to ${clock(row.end)}` : ''));
+  } else if (row.minutes) fact('\uE823', span(row.minutes));
+  if (row.due && !done) fact('\uE787', upper(row.due), row.form.due.slice(0, 10) <= PLAN.today ? 'soon' : '');
+  if (REPEATS[row.form.repeat]) fact('\uE8EE', REPEATS[row.form.repeat]);
+  if (row.priority !== 'medium' && !done) fact('\uE7C1', PRIORITIES[row.priority] + ' priority', row.priority);
+  open.append(facts);
   if (row.note && !done) open.append(make('small', row.note, { className: 'why' }));
 
   item.append(tick, open);
@@ -68,11 +73,19 @@ function drawTasks({ today, tasks }) {
   const part = (title, rows) => {
     const list = make('ul', '', { className: 'tasks' });
     list.append(...rows.map(taskItem));
-    return [make('h2', title), list];
+    return [make('h3', title), list];
   };
   $('task-groups').replaceChildren(...(needs.length ? part('Needs you', needs) : []),
     ...Object.keys(days).sort().flatMap((day) => part(dayTitle(day, today), days[day])));
   $('no-tasks').hidden = tasks.length > 0;
+
+  const did = done.filter((row) => row.finished && isoDay(new Date(row.finished * 1000)) === today).length;
+  const left = needs.length + (days[today] || []).length;
+  $('tasks-title').textContent = longDay(today);
+  $('progress').hidden = !(did + left);
+  $('progress').max = did + left || 1;
+  $('progress').value = did;
+  $('progress-text').textContent = did + left ? `${did} of ${did + left} done today` : 'Nothing planned for today';
   $('finished-part').hidden = !done.length;
   $('finished-title').textContent = `Completed (${done.length})`;
   $('finished').replaceChildren(...done.map(taskItem));
@@ -96,8 +109,8 @@ function drawWeek({ days, today }) {
   const hours = make('div', '', { className: 'hours' });
   for (let h = from; h < to; h += 1) hours.append(make('span', name(h)));
   const heads = days.map(({ day }) => {
-    const head = make('button', new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }),
-      { type: 'button', className: day === today ? 'head today' : 'head', title: 'Show this day' });
+    const head = make('button', new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }) + ' ', { type: 'button', className: day === today ? 'head today' : 'head', title: 'Show this day' });
+    head.append(make('b', String(Number(day.slice(8)))));
     head.dataset.key = day + ' head';
     head.onclick = () => goTo(day);
     return head;
@@ -120,7 +133,7 @@ function drawWeek({ days, today }) {
     let busyUntil = 0;
     for (const row of rows) {
       const event = make('button', '', { type: 'button', className: `event ${row.kind} ${row.status}` });
-      event.append(make('strong', (row.status === 'done' ? '✓ ' : '') + row.title), ' ', make('small', clock(row.start)));
+      event.append(make('strong', row.title), ' ', make('small', clock(row.start)));
       event.title = `${row.title}, ${clock(row.start)}${row.end ? ` to ${clock(row.end)}` : ''}${row.due ? `, ${row.due}` : ''}`;
       event.dataset.key = `${row.block} event`;
       event.onclick = () => openDetails(row);
@@ -160,11 +173,12 @@ function drawWeek({ days, today }) {
   });
 
   const first = !$('week').children.length;
-  const left = $('week').scrollTop;
+  const { scrollTop, scrollLeft } = $('week');
   $('week').replaceChildren(make('div', '', { className: 'head' }), ...heads, hours, ...columns);
-  $('week').scrollTop = first ? Math.max(0, (hour(Date.now() / 1000, today) - from - 2) * HOUR) : left;
+  $('week').scrollTop = first ? Math.max(0, (hour(Date.now() / 1000, today) - from - 2) * HOUR) : scrollTop;
+  $('week').scrollLeft = first ? columns[days.findIndex(({ day }) => day === today)]?.offsetLeft - 150 : scrollLeft;   // a small window can't show all seven
   const [a, b] = [days[0].day, days[6].day].map((day) => new Date(day + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }));
-  $('day-name').textContent = `${a} to ${b}`;
+  if (PLAN.week) $('day-name').textContent = `${days[0].day.slice(0, 7) === days[6].day.slice(0, 7) ? parseInt(a, 10) : a} to ${b}`;
 }
 
 refresh();

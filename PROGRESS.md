@@ -11,6 +11,7 @@ For the next session: what is done, what is next, and what is known to be wrong.
 | 4. Voice | Done. A spoken plan went through Chrome, Saaras and 105B once, live |
 | Tasks list, week view, own window and installer (26 December) | Done |
 | 5. Polish and download | Done. The release is prepared but **not published** |
+| New look and easier screens (26 December) | Done |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 
 **Next:** Yash tests by hand, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.

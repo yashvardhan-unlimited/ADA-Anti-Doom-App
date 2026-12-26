@@ -17,7 +17,7 @@ FLAG = "--window"
 ROOT = Path(__file__).parents[1]
 ICON = ROOT / "assets" / "ada.ico"
 APP_ID = "ADA.AntiDoomApp"  # the same as the shortcut's, so the taskbar shows them as one app
-BACKGROUND = "#101418"      # as in style.css
+BACKGROUND = "#131829"      # as in style.css
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -112,7 +112,7 @@ def _run(url):
         hwnd = handle()
         for name in (url, APP_ID):
             user32.SetPropW(hwnd, name, 1)
-        dark = ctypes.c_int(0x181410)  # BACKGROUND, with red and blue swapped
+        dark = ctypes.c_int(0x20120E)  # the sidebar in style.css, with red and blue swapped
         ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), 35, ctypes.byref(dark), 4)
         ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hwnd), 20, ctypes.byref(ctypes.c_int(1)), 4)
         try:

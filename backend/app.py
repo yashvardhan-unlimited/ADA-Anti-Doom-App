@@ -384,9 +384,9 @@ class App:
         locked = rules.is_locked(self.feed.state, now_ms())
         image = Image.new("RGBA", (64, 64))
         draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((0, 0, 63, 63), 14, fill="#333e48" if locked else "#ffb84d")
+        draw.rounded_rectangle((0, 0, 63, 63), 14, fill="#2f3860" if locked else "#ffb84d")
         draw.text((32, 32), str(rules.scrolls_left(self.feed.state, now_ms())), anchor="mm",
-                  fill="#f3f6f8" if locked else "#241700", font=ImageFont.truetype("segoeuib.ttf", 48))
+                  fill="#f1f3fb" if locked else "#241700", font=ImageFont.truetype("segoeuib.ttf", 48))
         return image
 
     def run_tray(self, icon):

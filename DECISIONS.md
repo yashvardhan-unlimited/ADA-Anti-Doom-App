@@ -32,6 +32,12 @@ Choices I made while building without you. Each one is easy to change.
 - **High may move to tomorrow if today is full.** The rules only say never drop or shorten it.
 - **The question card stays for 1 minute.** You can still answer on the dashboard for the full 5 minutes.
 
+## How it looks
+- **Night blue, and amber only for "now" and the main button.** The page, the cards, the window and the extension use the same colours.
+- **The message with Undo floats at the bottom and goes away after 12 seconds.** It waits while you are in another window, so a change ADA made while you were away is still there. Ctrl+Z undoes it later too.
+- **Ctrl+N goes to the box for a new task.**
+- **The three dots are your scrolls.** A used one goes out.
+
 ## Voice
 - **ADA is silent while any app uses the microphone.** Windows keeps a list of this, so calls in Meet, Zoom or Teams are covered.
 - **A line that waited more than 15 seconds is skipped.** It would be about something old.

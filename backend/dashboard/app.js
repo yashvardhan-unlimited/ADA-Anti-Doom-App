@@ -61,6 +61,7 @@ function showVideos(videos) {
     const text = document.createElement('span');
     const label = document.createElement('small');
     label.textContent = LABELS[v.label];
+    label.className = 'tag ' + v.label;
     text.append(v.title, label);
     const study = v.label !== 'study';
     const button = document.createElement('button');
@@ -149,6 +150,8 @@ async function showToday() {
   $('session').textContent = sessionOn ? 'Stop studying' : 'Start studying';
   $('state').textContent = sessionOn ? (STATES[t.state] || 'Starting...') : 'Not studying';
   $('state-detail').textContent = t.effective ? `${length(t.effective)} of effective study today` : 'No study time yet today';
+  $('now').classList.toggle('on', sessionOn);
+  $('numbers').hidden = !t.timeline.length;
   const numbers = [['Effective study', t.effective ? length(t.effective) : 'None yet'],
     ['Attention span', length(t.attention_span)], ['Longest streak', length(t.longest)],
     ['Recovery time', length(t.recovery)],
@@ -183,6 +186,8 @@ async function show() {
   $('key-state').textContent = s.has_key
     ? 'ADA has a key. Save another one to replace it.'
     : "No key yet, so ADA's voice, video check and planning from text are off. Windows keeps the key for you, and ADA never shows it.";
+  $('dots').replaceChildren(...Array.from({ length: s.scroll_limit }, (_, n) => make('b', '', { className: n < s.scrolls_left ? '' : 'used' })));
+  $('count').parentElement.classList.toggle('locked', Boolean(s.locked_until));
   if (s.locked_until) {
     const seconds = Math.max(0, Math.ceil((s.locked_until - Date.now()) / 1000));
     $('count').textContent = 'Feed locked';
@@ -232,8 +237,9 @@ $('settings').onsubmit = (e) => {
   call('PUT', 'settings', {
     name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
-  }).then(() => saved('settings-saved', 'Saved'), (error) => saved('settings-saved', error.message));
+  }).then(() => { saved('settings-saved', 'Saved'); $('settings-save').disabled = true; }, (error) => saved('settings-saved', error.message));
 };
+$('settings').oninput = () => { $('settings-save').disabled = false; };
 
 $('key-form').onsubmit = (e) => {
   e.preventDefault();
@@ -250,6 +256,7 @@ function fillSettings(s) {
   $('voice').checked = s.voice;
   $('gap').value = s.gap;
   for (const days of ['weekday', 'weekend']) [$(days + '-from').value, $(days + '-to').value] = s[days];
+  $('settings-save').disabled = true;
 }
 
 // --- First run, starting with Windows, and deleting everything ---

@@ -106,6 +106,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         state = store.get("shorts")
         return {
             "scrolls_left": rules.scrolls_left(state, now),
+            "scroll_limit": rules.LIMIT,
             "locked_until": rules.fresh(state, now)["locked_until"],
             "task": store.get("task", {"title": "", "link": ""}),
             "settings": get_settings(store),

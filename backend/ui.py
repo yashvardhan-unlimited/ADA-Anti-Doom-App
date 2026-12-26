@@ -8,7 +8,7 @@ import tkinter as tk
 from ctypes import wintypes
 
 NO_TASK = "No task set. Add one from ADA's dashboard."
-DARK, BOX, TEXT, SOFT, AMBER, GREY = "#101418", "#1b2229", "#f3f6f8", "#b9c4cd", "#ffb84d", "#333e48"
+DARK, BOX, TEXT, SOFT, AMBER, GREY = "#131829", "#1d2440", "#f1f3fb", "#aeb8d6", "#ffb84d", "#2f3860"
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]

@@ -40,6 +40,7 @@ function taskForm(values) {
     form.querySelector('.hint').textContent = reminder ? '' : field.start.value ? 'ADA keeps this start time.'
       : field.due_day.value ? 'No start time: ADA plans the work in your free time before the deadline.' : 'No start time: ADA finds a free one.';
   };
+  form.querySelector('details').open = Boolean(values.link || values.not_before);
   form.oninput = (e) => { e.target.closest('label')?.classList.remove('wanted'); follow(); };
   follow();
   form.onsubmit = (e) => e.preventDefault();
@@ -91,6 +92,11 @@ function clearDrafts() {
 
 // --- Speaking a plan ---
 
+function speaking(on) {
+  $('speak-text').textContent = on ? 'Stop' : 'Speak';
+  $('speak').firstChild.textContent = on ? '\uE71A' : '\uE720';
+  $('speak').classList.toggle('live', on);
+}
 const MOST_SECONDS = 28;   // Sarvam takes clips of up to 30 seconds
 let recorder = null;
 
@@ -100,7 +106,7 @@ $('speak').onclick = async () => {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    $('quick-state').textContent = 'ADA needs the microphone for this. Allow it in the browser, or type your plan.';
+    $('quick-state').textContent = 'ADA needs the microphone for this. Allow it when Windows asks, or type your plan.';
     return;
   }
   const parts = [];
@@ -114,7 +120,7 @@ $('speak').onclick = async () => {
     stream.getTracks().forEach((track) => track.stop());
     const type = recorder.mimeType;
     recorder = null;
-    $('speak').textContent = '🎤 Speak';
+    speaking(false);
     $('speak').disabled = true;
     $('quick-state').textContent = 'Writing down what you said...';
     try {
@@ -129,11 +135,11 @@ $('speak').onclick = async () => {
     }
   };
   recorder.start();
-  $('speak').textContent = '■ Stop';
+  speaking(true);
   tellTime();
 };
 
-$('cancel-drafts').onclick = clearDrafts;
+$('cancel-drafts').onclick = () => { clearDrafts(); $('quick-state').textContent = ''; };
 $('add-drafts').onclick = async () => {
   const tasks = [...$('draft-list').children].map((box) => box.form.read());
   if (tasks.includes(null)) return;
@@ -184,8 +190,8 @@ function refresh() {
   return Promise.all([showPlan(), !$('tasks-page').hidden && showTasks(), !$('plan').hidden && PLAN.week && showWeek()]);
 }
 
-/** Save something about a task, then show it. */
-const change = (method, path, body) => call(method, path, body).then(refresh, (error) => { oops(error); PLAN.shown = SHOWN.tasks = SHOWN.week = ''; return refresh(); });
+/** Save something about a task, then show it. wait: ms to look at the tick before the row moves away. */
+const change = (method, path, body, wait = 0) => call(method, path, body).then(() => new Promise((done) => { setTimeout(done, wait); })).then(refresh, (error) => { oops(error); PLAN.shown = SHOWN.tasks = SHOWN.week = ''; return refresh(); });
 
 /** A cell that turns into a field when I press it. save(value) sends it. */
 function cell(row, name, text, field, save, label) {
@@ -293,10 +299,10 @@ function taskRow(row, number) {
   const locked = row.status === 'done' || (row.status === 'moved' && !canMove(row));
   const deadline = row.kind === 'deadline';
 
-  const tick = make('input', '', { type: 'checkbox', checked: row.status === 'done', disabled: !row.block });
+  const tick = make('input', '', { type: 'checkbox', className: 'circle', checked: row.status === 'done', disabled: !row.block });
   tick.setAttribute('aria-label', `${row.title} done`);
   tick.dataset.key = row.block + ' tick';
-  tick.onchange = () => change('POST', `blocks/${row.block}/done`, { done: tick.checked });
+  tick.onchange = () => change('POST', `blocks/${row.block}/done`, { done: tick.checked }, 300);
 
   const title = td(cell(row, 'title', row.title, input('text', row.title), (value) => editRow(row, { title: value }), 'Task'));
   if (row.note) title.append(make('small', row.note, { className: row.status === 'no_room' ? '' : 'why' }));
@@ -311,7 +317,7 @@ function taskRow(row, number) {
   const size = locked || row.kind === 'moment' ? plain(row.kind === 'moment' ? 'Reminder' : span(row.minutes))
     : td(cell(row, 'length', span(row.minutes), input('text', span(row.form.minutes)), (value) => saveLength(row, value), deadline ? 'Work needed in all' : 'Length'));
   const [until, left] = row.due.replace(/^due /, '').split(', ');
-  const due = make('button', until ? until[0].toUpperCase() + until.slice(1) : 'None', { type: 'button', className: until ? 'cell' : 'cell chosen' });
+  const due = make('button', until ? until[0].toUpperCase() + until.slice(1) : '–', { type: 'button', className: until ? 'cell' : 'cell chosen' });
   due.dataset.key = `${row.block || row.task} deadline`;
   due.setAttribute('aria-label', `Deadline: ${until || 'none'}. Change it`);
   due.onclick = () => openDetails(row, 'due_day');
@@ -323,9 +329,10 @@ function taskRow(row, number) {
     return select;
   };
 
+  const importance = cell(row, 'priority', PRIORITIES[row.priority], priority, (value) => editRow(row, { priority: value }), 'Priority');
+  if (row.priority !== 'high') importance.classList.add('chosen');
   line.append(td(String(number ?? '')), td(tick), title, start, finish, size, row.kind === 'moment' ? td() : td(due),
-    td(cell(row, 'priority', PRIORITIES[row.priority], priority, (value) => editRow(row, { priority: value }), 'Priority')),
-    statusCell(row), changesCell(row));
+    td(importance), statusCell(row), changesCell(row));
 
   if (canMove(row)) {
     line.draggable = true;
@@ -383,15 +390,44 @@ async function showPlan() {
   if (focused) [...document.querySelectorAll('[data-key]')].find((el) => el.dataset.key === focused)?.focus();
 
   $('warnings').replaceChildren(...plan.warnings.map((text) => make('li', text)));
-  $('message').hidden = !plan.message && !plan.thinking;
-  $('message-text').textContent = plan.thinking ? 'ADA is rearranging your day...'
-    : (plan.message?.text || '') + (plan.message?.by ? ` Chosen by ${plan.message.by}.` : '');
+  showMessage(plan);
   $('undo').hidden = !plan.message?.undo || plan.thinking;
   $('undo').onclick = () => change('POST', 'undo', { id: plan.message.undo });
 
   $('day').value = plan.day;
   showDay();
 }
+
+// --- What just happened, at the bottom of the window ---
+
+const MESSAGE = { key: null, left: 0 };
+
+function showMessage({ message, thinking }) {
+  const text = thinking ? 'ADA is rearranging your day...' : (message?.text || '') + (message?.by ? ` Chosen by ${message.by}.` : '');
+  const key = text + message?.undo;
+  if (key !== MESSAGE.key) MESSAGE.left = text ? 12 : 0;
+  MESSAGE.key = key;
+  $('message-text').textContent = text;
+  $('message').hidden = !MESSAGE.left;
+}
+const hideMessage = () => { MESSAGE.left = 0; $('message').hidden = true; };
+$('message-close').onclick = hideMessage;
+setInterval(() => {   // it waits while I'm in another window, or point at it
+  if (MESSAGE.left && document.hasFocus() && !$('message').matches(':hover, :focus-within') && !--MESSAGE.left) hideMessage();
+}, 1000);
+
+document.addEventListener('keydown', (e) => {
+  if (!e.ctrlKey || e.shiftKey || e.altKey || document.querySelector('dialog[open]')) return;
+  const key = e.key.toLowerCase();
+  if (key === 'n') {
+    e.preventDefault();
+    if ($('planning').hidden) $('tab-tasks').click();
+    $('quick-text').focus();
+  } else if (key === 'z' && !e.target.matches('input:not([type=checkbox]), textarea') && !$('undo').hidden) {
+    e.preventDefault();
+    $('undo').click();
+  }
+});
 
 const longDay = (day) => new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -400,9 +436,8 @@ function showDay() {
   $('week-part').hidden = !PLAN.week;
   $('day-part').hidden = PLAN.week;
   $('week-view').setAttribute('aria-pressed', PLAN.week);
-  $('day-today').setAttribute('aria-pressed', !PLAN.week && PLAN.day === PLAN.today);
-  $('day-tomorrow').setAttribute('aria-pressed', !PLAN.week && PLAN.day === dayAfter(PLAN.today, 1));
-  $('day-name').textContent = PLAN.week ? '' : longDay(PLAN.day);
+  $('day-view').setAttribute('aria-pressed', !PLAN.week);
+  if (!PLAN.week) $('day-name').textContent = longDay(PLAN.day);   // drawWeek() names a week
 }
 
 function goTo(day, week = false) {
@@ -412,8 +447,8 @@ function goTo(day, week = false) {
   refresh();
 }
 $('week-view').onclick = () => goTo(PLAN.day, true);
-$('day-today').onclick = () => goTo(PLAN.today);
-$('day-tomorrow').onclick = () => goTo(dayAfter(PLAN.today, 1));
+$('day-view').onclick = () => goTo(PLAN.day);
+$('day-today').onclick = () => goTo(PLAN.today, PLAN.week);
 $('day-back').onclick = () => goTo(dayAfter(PLAN.day, PLAN.week ? -7 : -1), PLAN.week);
 $('day-on').onclick = () => goTo(dayAfter(PLAN.day, PLAN.week ? 7 : 1), PLAN.week);
 $('day').onchange = () => { if ($('day').value) goTo($('day').value, PLAN.week); };
@@ -424,8 +459,7 @@ $('day').onchange = () => { if ($('day').value) goTo($('day').value, PLAN.week);
 function openDetails(row, focus = 'title') {
   const form = taskForm(row.form);
   const { repeat } = row.form;
-  form.querySelector('details').open = true;
-  $('details-title').textContent = row.task ? 'Task' : 'New task';
+  $('details-title').textContent = row.task ? 'Edit task' : 'New task';
   $('details-form').replaceChildren(form);
   $('details-error').textContent = '';
   const fail = (error) => { $('details-error').textContent = error.message; };
