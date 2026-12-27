@@ -10,9 +10,9 @@ ADA uses [Supabase](https://supabase.com) for this: an online database with a fr
 2. **Make the tables.** In ADA, open **Settings → My other laptops** and click **copy the setup text**. In Supabase, open **SQL Editor**, paste it and press **Run**. It should say "Success". Run it only once.
 3. **Add yourself.** Open **Authentication → Users → Add user → Create new user**. Type your email and a **new** password that you use nowhere else. Leave **Auto Confirm User** on.
 4. **Close the door.** Under **Authentication → Sign In / Providers**, turn off **Allow new users to sign up**. You are the only one who needs an account.
-5. **Find two things** that ADA asks for:
-   - the **project address**, such as `https://abcdefgh.supabase.co` (under **Project Settings → Data API**)
-   - the **publishable key**, `sb_publishable_...` (under **Project Settings → API Keys**)
+5. **Find two things** that ADA asks for. Click **Connect** at the top of the project; it shows both:
+   - the **project address**, such as `https://abcdefgh.supabase.co`
+   - the **publishable key**, `sb_publishable_...` (also under **Settings → API Keys**. If there is none yet, create it there)
 
 **Never use the secret key** (`sb_secret_...` or `service_role`). It ignores every rule. ADA refuses it.
 
@@ -44,7 +44,7 @@ The Shorts lock is separate too: a feed that is locked on laptop 1 isn't locked 
 
 ## Good to know
 
-- **A free project is paused after about a week without use.** Open it in Supabase and click to wake it. Your laptops keep everything meanwhile.
+- **A free project is paused after about a week without use.** Open it in Supabase and click **Resume**, within a year. Your laptops keep everything meanwhile.
 - **Turn off here** stops it on one laptop and deletes nothing. **Delete the online copy** empties the project, and both laptops keep their own data.
 - **"Delete my data"** in ADA only deletes that laptop's data. Press **Delete the online copy** first if that should go too.
 - Your password isn't saved. The sign-in is kept in Windows Credential Manager.
