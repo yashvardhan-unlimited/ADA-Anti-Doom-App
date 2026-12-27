@@ -1,4 +1,4 @@
-"""Puts the website together in one folder: python scripts/make_site.py FOLDER. GitHub runs it for GitHub Pages (.github/workflows/website.yml)."""
+"""Puts the website together in one folder: python scripts/make_site.py FOLDER. Vercel runs it (vercel.json), with only Python's own library."""
 import shutil
 import sys
 from pathlib import Path

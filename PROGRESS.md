@@ -117,9 +117,9 @@ Plan:
 **Then woman or man, emotion and speed:** a new part at the top of the Voices page. Checked with new tests, 13 more checks in a browser, and voice chats in the whole app with a pretend Sarvam. With the real one: "Nova बोल रहा हूँ" and "Nova बोल रही हूँ" were heard back correctly, the same line took 3.1 s at 1.0× and 2.2 s at 1.4×, and 105B chose fitting moods in 9 answers. About 110 live calls, most of them to measure how deep each voice is. **Not tested:** how the emotions sound to a person, and the new Marathi, Gujarati and Punjabi words by someone who speaks them.
 
 ### Accounts and the website, on the branch `website` (it contains `sync` and `next`)
-**Done:** the Account page in ADA, the website (`web/`, `scripts/make_site.py`), `accounts.sql`, a workflow for GitHub Pages, and [docs/website.md](docs/website.md).
+**Done:** the Account page in ADA, the website (`web/`, `scripts/make_site.py`), `accounts.sql`, settings for Vercel (`vercel.json`), and [docs/website.md](docs/website.md).
 **Checked with:** 20 new tests, 30 checks of the website and 17 of the Account page in a browser, each with a running ADA and the real SQL in a real Postgres, 9 checks of the limits, and the whole app on a hidden desktop.
-**Not tested:** making an account in the real Supabase, GitHub Pages, a real phone, and a release to download. Nothing is online.
+**Not tested:** making an account in the real Supabase, Vercel, a real phone, and a release to download. Nothing is online.
 
 ### Sync between laptops, on the branch `sync`
 **Done:** tasks with their times, goals and settings on several laptops. `sync.py`, `sync.sql`, a part in Settings and [docs/sync.md](docs/sync.md).

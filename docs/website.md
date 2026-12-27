@@ -1,14 +1,12 @@
 # The website and accounts
 
-Three pages, hosted free by GitHub Pages:
+Three pages, hosted free by Vercel:
 
 | Page | What it is for |
 |---|---|
 | Home | What ADA does, with a simulation of the lock |
 | Download | The newest installer from this project's Releases, with its size and checksum |
 | My ADA | Sign in on any device: your timetable, goals, and whether your feed is locked. Add, finish and drop tasks |
-
-The address will be **https://yashvardhan-unlimited.github.io/ADA-Anti-Doom-App/**
 
 The app and the website use the same account. There is no server of our own: both talk to the Supabase project in `backend/dashboard/account.json`. Its publishable key is made to be public. What protects the data is in `sync.sql`: a person can only reach their own rows.
 
@@ -20,18 +18,27 @@ The app and the website use the same account. There is no server of our own: bot
 2. Under **Authentication → Sign In / Providers**, turn on **Allow new users to sign up**.
 3. On the same page, open **Email** and turn off **Confirm email**. Supabase's own emails only reach members of your project, so nobody else could confirm. The price: someone can use an email address that isn't theirs.
 
-**2. GitHub: switch on the website**
+**2. GitHub: bring the code to `main`**
 
-1. Open the repository → **Settings → Pages**. Under **Source**, choose **GitHub Actions**.
-2. Merge the branch into `main`:
-   ```
-   git switch main
-   git merge website
-   git push
-   ```
-3. Open **Actions → Website**. When it is green, the website is online. Every later change on `main` puts itself online.
+```
+git switch main
+git merge website
+git push
+```
 
-**3. GitHub: something to download**
+**3. Vercel: put the website online**
+
+1. Sign in at https://vercel.com with GitHub.
+2. Choose **Add New → Project** and import **ADA-Anti-Doom-App**.
+3. Pick a project name. It becomes the address: `NAME.vercel.app`.
+4. Leave every other setting alone, because `vercel.json` has them. No environment variables are needed. Never put the Sarvam key there.
+5. Press **Deploy**. Every later push to `main` puts itself online.
+
+**4. The address in the app**
+
+Three files link to the website: `backend/dashboard/index.html` (the Account page), `web/try.html` and `docs/release-notes.md`. Put the real address there and build the installer again, before you publish it.
+
+**5. GitHub: something to download**
 
 1. Open **Releases → Draft a new release**. Tag: `v1.1.0`.
 2. Add the installer, `D:\ADA\dist\ADA-Setup.exe`. The file must be called exactly **ADA-Setup.exe**, or the website and ADA's own updates don't find it.

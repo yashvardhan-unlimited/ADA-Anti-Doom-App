@@ -265,6 +265,7 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **The database protects the data, not the page.** Each person reaches only their own rows, whatever a changed page sends.
 - **3 MB for each person and at most 120 people.** Otherwise one bored visitor could fill the free database.
 - **Today's numbers are off until you tick them.** Screen time was promised to stay on the laptop. Names of apps never go online.
+- **Vercel hosts the website,** because you chose it. `vercel.json` has the settings, and the workflow for GitHub Pages is gone.
 - **The website doesn't place tasks.** A laptop does that, so there is only one planner.
 - **No "forgot password".** It needs an email service.
 

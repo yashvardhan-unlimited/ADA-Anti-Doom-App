@@ -1,6 +1,9 @@
-"""The website for GitHub Pages: the folder that scripts/make_site.py makes."""
+"""The website on Vercel: the folder that scripts/make_site.py makes."""
 import json
 import re
+import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -18,6 +21,18 @@ def test_nothing_that_a_page_needs_is_missing(site):
     for page in site.glob("*.html"):
         for link in re.findall(r'(?:src|href)="([^"#]+)"', page.read_text(encoding="utf-8")):
             assert link.startswith("https://") or link == "./" or (site / link).is_file(), (page.name, link)
+
+
+def test_vercel_can_build_it_with_nothing_installed(tmp_path):
+    vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    python, script, folder = vercel["buildCommand"].split()
+    assert python == "python3" and folder == vercel["outputDirectory"] and vercel["framework"] is None and vercel["installCommand"] == ""
+    for name in ("web", "backend/dashboard", "scripts", "docs"):
+        shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
+    for name in ("backend/__init__.py", "backend/themes.py"):
+        shutil.copy(ROOT / name, tmp_path / name)
+    subprocess.run([sys.executable, "-I", "-S", script, folder], cwd=tmp_path, check=True, timeout=30)
+    assert {one.name for one in (tmp_path / folder).iterdir()} == {*PAGES, "logo.svg", "account.json", "app.png", "theme.css"}
 
 
 def test_no_script_or_style_stands_in_a_page(site):
