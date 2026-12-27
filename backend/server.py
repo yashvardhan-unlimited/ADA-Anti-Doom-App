@@ -21,6 +21,7 @@ from . import alarms as alarm_clock
 from . import goals as my_goals
 from . import guard as my_guard
 from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates, voices
+from . import sync as laptops
 from .focus.screen import Screen
 from .focus.tracker import Tracker
 from .health import report
@@ -36,7 +37,7 @@ from .videos import ASIDE, is_aside, label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "bot.js", "voice.js", "logo.svg")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "bot.js", "voice.js", "sync.js", "sync.sql", "logo.svg")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -169,7 +170,7 @@ def lock_seconds(settings):
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: [], own=None, preview=lambda language, speaker: ""):
+               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: [], own=None, preview=lambda language, speaker: "", sync=None):
     """on_change is called after I save my settings, and on_forget after I delete my data.
     wanted() -> the page that I asked the robot to open, once. talk() turns on the microphone. health() and errors(): see health.py.
     own and preview: see voices.py."""
@@ -180,6 +181,8 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     guard = guard or my_guard.Guard(store, planner)
     new_version = new_version or updates.Updates(store, store.folder)
     own = own or voices.OwnVoice(store)
+    goals = goals or my_goals.Goals(store)
+    sync = sync or laptops.Sync(store, planner, goals, on_change, lambda settings: Settings(**settings))
     # Read once, so a running ADA never shows the page of a newer one that it doesn't understand.
     files = {name: (DASHBOARD / name).read_bytes() for name in ("index.html", "simple.css", *FILES)}
     page = lambda name: Response(files[name], media_type=mimetypes.guess_type(name)[0])
@@ -305,6 +308,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             own.delete_all()
         except voices.Refused:
             left = "Everything on this laptop is deleted. But Sarvam didn't answer, so a recorded voice may still be there. You can delete it in your Sarvam account."
+        sync.turn_off()  # first, or the other laptops would delete their tasks too
         tracker.stop(time.time())
         store.forget()
         planner.forget()
@@ -325,7 +329,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         def check():
             get_settings(store), get_robot(store), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None), guard.look()
         tracker.stop(time.time())
-        with planner.lock, alarms.lock:
+        with sync.start_over(), planner.lock, alarms.lock:
             alarms.forget()
             backup.restore(store, data, check)
         store.close_open_sessions()
@@ -378,7 +382,8 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
 
     alarm_clock.add_routes(app, alarms)
     my_guard.add_routes(app, guard)
-    my_goals.add_routes(app, goals or my_goals.Goals(store))
+    my_goals.add_routes(app, goals)
+    laptops.add_routes(app, sync)
     voices.add_routes(app, own, preview)
     add_routes(app, planner, understand, transcribe, kind_of, read_timetable)
     return app

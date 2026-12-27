@@ -101,6 +101,25 @@ class Planner:
             self.forget()
             self.plan = unpack(*self.store.load_plan())
 
+    def merge(self, changed):
+        """Another laptop changed these. changed: {id: (task, blocks), or None if it is gone}. My Undo keeps working, without bringing them back."""
+        def into(plan):
+            tasks = {key: changed[key][0] if changed.get(key) else task for key, task in plan.tasks.items() if changed.get(key, True)}
+            new = sorted((found[0] for key, found in changed.items() if found and key not in tasks), key=lambda t: (t.day, t.id))
+            return replace(plan, tasks={**tasks, **{t.id: t for t in new}}).without(lambda b: b.task in changed) \
+                .with_block(*(b for found in changed.values() if found for b in found[1]))
+        with self.lock:
+            self.store.change_undo(lambda old: pack(into(unpack(old["tasks"], old["blocks"]))))
+            self._save(into(self.plan))
+
+    def tidy(self):
+        """After merge(): two tasks at the same time get out of each other's way."""
+        with self.lock:
+            plan = settle(self.plan, self.clock(), self.hours())
+            if plan != self.plan:
+                self._save(plan)
+            self._set_current()
+
     # --- My changes ---
 
     def _check(self, task):

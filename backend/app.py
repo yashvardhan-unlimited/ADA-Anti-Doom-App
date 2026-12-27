@@ -40,8 +40,9 @@ from .planner.rearrange import clock as time_text
 from .planner.schedule import DEADLINE, MOMENT
 from .sarvam import planner_llm
 from .sarvam.meter import Meter
-from .server import PORT, create_app, get_robot, get_settings, lock_seconds
+from .server import PORT, Settings, create_app, get_robot, get_settings, lock_seconds
 from .store import NewerData, Store, data_dir
+from .sync import Sync
 from .talk import Talk
 from .timing import ANSWER_SECONDS, MORE_SECONDS, NUDGE_GAP_SECONDS, SNOOZE_SECONDS
 from .updates import Updates
@@ -115,6 +116,7 @@ class App:
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
+        self.sync = Sync(self.store, self.planner, self.goals, self.settings_changed, lambda settings: Settings(**settings))
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,
                          self.voice_settings, self.voice.tell, self.voice.hush, lambda: self.own.recording or mic_in_use())
@@ -400,7 +402,8 @@ class App:
     # --- Planner thread ---
 
     def keep_time(self):
-        self.planner.tick()
+        if self.sync.fresh():
+            self.planner.tick()
         if time.monotonic() >= self.next_copy:
             self.next_copy = time.monotonic() + COPY_EVERY
             if get_settings(self.store)["updates"]:
@@ -868,7 +871,7 @@ class App:
         self.api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
                               wanted=self.wanted_page, guard=self.guard, new_version=self.updates, talk=self.talk.start, health=self.health, errors=self.errors.recent,
-                              own=self.own, preview=self.preview)
+                              own=self.own, preview=self.preview, sync=self.sync)
         for part in (Part("page", self.serve, every=0, patience=None),
                      Part("lock", self.watch, POLL_SECONDS, self.open_eyes, self.let_go, patience=20),
                      Part("timetable", self.keep_time),
@@ -896,6 +899,7 @@ class App:
         self.moved = self.watched = time.monotonic()
         self.keeper.add(Part("windows", self.watch_windows, every=5))
         threading.Thread(target=self.keeper.watch, daemon=True).start()
+        threading.Thread(target=self.sync.run, args=(self.stopping,), daemon=True).start()
         try:
             self.root.mainloop()
         finally:

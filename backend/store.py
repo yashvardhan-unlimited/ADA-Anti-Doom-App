@@ -18,7 +18,7 @@ def data_dir():
 
 KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and SPARE, which a backup leaves out
 SPARE = ("undo", "answers")
-HERE = ("shorts", "update", "update_asked", "calls", "own_voice", "own_voices")  # settings about this laptop, not about me. A backup leaves them alone
+HERE = ("shorts", "update", "update_asked", "calls", "own_voice", "own_voices", "sync")  # settings about this laptop, not about me. A backup leaves them alone
 KEEP_DAYS, KEEP_OTHERS = 7, 3
 
 
@@ -315,6 +315,12 @@ class Store:
                 return None
             self.db.execute("DELETE FROM undo WHERE id = ?", (row,))
             return json.loads(last["data"])
+
+    def change_undo(self, change):
+        """change(an earlier timetable) -> the same one with the news from another laptop"""
+        with self.lock, self.db:
+            for row in self.db.execute("SELECT id, data FROM undo").fetchall():
+                self.db.execute("UPDATE undo SET data = ? WHERE id = ?", (json.dumps(change(json.loads(row["data"]))), row["id"]))
 
     def last_undo(self):
         with self.lock:

@@ -396,10 +396,31 @@
         <button>Save key</button><span id="key-saved" class="soft" role="status"></span>
         <p class="soft"><a href="https://indus.sarvam.ai/key-management" target="_blank" rel="noopener">Get a key from Sarvam</a></p>
       </form>
+      <div id="sync" class="panel">
+        <h3>My other laptops</h3>
+        <p class="soft">The same tasks, timetable, goals and settings on each of your laptops. They meet in a free <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> project of your own. Without internet ADA works as always, and catches up later.</p>
+        <form id="sync-off" autocomplete="off">
+          <p>1. Only once: make a project in Supabase, <button id="sync-copy" type="button" class="link">copy the setup text</button> and run it in its SQL Editor. Then add yourself under Authentication → Users. <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/docs/sync.md" target="_blank" rel="noopener">All steps</a></p>
+          <p>2. On each laptop, fill in the same four things:</p>
+          <label>Project address <input id="sync-url" placeholder="https://abcdefgh.supabase.co" autocomplete="off" spellcheck="false" required></label>
+          <label>Publishable key <input id="sync-key" placeholder="sb_publishable_..." autocomplete="off" spellcheck="false" required></label>
+          <label>Email <input id="sync-email" type="email" autocomplete="off" required></label>
+          <label>Password <input id="sync-password" type="password" autocomplete="off" required></label>
+          <p class="soft">What goes online: your tasks with notes and links, goals, and settings such as your name. Never your Sarvam key, recordings, screen time, videos or alarms.</p>
+          <button>Connect</button>
+        </form>
+        <div id="sync-on" hidden>
+          <p id="sync-state"></p>
+          <div class="line"><button id="sync-now" type="button">Look now</button><button id="sync-stop" type="button" class="quiet">Turn off here</button>
+            <button id="sync-delete" type="button" class="quiet danger">Delete the online copy</button></div>
+        </div>
+        <p id="sync-trouble" class="error" role="alert"></p>
+        <p id="sync-said" class="soft" role="status"></p>
+      </div>
       <div class="panel">
         <h3>This laptop</h3>
         <label class="tick"><input id="startup" type="checkbox"> Start ADA when Windows starts</label>
-        <p class="soft">Your timetable, alarms, screen time, study history, videos and voice files are kept only on this laptop.</p>
+        <p class="soft">Your timetable, alarms, screen time, study history, videos and voice files are kept only on this laptop, unless you connect another laptop above.</p>
         <button id="forget" type="button" class="quiet danger">Delete my data</button>
       </div>
       <div class="panel">
@@ -430,6 +451,11 @@
     <p id="alert" role="alert" hidden></p>
   </div>
 
+  <dialog id="sync-sure" aria-labelledby="sync-sure-title">
+    <h2 id="sync-sure-title">Delete the online copy?</h2>
+    <p>Your laptops keep their own data, but they no longer tell each other what changed.</p>
+    <div class="line"><button id="sync-yes" type="button" class="danger">Delete it</button><button id="sync-no" type="button" class="quiet">Cancel</button></div>
+  </dialog>
   <dialog id="delete" aria-labelledby="delete-title">
     <h2 id="delete-title"></h2>
     <p>This task repeats.</p>
@@ -562,5 +588,6 @@
   <script src="screen.js"></script>
   <script src="bot.js"></script>
   <script src="voice.js"></script>
+  <script src="sync.js"></script>
 </body>
 </html>

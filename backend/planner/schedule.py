@@ -5,7 +5,7 @@ No database, network or clock. Moments in time are seconds since 1970, and lengt
 """
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
-from uuid import uuid4
+from uuid import NAMESPACE_OID, uuid4, uuid5
 
 from ..timing import STEP_SECONDS as STEP
 
@@ -20,6 +20,7 @@ LATER_DAYS = 7               # how far ahead a session may be pushed
 MAX_DAYS = 60                # how far ahead deadline work is planned
 
 new_id = lambda: uuid4().hex[:12]
+copy_id = lambda series, day: uuid5(NAMESPACE_OID, f"{series} {day}").hex[:12]  # the same on all my laptops, or each would add its own copy
 
 
 @dataclass(frozen=True)
@@ -373,7 +374,7 @@ def add_copies(plan, now, hours):
     """Make the coming days' copies of repeating tasks. A dropped copy still counts, so it doesn't come back."""
     today = day_of(now, hours)
     have = {(t.series, t.origin or t.day) for t in plan.tasks.values() if t.series}
-    latest = {t.series: t for t in plan.tasks.values() if t.series}
+    latest = {t.series: t for t in sorted(plan.tasks.values(), key=lambda t: t.origin or t.day) if t.series}
     fresh = []
     for task in latest.values():
         if task.repeat == "never":
@@ -385,7 +386,7 @@ def add_copies(plan, now, hours):
                 continue
             shift = (day - as_day(task.day)).days
             later = lambda moment: None if moment is None else moment + shift * 86400
-            fresh.append(replace(task, id=new_id(), day=day.isoformat(), start=later(task.start), due=later(task.due),
+            fresh.append(replace(task, id=copy_id(task.series, day.isoformat()), day=day.isoformat(), start=later(task.start), due=later(task.due),
                                  not_before=later(task.not_before), state=OPEN, short=None, moves=0, reason="",
                                  missed=False, asking=False, deleted=False, origin=day.isoformat(), finished=None))
     return plan.with_task(*fresh) if fresh else plan

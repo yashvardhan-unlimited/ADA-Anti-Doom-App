@@ -1,4 +1,4 @@
-"""Keeps the Sarvam key in Windows Credential Manager, where Windows encrypts it for my account.
+"""Keeps the Sarvam key and the sign-in for sync in Windows Credential Manager, where Windows encrypts it for my account.
 
 The website in cloud/ runs on Linux, where there is none. There read() finds nothing."""
 import ctypes
@@ -28,12 +28,12 @@ if sys.platform == "win32":
     advapi32.CredFree.argtypes = [ctypes.c_void_p]
 
 
-def read():
-    """The saved key, or '' if there is none."""
+def read(name=None):
+    """The saved key, or '' if there is none. name: of something else than the Sarvam key"""
     if not advapi32:
         return ""
     found = ctypes.POINTER(CREDENTIAL)()
-    if not advapi32.CredReadW(NAME, GENERIC, 0, ctypes.byref(found)):
+    if not advapi32.CredReadW(name or NAME, GENERIC, 0, ctypes.byref(found)):
         return ""
     try:
         return ctypes.string_at(found[0].CredentialBlob, found[0].CredentialBlobSize).decode("utf-8")
@@ -41,14 +41,14 @@ def read():
         advapi32.CredFree(found)
 
 
-def write(key):
+def write(key, name=None):
     blob = key.encode("utf-8")
     buffer = ctypes.create_string_buffer(blob, len(blob))
-    credential = CREDENTIAL(Type=GENERIC, TargetName=NAME, UserName="ADA", Persist=LOCAL_MACHINE,
+    credential = CREDENTIAL(Type=GENERIC, TargetName=name or NAME, UserName="ADA", Persist=LOCAL_MACHINE,
                             CredentialBlobSize=len(blob), CredentialBlob=ctypes.cast(buffer, ctypes.c_void_p))
     if not advapi32.CredWriteW(ctypes.byref(credential), 0):
         raise ctypes.WinError(ctypes.get_last_error())
 
 
-def delete():
-    advapi32.CredDeleteW(NAME, GENERIC, 0)
+def delete(name=None):
+    advapi32.CredDeleteW(name or NAME, GENERIC, 0)
