@@ -390,6 +390,7 @@ def test_an_account_that_was_deleted_on_the_website(world, monkeypatch):
 
 
 def test_i_only_need_my_email_and_password(world, tmp_path, monkeypatch):
+    monkeypatch.setattr(sync, "PROJECT", {"url": "", "key": ""})
     new = Laptop(tmp_path / "3", world.online, world.clock)
     with pytest.raises(Refused, match="no project"):
         new.sync.connect("", "", "me@example.com", "right")
