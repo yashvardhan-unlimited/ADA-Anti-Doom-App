@@ -10,7 +10,7 @@ const REPO = 'yashvardhan-unlimited/ADA-Anti-Doom-App';
     const release = await answer.json(), file = release.assets.find(one => one.name === 'ADA-Setup.exe');
     if (!file?.browser_download_url.startsWith(`https://github.com/${REPO}/releases/download/`)) { $('release').textContent = 'The newest version has no installer yet. Please come back soon.'; return; }
     const day = new Date(release.published_at).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
-    $('release').textContent = `Version ${release.tag_name.replace(/^v/, '')}, ${Math.round(file.size / 1e6)} MB, from ${day}`;
+    $('release').textContent = `Version ${release.tag_name.replace(/^\D+/, '')}, ${Math.round(file.size / 1e6)} MB, from ${day}`;
     $('get').href = file.browser_download_url;
     $('get').hidden = false;
     if (file.digest?.startsWith('sha256:')) { $('sha').textContent = file.digest.slice(7).toUpperCase(); $('check').hidden = false; }
