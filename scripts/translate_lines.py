@@ -58,7 +58,8 @@ def parts(texts):
 def translate(code):
     english = json.loads((FOLDER / "english.json").read_text(encoding="utf-8"))["lines"]
     path, (name, in_english, language, speaker) = FOLDER / f"{code}.json", LANGUAGES[code]
-    have = json.loads(path.read_text(encoding="utf-8"))["lines"] if path.exists() else {}
+    before = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    have = before.get("lines", {})
     wanted = {key: text for key, text in english.items() if key not in have}
     calls = 0
     for piece in parts(list(dict.fromkeys(wanted.values()))):
@@ -73,7 +74,8 @@ def translate(code):
                 continue
             have.update({key: text for key, wanted_text in wanted.items() if wanted_text == english_text})
     lines = {key: have[key] for key in english if key in have}
-    path.write_text(json.dumps({"name": name, "english": in_english, "code": language, "speaker": speaker, "lines": lines},
+    path.write_text(json.dumps({"name": name, "english": in_english, "code": language, "speaker": speaker, "lines": lines,
+                                **({"man": before["man"]} if "man" in before else {})},
                                ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{code}: {len(lines)} of {len(english)} lines, {calls} calls")
 
@@ -96,9 +98,13 @@ def check_page():
     english = json.loads((FOLDER / "english.json").read_text(encoding="utf-8"))["lines"]
     page = [INTRO, "Languages: " + ", ".join(f"[{own} ({name})](#{name.lower()})" for own, name, *_ in LANGUAGES.values()) + "\n"]
     for code, (own, name, _, speaker) in LANGUAGES.items():
-        lines = json.loads((FOLDER / f"{code}.json").read_text(encoding="utf-8"))["lines"]
+        own_file = json.loads((FOLDER / f"{code}.json").read_text(encoding="utf-8"))
+        lines, man = own_file["lines"], own_file.get("man")
         page.append(f"## {name}\n\n{own}, in `{code}.json`. ADA's voice is `{speaker}`.\n\n| {own} | English | Name |\n|---|---|---|")
         page.append("\n".join(f"| {lines.get(key, '(missing, ADA says it in English)')} | {text} | `{key}` |" for key, text in english.items()) + "\n")
+        if man:
+            page.append("**When ADA has a man's voice,** these are different:\n\n" + f"| {own} | English | Name |\n|---|---|---|\n"
+                        + "\n".join(f"| {text} | {english[key]} | `{key}` |" for key, text in man.items()) + "\n")
     return "\n".join(page)
 
 

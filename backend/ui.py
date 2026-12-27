@@ -18,12 +18,12 @@ from .microphone import SECONDS
 from .talk import ANSWER, LISTENING, THINKING
 from .timing import SNOOZE_SECONDS
 
-look = SimpleNamespace(language=lines.ENGLISH)  # the colours and the language of the next window
+look = SimpleNamespace(language=lines.ENGLISH, man=False)  # the colours and the language of the next window, and is ADA a man?
 
 
 def say(key, **blanks):
     """A line of a card in my language."""
-    return lines.say(look.language, key, **blanks)
+    return lines.say(look.language, key, look.man, **blanks)
 
 
 def font_for(text, size, font="Segoe UI", style="normal"):

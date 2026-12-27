@@ -23,5 +23,9 @@
   "minutes_one": "{count} मिनट",
   "minutes_many": "{count} मिनट",
   "tomorrow": "कल"
+ },
+ "man": {
+  "say.lock_task": "{robot} बोल रहा हूँ। {task} आपका इंतज़ार कर रहा है।",
+  "say.lock": "{robot} बोल रहा हूँ। Shorts अभी के लिए बंद है।"
  }
 }

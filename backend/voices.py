@@ -21,20 +21,26 @@ from . import lines, microphone, sarvam
 from .planner.planner import Refused
 from .sarvam import bulbul, clone, saaras
 
-# The first one of each language is ADA's normal voice. Sarvam has only 3 for Bengali and Gujarati.
+# The first one of each language is ADA's normal voice. Women first, then men. Sarvam has no woman for Punjabi, and few men for some
 VOICES = {
-    "english": ("simran_enhi_companion", "ishita_enhi_companion", "shalini_enhi_companion", "shubh_enhi_companion"),
-    "hinglish": ("simran_enhi_companion", "ishita_enhi_companion", "shalini_enhi_companion", "sanchita_enhi_companion"),
-    "hi": ("roopa_hi_companion", "suman_hi_companion", "shalini_hi_companion", "simran_hi_assistant"),
+    "english": ("simran_enhi_companion", "ishita_enhi_companion", "shalini_enhi_companion", "shubh_enhi_companion", "sunny_enhi_customer", "girish_en_documentary"),
+    "hinglish": ("simran_enhi_companion", "ishita_enhi_companion", "shalini_enhi_companion", "sanchita_enhi_companion", "shubh_enhi_companion", "sunny_enhi_customer"),
+    "hi": ("roopa_hi_companion", "suman_hi_companion", "shalini_hi_companion", "simran_hi_assistant", "kabir_hi_conversational", "rahul_hi_conversational", "ratan_hi_latenight_warm"),
     "bn": ("roopa_bn_conversational", "arnab_bn_conversation", "bimal_bn_suspense"),
-    "ta": ("nila_ta_customer", "meenakshi_ta_narration", "thenmozhi_ta_customer", "arun_ta_customer"),
-    "te": ("sravani_te_companion", "kavitha_te_conversation", "pooja_te_conversation", "charan_te_companion"),
+    "ta": ("nila_ta_customer", "meenakshi_ta_narration", "thenmozhi_ta_customer", "arun_ta_customer", "vijay_ta_narration"),
+    "te": ("sravani_te_companion", "kavitha_te_conversation", "pooja_te_conversation", "charan_te_companion", "tarun_te_narration"),
     "kn": ("chaitra_kn_conversation", "sahana_kn_customer", "spoorthi_kn_customer", "chetan_kn_conversation"),
     "ml": ("anagha_ml_companion", "nimisha_ml_companion", "midhun_ml_companion", "sreejith_ml_customer"),
-    "mr": ("ishita_mr_conversational", "neha_mr_narration", "ritu_mr_narration", "mrunal_mr_narration"),
-    "gu": ("pooja_gu_conversational", "bhavik_gu_conversation", "pooja_gu_customer"),
+    "mr": ("ishita_mr_conversational", "neha_mr_narration", "ritu_mr_narration", "mrunal_mr_narration", "nilesh_mr_conversation", "soham_mr_narration", "mukul_mr_stories"),
+    "gu": ("pooja_gu_conversational", "pooja_gu_customer", "bhavik_gu_conversation"),
     "pa": ("harpreet_pa_narration", "anand_pa_conversation", "anand_pa_customer", "jaspal_pa_banking"),
     "or": ("rashmita_or_companion", "snigdha_or_customer", "subhashree_or_customer", "niranjan_or_companion")}
+# By their names, and by how deep they are: Sarvam doesn't say it. Harpreet can be either, and this one is as deep as a man
+MEN = {"shubh", "sunny", "girish", "kabir", "rahul", "ratan", "arnab", "bimal", "arun", "vijay", "charan", "tarun", "chetan", "midhun", "sreejith",
+       "nilesh", "soham", "mukul", "bhavik", "harpreet", "anand", "jaspal", "niranjan"}
+EMOTIONS = {"calm": 0.3, "natural": 0.6, "expressive": 0.85}  # Sarvam's "temperature": how lively it speaks
+MOODS = {"happy": (1.05, 0.2), "excited": (1.12, 0.3), "gentle": (0.9, -0.1), "serious": (0.95, -0.2)}  # of one answer: pace, and more or less lively
+NORMAL = (1.0, 0.6)     # pace and liveliness, if nothing else is asked for
 # "Jarvis style": two of Sarvam's own voices, slower and calmer, with a butler's words. It copies no actor and no line from a film
 JARVIS = "jarvis"
 JARVIS_VOICES = {"en-IN": "girish_en_documentary", "hi-IN": "shubh_enhi_companion"}
@@ -42,7 +48,7 @@ JARVIS_LINES = {  # instead of ADA's own. Her Hindi ones are a woman's
     "english": {"say.lock": "The feed is locked. Shall we return to work?", "say.lock_task": "The feed is locked. {task} awaits you.", "say.reminder": "It is time for {task}."},
     "hinglish": {"say.lock": "Shorts अभी के लिए बंद है। अब काम पर लौटें?", "say.lock_task": "Shorts अभी के लिए बंद है। {task} आपका इंतज़ार कर रहा है।"}}
 JARVIS_MANNER = (", in the manner of a calm, formal butler with dry wit: courteous, exact and brief. Never say sir or madam. "
-                 "In Hindi, use a man's forms for yourself. Never claim to be a character from a film")
+                 "Never claim to be a character from a film")
 MARK = "own:"           # before a recorded voice. In my settings its own key follows, and where ADA speaks its id at Sarvam
 SPEAKERS = ("", "own", JARVIS, *dict.fromkeys(speaker for some in VOICES.values() for speaker in some))  # "own": in backups of the first version
 Speaker = Literal[SPEAKERS] | Annotated[str, Field(pattern=r"^own:[0-9a-f]{8}$")]
@@ -66,37 +72,72 @@ STILL_MAKING = 120      # seconds in which a voice can still appear at Sarvam af
 def named(speakers):
     """[{"id", "name"}], with "Pooja 2" for a second Pooja"""
     names = [speaker.partition("_")[0].title() for speaker in speakers]
-    return [{"id": speaker, "name": name + (f" {names[:n + 1].count(name)}" if name in names[:n] else "")}
+    return [{"id": speaker, "name": name + (f" {names[:n + 1].count(name)}" if name in names[:n] else ""), "man": _man(speaker)}
             for n, (speaker, name) in enumerate(zip(speakers, names))]
 
 
-def speaker_of(settings):
-    """Who speaks, for these settings. My choice counts only for its own language, and a recorded voice for all of them."""
+def _man(speaker):
+    return speaker == JARVIS or speaker.partition("_")[0] in MEN
+
+
+def _first(language, man):
+    """ADA's own voice for this language: a man or a woman, if Sarvam has one"""
+    return next((speaker for speaker in VOICES[language] if _man(speaker) == man), VOICES[language][0])
+
+
+def who(settings):
+    """Whose voice it is, for these settings. My choice counts only for its own language, and a recorded voice for all of them."""
     language, chosen = settings["language"], settings.get("speaker", "")
     recorded = settings.get("own_voices", {}).get(chosen)
     if recorded:
         return MARK + recorded
-    if chosen == JARVIS and language in JARVIS_LINES:
-        return JARVIS
-    return chosen if chosen in VOICES.get(language, ()) else lines.LANGUAGES[language]["speaker"]
+    if chosen in VOICES[language] or chosen == JARVIS and language in JARVIS_LINES:
+        return chosen
+    return _first(language, settings.get("gender") == "man")
+
+
+def is_man(settings):
+    """Does ADA say "bol raha hoon"? The voice that speaks decides. For a recorded one, I do."""
+    chosen = settings.get("speaker", "")
+    return settings.get("gender") == "man" if chosen.startswith(MARK) and chosen in settings.get("own_voices", {chosen: ""}) else _man(who(settings))
+
+
+def speaker_of(settings, mood=""):
+    """Who speaks and how, in one text: who@pace@liveliness@man. Only who, if the rest is normal, so that lines which are already made still count."""
+    faster, livelier = MOODS.get(mood, (1, 0)) if settings.get("emotion") != "calm" else (1, 0)
+    pace = round(min(2, settings.get("pace", 1) * faster), 2)
+    lively = round(min(1, EMOTIONS[settings.get("emotion", "natural")] + livelier), 2)
+    speaker, man = who(settings), is_man(settings)
+    return speaker if (pace, lively) == NORMAL and not (man and speaker.startswith(MARK)) else f"{speaker}@{pace}@{lively}@{'man' if man else ''}"
+
+
+def parts(speaker):
+    """(who, pace, liveliness, is it a man?) of what speaker_of() made"""
+    who, *how = speaker.split("@")
+    return (who, float(how[0]), float(how[1]), how[2] == "man") if how else (who, *NORMAL, _man(who))
 
 
 def manner(settings):
     """How 105B should talk, to fit the voice. It goes after the name of the language."""
-    return JARVIS_MANNER if speaker_of(settings) == JARVIS else ""
+    return ((f", speaking of yourself as a {'man' if is_man(settings) else 'woman'}" if settings["language"] != lines.ENGLISH else "")
+            + (JARVIS_MANNER if who(settings) == JARVIS else "")
+            + {"calm": ". Stay calm and even", "expressive": ". Let what you feel show in your words: joy, surprise, sympathy"}.get(settings.get("emotion"), ""))
 
 
-def normal(language_code):
-    """ADA's own voice for this language"""
-    return next(language["speaker"] for language in lines.LANGUAGES.values() if language["code"] == language_code)
+def normal(language_code, speaker=""):
+    """ADA's own voice for this language, when a recorded one fails: a man for a man, and as fast as that one"""
+    _, *how, man = parts(speaker)
+    own = _first(next(name for name, language in lines.LANGUAGES.items() if language["code"] == language_code), man)
+    return own if tuple(how) == NORMAL else f"{own}@{how[0]}@{how[1]}@"
 
 
 def speak(text, language_code, speaker):
-    if speaker.startswith(MARK):
-        return clone.speak(text, language_code, speaker.removeprefix(MARK))
-    if speaker == JARVIS:
-        return bulbul.speak(text, language_code, JARVIS_VOICES[language_code], pace=0.9, temperature=0.4)
-    return bulbul.speak(text, language_code, speaker)
+    who, pace, lively, _ = parts(speaker)
+    if who.startswith(MARK):
+        return clone.speak(text, language_code, who.removeprefix(MARK), **({"pace": pace} if pace != 1 else {}))
+    if who == JARVIS:
+        return bulbul.speak(text, language_code, JARVIS_VOICES[language_code], pace=round(max(0.5, pace * 0.9), 2), temperature=round(max(0.1, lively - 0.2), 2))
+    return bulbul.speak(text, language_code, who, **({"pace": pace, "temperature": lively} if (pace, lively) != NORMAL else {}))
 
 
 def agreed(heard):
@@ -391,7 +432,7 @@ def add_routes(app, own, preview):
 
     @app.get("/api/voices")
     def all_voices():
-        return {"voices": {language: named(some) + [{"id": JARVIS, "name": "Jarvis style"}] * (language in JARVIS_LINES)
+        return {"voices": {language: named(some) + [{"id": JARVIS, "name": "Jarvis style", "man": True}] * (language in JARVIS_LINES)
                            for language, some in VOICES.items()}, "own": own.list(),
                 "sentence": SENTENCE, "passage": PASSAGE, "seconds": SECONDS}
 

@@ -246,6 +246,9 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **I made two real voices from a computer voice to test it,** not from a person, and deleted both.
 - **Several voices, on a page of their own (27 December, you asked for it).** One choice counts for the voice chat, reminders and the lock. There is still no way to add a file, so nobody's voice can be used without that person reading the sentence. At most 20, because each one costs money.
 - **"Jarvis style" is a style, not the voice from the films (27 December, you asked for Jarvis).** That voice belongs to an actor, and ADA only copies people who read the sentence themselves. So it uses two of Sarvam's own voices, Girish for English and Shubh for Hinglish, slower and calmer, with a butler's words that I wrote.
+- **Woman or man also changes the words (27 December, you asked for it).** "Bol rahi hoon" becomes "bol raha hoon" in Hindi, Hinglish, Marathi, Gujarati and Punjabi. The other languages don't show it. The voice that speaks decides, and for a recorded voice you do.
+- **Who is a man, I took from the names and from how deep the voices are,** because Sarvam doesn't say it. Arnab, Tarun and Niranjan are higher than the other men. Sarvam has no woman's voice for Punjabi, so ADA is a man there. Before, a deep voice said "rahi haan".
+- **Emotion is Sarvam's "temperature", a little speed, and the words of 105B.** Sarvam has no setting such as "happy". Its "pitch" changed nothing that I could measure, so ADA doesn't offer it. A recorded voice can only be faster or slower.
 - **It never says "sir" or "madam",** because ADA doesn't know which one fits.
 
 ### Job 10: plans for one account and for Android

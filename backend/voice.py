@@ -66,11 +66,11 @@ def _spoken(settings, key, **blanks):
     language = settings["language"]
     if not lines.LANGUAGES[language]["lines"].get(key):  # it comes in English, so an English voice says it
         settings = {**settings, "language": lines.ENGLISH}
-    speaker, hello, said = voices.speaker_of(settings), f"{settings['name']}, " if settings["name"] else "", None
-    if speaker == voices.JARVIS:
+    hello, said = f"{settings['name']}, " if settings["name"] else "", None
+    if voices.who(settings) == voices.JARVIS:
         hello, said = _pardon(settings), voices.JARVIS_LINES[settings["language"]].get(key)
-    said = said.format(**blanks) if said else lines.ended(language, lines.say(language, key, **blanks))
-    return hello + said, lines.LANGUAGES[settings["language"]]["code"], speaker
+    said = said.format(**blanks) if said else lines.ended(language, lines.say(language, key, voices.is_man(settings), **blanks))
+    return hello + said, lines.LANGUAGES[settings["language"]]["code"], voices.speaker_of(settings)
 
 
 def _pardon(settings):
@@ -94,7 +94,7 @@ def nudge_line(settings, task, position):
     language = settings["language"]
     _, code, speaker = _spoken(settings, "paused.video")
     text = f"{paused_line(language, task, position)} {lines.say(language, 'say.continue')}"
-    if speaker == voices.JARVIS:
+    if voices.who(settings) == voices.JARVIS:
         text = _pardon(settings) + text
     elif settings["name"]:
         text = f"{settings['name']}, {'y' + text[1:] if text.startswith('You ') else text}"
@@ -167,7 +167,7 @@ class Voice:
         path = self.folder / "answer.wav"
         audio = self._audio(text, language_code, speaker)
         if not audio and speaker.startswith(voices.MARK):
-            audio = self._audio(text, language_code, voices.normal(language_code))
+            audio = self._audio(text, language_code, voices.normal(language_code, speaker))
         if not audio:
             return
         with self.speaking:
@@ -238,7 +238,7 @@ class Voice:
         path = self._made(text, language_code, speaker)
         if not path and speaker.startswith(voices.MARK):
             trouble = self.trouble
-            path = self._made(text, language_code, voices.normal(language_code))
+            path = self._made(text, language_code, voices.normal(language_code, speaker))
             self.trouble = trouble or self.trouble
         return path
 

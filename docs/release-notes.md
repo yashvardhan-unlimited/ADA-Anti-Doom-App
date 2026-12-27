@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `2bc10d50e286697bb5da60a646aed993f1a3c4d8343892d425933905b4a58a99`
+SHA-256: `39a19b7e72a26a04f045e96d97842edc76f61772a1dd0c730b6ef9b7a87b2e1f`
 
 ### Try it in a few minutes
 
@@ -39,7 +39,7 @@ set ADA_DEMO=1
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
 - Alarms, once or on chosen days, with snooze
 - A small robot on your screen, with 15 hero costumes, that shows your scrolls, reacts to what you do and takes your tasks
-- A choice of voices, or voices that you record yourself (beta)
+- A choice of voices, a woman's or a man's, with speed and emotion, or voices that you record yourself (beta)
 - Four themes in five colours, daily copies of your data, and an export in one file
 - Study sessions: effective study time, streaks, recovery time
 

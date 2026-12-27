@@ -5,6 +5,7 @@ import io
 import json
 import math
 import random
+import re
 import threading
 import time
 import wave
@@ -121,14 +122,84 @@ def world(tmp_path):
 
 # --- Sarvam's own voices ---
 
-def test_four_voices_for_each_language_and_the_first_is_the_normal_one():
+def test_women_and_men_for_each_language_and_the_first_is_the_normal_one():
     assert voices.VOICES.keys() == lines.LANGUAGES.keys()
     for language, some in voices.VOICES.items():
-        assert len(set(some)) == len(some) == (3 if language in ("bn", "gu") else 4) and some[0] == lines.LANGUAGES[language]["speaker"]
-        names = [voice["name"] for voice in voices.named(some)]
-        assert len(set(names)) == len(names)
+        them = voices.named(some)
+        assert len(set(some)) == len(some) and some[0] == lines.LANGUAGES[language]["speaker"]
+        assert len({voice["name"] for voice in them}) == len(them)
+        assert {voice["man"] for voice in them} == ({True} if language == "pa" else {True, False}), "Sarvam has no woman for Punjabi"
         for speaker in some:
-            assert speaker.split("_")[1] in ({"english": "enhi", "hinglish": "enhi"}.get(language, language))
+            assert speaker.split("_")[1] in ({"english": ("enhi", "en"), "hinglish": ("enhi",)}.get(language, (language,)))
+
+
+NOVA = {"name": "", "robot": "Nova", "language": "hinglish"}
+
+
+def test_a_man_says_raha_and_a_woman_says_rahi():
+    text, _, who = line(NOVA, "")
+    assert text.startswith("Nova बोल रही हूँ") and who == "simran_enhi_companion"
+    text, _, who = line({**NOVA, "gender": "man"}, "")
+    assert text.startswith("Nova बोल रहा हूँ") and who == "shubh_enhi_companion"
+    assert line({**NOVA, "speaker": "sunny_enhi_customer"}, "")[0].startswith("Nova बोल रहा हूँ"), "the voice that speaks decides"
+    mine = {**NOVA, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc"}}
+    assert "रही" in line(mine, "")[0] and "रहा हूँ" in line({**mine, "gender": "man"}, "")[0], "for a recorded one I say it"
+
+
+def test_no_line_of_a_man_is_a_womans():
+    for language in ("hi", "hinglish", "mr", "gu", "pa"):
+        own = lines.LANGUAGES[language]
+        for key, text in own["man"].items():
+            assert text != own["lines"][key] and sorted(re.findall("{.*?}", text)) == sorted(re.findall("{.*?}", own["lines"][key]))
+            fill = {"robot": "A", "task": "B", "count": 1, "length": "C"}
+            assert lines.say(language, key, man=True, **fill) != lines.say(language, key, **fill)
+    left = [text for key in lines.LANGUAGES["hi"]["lines"] if (text := lines.LANGUAGES["hi"]["man"].get(key) or lines.LANGUAGES["hi"]["lines"][key]) and "मैं" in text and re.search("रही|ऊँगी|ूँगी|पाई", text)]
+    assert not left
+
+
+def test_pace_and_feeling_go_to_sarvam(monkeypatch):
+    asked = []
+    monkeypatch.setattr(voices.bulbul, "speak", lambda *what, **how: asked.append((what[2], how)))
+    monkeypatch.setattr(voices.clone, "speak", lambda *what, **how: asked.append((what[2], how)))
+    me = {"language": "english"}
+    fast = voices.speaker_of({**me, "pace": 1.3})
+    assert voices.speaker_of({**me, "pace": 1.0, "emotion": "natural"}) == "simran_enhi_companion", "the lines that are already made still count"
+    voices.speak("a", "en-IN", fast)
+    voices.speak("a", "en-IN", voices.speaker_of({**me, "emotion": "expressive"}))
+    voices.speak("a", "en-IN", voices.speaker_of({**me, "pace": 1.2, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc"}}))
+    voices.speak("a", "en-IN", voices.speaker_of({**me, "pace": 1.5, "speaker": "jarvis"}))
+    assert asked == [("simran_enhi_companion", {"pace": 1.3, "temperature": 0.6}), ("simran_enhi_companion", {"pace": 1.0, "temperature": 0.85}),
+                     ("svc", {"pace": 1.2}), ("girish_en_documentary", {"pace": 1.35, "temperature": 0.4})]
+
+
+def test_a_mood_changes_how_she_sounds_unless_she_should_be_calm():
+    how = lambda mood, **more: voices.parts(voices.speaker_of({"language": "english", **more}, mood))[1:3]
+    assert how("gentle")[0] < 1 < how("happy")[0] < how("excited")[0] and how("excited")[1] > 0.6
+    assert how("excited", emotion="calm") == how("", emotion="calm") and how("excited", emotion="expressive")[1] <= 1
+    assert how("excited", pace=1.5)[0] <= 2
+
+
+def test_if_a_recorded_man_fails_a_man_speaks(tmp_path):
+    def make(text, code, who):
+        if who.startswith("own:"):
+            raise TimeoutError
+        return who.encode()
+    ada, played = speaker(tmp_path, make)
+    me = {"language": "ta", "gender": "man", "pace": 1.2, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc"}}
+    ada.say("Hello", "ta-IN", voices.speaker_of(me))
+    assert voices.parts(played[0].decode())[:2] == ("arun_ta_customer", 1.2)
+
+
+def test_105b_knows_who_she_is():
+    assert "as a man" in voices.manner({"language": "hi", "gender": "man"}) and "as a woman" in voices.manner({"language": "hinglish"})
+    assert voices.manner({"language": "english"}) == "" and "calm" in voices.manner({"language": "english", "emotion": "calm"})
+    assert "feel" in voices.manner({"language": "english", "emotion": "expressive"})
+
+
+def test_wrong_settings_are_refused(page):
+    for wrong in ({"pace": 3}, {"pace": 0.1}, {"gender": "x"}, {"emotion": "angry"}):
+        assert page.put("/api/settings", json=wrong).status_code == 422
+    assert page.put("/api/settings", json={"pace": 1.25, "gender": "man", "emotion": "calm"}).status_code == 200
 
 
 def test_my_choice_counts_for_its_own_language_only():
@@ -162,7 +233,7 @@ def test_the_butler_is_polite():
 
 def test_the_butler_speaks_english_and_hinglish_only():
     assert line({**BUTLER, "language": "ta"}, "")[2] == "nila_ta_customer"
-    assert voices.manner(BUTLER) and not voices.manner({**BUTLER, "language": "ta"}) and not voices.manner({"language": "english"})
+    assert "butler" in voices.manner(BUTLER) and "butler" not in voices.manner({**BUTLER, "language": "ta"})
 
 
 def test_the_butler_is_one_of_sarvams_own_voices(monkeypatch):
@@ -174,7 +245,7 @@ def test_the_butler_is_one_of_sarvams_own_voices(monkeypatch):
 
 def test_the_page_offers_the_butler(page):
     some = page.get("/api/voices").json()["voices"]
-    assert {language for language, them in some.items() if {"id": "jarvis", "name": "Jarvis style"} in them} == {"english", "hinglish"}
+    assert {language for language, them in some.items() if {"id": "jarvis", "name": "Jarvis style", "man": True} in them} == {"english", "hinglish"}
     assert page.put("/api/settings", json={"speaker": "jarvis"}).status_code == 200
 
 

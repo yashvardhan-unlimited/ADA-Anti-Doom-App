@@ -298,6 +298,21 @@
     <section id="voices-page" role="tabpanel" aria-labelledby="tab-voices" hidden>
       <div class="page-head"><h2>Voices</h2><p class="soft">The voice you choose here speaks everywhere: when you talk to ADA, in reminders and when the feed locks.</p></div>
       <p id="voice-said" role="status"></p>
+      <form id="how" class="panel">
+        <h3>How ADA speaks</h3>
+        <fieldset class="choices"><legend>Speaks as</legend>
+          <label><input type="radio" name="gender" value="woman"><span>Woman</span></label>
+          <label><input type="radio" name="gender" value="man"><span>Man</span></label>
+        </fieldset>
+        <p id="gender-note" class="soft"></p>
+        <fieldset class="choices"><legend>Emotion</legend>
+          <label><input type="radio" name="emotion" value="calm"><span>Calm</span></label>
+          <label><input type="radio" name="emotion" value="natural"><span>Natural</span></label>
+          <label><input type="radio" name="emotion" value="expressive"><span>Expressive</span></label>
+        </fieldset>
+        <p class="soft">Unless you choose Calm, ADA's answers in a voice chat can sound happy, excited, gentle or serious.</p>
+        <div class="slide"><label for="pace">Speed</label><input id="pace" name="pace" type="range" min="0.7" max="1.5" step="0.05" value="1"><output id="pace-now" for="pace">1.00×</output></div>
+      </form>
       <div class="panel">
         <h3 id="mine-title">My voices</h3>
         <p class="soft">Record your own voice, or a friend's who is with you and agrees. Sarvam makes an AI voice from it that speaks all of ADA's languages.</p>
@@ -309,11 +324,11 @@
         <h3 id="hers-title">ADA's voices</h3>
         <p class="soft"><span id="voice-language"></span> You can change the language in <button type="button" class="link" data-tab="tab-settings">Settings</button>.</p>
         <div id="voice-list" class="voices" role="radiogroup" aria-labelledby="hers-title"></div>
-        <p class="soft">Press ▶ to listen. The first time, that is one Sarvam call.</p>
+        <p class="soft">Press ▶ to listen. The first time, and after each change above, that is one Sarvam call.</p>
       </div>
       <div class="panel">
         <h3>Try it in a voice chat</h3>
-        <p class="soft">Ask her "What's next?" and hear the voice you chose.</p>
+        <p class="soft">Ask ADA "What's next?" and hear the voice you chose.</p>
         <button id="voice-talk" type="button" class="quiet"><i aria-hidden="true">&#xE720;</i>Talk to ADA</button>
       </div>
     </section>

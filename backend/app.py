@@ -144,7 +144,7 @@ class App:
         settings = get_settings(self.store)
         self.feed.limit, self.feed.lock_ms = settings["scrolls"], lock_seconds(settings) * 1000
         self.wears = themes.name_of(settings)
-        ui.look.language = lines.of_cards(settings["language"])
+        ui.look.language, ui.look.man = lines.of_cards(settings["language"]), voices.is_man(settings)
         self.robot = get_robot(self.store)
         self.robot["show"] &= self.store.get("settings") is not None  # first the welcome page
 
@@ -453,9 +453,7 @@ class App:
 
     def tell(self, title, text, why="", **blanks):
         """A card about ADA herself."""
-        language = ui.look.language
-        self.cards.put(Card(NOTICE, None, {"title": lines.say(language, title), "text": lines.say(language, text, **blanks),
-                                           "why": lines.say(language, why, **blanks) if why else "", "undo": None, "by": ""}))
+        self.cards.put(Card(NOTICE, None, {"title": say(title), "text": say(text, **blanks), "why": say(why, **blanks) if why else "", "undo": None, "by": ""}))
 
     def part_failed(self, name):
         if name == "page":

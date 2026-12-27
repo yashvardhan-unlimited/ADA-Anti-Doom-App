@@ -13,10 +13,11 @@ LANGUAGES = {code: json.loads(_files[code].read_text(encoding="utf-8")) for code
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
-def say(language, key, **values):
-    """The line with its blanks filled in. Names and titles go in as they are."""
+def say(language, key, man=False, **values):
+    """The line with its blanks filled in. Names and titles go in as they are. man: ADA is one, so "bol raha hoon"."""
     for code in (language, ENGLISH):
-        text = LANGUAGES.get(code, {}).get("lines", {}).get(key)
+        found = LANGUAGES.get(code, {})
+        text = man and found.get("man", {}).get(key) or found.get("lines", {}).get(key)
         try:
             if text:
                 return text.format(**values)

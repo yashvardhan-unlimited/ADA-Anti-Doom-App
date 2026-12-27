@@ -165,5 +165,18 @@
   "fri": "शुक्रवार",
   "sat": "शनिवार",
   "sun": "रविवार"
+ },
+ "man": {
+  "remember": "मैं आपका answer याद रखूँगा।",
+  "group.once": "मैं एक ही बार पूछूँगा।",
+  "alarm.asleep": "Laptop sleep में था, या ADA बंद था।",
+  "data.none": "कोई copy नहीं थी, इसलिए ADA खाली शुरू हो रहा है।",
+  "part.again": "ADA {length} बाद फिर कोशिश करेगा। आप ADA को बंद करके फिर से खोल भी सकते हैं।",
+  "calls.text": "आज {count} calls हो गईं। ADA कल तक बिना AI के काम करेगा।",
+  "talk.listening": "मैं सुन रहा हूँ",
+  "talk.unclear": "मैं समझ नहीं पाया। कुछ नहीं बदला।",
+  "talk.offline": "अभी Sarvam तक नहीं पहुँच पा रहा हूँ। कुछ नहीं बदला।",
+  "talk.call": "आप call में हैं, इसलिए मैं नहीं सुन रहा।",
+  "talk.no_mic": "मैं microphone इस्तेमाल नहीं कर पा रहा। Windows की microphone settings देखिए।"
  }
 }

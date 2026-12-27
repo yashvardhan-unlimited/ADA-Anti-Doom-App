@@ -165,5 +165,11 @@
   "fri": "શુક્રવાર",
   "sat": "શનિવાર",
   "sun": "રવિવાર"
+ },
+ "man": {
+  "alarm.asleep": "Laptop sleep-માં હતું, અથવા ADA બંધ હતો.",
+  "talk.offline": "અત્યારે Sarvam સુધી પહોંચી શકતો નથી. કંઈ બદલાયું નથી.",
+  "talk.call": "તમે call માં છો, એટલે હું સાંભળતો નથી.",
+  "talk.no_mic": "હું microphone વાપરી શકતો નથી. Windows ની microphone settings જુઓ."
  }
 }

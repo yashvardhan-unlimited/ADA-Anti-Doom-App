@@ -114,6 +114,8 @@ Plan:
 
 **Then "Jarvis style":** a butler for English and Hinglish, with Sarvam's own voices. It counts for the voice chat, reminders and the lock. Checked with 5 new tests, the page in a browser (37 and 15 checks), and the real Sarvam: both languages were heard back word for word, and 105B kept the manner in 4 answers. About 15 live calls. **Not tested:** nobody has listened to it yet.
 
+**Then woman or man, emotion and speed:** a new part at the top of the Voices page. Checked with new tests, 13 more checks in a browser, and voice chats in the whole app with a pretend Sarvam. With the real one: "Nova बोल रहा हूँ" and "Nova बोल रही हूँ" were heard back correctly, the same line took 3.1 s at 1.0× and 2.2 s at 1.4×, and 105B chose fitting moods in 9 answers. About 110 live calls, most of them to measure how deep each voice is. **Not tested:** how the emotions sound to a person, and the new Marathi, Gujarati and Punjabi words by someone who speaks them.
+
 ### Job 10: plans, no code
 **Done:** [docs/sync-plan.md](docs/sync-plan.md) and [docs/android-plan.md](docs/android-plan.md).
 **Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.
@@ -134,7 +136,7 @@ Plan:
 | File in `dist` | Version | SHA-256 |
 |---|---|---|
 | `ADA-Setup-main-27-dec.exe` | 1.0.0 | `efacfc703f293ce8500f64542af1df9e47f0c66abfeef703fae648827ec2850c` |
-| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `2bc10d50e286697bb5da60a646aed993f1a3c4d8343892d425933905b4a58a99` |
+| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `39a19b7e72a26a04f045e96d97842edc76f61772a1dd0c730b6ef9b7a87b2e1f` |
 
 ## Before that night
 

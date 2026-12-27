@@ -179,6 +179,22 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | शनिवार | Sat | `sat` |
 | रविवार | Sun | `sun` |
 
+**When ADA has a man's voice,** these are different:
+
+| हिन्दी | English | Name |
+|---|---|---|
+| मैं आपका answer याद रखूँगा। | I'll remember your answer. | `remember` |
+| मैं एक ही बार पूछूँगा। | I'll ask only once. | `group.once` |
+| Laptop sleep में था, या ADA बंद था। | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| कोई copy नहीं थी, इसलिए ADA खाली शुरू हो रहा है। | There was no copy, so ADA starts empty. | `data.none` |
+| ADA {length} बाद फिर कोशिश करेगा। आप ADA को बंद करके फिर से खोल भी सकते हैं। | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| आज {count} calls हो गईं। ADA कल तक बिना AI के काम करेगा। | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| मैं सुन रहा हूँ | I'm listening | `talk.listening` |
+| मैं समझ नहीं पाया। कुछ नहीं बदला। | I didn't get that. Nothing was changed. | `talk.unclear` |
+| अभी Sarvam तक नहीं पहुँच पा रहा हूँ। कुछ नहीं बदला। | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| आप call में हैं, इसलिए मैं नहीं सुन रहा। | You're in a call, so I'm not listening. | `talk.call` |
+| मैं microphone इस्तेमाल नहीं कर पा रहा। Windows की microphone settings देखिए। | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+
 ## Bengali
 
 বাংলা, in `bn.json`. ADA's voice is `roopa_bn_conversational`.
@@ -1187,6 +1203,17 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | शनिवार | Sat | `sat` |
 | रविवार | Sun | `sun` |
 
+**When ADA has a man's voice,** these are different:
+
+| मराठी | English | Name |
+|---|---|---|
+| मी फक्त एकदाच विचारतो. | I'll ask only once. | `group.once` |
+| Laptop sleep-मध्ये होता, किंवा ADA बंद होता. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| कोणतीही copy नव्हती, म्हणून ADA रिकामा सुरू होत आहे. | There was no copy, so ADA starts empty. | `data.none` |
+| ADA बंद करून पुन्हा उघडा, म्हणजे तो स्वतःला दुरुस्त करेल. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| मी ऐकतोय | I'm listening | `talk.listening` |
+| विचार करतो | Let me think | `talk.thinking` |
+
 ## Gujarati
 
 ગુજરાતી, in `gu.json`. ADA's voice is `pooja_gu_conversational`.
@@ -1355,6 +1382,15 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | શનિવાર | Sat | `sat` |
 | રવિવાર | Sun | `sun` |
 
+**When ADA has a man's voice,** these are different:
+
+| ગુજરાતી | English | Name |
+|---|---|---|
+| Laptop sleep-માં હતું, અથવા ADA બંધ હતો. | The laptop was asleep, or ADA was closed. | `alarm.asleep` |
+| અત્યારે Sarvam સુધી પહોંચી શકતો નથી. કંઈ બદલાયું નથી. | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| તમે call માં છો, એટલે હું સાંભળતો નથી. | You're in a call, so I'm not listening. | `talk.call` |
+| હું microphone વાપરી શકતો નથી. Windows ની microphone settings જુઓ. | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
+
 ## Punjabi
 
 ਪੰਜਾਬੀ, in `pa.json`. ADA's voice is `harpreet_pa_narration`.
@@ -1522,6 +1558,20 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਸ਼ੁੱਕਰਵਾਰ | Fri | `fri` |
 | ਸ਼ਨੀਵਾਰ | Sat | `sat` |
 | ਐਤਵਾਰ | Sun | `sun` |
+
+**When ADA has a man's voice,** these are different:
+
+| ਪੰਜਾਬੀ | English | Name |
+|---|---|---|
+| ਮੈਂ ਤੁਹਾਡਾ answer ਯਾਦ ਰੱਖਾਂਗਾ। | I'll remember your answer. | `remember` |
+| ਮੈਂ ਇੱਕ ਵਾਰੀ ਹੀ ਪੁੱਛਾਂਗਾ। | I'll ask only once. | `group.once` |
+| ਕੋਈ copy ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ADA ਖਾਲੀ ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ। | There was no copy, so ADA starts empty. | `data.none` |
+| ADA {length} ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੇਗਾ। ਤੁਸੀਂ ADA ਨੂੰ ਬੰਦ ਕਰਕੇ ਫਿਰ ਖੋਲ੍ਹ ਵੀ ਸਕਦੇ ਹੋ। | ADA tries again in {length}. You can also quit ADA and open it again. | `part.again` |
+| ਅੱਜ {count} calls ਹੋ ਗਈਆਂ। ADA ਕੱਲ੍ਹ ਤੱਕ AI ਤੋਂ ਬਿਨਾਂ ਕੰਮ ਕਰੇਗਾ। | That was {count} calls. ADA goes on without AI until tomorrow. | `calls.text` |
+| ਮੈਂ ਸੁਣ ਰਿਹਾ ਹਾਂ | I'm listening | `talk.listening` |
+| ਹੁਣੇ Sarvam ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਪਾ ਰਿਹਾ। ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ। | I can't reach Sarvam right now. Nothing was changed. | `talk.offline` |
+| ਤੁਸੀਂ call 'ਤੇ ਹੋ, ਇਸ ਲਈ ਮੈਂ ਨਹੀਂ ਸੁਣ ਰਿਹਾ। | You're in a call, so I'm not listening. | `talk.call` |
+| ਮੈਂ microphone ਨਹੀਂ ਵਰਤ ਪਾ ਰਿਹਾ। Windows ਦੀਆਂ microphone settings ਦੇਖੋ। | I can't use the microphone. Check the microphone settings of Windows. | `talk.no_mic` |
 
 ## Odia
 

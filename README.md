@@ -137,7 +137,13 @@ It needs your Sarvam key and the internet, and stays off while you are in a call
 
 Choose the language of ADA's voice and cards the first time or in Settings: **English, Hinglish, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia**. Plans may be in any of them, whatever you chose, and your task names stay in your own words and script. ADA's menus are in English.
 
-**Choose her voice** on the **Voices** page: four of Sarvam's voices for each language (three for Bengali and Gujarati), with a button to listen first. English and Hinglish also have **Jarvis style**: a calm, polite butler. It uses Sarvam's own voices and copies no actor. You can also **keep up to 20 recorded voices** there, give them names and switch between them. The one you choose speaks everywhere, also when you talk to ADA.
+**Choose her voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
+
+- **Woman or man.** The words change too: "Nova bol rahi hoon" or "Nova bol raha hoon".
+- **Emotion:** calm, natural or expressive. Unless it is calm, an answer in a voice chat can sound happy, excited, gentle or serious.
+- **Speed,** from 0.7× to 1.5×.
+
+English and Hinglish also have **Jarvis style**: a calm, polite butler. It uses Sarvam's own voices and copies no actor. You can also **keep up to 20 recorded voices** there, give them names and switch between them. The one you choose speaks everywhere, also when you talk to ADA.
 
 To record one, the person ticks a box and reads aloud "I agree that ADA may use my voice." and a few more words. ADA says if the recording is noisy, too loud or too short, and you can listen to it. Only when you press **Send to Sarvam** does Voice Cloning (beta) make an AI voice from it. ADA marks it as "AI voice", takes no files, and uses her normal voice if it fails. Deleting one removes it here and at Sarvam. *Tested with the real Sarvam and a computer voice: made in about 3 seconds, and it spoke English and Hindi. A real person's voice hasn't been tested yet.*
 

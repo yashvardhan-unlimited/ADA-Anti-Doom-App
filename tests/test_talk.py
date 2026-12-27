@@ -71,6 +71,15 @@ def test_with_the_jarvis_style_she_talks_like_a_butler(world):
     assert world.asked[-1][3].startswith("English, in the manner of a calm") and world.spoken[-1][2] == "jarvis"
 
 
+def test_her_mood_is_in_her_voice(world):
+    world.answer = {"say": "You did it!", "mood": "excited"}
+    world.talk.start()
+    assert talk.voices.parts(world.spoken[-1][2])[1] > 1
+    world.answer = {"say": "I'm here.", "mood": "furious", "upset": True}
+    world.talk.start()
+    assert talk.voices.parts(world.spoken[-1][2])[1] < 1, "an unknown mood is no error, and with someone who is sad she is gentle"
+
+
 def id_of(world, title):
     today, ids = talk.situation(world.planner, world.tracker, "games")
     return next(row["id"] for row in today["tasks"] if row["title"] == title)

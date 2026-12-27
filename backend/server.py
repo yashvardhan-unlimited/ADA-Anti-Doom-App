@@ -50,6 +50,9 @@ class Settings(BaseModel):
     language: Literal[tuple(lines.LANGUAGES)] = lines.ENGLISH
     voice: bool = True
     speaker: voices.Speaker = ""  # "": ADA's normal voice for the language. See voices.py
+    gender: Literal["woman", "man"] = "woman"  # of her normal voice, and how a recorded one speaks of itself
+    pace: float = Field(1.0, ge=0.7, le=1.5)
+    emotion: Literal[tuple(voices.EMOTIONS)] = "natural"
     # My free hours, from and to. A "to" before the "from" is the next morning.
     weekday: tuple[Clock, Clock] = Hours().weekday
     weekend: tuple[Clock, Clock] = Hours().weekend

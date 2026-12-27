@@ -20,9 +20,9 @@ def create(clip, name):
 
 
 @time_limit(12, "Voice cloning")
-def speak(text, language_code, voice):
-    """The spoken text as WAV bytes. Raises if it didn't work."""
-    answer = client().voice_cloning.convert(text=text, voice_id=voice, language_code=language_code, output_audio_codec="wav",
+def speak(text, language_code, voice, **more):
+    """The spoken text as WAV bytes. more: pace. Raises if it didn't work."""
+    answer = client().voice_cloning.convert(text=text, voice_id=voice, language_code=language_code, output_audio_codec="wav", **more,
                                             request_options=options(10))
     audio = base64.b64decode(answer.audio_b64)
     if not audio.startswith(b"RIFF"):

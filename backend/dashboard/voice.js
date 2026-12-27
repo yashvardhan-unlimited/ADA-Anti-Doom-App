@@ -24,7 +24,19 @@ function voiceTile({ id, name, ready = true }, mine) {
 let voicesShown;
 function listVoices() {
   if (!voiceList || !known) return;
-  const hers = voiceList.voices[known.language], usable = [...hers, ...voiceList.own.filter(({ ready }) => ready)];
+  const all = voiceList.voices[known.language], picked = all.find(({ id }) => id === known.speaker);
+  const recorded = voiceList.own.some(({ id, ready }) => ready && id === known.speaker);
+  const wanted = picked ? picked.man : known.gender === 'man', some = all.filter(({ man }) => man === wanted);
+  const hers = some.length ? some : all, man = recorded ? wanted : hers[0].man;
+  $('how').elements.gender.value = man ? 'man' : 'woman';
+  $('how').elements.emotion.value = known.emotion;
+  if (document.activeElement !== $('pace')) $('pace').value = known.pace;
+  showPace();
+  const onlyMen = all.every((voice) => voice.man);
+  for (const input of $('how').elements.gender) input.disabled = onlyMen && !recorded;
+  $('gender-note').textContent = onlyMen && !recorded ? 'Sarvam has only men for this language.'
+    : `In Hindi, for example, ADA says “bol ${man ? 'raha' : 'rahi'} hoon”.`;
+  const usable = [...hers, ...voiceList.own.filter(({ ready }) => ready)];
   const chosen = usable.some(({ id }) => id === known.speaker) ? known.speaker : hers[0].id;
   const now = JSON.stringify([hers, voiceList.own]);
   if (now !== voicesShown) {   // don't rebuild a button while it is being pressed
@@ -36,14 +48,30 @@ function listVoices() {
   for (const input of $('voices-page').querySelectorAll('input[name=speaker]')) input.checked = input.value === chosen;
 }
 
-async function chooseVoice(speaker) {
+/** One of Sarvam's also says if ADA is a man, for the next language. In Punjabi there is no choice, so that says nothing. */
+function chooseVoice(speaker) {
+  const all = voiceList.voices[known.language], hers = all.find(({ id }) => id === speaker);
+  return keepVoice({ speaker, ...(hers && all.some(({ man }) => !man) ? { gender: hers.man ? 'man' : 'woman' } : {}) });
+}
+let keeping = Promise.resolve();   // one change after the other, or a quick second one would bring the first one back
+const keepVoice = (changes) => (keeping = keeping.then(() => putVoice(changes)));
+async function putVoice(changes) {
   try {
-    known = { ...(await call('GET', 'status')).settings, speaker };   // everything else stays as it is now
+    known = { ...(await call('GET', 'status')).settings, ...changes };   // everything else stays as it is now
     await call('PUT', 'settings', known);
     show();
   } catch (error) { $('voice-said').textContent = error.message; }
   listVoices();
 }
+
+function showPace() { $('pace-now').textContent = `${Number($('pace').value).toFixed(2)}×`; }
+$('pace').oninput = showPace;
+$('how').onsubmit = (e) => e.preventDefault();
+$('how').onchange = ({ target }) => {
+  if (target.name === 'pace') return keepVoice({ pace: Number(target.value) });
+  const mine = known.speaker.startsWith('own:');   // a recorded voice stays, and only its words change
+  return keepVoice({ [target.name]: target.value, ...(target.name === 'gender' && !mine ? { speaker: '' } : {}) });
+};
 
 async function listen(speaker) {
   const lock = (on) => $('voices-page').querySelectorAll(LISTEN).forEach((button) => { button.disabled = on; });

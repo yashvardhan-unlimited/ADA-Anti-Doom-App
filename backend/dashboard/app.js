@@ -248,10 +248,11 @@ $('settings').onsubmit = (e) => {
   e.preventDefault();
   const { elements } = $('settings');
   const mine = {
+    ...known,   // also what the Voices page sets
     ...Object.fromEntries(CHOICES.map((name) => [name, Number(elements[name].value || known[name])])),
     ...Object.fromEntries(LOOKS.map((name) => [name, elements[name].value])), screen_time: $('screen-on').checked,
     updates: $('updates').checked, calls: Number($('calls').value),
-    name: $('name').value, language: $('language').value, voice: $('voice').checked, speaker: known.speaker, gap: Number($('gap').value),
+    name: $('name').value, language: $('language').value, voice: $('voice').checked, gap: Number($('gap').value),
     weekday: [$('weekday-from').value, $('weekday-to').value], weekend: [$('weekend-from').value, $('weekend-to').value],
   };
   call('PUT', 'settings', mine).then(() => { known = mine; saved('settings-saved', 'Saved'); $('settings-save').disabled = true; show(); }, (error) => saved('settings-saved', error.message));

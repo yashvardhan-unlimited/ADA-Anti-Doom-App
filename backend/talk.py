@@ -185,6 +185,7 @@ class Talk:
             if turn != self.turn:
                 return
             self.turns += [{"me": heard}, {"you": answer.say}]
+            mood = "gentle" if answer.upset else answer.mood
             steps = [step.model_copy(update={"task": ids.get(step.task)}) for step in answer.steps]
             text = answer.say
             if len(steps) == 1 and answer.sure and not self._loses(steps[0]):
@@ -193,7 +194,7 @@ class Talk:
                 self._show(ANSWER, heard, text, choices=tuple((self.label(step), step) for step in steps))
         settings = self.settings()
         if text and turn == self.turn and settings["voice"]:
-            self.speak(text, lines.LANGUAGES[settings["language"]]["code"], voices.speaker_of(settings))
+            self.speak(text, lines.LANGUAGES[settings["language"]]["code"], voices.speaker_of(settings, mood if text == answer.say else ""))
 
     def _show(self, stage, heard="", text="", fact="", choices=(), undo=None, settings=False, seconds=0, turn=None):
         with self.lock:
@@ -205,7 +206,8 @@ class Talk:
     # --- What she may do ---
 
     def line(self, key, **blanks):
-        return lines.say(lines.of_cards(self.settings()["language"]), key, **blanks)
+        settings = self.settings()
+        return lines.say(lines.of_cards(settings["language"]), key, voices.is_man(settings), **blanks)
 
     def _finish(self, heard, text, step):
         """Do it, and say what really happened. Returns what is left for her to say."""
