@@ -1,4 +1,6 @@
-# Put the website online
+# Put the planner trial online
+
+**This is not the website.** The website with downloads and sign-in is in [website.md](website.md), and it needs none of this. This page is an extra: a trial of the planner that needs a server.
 
 The website lets anyone try ADA's planner in a browser. It is one small Python service: `cloud/` answers, and `web/` is the page.
 **It isn't online yet.** These steps put it on [Render](https://render.com), which has a free plan. They take about 15 minutes.
@@ -47,8 +49,7 @@ The file `render.yaml` holds the same settings. You need it only if you choose *
 
 1. Open the address on your phone. Try the first example and press "Make my timetable". It should say "Sarvam 105B did this".
 2. Press "I missed this" on a task. It should move, with a reason.
-3. Scroll the pretend Shorts until the feed is locked.
-4. Put the address in the README and in the hackathon form.
+3. Put the address in the README and in the hackathon form.
 
 ## Good to know
 

@@ -63,7 +63,7 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 **To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you start ADA. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
 
-**The website:** `cloud/` and `web/` are a small page where anyone can try the planner without Windows: type a plan, press "I missed this" and see ADA move the task. It also has a simulation of the lock. It isn't online yet. [docs/deploy.md](docs/deploy.md) says how to put it on a free host.
+**The website** in `web/` has a home page, the download and My ADA. It isn't online yet: [docs/website.md](docs/website.md) has the steps. `cloud/` is an extra service where anyone can try the planner without Windows, see [docs/deploy.md](docs/deploy.md).
 
 ## How it works
 
@@ -137,7 +137,7 @@ It needs your Sarvam key and the internet, and stays off while you are in a call
 
 Choose the language of ADA's voice and cards the first time or in Settings: **English, Hinglish, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia**. Plans may be in any of them, whatever you chose, and your task names stay in your own words and script. ADA's menus are in English.
 
-**Two laptops?** Tasks, goals and settings can be the same on both, through a free Supabase project of your own: [docs/sync.md](docs/sync.md). It is off until you connect it. *Tested with two copies of ADA and a real Postgres database, not yet with Supabase itself.*
+**Two laptops, or a phone?** Make an account on the **Account** page. Tasks, goals and settings are then the same on all your laptops, and [My ADA on the website](docs/website.md) shows them on any device. You don't need an account: without one, everything stays on your laptop. *Tested with two copies of ADA, a browser and a real Postgres database. Making an account in the real Supabase isn't tested yet.*
 
 **Choose her voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
 

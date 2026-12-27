@@ -43,7 +43,11 @@ In an incognito window ADA keeps only "private window" and the time.
 | ADA speaks with that voice | The same words as with her normal one |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
-**To your own Supabase project, only if you connect your laptops** (Settings → My other laptops): your tasks with times, notes and links, your goals, and settings such as your name, language and free hours. Also your email and password, to sign in. ADA doesn't keep the password, and the sign-in is in Windows Credential Manager. Never your Sarvam key, screen time, videos, recordings or alarms. "Delete the online copy" empties it. "Delete my data" doesn't, so press the other button first.
+**To an online database, only if you sign in** on the Account page: your tasks with times, notes and links, your goals, and settings such as your name, language and free hours. Also your email and password. ADA doesn't keep the password, and the sign-in is in Windows Credential Manager. If you tick "Show today's numbers on the website", also your scrolls left, when the lock ends, and minutes of study, screen time and attention span for today, once a minute. Never your Sarvam key, the names of apps and websites, videos, recordings or alarms.
+
+The database is at [Supabase](https://supabase.com/privacy). ADA's developer runs it and could read it. With a [Supabase project of your own](docs/sync.md), only you can. "Delete my account" in My ADA deletes everything online. "Delete the online copy" in the app deletes your tasks there, but not the account. "Delete my data" only deletes what is on this laptop.
+
+**The website** has no tracking and no cookies. My ADA remembers your sign-in in that browser tab, or on the device if you tick "Stay signed in". The Download page asks GitHub for the newest version. GitHub hosts the pages and sees your internet address, as every host does.
 
 What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy).
 
