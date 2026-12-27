@@ -17,7 +17,7 @@ def make(folder):
         shutil.copy(ROOT / "web" / name, folder)
     for name in ("logo.svg", "account.json"):
         shutil.copy(ROOT / "backend" / "dashboard" / name, folder)
-    shutil.copy(ROOT / "docs" / "plan-dark.png", folder / "app.png")
+    shutil.copy(ROOT / "docs" / "plan.png", folder / "app.png")
     (folder / "theme.css").write_text(themes.website(), encoding="utf-8")
 
 
