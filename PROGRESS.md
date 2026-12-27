@@ -119,7 +119,7 @@ Plan:
 ### Accounts and the website, on the branch `website` (it contains `sync` and `next`)
 **Done:** the Account page in ADA, the website (`web/`, `scripts/make_site.py`), `accounts.sql`, settings for Vercel (`vercel.json`), and [docs/website.md](docs/website.md).
 **Checked with:** 20 new tests, 30 checks of the website and 17 of the Account page in a browser, each with a running ADA and the real SQL in a real Postgres, 9 checks of the limits, and the whole app on a hidden desktop.
-**Not tested:** making an account in the real Supabase, Vercel, a real phone, and a release to download. Nothing is online.
+**Not tested:** making an account in the real Supabase, a real phone, and a release to download. The website is online on Vercel.
 
 ### Sync between laptops, on the branch `sync`
 **Done:** tasks with their times, goals and settings on several laptops. `sync.py`, `sync.sql`, a part in Settings and [docs/sync.md](docs/sync.md).
@@ -150,7 +150,7 @@ Plan:
 |---|---|---|
 | `ADA-Setup-main-27-dec.exe` | 1.0.0 | `efacfc703f293ce8500f64542af1df9e47f0c66abfeef703fae648827ec2850c` |
 | `ADA-Setup-next-27-dec.exe` | 1.1.0 | `eeee9cb73490bdd684c65fb72c2a69df87d69029c582c2b52ae343967c8ebdc0` |
-| **`ADA-Setup.exe`**, from `website`: publish this one | 1.1.0 | `98ab82042d118bb696f715dc96ab73e7ae37080305c82c1ad884476bd8b690eb` |
+| **`ADA-Setup.exe`**, from `main`: publish this one | 1.1.0 | `17833d17f0c9e2438736990b28c6e52eb46fc910b60f8687106c2e23d17b98c4` |
 
 ## Before that night
 
