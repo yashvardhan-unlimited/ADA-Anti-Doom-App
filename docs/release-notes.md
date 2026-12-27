@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `073c956a4e71e328313a823c177f2311be866ce2a6d1130068ed9fc730c8320f`
+SHA-256: `3a567d2031e4529813e723c416d932496e2f240fd64e9ae1d0b6fcc9849b1db7`
 
 ### Try it in a few minutes
 
@@ -39,7 +39,7 @@ set ADA_DEMO=1
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
 - Alarms, once or on chosen days, with snooze
 - A small robot on your screen, with 15 hero costumes, that shows your scrolls, reacts to what you do and takes your tasks
-- A choice of voices, or one that you record yourself (beta)
+- A choice of voices, or voices that you record yourself (beta)
 - Four themes in five colours, daily copies of your data, and an export in one file
 - Study sessions: effective study time, streaks, recovery time
 
@@ -47,4 +47,4 @@ set ADA_DEMO=1
 
 Which app or website is in front and for how long, and the titles of YouTube videos. It never records what you type and never takes screenshots. Your history stays on your laptop. The README lists exactly what is sent to Sarvam when you add a key. **Settings → Delete my data** removes everything.
 
-To remove ADA, uninstall it in Windows Settings → Apps. That stops ADA and asks whether to keep or delete your data. If you recorded a voice, delete it in ADA's Settings first.
+To remove ADA, uninstall it in Windows Settings → Apps. That stops ADA and asks whether to keep or delete your data. If you recorded voices, delete them on ADA's Voices page first.

@@ -22,7 +22,7 @@ from .planner.schedule import CHECK, DEADLINE, PLANNED, SESSION, day_of
 HELP = ('Try "gym 6 pm", "submit report by friday 5 pm", "done gym", "alarm 6:30 am", "start studying", "what\'s next", '
         '"remember exam form" or "open alarms".')
 PAGES = {"plan": r"ada|app|timetable|time table|plan|goals?", "tasks": r"(?:all )?tasks?", "alarms": r"alarms?",
-         "screen": r"screen ?time", "bot": r"bot|robot", "settings": r"settings?"}
+         "screen": r"screen ?time", "bot": r"bot|robot", "voices": r"voices?", "settings": r"settings?"}
 DAILY = [(r"every ?day|daily|roz", list(range(7)), "every day"), (r"(?:on |every )?weekdays?", list(range(5)), "on weekdays"),
          (r"(?:on |every )?weekends?", [5, 6], "on weekends")]
 _STUDY = r"(?:my )?(?:study(?:ing)?(?: session)?|focus(?: session)?|session|padhai)"

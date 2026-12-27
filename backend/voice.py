@@ -225,7 +225,7 @@ class Voice:
             return None
 
     def _file(self, text, language_code, speaker):
-        """Where the spoken line is, or None. If the recorded voice fails, ADA's normal one says it."""
+        """Where the spoken line is, or None. If a recorded voice fails, ADA's normal one says it."""
         path = self._made(text, language_code, speaker)
         if not path and speaker.startswith(voices.MARK):
             trouble = self.trouble

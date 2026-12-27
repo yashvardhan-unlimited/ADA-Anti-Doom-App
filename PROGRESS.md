@@ -108,6 +108,8 @@ Plan:
 **Not tested:** a real cloned voice, the real microphone, and how each of the voices sounds.
 **Seen once:** in 1 of 7 runs of the lock test, three quick swipes were not slid back within 3 seconds, and ADA covered the video instead. That is her safe way out, and the feed stayed locked.
 
+**Added on 27 December:** the **Voices** page. Several recorded voices with names, and one choice for the voice chat and everything else. A voice from before moves into the list. Checked with new tests, 44 checks in a browser, and voice chats in two recorded voices in the whole app, all with a pretend Sarvam.
+
 ### Job 10: plans, no code
 **Done:** [docs/sync-plan.md](docs/sync-plan.md) and [docs/android-plan.md](docs/android-plan.md).
 **Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.
@@ -128,7 +130,7 @@ Plan:
 | File in `dist` | Version | SHA-256 |
 |---|---|---|
 | `ADA-Setup-main-27-dec.exe` | 1.0.0 | `efacfc703f293ce8500f64542af1df9e47f0c66abfeef703fae648827ec2850c` |
-| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `073c956a4e71e328313a823c177f2311be866ce2a6d1130068ed9fc730c8320f` |
+| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `3a567d2031e4529813e723c416d932496e2f240fd64e9ae1d0b6fcc9849b1db7` |
 
 ## Before that night
 

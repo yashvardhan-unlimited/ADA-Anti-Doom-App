@@ -66,6 +66,12 @@ class Sarvam:
         del self.kept[voice]
 
 
+def make(world, name="Mine"):
+    """Records one more voice. Returns how the settings call it."""
+    world.own.record(name)
+    return world.own.list()[-1]["id"]
+
+
 class World:
     def __init__(self, folder):
         self.store, self.sarvam, self.heard, self.clip, self.call, self.gone, self.sent, self.key = Store(folder), Sarvam(), SAID, clip(8), False, 0, [], "key"
@@ -89,7 +95,7 @@ class World:
 
     def refused(self, words):
         with pytest.raises(Refused, match=words):
-            self.own.record()
+            self.own.record("Mine")
         assert not self.own.recording and self.own.lock.acquire(blocking=False)
         self.own.lock.release()
 
@@ -115,15 +121,15 @@ def test_my_choice_counts_for_its_own_language_only():
     me = {"name": "", "speaker": "arun_ta_customer"}
     assert line({**me, "language": "ta"}, "")[2] == "arun_ta_customer"
     assert line({**me, "language": "te"}, "")[2] == "sravani_te_companion"
-    assert line({**me, "language": "te", "speaker": "own", "own_voice": "svc-1"}, "")[2] == "own:svc-1"
-    assert line({**me, "language": "te", "speaker": "own", "own_voice": ""}, "")[2] == "sravani_te_companion"
+    assert line({**me, "language": "te", "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc-1", "own:0000000b": "svc-2"}}, "")[2] == "own:svc-1"
+    assert line({**me, "language": "te", "speaker": "own:0000000c", "own_voices": {"own:0000000a": "svc-1"}}, "")[2] == "sravani_te_companion", "it is deleted"
 
 
 def test_a_line_that_comes_in_english_has_an_english_voice(monkeypatch):
     monkeypatch.setitem(lines.LANGUAGES, "ta", {**lines.LANGUAGES["ta"], "lines": {}})
     me = {"name": "", "language": "ta", "speaker": "arun_ta_customer"}
     assert line(me, "")[1:] == ("en-IN", "simran_enhi_companion")
-    assert line({**me, "speaker": "own", "own_voice": "svc-1"}, "")[1:] == ("en-IN", "own:svc-1")
+    assert line({**me, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc-1"}}, "")[1:] == ("en-IN", "own:svc-1")
 
 
 # --- Speaking with the recorded one ---
@@ -184,12 +190,55 @@ def test_the_sentence_must_be_heard(heard, yes):
 def test_a_voice_is_made_only_after_the_sentence(world):
     world.heard = "Today I will finish my work first."
     world.refused("didn't hear")
-    assert world.sarvam.kept == {} and world.own.state() == ""
+    assert world.sarvam.kept == {} and world.own.list() == []
     world.heard = SAID
-    world.own.record()
-    assert world.own.state() == "ready" and list(world.sarvam.kept) == [world.own.id]
-    world.refused("Delete the recorded voice first")
-    assert len(world.sarvam.kept) == 1
+    voice = make(world)
+    assert world.own.list() == [{"id": voice, "name": "Mine", "ready": True}] and list(world.sarvam.kept) == [world.own.ids()[voice]]
+
+
+# --- Several voices ---
+
+def test_i_can_keep_several_voices(world):
+    mine, friend = make(world, "  My   voice "), make(world, "Rohan")
+    assert [voice["name"] for voice in world.own.list()] == ["My voice", "Rohan"] and mine != friend
+    assert set(world.own.ids().values()) == set(world.sarvam.kept)
+    settings = {"language": "ta", "own_voices": world.own.ids()}
+    assert voices.speaker_of({**settings, "speaker": friend}) == "own:" + world.own.ids()[friend]
+    world.own.delete(friend)
+    assert [voice["name"] for voice in world.own.list()] == ["My voice"] and set(world.own.ids()) == {mine}
+    assert voices.speaker_of({"language": "ta", "own_voices": world.own.ids(), "speaker": friend}) == "nila_ta_customer"
+
+
+def test_two_voices_never_have_the_same_name(world):
+    first, second = make(world, "Me"), make(world, "Rohan")
+    world.sent.clear()
+    for name, words in (("me", "already"), ("  ", "name")):
+        with pytest.raises(Refused, match=words):
+            world.own.record(name)
+        with pytest.raises(Refused, match=words):
+            world.own.rename(second, name)
+    assert world.sent == [], "nothing is recorded or sent for a name that can't be used"
+    world.own.rename(first, "ME"), world.own.rename(second, "Papa")
+    assert [voice["name"] for voice in world.own.list()] == ["ME", "Papa"]
+    with pytest.raises(Refused, match="gone"):
+        world.own.rename("own:0000000f", "Nobody")
+
+
+def test_there_is_a_limit(world):
+    for n in range(voices.MOST):
+        make(world, f"Voice {n}")
+    with pytest.raises(Refused, match="Delete one"):
+        world.own.record("One more")
+    assert len(world.sarvam.kept) == voices.MOST
+
+
+def test_the_one_voice_from_before_moves_into_the_list(world):
+    world.store.set("own_voice", {"id": "svc-7", "name": "ADA voice 0a1b2c3d", "at": 5.0})
+    world.store.set("settings", {"speaker": "own", "name": "Yash"})
+    for _ in range(2):  # and only once
+        own = voices.OwnVoice(world.store, service=world.sarvam)
+        assert own.list() == [{"id": "own:0a1b2c3d", "name": "My voice", "ready": True}] and own.ids() == {"own:0a1b2c3d": "svc-7"}
+    assert world.store.get("settings") == {"speaker": "own:0a1b2c3d", "name": "Yash"} and world.store.get("own_voice") is None
 
 
 @pytest.mark.parametrize("change, words", [
@@ -198,14 +247,15 @@ def test_a_voice_is_made_only_after_the_sentence(world):
 def test_nothing_leaves_the_laptop(world, change, words):
     vars(world).update(change)
     world.refused(words)
-    assert world.sent == [] and world.sarvam.kept == {} and world.own.state() == ""
+    assert world.sent == [] and world.sarvam.kept == {} and world.own.list() == []
 
 
 def test_the_clip_is_never_a_file(world, tmp_path):
-    world.own.record()
+    make(world)
     kept = b"".join(path.read_bytes() for path in tmp_path.rglob("*") if path.is_file())
     assert b"RIFF" not in kept and b"finish my work" not in kept
-    assert set(world.store.get("own_voice")) == {"id", "name", "at"} and world.store.get("own_voice")["name"].startswith("ADA voice ")
+    [voice] = world.store.get("own_voices")
+    assert set(voice) == {"key", "id", "name", "label", "at"} and voice["name"] == f"ADA voice {voice['key']}", "Sarvam doesn't get the name that I gave it"
 
 
 # --- When Sarvam doesn't answer, or says no ---
@@ -214,43 +264,47 @@ def test_the_clip_is_never_a_file(world, tmp_path):
 def test_sarvam_says_no(world, error, words):
     world.sarvam.error = error
     world.refused(words)
-    assert world.own.state() == ""
+    assert world.own.list() == []
 
 
 def test_a_voice_that_came_too_late_can_still_be_deleted(world):
     world.sarvam.late = True
     world.refused("normal voice")
-    assert world.own.state() == "unfinished" and world.own.id == "" and len(world.sarvam.kept) == 1
-    world.own.delete()
-    assert world.own.state() == "" and world.sarvam.kept == {}
+    [voice] = world.own.list()
+    assert not voice["ready"] and world.own.ids() == {} and len(world.sarvam.kept) == 1
+    world.sarvam.late = False
+    other = make(world, "Another")
+    world.own.delete(voice["id"])
+    assert list(world.own.ids()) == [other] and len(world.sarvam.kept) == 1
 
 
 def test_a_voice_that_may_still_come_is_not_called_deleted(world):
-    world.store.set("own_voice", {"id": "", "name": "ADA voice 1", "at": time.time()})
+    late = {"key": "0000000a", "id": "", "name": "ADA voice 0000000a", "label": "Mine"}
+    world.store.set("own_voices", [{**late, "at": time.time()}])
     with pytest.raises(Refused, match="two minutes"):
-        world.own.delete()
-    world.store.set("own_voice", {"id": "", "name": "ADA voice 1", "at": time.time() - 300})
-    world.own.delete()
-    assert world.own.state() == ""
+        world.own.delete("own:0000000a")
+    world.store.set("own_voices", [{**late, "at": time.time() - 300}])
+    world.own.delete("own:0000000a")
+    assert world.own.list() == []
 
 
 def test_deleting(world):
-    world.own.record()
+    voice = make(world)
     world.sarvam.error = TimeoutError()
     with pytest.raises(Refused, match="may still be there"):
-        world.own.delete()
-    assert world.own.state() == "ready" and world.gone == 0, "ADA must still know what to delete"
+        world.own.delete(voice)
+    assert list(world.own.ids()) == [voice] and world.gone == 0, "ADA must still know what to delete"
     world.sarvam.error = None
-    world.own.delete()
-    assert world.own.state() == "" and world.sarvam.kept == {} and world.gone == 1
-    world.own.delete()  # twice does no harm
+    world.own.delete(voice)
+    assert world.own.list() == [] and world.sarvam.kept == {} and world.gone == 1
+    world.own.delete(voice)  # twice does no harm
 
 
 def test_deleting_one_that_sarvam_no_longer_has(world):
-    world.own.record()
+    voice = make(world)
     world.sarvam.kept.clear()
-    world.own.delete()
-    assert world.own.state() == ""
+    world.own.delete(voice)
+    assert world.own.list() == []
 
 
 # --- May my key do this? ---
@@ -274,27 +328,32 @@ def page(world):
     return TestClient(create_app(world.store, own=world.own, preview=lambda language, speaker: f"{language} {speaker}"), base_url="http://127.0.0.1:8765", headers=ADA)
 
 
-def test_the_page_can_record_and_delete(page, world):
-    assert page.get("/api/voices").json()["own"] == "" and page.get("/api/voice/access").json() is True
-    for wrong in ({}, {"consent": False}):
+def test_the_page_can_record_rename_and_delete(page, world):
+    own = lambda: page.get("/api/voices").json()["own"]
+    assert own() == [] and page.get("/api/voice/access").json() is True
+    for wrong in ({}, {"consent": True}, {"consent": False, "name": "Me"}, {"name": "Me"}, {"consent": True, "name": "x" * 31}):
         assert page.post("/api/voice/record", json=wrong).status_code == 422
     assert world.sent == []
-    assert page.post("/api/voice/record", json={"consent": True}).status_code == 200
-    assert page.get("/api/voices").json()["own"] == "ready"
-    assert page.put("/api/settings", json={"speaker": "own"}).status_code == 200
-    assert page.put("/api/settings", json={"speaker": "somebody"}).status_code == 422
-    assert page.post("/api/voice/preview", json={"language": "ta", "speaker": "own"}).json() == {"trouble": "ta own"}
+    assert page.post("/api/voice/record", json={"consent": True, "name": "Me"}).status_code == 200
+    [voice] = own()
+    assert voice["name"] == "Me" and voice["ready"]
+    assert page.put("/api/settings", json={"speaker": voice["id"]}).status_code == 200
+    for wrong in ("somebody", "own:", "own:svc-1", "own:0000000g", "own:0000000a0"):
+        assert page.put("/api/settings", json={"speaker": wrong}).status_code == 422
+    assert page.post("/api/voice/preview", json={"language": "ta", "speaker": voice["id"]}).json() == {"trouble": "ta " + voice["id"]}
+    assert page.put("/api/voice/" + voice["id"], json={"name": "Yash"}).status_code == 200 and own()[0]["name"] == "Yash"
+    assert page.put("/api/voice/" + voice["id"], json={"name": ""}).status_code == 409
     world.sarvam.error = TimeoutError()
-    assert page.delete("/api/voice").status_code == 409
+    assert page.delete("/api/voice/" + voice["id"]).status_code == 409
     world.sarvam.error = None
-    assert page.delete("/api/voice").status_code == 200 and world.sarvam.kept == {}
+    assert page.delete("/api/voice/" + voice["id"]).status_code == 200 and world.sarvam.kept == {} and own() == []
 
 
-def test_a_backup_never_holds_the_voice(page, world):
-    world.own.record()
+def test_a_backup_never_holds_the_voices(page, world):
+    voice = make(world, "Rohan")
     saved = page.get("/api/backup").json()
-    assert world.own.id not in json.dumps(saved)
-    assert page.post("/api/backup", json=saved).status_code == 200 and world.own.state() == "ready"
+    assert world.own.ids()[voice] not in json.dumps(saved) and "Rohan" not in json.dumps(saved)
+    assert page.post("/api/backup", json=saved).status_code == 200 and list(world.own.ids()) == [voice]
 
 
 @pytest.fixture
@@ -307,18 +366,31 @@ def harmless(monkeypatch):
     return order
 
 
-def test_delete_my_data_deletes_it_at_sarvam_while_there_is_still_a_key(page, world, harmless):
-    world.own.record()
+def test_delete_my_data_deletes_them_at_sarvam_while_there_is_still_a_key(page, world, harmless):
+    make(world, "One"), make(world, "Two")
     delete, world.sarvam.delete = world.sarvam.delete, lambda voice: (harmless.append("voice"), delete(voice))
     assert page.post("/api/forget").json() == {"left": ""}
-    assert harmless == ["voice", "key"] and world.sarvam.kept == {} and world.own.state() == ""
+    assert harmless == ["voice", "voice", "key"] and world.sarvam.kept == {} and world.own.list() == []
 
 
 def test_delete_my_data_says_if_sarvam_may_still_have_it(page, world, harmless):
-    world.own.record()
+    make(world)
     world.sarvam.error = TimeoutError()
     assert "may still be there" in page.post("/api/forget").json()["left"]
-    assert world.own.state() == "" and harmless == ["key"]
+    assert world.own.list() == [] and harmless == ["key"]
+
+
+def test_one_that_cant_be_deleted_doesnt_stop_the_others(world):
+    first, second = make(world, "One"), make(world, "Two")
+    stuck, delete = world.own.ids()[first], world.sarvam.delete
+    def some(voice):
+        if voice == stuck:
+            raise TimeoutError
+        delete(voice)
+    world.sarvam.delete = some
+    with pytest.raises(Refused):
+        world.own.delete_all()
+    assert list(world.own.ids()) == [first] and list(world.sarvam.kept) == [stuck]
 
 
 # --- What is sent ---
@@ -368,15 +440,15 @@ def test_a_key_that_cant_clone_is_still_a_good_key(monkeypatch):
     assert sarvam.last == {"trouble": "", "worked": 5.0}
 
 
-def test_the_app_uses_one_recorded_voice_at_a_time(world):
+def test_ada_records_one_voice_at_a_time(world):
     """Two presses at once make one voice."""
     wait, inside = threading.Event(), threading.Event()
     world.own._record = lambda enough, seconds: (inside.set(), wait.wait(5), world.own.stop(True), clip(8))[-1]
-    first = threading.Thread(target=world.own.record)
+    first = threading.Thread(target=world.own.record, args=("One",))
     first.start()
     inside.wait(5)
     with pytest.raises(Refused, match="busy"):
-        world.own.record()
+        world.own.record("Two")
     wait.set()
     first.join(5)
     assert len(world.sarvam.kept) == 1

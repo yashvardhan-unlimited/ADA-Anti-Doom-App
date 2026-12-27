@@ -240,7 +240,8 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **If you don't press Send, nothing is sent,** also when the time runs out or the window is closed.
 - **If Sarvam can't delete the voice, ADA keeps the button** and says so. Otherwise nobody would know that it is still there. Deleting also works when today's limit for calls is reached.
 - **Uninstalling doesn't delete it at Sarvam.** An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first.
-- **A backup never holds the recorded voice,** not even its number.
+- **A backup never holds the recorded voices,** not even their numbers.
+- **Several voices, on a page of their own (27 December, you asked for it).** One choice counts for the voice chat, reminders and the lock. There is still no way to add a file, so nobody's voice can be used without that person reading the sentence. At most 20, because each one costs money.
 
 ### Job 10: plans for one account and for Android
 - **"The newest change wins" has one exception: the lock.** There the later end wins, or a phone could open the feed that the laptop locked.

@@ -10,7 +10,7 @@ Before you begin: right-click ADA's icon next to the clock → **Quit**. Then do
 2. **Shorts with your touchpad.** Shorts and Reels share one count, so wait until that lock is over. Then scroll 4 Shorts. ADA should slide back to the last allowed one, and nothing may close. Then watch a normal video.
 3. **Talk to ADA with your microphone.** Press the button at the top left, say "Gym is done, what's next?" and press Send. Then "Move DSA to tomorrow", and Undo.
 4. **Your real class timetable.** Timetable → "Add my classes from a photo or PDF". Compare every time before you save. It costs about ₹1 per page.
-5. **Her voice.** Settings → Her voice: listen to a few. If you like, press "Use a real voice" and record your own. Sarvam charges for that, so look at the price first.
+5. **Her voice.** Open **Voices** and listen to a few. If you like, press "Record a voice" and record your own. Sarvam charges for that, so look at the price first.
 
 ## 2. The jobs
 
@@ -49,7 +49,7 @@ The real Instagram, your microphone and voice, a real cloned voice, how the voic
 - **My mistake:** one of my tests changed your real "start with Windows" entry. I put it back exactly, and checked again at the end. It starts whatever branch is open in `D:\ADA`, so now `next`.
 - After three very quick swipes, ADA covered the video instead of sliding back in 1 of 11 runs. The feed stayed locked.
 - "DSA" was misheard in Hindi and Odia.
-- Uninstalling doesn't delete a recorded voice at Sarvam. Delete it in Settings first.
+- Uninstalling doesn't delete a recorded voice at Sarvam. Delete it on the Voices page first.
 - Drive C: has less than 1 GB free. Make room before you record the demo video.
 - On GitHub, turn on Settings → Security → "Private vulnerability reporting". `SECURITY.md` depends on it.
 

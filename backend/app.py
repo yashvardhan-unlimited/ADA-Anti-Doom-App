@@ -339,7 +339,7 @@ class App:
         return self.store.get("task", {}).get("title", "")
 
     def voice_settings(self):
-        return {**get_settings(self.store), "robot": self.robot["name"], "own_voice": self.own.id}
+        return {**get_settings(self.store), "robot": self.robot["name"], "own_voices": self.own.ids()}
 
     def preview(self, language, speaker):
         """What ADA says when the feed locks, in a voice that I may choose."""

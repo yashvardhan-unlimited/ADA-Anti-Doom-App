@@ -16,7 +16,7 @@ NOON = datetime(2026, 3, 4, 12, 0).timestamp()  # a Wednesday
 
 @pytest.mark.parametrize("text, want", [
     ("start studying", ("study", "")), ("Start focus session", ("study", "")), ("stop studying", ("stop", "")), ("padhai shuru", ("study", "")),
-    ("open alarms", ("open", "alarms")), ("show screen time", ("open", "screen")), ("open settings", ("open", "settings")), ("open ada", ("open", "plan")),
+    ("open alarms", ("open", "alarms")), ("show screen time", ("open", "screen")), ("open settings", ("open", "settings")), ("open voices", ("open", "voices")), ("open ada", ("open", "plan")),
     ("alarm 6:30 am", ("alarm", "6:30 am")), ("set an alarm for 7 pm gym", ("alarm", "for 7 pm gym")), ("wake me up at 6", ("alarm", "wake up at 6")),
     ("done gym", ("done", "gym")), ("I finished the lab report", ("done", "the lab report")), ("gym done", ("done", "gym")), ("gym ho gaya", ("done", "gym")),
     ("delete gym", ("delete", "gym")), ("undo", ("undo", "")), ("what's next?", ("next", "")), ("aage kya hai", ("next", "")),

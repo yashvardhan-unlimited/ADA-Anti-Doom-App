@@ -49,7 +49,7 @@ class Settings(BaseModel):
     name: str = Field("", max_length=40)
     language: Literal[tuple(lines.LANGUAGES)] = lines.ENGLISH
     voice: bool = True
-    speaker: Literal[voices.SPEAKERS] = ""  # "": ADA's normal voice for the language. See voices.py
+    speaker: voices.Speaker = ""  # "": ADA's normal voice for the language. See voices.py
     # My free hours, from and to. A "to" before the "from" is the next morning.
     weekday: tuple[Clock, Clock] = Hours().weekday
     weekend: tuple[Clock, Clock] = Hours().weekend
@@ -296,12 +296,12 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     def forget():
         """Delete my data: timetable, history, voice files, log, settings, key, and starting with Windows.
 
-        A recorded voice goes first, because deleting it at Sarvam needs the key. Says so if Sarvam may still have it."""
+        Recorded voices go first, because deleting them at Sarvam needs the key. Says so if Sarvam may still have one."""
         left = ""
         try:
-            own.delete()
+            own.delete_all()
         except voices.Refused:
-            left = "Everything on this laptop is deleted. But Sarvam didn't answer, so your recorded voice may still be there. You can delete it in your Sarvam account."
+            left = "Everything on this laptop is deleted. But Sarvam didn't answer, so a recorded voice may still be there. You can delete it in your Sarvam account."
         tracker.stop(time.time())
         store.forget()
         planner.forget()

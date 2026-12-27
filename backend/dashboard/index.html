@@ -29,6 +29,7 @@
       <button role="tab" id="tab-alarms" aria-controls="alarms-page"><i aria-hidden="true">&#xEA8F;</i>Alarms</button>
       <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
       <button role="tab" id="tab-bot" aria-controls="bot-page"><i aria-hidden="true">&#xE99A;</i>Bot</button>
+      <button role="tab" id="tab-voices" aria-controls="voices-page"><i aria-hidden="true">&#xE767;</i>Voices</button>
       <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings<small id="update-badge" hidden>Update</small></button>
     </nav>
   </header>
@@ -294,6 +295,28 @@
       </div>
     </section>
 
+    <section id="voices-page" role="tabpanel" aria-labelledby="tab-voices" hidden>
+      <div class="page-head"><h2>Voices</h2><p class="soft">The voice you choose here speaks everywhere: when you talk to ADA, in reminders and when the feed locks.</p></div>
+      <p id="voice-said" role="status"></p>
+      <div class="panel">
+        <h3 id="mine-title">My voices</h3>
+        <p class="soft">Record your own voice, or a friend's who is with you and agrees. Sarvam makes an AI voice from it that speaks all of ADA's languages.</p>
+        <div id="my-voices" class="voices" role="radiogroup" aria-labelledby="mine-title"></div>
+        <p id="own-none" class="soft" hidden></p>
+        <button id="own-open" type="button" hidden>Record a voice</button>
+      </div>
+      <div class="panel">
+        <h3 id="hers-title">ADA's voices</h3>
+        <p class="soft"><span id="voice-language"></span> You can change the language in <button type="button" class="link" data-tab="tab-settings">Settings</button>.</p>
+        <div id="voice-list" class="voices" role="radiogroup" aria-labelledby="hers-title"></div>
+        <p class="soft">Press ▶ to listen. The first time, that is one Sarvam call.</p>
+      </div>
+      <div class="panel">
+        <h3>Try it in a voice chat</h3>
+        <p class="soft">Ask her "What's next?" and hear the voice you chose.</p>
+        <button id="voice-talk" type="button" class="quiet"><i aria-hidden="true">&#xE720;</i>Talk to ADA</button>
+      </div>
+    </section>
     <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <div class="page-head"><h2>Settings</h2></div>
       <div id="update-new" class="panel" hidden>
@@ -330,10 +353,7 @@
           </label>
         </div>
         <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
-        <fieldset class="choices" id="voices"><legend>Her voice</legend><div id="voice-list"></div></fieldset>
-        <p class="soft">Press ▶ to listen. The first time, that is one Sarvam call.</p>
-        <p class="line" id="own-part" hidden><button id="own-open" type="button" class="quiet">Use a real voice</button><button id="own-delete" type="button" class="quiet danger">Delete the recorded voice</button></p>
-        <p id="voice-said" role="status"></p>
+        <p class="soft">Whose voice she has: <button type="button" class="link" data-tab="tab-voices">Voices</button></p>
         <h3>Free time</h3>
         <p class="soft">ADA plans only in these hours. They may go past midnight, such as 5 PM to 1 AM.</p>
         <div class="fields">
@@ -427,19 +447,30 @@
     </form>
   </dialog>
   <dialog id="own" aria-labelledby="own-title">
-    <h2 id="own-title">Use a real voice</h2>
-    <p>ADA can speak with a voice that you record here. Only record a person who is here and agrees.</p>
+    <h2 id="own-title">Record a voice</h2>
+    <p>Only record a person who is here and agrees.</p>
+    <label>Name of this voice <input id="own-name" maxlength="30" placeholder="My voice" autocomplete="off"></label>
     <p><b>The recording goes to Sarvam.</b> Sarvam makes an AI voice from it and keeps it until you delete it here. ADA doesn't keep the recording on this laptop. Sarvam charges for this.</p>
-    <label class="tick"><input id="own-agree" type="checkbox"> This is my voice, and ADA may send it to Sarvam and speak with it.</label>
+    <label class="tick"><input id="own-agree" type="checkbox"> The person who reads this aloud agrees that ADA sends it to Sarvam and speaks with this voice.</label>
     <p>Then press Record, and read all of this aloud:</p>
     <blockquote><b id="own-sentence"></b> <span id="own-passage"></span></blockquote>
     <p id="own-state" role="status"></p>
     <p id="own-error" class="error" role="alert"></p>
     <div class="line"><button id="own-record" type="button" disabled>Record</button><button id="own-send" type="button" hidden>Send to Sarvam</button><button id="own-close" type="button" class="quiet">Cancel</button></div>
   </dialog>
+  <dialog id="voice-edit" aria-labelledby="voice-edit-title">
+    <form id="voice-form" autocomplete="off">
+      <h2 id="voice-edit-title">Change this voice</h2>
+      <label>Name <input id="voice-name" maxlength="30" required></label>
+      <p class="soft">Delete removes it here and at Sarvam. To get it back, you have to record it again.</p>
+      <p id="voice-error" class="error" role="alert"></p>
+      <div class="line foot"><button id="voice-delete" type="button" class="ghost danger">Delete</button>
+        <button id="voice-close" type="button" class="quiet last">Cancel</button><button id="voice-save">Save</button></div>
+    </form>
+  </dialog>
   <dialog id="forget-sure" aria-labelledby="forget-title">
     <h2 id="forget-title">Delete everything?</h2>
-    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings, ADA's daily copies and your Sarvam key from this laptop. A recorded voice is deleted at Sarvam too. It can't be undone. Files that you exported stay where you saved them. A locked Shorts feed stays locked.</p>
+    <p>This deletes your timetable, alarms, screen time, study history, videos, voice files, settings, ADA's daily copies and your Sarvam key from this laptop. Recorded voices are deleted at Sarvam too. It can't be undone. Files that you exported stay where you saved them. A locked Shorts feed stays locked.</p>
     <div class="line"><button id="forget-yes" type="button" class="danger">Delete it all</button><button id="forget-no" type="button" class="quiet">Keep it</button></div>
   </dialog>
   <dialog id="left" aria-labelledby="left-title">
@@ -465,7 +496,7 @@
     <dl class="keys">
       <dt>Add a line to the timetable</dt><dd><kbd>Ctrl</kbd> <kbd>N</kbd></dd>
       <dt>Undo the last change</dt><dd><kbd>Ctrl</kbd> <kbd>Z</kbd></dd>
-      <dt>Open a page, from Timetable to Settings</dt><dd><kbd>Alt</kbd> <kbd>1</kbd> to <kbd>6</kbd></dd>
+      <dt>Open a page, from Timetable to Settings</dt><dd><kbd>Alt</kbd> <kbd>1</kbd> to <kbd>7</kbd></dd>
       <dt>Save what I am typing, or leave it</dt><dd><kbd>Enter</kbd> or <kbd>Esc</kbd></dd>
       <dt>Show this list</dt><dd><kbd>?</kbd></dd>
     </dl>
