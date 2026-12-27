@@ -258,6 +258,15 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **You could read other people's tasks in Supabase's dashboard.** The plan says so to everyone who signs in. Hiding them needs end-to-end encryption, which I left for later.
 - **On Android ADA only covers the video.** Google forbids apps like this to act by themselves in other apps.
 
+### Sync between laptops (27 December, you asked for it), on the branch `sync`
+- **Everyone uses a Supabase project of their own.** So you never hold other people's tasks, and there is no server to pay for. It is like the Sarvam key: each person brings one.
+- **Email and password instead of Google.** Google needs a second website with a consent screen. For one person with two laptops this is enough.
+- **ADA compares instead of noting each change.** Every few seconds she looks at what differs from the last common state. So no change can be forgotten, wherever in ADA it was made.
+- **What you did beats what ADA moved.** A laptop that slept thinks that you missed everything. Its rearranging must not undo a task that you ticked off on the other one. After a night, the timetable first waits for news before it decides about missed tasks.
+- **A clock only decides if you changed the same task on both.** Otherwise the online part counts versions, so a wrong clock does no harm.
+- **"Delete my data" and importing an old backup never delete tasks on the other laptop.**
+- **Alarms and the lock aren't shared.** An alarm would ring twice.
+
 ### Job 11: the check
 - **I ran `main`'s tests and its build in a second folder,** so the ADA that you use stayed on one branch.
 - **Flaws 27 and 29 are fixed only on `next`,** because `main` was for Job 1. ADA's own buttons can't cause them.

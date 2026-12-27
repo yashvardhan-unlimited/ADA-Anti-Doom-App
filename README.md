@@ -137,6 +137,8 @@ It needs your Sarvam key and the internet, and stays off while you are in a call
 
 Choose the language of ADA's voice and cards the first time or in Settings: **English, Hinglish, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia**. Plans may be in any of them, whatever you chose, and your task names stay in your own words and script. ADA's menus are in English.
 
+**Two laptops?** Tasks, goals and settings can be the same on both, through a free Supabase project of your own: [docs/sync.md](docs/sync.md). It is off until you connect it. *Tested with two copies of ADA and a real Postgres database, not yet with Supabase itself.*
+
 **Choose her voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
 
 - **The language,** the same as in Settings.
@@ -326,6 +328,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/guard.py`, `planner/spare.py` | The Guard: its rules, and how much time is to spare |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
 | `backend/themes.py`, `ui.py` | Every colour of the page and the windows, and the cards |
+| `backend/sync.py`, `backend/dashboard/sync.sql` | The same tasks on several laptops: ADA's part and the online part |
 | `backend/store.py`, `backup.py` | The data, its versions and daily copies, and one file to take along |
 | `backend/health.py` | Starts crashed parts again, says what works, and writes the problem report |
 | `backend/updates.py`, `removal.py` | Looking for a newer ADA, and uninstalling |

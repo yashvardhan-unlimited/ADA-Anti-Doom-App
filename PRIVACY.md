@@ -43,6 +43,8 @@ In an incognito window ADA keeps only "private window" and the time.
 | ADA speaks with that voice | The same words as with her normal one |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
+**To your own Supabase project, only if you connect your laptops** (Settings → My other laptops): your tasks with times, notes and links, your goals, and settings such as your name, language and free hours. Also your email and password, to sign in. ADA doesn't keep the password, and the sign-in is in Windows Credential Manager. Never your Sarvam key, screen time, videos, recordings or alarms. "Delete the online copy" empties it. "Delete my data" doesn't, so press the other button first.
+
 What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy).
 
 **To GitHub, once a day.** ADA asks for the number of the newest release. It sends nothing about you, but GitHub sees your internet address, as every website does. You can turn this off in Settings → Updates.

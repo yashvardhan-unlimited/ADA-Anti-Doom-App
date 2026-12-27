@@ -1,6 +1,8 @@
 # One ADA on all devices: the plan
 
-**Nothing of this is built yet.** This is the plan for sharing one account between the Windows app, the website and a later [Android app](android-plan.md). It uses [Supabase](https://supabase.com): a sign-in and a Postgres database, with a free plan.
+**A smaller version is built:** tasks, goals and settings on several laptops, each person with a Supabase project of their own. See [sync.md](sync.md). It has one table and signs in with email and password.
+
+The rest of this page is **not built**. It is the bigger plan for sharing one account between the Windows app, the website and a later [Android app](android-plan.md). It uses [Supabase](https://supabase.com): a sign-in and a Postgres database, with a free plan.
 
 The SQL below was run in a small local Postgres (PGlite) with 46 checks: strangers, signed-out visitors, old changes, wrong clocks, both delete buttons. It has **not** run in Supabase yet.
 

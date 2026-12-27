@@ -116,6 +116,13 @@ Plan:
 
 **Then woman or man, emotion and speed:** a new part at the top of the Voices page. Checked with new tests, 13 more checks in a browser, and voice chats in the whole app with a pretend Sarvam. With the real one: "Nova बोल रहा हूँ" and "Nova बोल रही हूँ" were heard back correctly, the same line took 3.1 s at 1.0× and 2.2 s at 1.4×, and 105B chose fitting moods in 9 answers. About 110 live calls, most of them to measure how deep each voice is. **Not tested:** how the emotions sound to a person, and the new Marathi, Gujarati and Punjabi words by someone who speaks them.
 
+### Sync between laptops, on the branch `sync`
+**Done:** tasks with their times, goals and settings on several laptops. `sync.py`, `sync.sql`, a part in Settings and [docs/sync.md](docs/sync.md).
+**Checked with:** 35 new tests, 34 checks with two running copies of ADA's server and the real `sync.sql` in a real Postgres (PGlite), 14 checks of the page in a browser, and the whole app on a hidden desktop with a second copy as laptop 2. A task arrived after about 10 seconds.
+**Found on the way:** ADA didn't start at all, because `app.py` lacked an import. No test started the whole app. `tests/test_names.py` now checks every name in every file.
+**Not tested:** Supabase itself, because it needs your account, and two real laptops.
+**Known:** if both laptops are offline and you add a task to each that starts at that very minute, they overlap, because ADA never moves a task that has begun.
+
 ### Job 10: plans, no code
 **Done:** [docs/sync-plan.md](docs/sync-plan.md) and [docs/android-plan.md](docs/android-plan.md).
 **Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.
