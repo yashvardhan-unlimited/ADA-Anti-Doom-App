@@ -150,6 +150,7 @@ Plan:
 |---|---|---|
 | `ADA-Setup-main-27-dec.exe` | 1.0.0 | `efacfc703f293ce8500f64542af1df9e47f0c66abfeef703fae648827ec2850c` |
 | `ADA-Setup-next-27-dec.exe` | 1.1.0 | `eeee9cb73490bdd684c65fb72c2a69df87d69029c582c2b52ae343967c8ebdc0` |
+| **`ADA-Setup.exe`**, from `website`: publish this one | 1.1.0 | `98ab82042d118bb696f715dc96ab73e7ae37080305c82c1ad884476bd8b690eb` |
 
 ## Before that night
 

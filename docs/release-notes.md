@@ -46,6 +46,6 @@ set ADA_DEMO=1
 
 ### What ADA looks at
 
-Which app or website is in front and for how long, and the titles of YouTube videos. It never records what you type and never takes screenshots. Your history stays on your laptop. The README lists exactly what is sent to Sarvam when you add a key. **Settings → Delete my data** removes everything.
+Which app or website is in front and for how long, and the titles of YouTube videos. It never records what you type and never takes screenshots. Your history stays on your laptop. Your tasks, goals and settings go online only if you sign in. The README lists exactly what is sent to Sarvam when you add a key. **Settings → Delete my data** removes everything.
 
 To remove ADA, uninstall it in Windows Settings → Apps. That stops ADA and asks whether to keep or delete your data. If you recorded voices, delete them on ADA's Voices page first.

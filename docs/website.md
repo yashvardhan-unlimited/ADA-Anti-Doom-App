@@ -34,7 +34,7 @@ The app and the website use the same account. There is no server of our own: bot
 **3. GitHub: something to download**
 
 1. Open **Releases → Draft a new release**. Tag: `v1.1.0`.
-2. Add the installer. The file must be called exactly **ADA-Setup.exe**, or the website and ADA's own updates don't find it.
+2. Add the installer, `D:\ADA\dist\ADA-Setup.exe`. The file must be called exactly **ADA-Setup.exe**, or the website and ADA's own updates don't find it.
 3. Paste the text from [release-notes.md](release-notes.md) and press **Publish release**.
 
 Until then the Download page says that nothing is published yet.
