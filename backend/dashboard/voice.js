@@ -30,6 +30,7 @@ function listVoices() {
   const hers = some.length ? some : all, man = recorded ? wanted : hers[0].man;
   $('how').elements.gender.value = man ? 'man' : 'woman';
   $('how').elements.emotion.value = known.emotion;
+  $('voice-language').value = known.language;
   if (document.activeElement !== $('pace')) $('pace').value = known.pace;
   showPace();
   const onlyMen = all.every((voice) => voice.man);
@@ -43,7 +44,6 @@ function listVoices() {
     voicesShown = now;
     $('voice-list').replaceChildren(...hers.map((voice) => voiceTile(voice)));
     $('my-voices').replaceChildren(...voiceList.own.map((voice) => voiceTile(voice, true)));
-    $('voice-language').textContent = `For ${$('language').querySelector(`[value=${known.language}]`).textContent}.`;
   }
   for (const input of $('voices-page').querySelectorAll('input[name=speaker]')) input.checked = input.value === chosen;
 }
@@ -57,8 +57,10 @@ let keeping = Promise.resolve();   // one change after the other, or a quick sec
 const keepVoice = (changes) => (keeping = keeping.then(() => putVoice(changes)));
 async function putVoice(changes) {
   try {
-    known = { ...(await call('GET', 'status')).settings, ...changes };   // everything else stays as it is now
-    await call('PUT', 'settings', known);
+    const mine = { ...(await call('GET', 'status')).settings, ...changes };   // everything else stays as it is now
+    await call('PUT', 'settings', mine);
+    known = mine;
+    if (changes.language) $('language').value = changes.language;   // or saving Settings would bring the old one back
     show();
   } catch (error) { $('voice-said').textContent = error.message; }
   listVoices();
@@ -66,6 +68,7 @@ async function putVoice(changes) {
 
 function showPace() { $('pace-now').textContent = `${Number($('pace').value).toFixed(2)}×`; }
 $('pace').oninput = showPace;
+$('voice-language').append(...$('language').cloneNode(true).children);
 $('how').onsubmit = (e) => e.preventDefault();
 $('how').onchange = ({ target }) => {
   if (target.name === 'pace') return keepVoice({ pace: Number(target.value) });

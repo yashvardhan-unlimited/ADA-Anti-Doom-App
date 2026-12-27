@@ -300,6 +300,8 @@
       <p id="voice-said" role="status"></p>
       <form id="how" class="panel">
         <h3>How ADA speaks</h3>
+        <label>Language <select id="voice-language" name="language"></select></label>
+        <p class="soft">For ADA's voice and cards. It is the same as in Settings.</p>
         <fieldset class="choices"><legend>Speaks as</legend>
           <label><input type="radio" name="gender" value="woman"><span>Woman</span></label>
           <label><input type="radio" name="gender" value="man"><span>Man</span></label>
@@ -322,7 +324,7 @@
       </div>
       <div class="panel">
         <h3 id="hers-title">ADA's voices</h3>
-        <p class="soft"><span id="voice-language"></span> You can change the language in <button type="button" class="link" data-tab="tab-settings">Settings</button>.</p>
+        <p class="soft">“Jarvis style” is there if you choose Man, in English and Hinglish.</p>
         <div id="voice-list" class="voices" role="radiogroup" aria-labelledby="hers-title"></div>
         <p class="soft">Press ▶ to listen. The first time, and after each change above, that is one Sarvam call.</p>
       </div>

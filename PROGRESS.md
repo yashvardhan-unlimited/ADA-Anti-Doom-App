@@ -136,7 +136,7 @@ Plan:
 | File in `dist` | Version | SHA-256 |
 |---|---|---|
 | `ADA-Setup-main-27-dec.exe` | 1.0.0 | `efacfc703f293ce8500f64542af1df9e47f0c66abfeef703fae648827ec2850c` |
-| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `39a19b7e72a26a04f045e96d97842edc76f61772a1dd0c730b6ef9b7a87b2e1f` |
+| `ADA-Setup-next-27-dec.exe` | 1.1.0 | `eeee9cb73490bdd684c65fb72c2a69df87d69029c582c2b52ae343967c8ebdc0` |
 
 ## Before that night
 

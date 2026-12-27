@@ -139,6 +139,7 @@ Choose the language of ADA's voice and cards the first time or in Settings: **En
 
 **Choose her voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
 
+- **The language,** the same as in Settings.
 - **Woman or man.** The words change too: "Nova bol rahi hoon" or "Nova bol raha hoon".
 - **Emotion:** calm, natural or expressive. Unless it is calm, an answer in a voice chat can sound happy, excited, gentle or serious.
 - **Speed,** from 0.7× to 1.5×.
