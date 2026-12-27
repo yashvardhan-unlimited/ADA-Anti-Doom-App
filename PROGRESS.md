@@ -120,6 +120,7 @@ Plan:
 **Done:** tasks with their times, goals and settings on several laptops. `sync.py`, `sync.sql`, a part in Settings and [docs/sync.md](docs/sync.md).
 **Checked with:** 35 new tests, 34 checks with two running copies of ADA's server and the real `sync.sql` in a real Postgres (PGlite), 14 checks of the page in a browser, and the whole app on a hidden desktop with a second copy as laptop 2. A task arrived after about 10 seconds.
 **Found on the way:** ADA didn't start at all, because `app.py` lacked an import. No test started the whole app. `tests/test_names.py` now checks every name in every file.
+**Installer:** `dist\ADA-Setup-sync-27-dec.exe`. Two copies of its `ADA.exe` shared tasks in both directions. The installer itself wasn't run.
 **Not tested:** Supabase itself, because it needs your account, and two real laptops.
 **Known:** if both laptops are offline and you add a task to each that starts at that very minute, they overlap, because ADA never moves a task that has begun.
 
