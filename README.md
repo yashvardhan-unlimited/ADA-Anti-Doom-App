@@ -63,7 +63,7 @@ The first time, ADA asks for your name, your language and a [Sarvam key](https:/
 
 **To see everything in a few minutes,** double-click `demo.bat`, or set `ADA_DEMO=1` before you start ADA. The lock, breaks and reminders become shorter, and the dashboard says "Demo mode". Only the timings change.
 
-**The website** in `web/` has a home page, the download and My ADA. It isn't online yet: [docs/website.md](docs/website.md) has the steps. `cloud/` is an extra service where anyone can try the planner without Windows, see [docs/deploy.md](docs/deploy.md).
+**The website** in `web/` has a home page, the download and My ADA. It is online at **https://anti-doom-app.vercel.app/**, and [docs/website.md](docs/website.md) says how. `cloud/` is an extra service where anyone can try the planner without Windows, see [docs/deploy.md](docs/deploy.md).
 
 ## How it works
 

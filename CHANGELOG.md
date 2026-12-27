@@ -8,7 +8,7 @@
 - **Ten more languages** for ADA's voice and cards: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
 - **Your classes from a photo or PDF** of the timetable, repeating every week.
 - **Accounts:** sign in on the new Account page, and tasks, goals and settings are the same on all your laptops. ADA works without one, as before. You can also use a [Supabase project of your own](docs/sync.md)
-- **A website:** download ADA, or sign in to My ADA on any device to see your timetable, goals and lock, and to add and finish tasks. [How to put it online](docs/website.md)
+- **[A website](https://anti-doom-app.vercel.app/):** download ADA, or sign in to My ADA on any device to see your timetable, goals and lock, and to add and finish tasks. [How to put it online](docs/website.md)
 - **Choose her voice:** women's and men's voices from Sarvam, with a preview, how fast ADA speaks and with how much emotion, and a calm butler in **Jarvis style** for English and Hinglish. Or record real ones, with consent, through Sarvam's Voice Cloning (beta): keep up to 20, name them and switch between them on the new Voices page. You can listen to a recording before it is sent.
 - **The robot reacts to what you do:** typing, music, reading, lessons, films, games, scrolling, late nights and finished tasks. It moves little while you study.
 - **History** on the Screen time page: which app or website, from when to when.

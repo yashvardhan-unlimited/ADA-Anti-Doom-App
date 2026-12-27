@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from backend import sync
+from backend import sync, themes
 from scripts.make_site import PAGES, ROOT, make
 
 
@@ -35,6 +35,13 @@ def test_vercel_can_build_it_with_nothing_installed(tmp_path):
     assert {one.name for one in (tmp_path / folder).iterdir()} == {*PAGES, "logo.svg", "account.json", "app.png", "theme.css"}
 
 
+def test_it_wears_the_dark_theme_of_the_app_and_keeps_classic(site):
+    colours = (site / "theme.css").read_text(encoding="utf-8")
+    assert colours == themes.css("dark-green") + themes.css("classic-green").replace(":root", ":root.classic")
+    own = set(re.findall(r"(--[a-z-]+):", (site / "style.css").read_text(encoding="utf-8")))
+    assert set(re.findall(r"var\((--[a-z-]+)\)", (site / "style.css").read_text(encoding="utf-8"))) <= own | set(re.findall(r"(--[a-z-]+):", colours))
+
+
 def test_no_script_or_style_stands_in_a_page(site):
     """The pages forbid it, so it wouldn't work. It keeps out a script that somebody hides in a task."""
     for page in site.glob("*.html"):
@@ -45,6 +52,7 @@ def test_no_script_or_style_stands_in_a_page(site):
 
 def test_each_button_that_the_scripts_use_is_there():
     for page, script in (("my.html", "my.js"), ("download.html", "download.js"), ("index.html", "lock.js"), ("try.html", "app.js")):
+        assert "id=\"look\"" in (ROOT / "web" / page).read_text(encoding="utf-8")
         ids = set(re.findall(r'id="([^"]+)"', (ROOT / "web" / page).read_text(encoding="utf-8")))
         used = set(re.findall(r"\$\('([^']+)'\)", (ROOT / "web" / script).read_text(encoding="utf-8")))
         assert used <= ids, (page, used - ids)

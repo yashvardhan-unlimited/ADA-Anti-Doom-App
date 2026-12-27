@@ -1,6 +1,6 @@
 # The website and accounts
 
-Three pages, hosted free by Vercel:
+**https://anti-doom-app.vercel.app/**, three pages, hosted free by Vercel:
 
 | Page | What it is for |
 |---|---|
@@ -36,7 +36,7 @@ git push
 
 **4. The address in the app**
 
-Three files link to the website: `backend/dashboard/index.html` (the Account page), `web/try.html` and `docs/release-notes.md`. Put the real address there and build the installer again, before you publish it.
+Three files link to the website: `backend/dashboard/index.html` (the Account page), `web/try.html` and `docs/release-notes.md`. They have https://anti-doom-app.vercel.app/ now. If the address changes, change it there and build the installer again.
 
 **5. GitHub: something to download**
 
@@ -45,6 +45,8 @@ Three files link to the website: `backend/dashboard/index.html` (the Account pag
 3. Paste the text from [release-notes.md](release-notes.md) and press **Publish release**.
 
 Until then the Download page says that nothing is published yet.
+
+It wears the app's Dark theme. **Classic** at the top changes the look.
 
 ## What the website can't do
 

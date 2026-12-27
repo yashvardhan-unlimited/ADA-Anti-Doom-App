@@ -7,7 +7,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 from backend import themes
 
-PAGES = ("index.html", "download.html", "my.html", "style.css", "lock.js", "download.js", "my.js")
+PAGES = ("index.html", "download.html", "my.html", "style.css", "look.js", "lock.js", "download.js", "my.js")
 
 
 def make(folder):
@@ -17,8 +17,8 @@ def make(folder):
         shutil.copy(ROOT / "web" / name, folder)
     for name in ("logo.svg", "account.json"):
         shutil.copy(ROOT / "backend" / "dashboard" / name, folder)
-    shutil.copy(ROOT / "docs" / "plan.png", folder / "app.png")
-    (folder / "theme.css").write_text(themes.css("classic-green"), encoding="utf-8")
+    shutil.copy(ROOT / "docs" / "plan-dark.png", folder / "app.png")
+    (folder / "theme.css").write_text(themes.website(), encoding="utf-8")
 
 
 if __name__ == "__main__":

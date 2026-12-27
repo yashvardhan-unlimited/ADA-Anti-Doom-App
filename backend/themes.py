@@ -78,5 +78,10 @@ def name_of(settings):
     return f"{theme}-{settings['accent']}"
 
 
-def css(name):
-    return ":root { " + " ".join(f"--{part}: {colour};" for part, colour in look(name).items()) + " }\n"
+def website():
+    """Dark is the standard look of the website. look.js puts "classic" on the page for the other one."""
+    return css("dark-green") + css("classic-green", ":root.classic")
+
+
+def css(name, where=":root"):
+    return where + " { " + " ".join(f"--{part}: {colour};" for part, colour in look(name).items()) + " }\n"

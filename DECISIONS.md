@@ -266,6 +266,7 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **3 MB for each person and at most 120 people.** Otherwise one bored visitor could fill the free database.
 - **Today's numbers are off until you tick them.** Screen time was promised to stay on the laptop. Names of apps never go online.
 - **Vercel hosts the website,** because you chose it. `vercel.json` has the settings, and the workflow for GitHub Pages is gone.
+- **The website wears the app's Dark theme,** because you asked for it. Classic is one press away, and both take their colours from `themes.py`.
 - **The website doesn't place tasks.** A laptop does that, so there is only one planner.
 - **No "forgot password".** It needs an email service.
 

@@ -47,7 +47,7 @@ In an incognito window ADA keeps only "private window" and the time.
 
 The database is at [Supabase](https://supabase.com/privacy). ADA's developer runs it and could read it. With a [Supabase project of your own](docs/sync.md), only you can. "Delete my account" in My ADA deletes everything online. "Delete the online copy" in the app deletes your tasks there, but not the account. "Delete my data" only deletes what is on this laptop.
 
-**The website** has no tracking and no cookies. My ADA remembers your sign-in in that browser tab, or on the device if you tick "Stay signed in". The Download page asks GitHub for the newest version. Vercel hosts the pages and sees your internet address, as every host does.
+**The website** has no tracking and no cookies. My ADA remembers your sign-in in that browser tab, or on the device if you tick "Stay signed in". The browser also remembers if you chose the Dark or the Classic look. The Download page asks GitHub for the newest version. Vercel hosts the pages and sees your internet address, as every host does.
 
 What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy).
 

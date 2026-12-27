@@ -37,7 +37,7 @@ set ADA_DEMO=1
 - **The Guard:** daily limits, and a warning when no spare time is left for a task
 - Screen time and attention span, by hour, day, app and website
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
-- **An account, if you want one:** the same tasks and goals on all your laptops, and [My ADA](https://yashvardhan-unlimited.github.io/ADA-Anti-Doom-App/my.html) on any other device
+- **An account, if you want one:** the same tasks and goals on all your laptops, and [My ADA](https://anti-doom-app.vercel.app/my.html) on any other device
 - Alarms, once or on chosen days, with snooze
 - A small robot on your screen, with 15 hero costumes, that shows your scrolls, reacts to what you do and takes your tasks
 - A choice of voices, a woman's or a man's, with speed and emotion, or voices that you record yourself (beta)

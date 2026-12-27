@@ -25,7 +25,8 @@ from . import trial
 
 WEB = Path(__file__).parents[1] / "web"
 LOGO = WEB.parent / "backend" / "dashboard" / "logo.svg"
-FILES = {"/": ("try.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
+FILES = {"/": ("try.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
+         "/look.js": ("look.js", "text/javascript")}
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache",
            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
                                       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
@@ -96,7 +97,7 @@ def create_app(limits=None, understand=planner_llm.understand, choose=planner_ll
     limits = limits or Limits(asks_in_all=int(os.environ.get("ADA_ASKS_PER_DAY", 200)))
     files = {path: ((WEB / name).read_bytes(), kind) for path, (name, kind) in FILES.items()}
     files["/logo.svg"] = LOGO.read_bytes(), "image/svg+xml"
-    files["/theme.css"] = themes.css("classic-green").encode(), "text/css"
+    files["/theme.css"] = themes.website().encode(), "text/css"
 
     def with_sarvam(request, job, *args):
         """(the answer or None, why there is none)"""
