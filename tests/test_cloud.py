@@ -243,7 +243,7 @@ def test_when_the_credits_are_gone_sarvam_is_left_alone(site):
 
 def test_the_pages_open_and_other_sites_are_kept_out(site):
     client = site(key="")
-    for path in ("/", "/style.css", "/theme.css", "/app.js", "/lock.js", "/logo.svg", "/health"):
+    for path in ("/", "/style.css", "/theme.css", "/app.js", "/logo.svg", "/health"):
         answer = client.get(path)
         assert answer.status_code == 200 and "default-src 'none'" in answer.headers["content-security-policy"], path
         assert "access-control-allow-origin" not in answer.headers

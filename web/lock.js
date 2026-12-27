@@ -1,4 +1,5 @@
 // The simulation of the lock. It counts the pretend Shorts that go by in the box, and nothing else.
+const $ = id => document.getElementById(id);
 const phone = $('phone'), shorts = [...phone.querySelectorAll('article')];
 const LIMIT = 3;
 let seen = 0;  // how many scrolls are used
@@ -20,14 +21,13 @@ phone.addEventListener('scroll', () => {
     draw();
   }
   if (at === shorts.length - 1 && !$('next').disabled) {
-    $('task').textContent = nextTask ? `Next: ${nextTask}` : 'Your next task would be here. Make a plan first.';
+    $('task').textContent = 'Next: Revise OS, 4 PM';
     $('left-text').textContent = 'Feed locked for an hour.';
     $('next').disabled = true;
   }
 }, { passive: true });
 
 $('next').onclick = () => phone.scrollTo({ top: (here() + 1) * phone.clientHeight, behavior: 'smooth' });
-$('back').onclick = () => (plan ? $('news') : $('try')).scrollIntoView({ block: 'start' });
 $('again').onclick = () => {
   seen = 0;
   $('next').disabled = false;

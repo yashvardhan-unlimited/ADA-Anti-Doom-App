@@ -25,8 +25,7 @@ from . import trial
 
 WEB = Path(__file__).parents[1] / "web"
 LOGO = WEB.parent / "backend" / "dashboard" / "logo.svg"
-FILES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
-         "/lock.js": ("lock.js", "text/javascript")}
+FILES = {"/": ("try.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache",
            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
                                       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}

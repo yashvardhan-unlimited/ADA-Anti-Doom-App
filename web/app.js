@@ -12,7 +12,6 @@ const clock = seconds => clockFormat.format(seconds * 1000).replace(':00', '').t
 const lengthText = minutes => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(' ');
 
 let plan = null;  // what ADA sent, to send along with the next request
-let nextTask = '';  // for the simulation of the lock
 
 async function ask(path, body, waiting) {
   $('error').hidden = true;
@@ -65,7 +64,6 @@ function show(found, news) {
   $('days').replaceChildren(...found.days.flatMap(({ day, rows }) => [make('h4', 'day', dayName(day, found.today)), make('ul', '', ...rows.map(rowOf))]));
   $('notes').replaceChildren(...[...(found.assumed ?? []).map(text => `ADA assumed: ${text}`), ...(found.notes ?? []), ...found.dropped.map(text => `Dropped: ${text}`)].map(text => make('li', '', text)));
   const left = found.days.flatMap(({ rows }) => rows).filter(row => row.block && row.end !== null && row.end > found.now && ['upcoming', 'now', 'moved'].includes(row.status));
-  nextTask = left[0]?.title ?? '';
   $('news').scrollIntoView({ block: 'start' });
   $('news').focus({ preventScroll: true });
 }

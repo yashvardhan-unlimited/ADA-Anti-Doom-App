@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Try ADA: Anti Doom App</title>
-<meta name="description" content="Type your day in English or Hinglish. ADA makes a timetable, and moves what you miss.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>ADA: Anti Doom App</title>
+<meta name="description" content="ADA stops the endless scroll after three Shorts, and plans your day around what you miss.">
 <meta name="theme-color" content="#0b120f">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="theme.css">
@@ -12,30 +14,16 @@
 </head>
 <body>
 <header>
-  <img src="logo.svg" alt="" width="34" height="34"><h1>ADA</h1><span class="soft">Anti Doom App</span>
-  <nav><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases">Windows app</a>
-  <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">Code</a></nav>
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34"><b>ADA</b><span class="soft">Anti Doom App</span></a>
+  <nav aria-label="Pages"><a href="download.html">Download</a><a href="my.html">My ADA</a></nav>
 </header>
 
 <main>
-  <section id="try">
-    <h2>Plan your day. Miss something. Watch ADA fix it.</h2>
-    <form id="form">
-      <label for="text">What do you have to do? English or Hinglish, all in one go.</label>
-      <textarea id="text" rows="3" maxlength="600" required placeholder="Aaj DSA padhna hai 2 ghante, phir gym 7 baje…"></textarea>
-      <p id="examples"><span class="soft">Try:</span>
-        <button type="button" class="quiet">Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai</button>
-        <button type="button" class="quiet">Revise maths for 90 minutes, watch the OS lecture, dinner at 8:30 pm, call mom at 9:30 pm</button></p>
-      <button id="make">Make my timetable</button> <span id="busy" class="soft" role="status"></span>
-    </form>
-    <p id="error" class="error" role="alert" hidden></p>
-  </section>
-
-  <section id="plan" hidden aria-labelledby="clock">
-    <div id="news" role="status" tabindex="-1"></div>
-    <h3 id="clock"></h3>
-    <div id="days"></div>
-    <ul id="notes" class="soft"></ul>
+  <section id="hero">
+    <h1>Three scrolls. Then back to your day.</h1>
+    <p class="lead">ADA is a Windows app that locks the Shorts and Reels feed after a few scrolls, keeps your timetable, and moves what you miss.</p>
+    <p class="line"><a class="button" href="download.html">Download for Windows</a> <a class="button quiet" href="my.html">Sign in to My ADA</a></p>
+    <img class="shot" src="app.png" alt="ADA's timetable for one day: four tasks with their times, a finished list, and goals for the week and the month." width="1280" height="860">
   </section>
 
   <section id="lock" aria-labelledby="lock-title">
@@ -53,28 +41,31 @@
       <article class="s3"><p>Wait for the end. Wait for it.</p></article>
       <article class="s4"><p>Okay, just one more…</p></article>
       <article class="locked"><div class="box"><h3>Feed locked</h3><p>Shorts open again in an hour.</p><p id="task"></p>
-        <button id="back" type="button">Back to my plan</button></div></article>
+        <a class="button" href="my.html">Back to my task</a></div></article>
     </div>
   </section>
 
-  <section id="more">
-    <h2>In the Windows app</h2>
-    <ul>
-      <li>The real lock, on YouTube Shorts and Instagram Reels.</li>
-      <li>A timetable that reminds you, asks if you finished, and moves what you missed.</li>
-      <li>A focus tracker that knows a lecture from a distraction.</li>
-      <li>You can speak your plan, and ADA answers aloud.</li>
+  <section>
+    <h2>What she does on your laptop</h2>
+    <ul class="points">
+      <li><strong>Locks the feed, not the browser.</strong> Normal videos, posts and messages keep working.</li>
+      <li><strong>Plans from one sentence.</strong> Type or say your day in English, Hinglish or ten Indian languages, with Sarvam AI.</li>
+      <li><strong>Moves what you miss.</strong> She asks if you finished, finds the next free time and tells you why.</li>
+      <li><strong>Knows a lecture from a distraction</strong> and shows your study time and attention span.</li>
     </ul>
-    <p class="line"><a class="button" href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases">Get the Windows app</a>
-    <a class="button quiet" href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">See the code</a></p>
+  </section>
+
+  <section>
+    <h2>And from any other device</h2>
+    <p>Make a free account in the app or here. <a href="my.html">My ADA</a> shows today's timetable, your goals and whether your feed is locked. Add a task on your phone, and your laptop finds a time for it.</p>
+    <p class="soft">The website can't lock anything, listen to you or use AI. Those parts need the Windows app.</p>
   </section>
 </main>
 
 <footer class="soft">
-  <p>Your words go to this page's server and to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
-  To keep the page free for everyone, the server counts requests for each internet address until midnight. Times are Indian time.</p>
+  <p>ADA was made for the Sarvam Year-End Hackathon 2026.</p>
+  <p><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">Source code</a> <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/PRIVACY.md">What ADA does with your data</a></p>
 </footer>
-<script src="app.js"></script>
 <script src="lock.js"></script>
 </body>
 </html>

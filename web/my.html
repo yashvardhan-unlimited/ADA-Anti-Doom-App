@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>My ADA</title>
+<meta name="description" content="Your ADA timetable, goals and laptops, from any device.">
+<meta name="theme-color" content="#0b120f">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="my">
+<header>
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34"><b>ADA</b><span class="soft">Anti Doom App</span></a>
+  <nav aria-label="Pages"><a href="download.html">Download</a><a href="my.html">My ADA</a></nav>
+</header>
+
+<main>
+  <noscript><p class="error">My ADA needs JavaScript.</p></noscript>
+  <section id="sign" hidden>
+    <h1>My ADA</h1>
+    <p class="lead">Your timetable, goals and laptops, from any device.</p>
+    <form id="form">
+      <div class="tabs" role="group" aria-label="What to do"><button id="in" type="button" aria-pressed="true">Sign in</button><button id="new" type="button" aria-pressed="false">Create account</button></div>
+      <label>Email <input id="email" type="email" autocomplete="username" maxlength="200" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+      <p id="new-note" class="soft" hidden>At least 8 characters, and one you use nowhere else. ADA can't send you a new one yet, so keep it safe. Your tasks and goals are kept in ADA's online database, and whoever runs it could read them.</p>
+      <label class="tick"><input id="stay" type="checkbox"> Stay signed in on this device</label>
+      <button id="go">Sign in</button> <span id="busy" class="soft" role="status"></span>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+    <p class="soft">Use the same account as on the Account page of the Windows app. <a href="download.html">Get the app</a></p>
+  </section>
+
+  <div id="mine" hidden>
+    <div class="top"><h1 id="day"></h1><p class="soft"><span id="who"></span> <button id="out" type="button" class="link">Sign out</button></p></div>
+    <p id="trouble" class="error" role="alert"></p>
+    <section id="laptops" aria-label="My laptops"></section>
+    <div class="two">
+      <section aria-labelledby="plan-title">
+        <h2 id="plan-title">Timetable</h2>
+        <details class="more"><summary>Add a task</summary><form id="add">
+          <label class="wide">New task <input id="title" maxlength="120" required placeholder="Revise OS"></label>
+          <label>Day <input id="date" type="date" required></label>
+          <label>Start <input id="start" type="time" aria-describedby="start-note"></label>
+          <label>Minutes <input id="minutes" type="number" min="5" max="600" step="5" value="60" required></label>
+          <label>Priority <select id="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+          <p id="start-note" class="soft wide">Leave Start empty, and ADA finds a free time as soon as a laptop is on.</p>
+          <button>Add task</button>
+        </form></details>
+        <p id="said" role="status"><span id="said-text"></span> <button id="undo" type="button" class="link" hidden>Undo</button></p>
+        <div id="days"></div>
+      </section>
+      <section aria-labelledby="goals-title">
+        <h2 id="goals-title">Goals</h2>
+        <details class="more"><summary>Add a goal</summary><form id="add-goal"><label>New goal <input id="goal" maxlength="200" required></label>
+          <label>For <select id="goal-kind"><option value="week">This week</option><option value="month">This month</option><option value="mind">Keep in mind</option></select></label><button>Add goal</button></form></details>
+        <div id="goals"></div>
+      </section>
+    </div>
+    <section id="end"><p class="soft">Deadlines, repeating tasks, alarms, speaking and the lock are in the Windows app.</p>
+      <p><button id="wipe" type="button" class="link">Delete my account</button></p></section>
+    <dialog id="sure" aria-labelledby="sure-title"><h2 id="sure-title">Delete your account?</h2>
+      <p>Your tasks and goals are deleted online. Laptops where you are signed in keep their own copy.</p>
+      <p class="line"><button id="wipe-yes" type="button" class="danger">Delete my account</button><button id="wipe-no" type="button" class="quiet">Cancel</button></p></dialog>
+  </div>
+</main>
+
+<footer class="soft">
+  <p>My ADA talks only to ADA's online database. Your Sarvam key, recordings, videos and the names of your apps never get there.</p>
+  <p><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">Source code</a> <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/PRIVACY.md">What ADA does with your data</a></p>
+</footer>
+<script src="my.js"></script>
+</body>
+</html>
