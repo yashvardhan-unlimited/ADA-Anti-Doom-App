@@ -112,6 +112,8 @@ Plan:
 
 **Later that day:** the first real recordings were refused. Recording is now in two steps, with a check for noise and a button to listen. Checked with the real Sarvam: 2 voices made from a computer voice, one spoke English and Hindi, the other Hindi. Both deleted. About 20 live calls. **Not tested:** a real person at the real microphone.
 
+**Then "Jarvis style":** a butler for English and Hinglish, with Sarvam's own voices. It counts for the voice chat, reminders and the lock. Checked with 5 new tests, the page in a browser (37 and 15 checks), and the real Sarvam: both languages were heard back word for word, and 105B kept the manner in 4 answers. About 15 live calls. **Not tested:** nobody has listened to it yet.
+
 ### Job 10: plans, no code
 **Done:** [docs/sync-plan.md](docs/sync-plan.md) and [docs/android-plan.md](docs/android-plan.md).
 **Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.

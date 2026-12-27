@@ -66,8 +66,15 @@ def _spoken(settings, key, **blanks):
     language = settings["language"]
     if not lines.LANGUAGES[language]["lines"].get(key):  # it comes in English, so an English voice says it
         settings = {**settings, "language": lines.ENGLISH}
-    hello = f"{settings['name']}, " if settings["name"] else ""
-    return hello + lines.ended(language, lines.say(language, key, **blanks)), lines.LANGUAGES[settings["language"]]["code"], voices.speaker_of(settings)
+    speaker, hello, said = voices.speaker_of(settings), f"{settings['name']}, " if settings["name"] else "", None
+    if speaker == voices.JARVIS:
+        hello, said = _pardon(settings), voices.JARVIS_LINES[settings["language"]].get(key)
+    said = said.format(**blanks) if said else lines.ended(language, lines.say(language, key, **blanks))
+    return hello + said, lines.LANGUAGES[settings["language"]]["code"], speaker
+
+
+def _pardon(settings):
+    return f"Pardon me, {settings['name']}. " if settings["name"] else "Pardon me. "
 
 
 def line(settings, task):
@@ -87,7 +94,9 @@ def nudge_line(settings, task, position):
     language = settings["language"]
     _, code, speaker = _spoken(settings, "paused.video")
     text = f"{paused_line(language, task, position)} {lines.say(language, 'say.continue')}"
-    if settings["name"]:
+    if speaker == voices.JARVIS:
+        text = _pardon(settings) + text
+    elif settings["name"]:
         text = f"{settings['name']}, {'y' + text[1:] if text.startswith('You ') else text}"
     return text, code, speaker
 

@@ -245,6 +245,8 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **Small mishearings of the sentence are accepted,** such as "I agreed that ADM may use my voices". "I don't agree" never is.
 - **I made two real voices from a computer voice to test it,** not from a person, and deleted both.
 - **Several voices, on a page of their own (27 December, you asked for it).** One choice counts for the voice chat, reminders and the lock. There is still no way to add a file, so nobody's voice can be used without that person reading the sentence. At most 20, because each one costs money.
+- **"Jarvis style" is a style, not the voice from the films (27 December, you asked for Jarvis).** That voice belongs to an actor, and ADA only copies people who read the sentence themselves. So it uses two of Sarvam's own voices, Girish for English and Shubh for Hinglish, slower and calmer, with a butler's words that I wrote.
+- **It never says "sir" or "madam",** because ADA doesn't know which one fits.
 
 ### Job 10: plans for one account and for Android
 - **"The newest change wins" has one exception: the lock.** There the later end wins, or a phone could open the feed that the laptop locked.

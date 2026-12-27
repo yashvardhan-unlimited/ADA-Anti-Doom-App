@@ -35,8 +35,16 @@ VOICES = {
     "gu": ("pooja_gu_conversational", "bhavik_gu_conversation", "pooja_gu_customer"),
     "pa": ("harpreet_pa_narration", "anand_pa_conversation", "anand_pa_customer", "jaspal_pa_banking"),
     "or": ("rashmita_or_companion", "snigdha_or_customer", "subhashree_or_customer", "niranjan_or_companion")}
+# "Jarvis style": two of Sarvam's own voices, slower and calmer, with a butler's words. It copies no actor and no line from a film
+JARVIS = "jarvis"
+JARVIS_VOICES = {"en-IN": "girish_en_documentary", "hi-IN": "shubh_enhi_companion"}
+JARVIS_LINES = {  # instead of ADA's own. Her Hindi ones are a woman's
+    "english": {"say.lock": "The feed is locked. Shall we return to work?", "say.lock_task": "The feed is locked. {task} awaits you.", "say.reminder": "It is time for {task}."},
+    "hinglish": {"say.lock": "Shorts अभी के लिए बंद है। अब काम पर लौटें?", "say.lock_task": "Shorts अभी के लिए बंद है। {task} आपका इंतज़ार कर रहा है।"}}
+JARVIS_MANNER = (", in the manner of a calm, formal butler with dry wit: courteous, exact and brief. Never say sir or madam. "
+                 "In Hindi, use a man's forms for yourself. Never claim to be a character from a film")
 MARK = "own:"           # before a recorded voice. In my settings its own key follows, and where ADA speaks its id at Sarvam
-SPEAKERS = ("", "own", *dict.fromkeys(speaker for some in VOICES.values() for speaker in some))  # "own": in backups of the first version
+SPEAKERS = ("", "own", JARVIS, *dict.fromkeys(speaker for some in VOICES.values() for speaker in some))  # "own": in backups of the first version
 Speaker = Literal[SPEAKERS] | Annotated[str, Field(pattern=r"^own:[0-9a-f]{8}$")]
 MOST = 20               # recorded voices
 
@@ -68,7 +76,14 @@ def speaker_of(settings):
     recorded = settings.get("own_voices", {}).get(chosen)
     if recorded:
         return MARK + recorded
+    if chosen == JARVIS and language in JARVIS_LINES:
+        return JARVIS
     return chosen if chosen in VOICES.get(language, ()) else lines.LANGUAGES[language]["speaker"]
+
+
+def manner(settings):
+    """How 105B should talk, to fit the voice. It goes after the name of the language."""
+    return JARVIS_MANNER if speaker_of(settings) == JARVIS else ""
 
 
 def normal(language_code):
@@ -79,6 +94,8 @@ def normal(language_code):
 def speak(text, language_code, speaker):
     if speaker.startswith(MARK):
         return clone.speak(text, language_code, speaker.removeprefix(MARK))
+    if speaker == JARVIS:
+        return bulbul.speak(text, language_code, JARVIS_VOICES[language_code], pace=0.9, temperature=0.4)
     return bulbul.speak(text, language_code, speaker)
 
 
@@ -374,7 +391,8 @@ def add_routes(app, own, preview):
 
     @app.get("/api/voices")
     def all_voices():
-        return {"voices": {language: named(some) for language, some in VOICES.items()}, "own": own.list(),
+        return {"voices": {language: named(some) + [{"id": JARVIS, "name": "Jarvis style"}] * (language in JARVIS_LINES)
+                           for language, some in VOICES.items()}, "own": own.list(),
                 "sentence": SENTENCE, "passage": PASSAGE, "seconds": SECONDS}
 
     @app.get("/api/voice/access")

@@ -169,7 +169,8 @@ class Talk:
                 return self._show(ANSWER, text=self.line("talk.nothing"), turn=turn)
             self._show(THINKING, heard, turn=turn)
             today, ids = situation(self.planner, self.tracker, self.app_type())
-            answer = self.think(heard, today, list(self.turns), lines.LANGUAGES[self.settings()["language"]]["english"])
+            settings = self.settings()
+            answer = self.think(heard, today, list(self.turns), lines.LANGUAGES[settings["language"]]["english"] + voices.manner(settings))
         except microphone.NoMicrophone:
             return self._show(ANSWER, text=self.line("talk.no_mic"), turn=turn)
         except sarvam.LimitReached:

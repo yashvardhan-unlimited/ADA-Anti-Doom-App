@@ -65,6 +65,12 @@ def world(tmp_path):
     return w
 
 
+def test_with_the_jarvis_style_she_talks_like_a_butler(world):
+    world.settings["speaker"] = "jarvis"
+    world.says()
+    assert world.asked[-1][3].startswith("English, in the manner of a calm") and world.spoken[-1][2] == "jarvis"
+
+
 def id_of(world, title):
     today, ids = talk.situation(world.planner, world.tracker, "games")
     return next(row["id"] for row in today["tasks"] if row["title"] == title)

@@ -19,7 +19,7 @@ from backend.sarvam import clone
 from backend.sarvam.meter import Meter
 from backend.server import create_app
 from backend.store import Store
-from backend.voice import Voice, line
+from backend.voice import Voice, line, nudge_line, reminder_line
 
 ADA = {"X-ADA-Client": "test"}
 SAID = "I agree that Ada may use my voice. Today I will finish my work first."
@@ -144,6 +144,38 @@ def test_a_line_that_comes_in_english_has_an_english_voice(monkeypatch):
     me = {"name": "", "language": "ta", "speaker": "arun_ta_customer"}
     assert line(me, "")[1:] == ("en-IN", "simran_enhi_companion")
     assert line({**me, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc-1"}}, "")[1:] == ("en-IN", "own:svc-1")
+
+
+# --- The Jarvis style: Sarvam's own voices, slower, with a butler's words ---
+
+BUTLER = {"name": "Yash", "language": "english", "speaker": "jarvis"}
+
+
+def test_the_butler_is_polite():
+    assert line(BUTLER, "DSA") == ("Pardon me, Yash. The feed is locked. DSA awaits you.", "en-IN", "jarvis")
+    assert line({**BUTLER, "name": ""}, "")[0] == "Pardon me. The feed is locked. Shall we return to work?"
+    assert reminder_line(BUTLER, "DSA {x}")[0] == "Pardon me, Yash. It is time for DSA {x}."
+    assert nudge_line(BUTLER, "DSA", "12:40")[0] == "Pardon me, Yash. You paused DSA at 12:40. Continue?"
+    text, code, who = line({**BUTLER, "language": "hinglish"}, "DSA")
+    assert "रही" not in text and "DSA" in text and (code, who) == ("hi-IN", "jarvis"), "a man's voice"
+
+
+def test_the_butler_speaks_english_and_hinglish_only():
+    assert line({**BUTLER, "language": "ta"}, "")[2] == "nila_ta_customer"
+    assert voices.manner(BUTLER) and not voices.manner({**BUTLER, "language": "ta"}) and not voices.manner({"language": "english"})
+
+
+def test_the_butler_is_one_of_sarvams_own_voices(monkeypatch):
+    asked = []
+    monkeypatch.setattr(voices.bulbul, "speak", lambda *what, **how: asked.append((what[2], how["pace"])))
+    voices.speak("a", "en-IN", "jarvis"), voices.speak("a", "hi-IN", "jarvis")
+    assert asked == [("girish_en_documentary", 0.9), ("shubh_enhi_companion", 0.9)]
+
+
+def test_the_page_offers_the_butler(page):
+    some = page.get("/api/voices").json()["voices"]
+    assert {language for language, them in some.items() if {"id": "jarvis", "name": "Jarvis style"} in them} == {"english", "hinglish"}
+    assert page.put("/api/settings", json={"speaker": "jarvis"}).status_code == 200
 
 
 # --- Speaking with the recorded one ---
