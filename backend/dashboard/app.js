@@ -38,6 +38,7 @@ function openTab(tab, focus) {
   window.showScreen?.();
   window.showHealth?.();
   window.showVoices?.();
+  window.lookSync?.();
   history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }
@@ -301,7 +302,7 @@ $('welcome-form').onsubmit = async (e) => {
     $('welcome-key').value = '';
     $('welcome').close();
     start();
-    $('add-line').focus();
+    if (e.submitter?.id === 'welcome-account') openTab($('tab-account'), true); else $('add-line').focus();
   } catch (error) {
     $('welcome-error').textContent = error.message;
   }

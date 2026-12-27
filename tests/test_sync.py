@@ -24,6 +24,7 @@ URL, KEY = "https://abcdefghijklmnop.supabase.co", "sb_publishable_x"
 class Supabase:
     def __init__(self):
         self.rows, self.rev, self.epoch, self.fail, self.refresh, self.token, self.asked, self.bodies = {}, 0, "e1", None, 0, 0, 0, []
+        self.signup = 200, {"access_token": "t", "refresh_token": "r"}
 
     def post(self, url, json=None, headers=None):
         self.asked += 1
@@ -37,6 +38,8 @@ class Supabase:
 
     def answer(self, path, body, headers):
         body = json.loads(json.dumps(body))
+        if path == "/auth/v1/signup":
+            return self.signup
         if path.startswith("/auth/"):
             if "password" in path and body["password"] != "right" or "refresh" in path and not body["refresh_token"].startswith("r"):
                 return 400, {}
@@ -68,8 +71,9 @@ class Laptop:
         self.store.set("settings", {"name": "Yash", "weekday": ["00:00", "23:30"], "weekend": ["00:00", "23:30"]})
         self.planner = Planner(self.store, clock=lambda: clock.now, run=lambda job, *args: job(*args))
         self.goals = Goals(self.store, clock=lambda: clock.now)
+        self.day = {"day": "2026-12-28", "left": 3}
         self.sync = Sync(self.store, self.planner, self.goals, lambda: setattr(self, "changed", self.changed + 1), lambda s: Settings(**s), lambda: clock.now, online,
-                         NS(read=self.secret.get, write=lambda value, name: self.secret.update({name: value}), delete=lambda name: self.secret.pop(name, None)))
+                         NS(read=self.secret.get, write=lambda value, name: self.secret.update({name: value}), delete=lambda name: self.secret.pop(name, None)), lambda: self.day)
 
     def add(self, title, **more):
         return self.planner.add([Task(title, SESSION, str(day_of(NOW, self.planner.hours())), 60, **more)])[0]
@@ -373,3 +377,99 @@ def test_it_runs_beside_everything_else(world):
     world.one.sync.tick = lambda: setattr(world.online, "asked", 100) or 1 / 0  # an error ends nothing
     world.one.sync.run(stop)
     assert world.online.asked == 100
+
+
+# --- Accounts and the website ---
+
+def test_an_account_that_was_deleted_on_the_website(world, monkeypatch):
+    world.one.add("DSA")
+    answer = world.online.answer
+    monkeypatch.setattr(world.online, "answer", lambda path, *more: (409, {"code": "23503"}) if "ada_sync" in path else answer(path, *more))
+    world.one.sync.now()
+    assert not world.one.sync.on and "deleted" in world.one.sync.look()["trouble"] and world.one.titles() == ["DSA"] and not world.one.secret
+
+
+def test_i_only_need_my_email_and_password(world, tmp_path, monkeypatch):
+    new = Laptop(tmp_path / "3", world.online, world.clock)
+    with pytest.raises(Refused, match="no project"):
+        new.sync.connect("", "", "me@example.com", "right")
+    assert new.sync.look()["ready"] is False
+    monkeypatch.setattr(sync, "PROJECT", {"url": URL, "key": KEY})
+    new.sync.connect("", "", "me@example.com", "right")
+    assert new.sync.on and new.sync.look()["ready"]
+
+
+def test_a_new_account_is_made_and_signed_in(world, tmp_path):
+    new = Laptop(tmp_path / "3", world.online, world.clock)
+    new.sync.connect(URL, KEY, " new@example.com ", "right", new=True)
+    assert {"email": "new@example.com", "password": "right"} in world.online.bodies and new.sync.look()["email"] == "new@example.com"
+    assert "right" not in json.dumps(new.store.dump()) and "right" not in json.dumps(new.store.get("sync"))
+
+
+@pytest.mark.parametrize("answer, words", [
+    ((200, {"id": "u"}), "open the link"), ((422, {"error_code": "weak_password"}), "too easy"), ((422, {"code": "user_already_exists"}), "Sign in instead"),
+    ((422, {"error_code": "signup_disabled"}), "closed"), ((400, {"error_code": "email_address_not_authorized"}), "closed"), ((429, {}), "didn't make"), ((400, {}), "didn't make"), ((500, {}), "can't reach")])
+def test_why_there_is_no_new_account(world, tmp_path, answer, words):
+    new = Laptop(tmp_path / "3", world.online, world.clock)
+    world.online.signup = answer
+    with pytest.raises(Refused, match=words):
+        new.sync.connect(URL, KEY, "new@example.com", "right", new=True)
+    assert not new.sync.on and not new.secret
+
+
+def test_todays_numbers_go_online_only_if_i_say_so(world):
+    days = lambda: {key: row["data"] for key, row in world.online.rows.items() if key[1].startswith("day_")}
+    world.both()
+    assert days() == {}
+    world.one.sync.share(True)
+    world.two.sync.share(True)
+    world.both()
+    assert len(days()) == 2 and world.one.store.get("laptop") != world.two.store.get("laptop")
+    before = world.online.rev
+    world.both(3)
+    assert world.online.rev == before  # they don't correct each other
+    world.one.day = {"day": "2026-12-28", "left": 0}
+    world.both()
+    assert sorted(day["left"] for day in days().values()) == [0, 3]
+    world.one.sync.share(False)
+    world.both()
+    assert [day and day["left"] for day in days().values()].count(None) == 1 and 3 in [day and day["left"] for day in days().values()]
+    assert not world.one.changed and "day_" not in json.dumps(world.one.store.get("settings"))
+
+
+def test_a_task_from_the_website_gets_a_time(world):
+    """As web/my.js writes it: without a block."""
+    task = {"title": "From my phone", "kind": "session", "day": str(day_of(NOW, world.one.planner.hours())), "minutes": 60, "start": None, "due": None, "priority": "high", "link": "", "notes": "",
+            "not_before": None, "repeat": "never", "series": "", "origin": "", "state": "open", "short": None, "moves": 0, "reason": "", "missed": False, "asking": False, "finished": None,
+            "deleted": False, "alarm": False, "id": "ab12cd34ef56"}
+    world.online.rev += 1
+    world.online.rows["task", task["id"]] = {"kind": "task", "id": task["id"], "data": {"task": task, "blocks": []}, "changed_at": NOW, "rev": world.online.rev}
+    world.both(3)
+    assert world.one.times() == world.two.times() and world.one.times()["From my phone"] >= NOW
+    assert len(world.online.rows["task", task["id"]]["data"]["blocks"]) == 1
+
+
+def test_the_numbers_of_a_day_hold_no_names(tmp_path):
+    from backend.day import Day
+    from backend.focus.screen import Screen
+    from backend.focus.tracker import Tracker
+    store, clock = Store(tmp_path), Clock()
+    screen = Screen(store)
+    for n in range(121):
+        screen.record(NOW + n, 0, "instagram.com")
+    day = Day(store, screen, Tracker(store), lambda: clock.now)
+    clock.now = NOW + 121
+    found = day.look()
+    assert (found["screen"], found["span"], found["left"], found["locked_until"], found["day"]) == (2, 120, 3, 0, "2026-12-28") and "instagram" not in json.dumps(found)
+    clock.now += 1
+    assert day.look() is found  # not worked out again within the minute
+    store.set("shorts", {"scrolls": 3, "window_start": NOW * 1000, "locked_until": (NOW + 3600) * 1000, "seen": []})
+    assert (day.look()["left"], day.look()["locked_until"]) == (0, NOW + 3600)
+    store.set("settings", {"screen_time": False})
+    clock.now += 60
+    assert day.look()["screen"] is None
+
+
+def test_the_account_page_talks_to_it(world, tmp_path, page):
+    assert page.put("/api/sync/share", json={"on": True}, headers=ADA).json()["share"] is True
+    assert page.put("/api/sync/share", json={"on": False}, headers=ADA).json()["share"] is False

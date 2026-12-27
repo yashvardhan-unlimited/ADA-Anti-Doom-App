@@ -511,3 +511,4 @@ kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px soli
   .composer textarea { flex-basis: 100%; } .composer #understand { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+#sync-off .joined { width: fit-content; margin-bottom: 18px; } #sync-own { margin-top: 18px; } #sync-own summary { cursor: pointer; } #sync-own p { margin-top: 12px; }

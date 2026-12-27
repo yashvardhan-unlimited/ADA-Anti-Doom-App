@@ -1,9 +1,10 @@
-"""The same tasks, goals and settings on all my laptops, through a Supabase project of my own.
+"""My account: the same tasks, goals and settings on all my laptops and on the website. Supabase keeps them.
 
 Every laptop keeps everything itself and works without the internet. Every few seconds this file compares it with what was
 last the same everywhere ("base"), sends what I changed here and takes what changed on another laptop. If both changed the
 same thing, what I did myself counts more than what ADA rearranged, and after that the newest change wins.
-The online part is dashboard/sync.sql. Nothing here runs until I connect.
+The online part is dashboard/sync.sql, and dashboard/account.json says which project ADA uses. I can also use one of my own.
+Nothing here runs until I sign in.
 """
 import base64
 import contextlib
@@ -16,6 +17,8 @@ import threading
 import time
 from dataclasses import asdict, fields
 from datetime import date
+from pathlib import Path
+from uuid import uuid4
 
 import httpx
 from pydantic import BaseModel, Field
@@ -35,13 +38,22 @@ LARGEST = 50_000   # characters in one row
 SECRET = "ADA sync" + (f" of {os.environ['ADA_DATA_DIR']}" if os.environ.get("ADA_DATA_DIR") else "")  # a test copy keeps its own
 ADDRESS = re.compile(r"https://[a-z0-9]{10,40}\.supabase\.co" + (r"|http://127\.0\.0\.1:\d+" if os.environ.get("ADA_DATA_DIR") else ""))
 
+PROJECT = json.loads((Path(__file__).parent / "dashboard" / "account.json").read_text(encoding="utf-8"))  # the publishable key is made to be public
+
 # The microphone, screen time, Sarvam's limit and updates are about one laptop
 SETTINGS = ("name", "language", "speaker", "gender", "pace", "emotion", "weekday", "weekend", "gap", "scrolls", "lock_minutes", "theme", "accent")
 MINE = ("title", "kind", "minutes", "due", "priority", "link", "notes", "not_before", "repeat", "alarm", "deleted")  # of a task: only I change these
 
 NO_INTERNET = "No connection just now. ADA keeps your changes and sends them later."
-AGAIN = "Please connect again: Supabase doesn't accept the sign-in any more."
+AGAIN = "Please sign in again: Supabase doesn't accept the old sign-in any more."
+DELETED = "This account was deleted, so you are signed out. Everything on this laptop is still here."
 GONE = "The online copy was deleted, so sync is off. Everything on this laptop is still here."
+
+
+REFUSALS = {"weak_password": "That password is too easy. Take at least 8 characters.", "user_already_exists": "There is an account with this email already. Sign in instead.",
+            "email_exists": "There is an account with this email already. Sign in instead.", "signup_disabled": "New accounts are closed at the moment.",
+            "email_address_invalid": "That email address doesn't work.", "email_address_not_authorized": "New accounts are closed at the moment.", "over_email_send_rate_limit": "Too many new accounts just now. Try again in an hour.",
+            "over_request_rate_limit": "Too many tries. Wait a few minutes."}
 
 
 class Lost(Exception):
@@ -109,12 +121,12 @@ def _is_secret(key):
 
 
 class Sync:
-    def __init__(self, store, planner, goals, on_settings=lambda: None, check_settings=lambda settings: None, clock=time.time, http=None, secrets=credentials):
-        """on_settings() is called after another laptop changed them. check_settings() raises if ADA can't use them."""
+    def __init__(self, store, planner, goals, on_settings=lambda: None, check_settings=lambda settings: None, clock=time.time, http=None, secrets=credentials, day=lambda: None):
+        """on_settings() is called after another laptop changed them. check_settings() raises if ADA can't use them. day(): see day.py."""
         self.store, self.planner, self.goals, self.clock = store, planner, goals, clock
         self.on_settings, self.check_settings, self.secrets = on_settings, check_settings, secrets
-        self.http = http  # made when it is needed
-        self.state = store.get("sync") or {}  # url, key, email, epoch, since, base {row: [rev, all of it, my part]}, changed {row: when}, odd [row]
+        self.http, self.day = http, day  # http is made when it is needed
+        self.state = store.get("sync") or {}  # url, key, email, epoch, since, base {row: [rev, all of it, my part]}, changed {row: when}, odd [row], share
         if self.state.get("odd"):  # perhaps this is a newer ADA that can read them
             for key in self.state["odd"]:
                 self.state["base"].pop(key, None)
@@ -130,10 +142,14 @@ class Sync:
         return bool(self.state.get("url"))
 
     def look(self):
-        return {"on": self.on, "email": self.state.get("email", ""), "last": self.last or None, "trouble": self.trouble, "waiting": len(self.state.get("changed", {}))}
+        return {"on": self.on, "email": self.state.get("email", ""), "last": self.last or None, "trouble": self.trouble, "waiting": len(self.state.get("changed", {})),
+                "share": bool(self.state.get("share")), "ready": bool(PROJECT["url"])}
 
-    def connect(self, url, key, email, password):
-        """Raises Refused with the reason. The password isn't kept, only the sign-in that Supabase gives for it."""
+    def connect(self, url, key, email, password, new=False):
+        """Raises Refused with the reason. new: make the account first. The password isn't kept, only the sign-in that Supabase gives for it."""
+        if not url.strip() and not PROJECT["url"]:
+            raise Refused("This ADA has no project for accounts yet. Fill in one of your own below.")
+        url, key = (url, key) if url.strip() else (PROJECT["url"], PROJECT["key"])
         url, key = url.strip().rstrip("/").removesuffix("/rest/v1"), key.strip()
         if not ADDRESS.fullmatch(url):
             raise Refused("The project address looks like https://abcdefgh.supabase.co")
@@ -144,12 +160,19 @@ class Sync:
         with self.working:
             before, self.state = self.state, {"url": url, "key": key, "email": email.strip(), "since": 0, "base": {}, "changed": {}, "odd": []}
             try:
+                if new:
+                    self._sign_up(email.strip(), password)
                 self._sign_in("password", {"email": email.strip(), "password": password})
                 self._ask("ada_sync", {"since": 2**62, "known": None, "changes": []})  # are the tables there?
+            except Refused:
+                self.state = before
+                raise
             except Exception as error:
                 self.state = before
-                raise Refused({400: "Wrong email or password, or you haven't confirmed this person in Supabase yet.", 401: "Supabase doesn't accept this key.", 403: "Supabase doesn't accept this key.",
-                               404: "The tables aren't there yet. Run the setup text in Supabase first."}.get(_status(error), "ADA can't reach this project. Check the address and your internet."))
+                if _status(error) and "53400" in error.response.text:  # see accounts.sql
+                    raise Refused("All places for this demo are taken. ADA works on this laptop without an account.")
+                raise Refused({400: "Wrong email or password, or this account isn't confirmed yet.", 401: "Supabase doesn't accept this key.", 403: "Supabase doesn't accept this key.",
+                               404: "The tables aren't there yet. Run the setup text in Supabase first.", 429: "Too many tries. Wait a few minutes."}.get(_status(error), "ADA can't reach this project. Check the address and your internet."))
             self._keep()
         self.now()
 
@@ -158,6 +181,14 @@ class Sync:
         self.wait = EVERY
         self._round()
         return self.trouble
+
+    def share(self, on):
+        """Show today's numbers on the website? Off deletes them there."""
+        with self.working:
+            if self.on:
+                self.state["share"] = on
+                self._keep()
+        self.now()
 
     def turn_off(self, why=""):
         """Everything stays on this laptop, and online too."""
@@ -230,6 +261,8 @@ class Sync:
                     if not self._changes():
                         break
             except Exception as error:
+                if _status(error) == 409 and "23503" in error.response.text:  # the rows have no owner any more
+                    return self._off(DELETED)
                 return self._failed(error)
             self.trouble, self.last, self.wait = "", self.clock(), EVERY
 
@@ -249,14 +282,23 @@ class Sync:
         settings = self.store.get("settings") or {}
         rows |= {f"setting/{name}": settings[name] for name in SETTINGS
                  if name in settings and not (name == "speaker" and settings[name].startswith("own"))}  # a recorded voice belongs to this laptop
+        if self.state.get("share") and (day := self.day()):
+            rows[self._my_day()] = day
         return rows
+
+    def _my_day(self):
+        """The row with this laptop's numbers. Each laptop has its own, and the others don't use it."""
+        own = self.store.get("laptop")
+        if not own:
+            self.store.set("laptop", own := uuid4().hex[:6])
+        return f"setting/day_{own}"
 
     def _changes(self):
         """What to send: the rows that aren't as in `base`. Also notes when I changed them."""
         with self.planner.lock, self.goals.lock:
-            rows, base, odd = self._rows(), self.state["base"], self.state["odd"]
+            rows, base, odd, day = self._rows(), self.state["base"], self.state["odd"], self._my_day()
         changed = [key for key, data in rows.items() if key not in odd and (key not in base or base[key][1] != _short(data)) and len(_text(data)) <= LARGEST]
-        changed += [key for key, known in base.items() if key not in rows and key not in odd and not key.startswith("setting/") and known[1] != _short(None)]
+        changed += [key for key, known in base.items() if key not in rows and key not in odd and (key == day or not key.startswith("setting/")) and known[1] != _short(None)]
         when = {key: self.state["changed"].get(key, self.clock()) for key in changed}
         if when != self.state["changed"]:
             self.state["changed"] = when
@@ -348,6 +390,16 @@ class Sync:
         self.token, self.ends = found["access_token"], self.clock() + found.get("expires_in", 3600) - 60
         self.secrets.write(found["refresh_token"], SECRET)  # each one works only once
 
+    def _sign_up(self, email, password):
+        answer = self._post("/auth/v1/signup", {"email": email, "password": password})
+        found = answer.json() if answer.content else {}
+        if answer.status_code in (400, 422, 429) or answer.status_code == 403:
+            why = found.get("error_code") or found.get("code")
+            raise Refused(REFUSALS.get(why, "Supabase didn't make this account. Check the email address and the password."))
+        answer.raise_for_status()
+        if not found.get("access_token"):  # it doesn't say so if there is an account already
+            raise Refused("Almost there: open the link in the email you get now, then sign in here. No email? You may have an account already.")
+
     def _ask(self, function, what):
         for again in (False, True):
             if not self.token or not 0 < self.ends - self.clock() < 86400 or again:
@@ -369,10 +421,15 @@ def _status(error):
 
 
 class Connect(BaseModel):
-    url: str = Field(max_length=200)
-    key: str = Field(max_length=1000)
+    url: str = Field("", max_length=200)  # "": the project in account.json
+    key: str = Field("", max_length=1000)
     email: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=1, max_length=200)
+    new: bool = False
+
+
+class Share(BaseModel):
+    on: bool
 
 
 def add_routes(app, sync):
@@ -382,12 +439,17 @@ def add_routes(app, sync):
 
     @app.put("/api/sync")
     def connect(what: Connect):
-        sync.connect(what.url, what.key, what.email, what.password)
+        sync.connect(what.url, what.key, what.email, what.password, what.new)
         return sync.look()
 
     @app.post("/api/sync")
     def now():
         sync.now()
+        return sync.look()
+
+    @app.put("/api/sync/share")
+    def share(what: Share):
+        sync.share(what.on)
         return sync.look()
 
     @app.delete("/api/sync")

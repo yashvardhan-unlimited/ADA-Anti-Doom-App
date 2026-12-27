@@ -30,6 +30,7 @@
       <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
       <button role="tab" id="tab-bot" aria-controls="bot-page"><i aria-hidden="true">&#xE99A;</i>Bot</button>
       <button role="tab" id="tab-voices" aria-controls="voices-page"><i aria-hidden="true">&#xE767;</i>Voices</button>
+      <button role="tab" id="tab-account" aria-controls="account-page"><i aria-hidden="true">&#xE77B;</i>Account</button>
       <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings<small id="update-badge" hidden>Update</small></button>
     </nav>
   </header>
@@ -55,7 +56,7 @@
         <li>I never record what you type, and I never take screenshots. Your history stays on this laptop.</li>
       </ul>
       <p id="welcome-error" class="error" role="alert"></p>
-      <button>Let's start</button>
+      <div class="line"><button>Let's start</button><button id="welcome-account" class="quiet">Start, and sign in to my account</button></div>
     </form>
   </dialog>
 
@@ -334,6 +335,36 @@
         <button id="voice-talk" type="button" class="quiet"><i aria-hidden="true">&#xE720;</i>Talk to ADA</button>
       </div>
     </section>
+    <section id="account-page" role="tabpanel" aria-labelledby="tab-account" hidden>
+      <div class="page-head"><h2>Account</h2><p class="soft">The same tasks and goals on all your laptops, and on the website. You don't need an account: without one, everything stays on this laptop.</p></div>
+      <div id="sync" class="panel">
+        <form id="sync-off">
+          <div class="joined" role="group" aria-label="What to do"><button id="sync-in" type="button" class="quiet" aria-pressed="true">Sign in</button><button id="sync-new" type="button" class="quiet" aria-pressed="false">Create account</button></div>
+          <label>Email <input id="sync-email" type="email" autocomplete="username" maxlength="200" required></label>
+          <label>Password <input id="sync-password" type="password" autocomplete="current-password" maxlength="72" required></label>
+          <p id="sync-new-note" class="soft" hidden>At least 8 characters, and one you use nowhere else. ADA can't send you a new one yet, so keep it safe.</p>
+          <p class="soft"><strong>What goes online:</strong> your tasks with notes and links, your goals, and settings such as your name. Never your Sarvam key, recordings, videos or the names of your apps. The person who runs ADA's online database could read it. The tasks on this laptop are added to your account.</p>
+          <button id="sync-go">Sign in</button>
+          <details id="sync-own"><summary>Use a Supabase project of my own</summary>
+            <p class="soft">Then nobody else keeps your tasks. Make a free project in <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>, <button id="sync-copy" type="button" class="link">copy the setup text</button> and run it in its SQL Editor. Then add yourself under Authentication → Users. <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/docs/sync.md" target="_blank" rel="noopener">All steps</a></p>
+            <label>Project address <input id="sync-url" placeholder="https://abcdefgh.supabase.co" autocomplete="off" spellcheck="false"></label>
+            <label>Publishable key <input id="sync-key" placeholder="sb_publishable_..." autocomplete="off" spellcheck="false"></label>
+          </details>
+        </form>
+        <div id="sync-on" hidden>
+          <h3 id="sync-who"></h3>
+          <p id="sync-state" class="soft"></p>
+          <label class="tick"><input id="sync-share" type="checkbox"> Show today's numbers on the website</label>
+          <p class="soft">Scrolls left, the lock, and minutes of screen time and study, once a minute. Never which app, website or video.</p>
+          <p><a id="sync-site" href="https://yashvardhan-unlimited.github.io/ADA-Anti-Doom-App/my.html" target="_blank" rel="noopener">Open My ADA on the website</a></p>
+          <div class="line"><button id="sync-now" type="button">Look now</button><button id="sync-stop" type="button" class="quiet">Sign out</button>
+            <button id="sync-delete" type="button" class="quiet danger">Delete the online copy</button></div>
+        </div>
+        <p id="sync-trouble" class="error" role="alert"></p>
+        <p id="sync-said" class="soft" role="status"></p>
+      </div>
+    </section>
+
     <section id="settings-page" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <div class="page-head"><h2>Settings</h2></div>
       <div id="update-new" class="panel" hidden>
@@ -396,31 +427,10 @@
         <button>Save key</button><span id="key-saved" class="soft" role="status"></span>
         <p class="soft"><a href="https://indus.sarvam.ai/key-management" target="_blank" rel="noopener">Get a key from Sarvam</a></p>
       </form>
-      <div id="sync" class="panel">
-        <h3>My other laptops</h3>
-        <p class="soft">The same tasks, timetable, goals and settings on each of your laptops. They meet in a free <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> project of your own. Without internet ADA works as always, and catches up later.</p>
-        <form id="sync-off" autocomplete="off">
-          <p>1. Only once: make a project in Supabase, <button id="sync-copy" type="button" class="link">copy the setup text</button> and run it in its SQL Editor. Then add yourself under Authentication → Users. <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/docs/sync.md" target="_blank" rel="noopener">All steps</a></p>
-          <p>2. On each laptop, fill in the same four things:</p>
-          <label>Project address <input id="sync-url" placeholder="https://abcdefgh.supabase.co" autocomplete="off" spellcheck="false" required></label>
-          <label>Publishable key <input id="sync-key" placeholder="sb_publishable_..." autocomplete="off" spellcheck="false" required></label>
-          <label>Email <input id="sync-email" type="email" autocomplete="off" required></label>
-          <label>Password <input id="sync-password" type="password" autocomplete="off" required></label>
-          <p class="soft">What goes online: your tasks with notes and links, goals, and settings such as your name. Never your Sarvam key, recordings, screen time, videos or alarms.</p>
-          <button>Connect</button>
-        </form>
-        <div id="sync-on" hidden>
-          <p id="sync-state"></p>
-          <div class="line"><button id="sync-now" type="button">Look now</button><button id="sync-stop" type="button" class="quiet">Turn off here</button>
-            <button id="sync-delete" type="button" class="quiet danger">Delete the online copy</button></div>
-        </div>
-        <p id="sync-trouble" class="error" role="alert"></p>
-        <p id="sync-said" class="soft" role="status"></p>
-      </div>
       <div class="panel">
         <h3>This laptop</h3>
         <label class="tick"><input id="startup" type="checkbox"> Start ADA when Windows starts</label>
-        <p class="soft">Your timetable, alarms, screen time, study history, videos and voice files are kept only on this laptop, unless you connect another laptop above.</p>
+        <p class="soft">Your timetable, alarms, screen time, study history, videos and voice files are kept only on this laptop, unless you sign in on the Account page.</p>
         <button id="forget" type="button" class="quiet danger">Delete my data</button>
       </div>
       <div class="panel">

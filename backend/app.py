@@ -25,6 +25,7 @@ from . import lines, logo, pet, pet_talk, rules, running, sarvam, startup, theme
 from .alarms import RING_SECONDS, Alarms
 from .blocker import InputBlocker
 from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, GUARD, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
+from .day import Day
 from .feed import Decision, Feed
 from .focus.groups import TYPES, is_neutral, site_of
 from .focus.engine import AWAY_SECONDS
@@ -116,7 +117,7 @@ class App:
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
-        self.sync = Sync(self.store, self.planner, self.goals, self.settings_changed, lambda settings: Settings(**settings))
+        self.sync = Sync(self.store, self.planner, self.goals, self.settings_changed, lambda settings: Settings(**settings), day=Day(self.store, self.screen, self.tracker).look)
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,
                          self.voice_settings, self.voice.tell, self.voice.hush, lambda: self.own.recording or mic_in_use())
