@@ -35,6 +35,7 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 27 | "Not done" for a task that was never ticked made a second block with the same number, and from then on the timetable couldn't be saved. ADA's own buttons can't cause it | High | `test_not_done_only_counts_for_something_that_is_ticked` |
 | 28 | In "Talk to ADA", a button with a very long task name made the window over 1,300 pixels wide | Medium | `test_a_long_name_is_cut_on_a_button`, and pictures in every language |
 | 29 | Screen time gave an error for a day in the year 9999 | Low | In `tests/test_server.py` |
+| 30 | Recording a voice failed without a useful reason: a noisy recording was refused, and nobody could hear or see what was wrong | High | `test_ada_shows_what_she_heard_and_i_can_send_it_again`, `test_advice_about_the_recording`, and the real Sarvam with a computer voice |
 
 ## Still there
 
@@ -42,6 +43,7 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 |---|---|---|
 | Reels were only tested on a copy of Instagram's page addresses, never on the real site | High until tested | The real site needs a sign-in |
 | Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is her safe way out. The feed stays locked |
+| ADA may not notice a call on Yash's Windows version (build 26300). She reads Windows' own list of apps that use the microphone, and its newest entry is from 25 November | Medium, not confirmed | Needs a test in a real call: ADA must stay quiet and the robot must hide |
 | Document AI can read a wrong time. It had one wrong end in 16 classes | Medium | You check every class before it is saved |
 | Short names such as DSA can be misheard, for example in Hindi and Odia | Medium | You check every plan, and ADA asks when she isn't sure |
 | Uninstalling doesn't delete a recorded voice at Sarvam | Medium | An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first |

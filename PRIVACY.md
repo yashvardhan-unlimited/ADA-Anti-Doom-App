@@ -39,7 +39,7 @@ In an incognito window ADA keeps only "private window" and the time.
 | You choose a photo or PDF of your class timetable | A photo is drawn again first, so that the place and time stored in it don't go along. A PDF goes as it is. Sarvam keeps files for up to 8 days, and I found no way to delete them earlier. ADA keeps nothing |
 | You talk to ADA | Your voice recording. Then the words, the last 6 turns of the talk (also the card that you reply to), today's tasks (names, times, priorities, whether they are done), your free time and study time today, and the type of the app in front, such as "games". Not its name, no titles and no notes |
 | She answers | Her answer, to turn it into her voice. ADA doesn't keep that file |
-| You record a real voice for ADA | The recording: first to Saaras, to check that you said "I agree that ADA may use my voice", and then to Voice Cloning. Sarvam keeps the recording and the voice made from it until you delete them. ADA keeps only the number of that voice and the name you gave it, never the recording. Sarvam doesn't get that name |
+| You record a real voice for ADA and press "Send to Sarvam" | The recording: first to Saaras, to check that you said "I agree that ADA may use my voice", and then to Voice Cloning. Sarvam keeps the recording and the voice made from it until you delete them. ADA keeps only the number of that voice and the name you gave it, never the recording. Sarvam doesn't get that name |
 | ADA speaks with that voice | The same words as with her normal one |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 

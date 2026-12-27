@@ -1,7 +1,10 @@
 """Whose voice ADA has, and the recorded one, with a pretend microphone and Sarvam. Nothing here makes a real voice."""
+import array
 import base64
 import io
 import json
+import math
+import random
 import threading
 import time
 import wave
@@ -23,16 +26,25 @@ SAID = "I agree that Ada may use my voice. Today I will finish my work first."
 
 
 class No(Exception):
-    def __init__(self, status):
-        self.status_code = status
+    def __init__(self, status, body=None):
+        self.status_code, self.body = status, body
 
 
-def clip(seconds):
+def clip(seconds, before=0.0, after=0.0, loud=8000, noise=20):
+    """Someone who speaks: words of 0.3 seconds with short pauses, over a quiet hiss"""
+    luck = random.Random(1)
+    def sample(n):
+        t = n / 16000 - before
+        word = loud * math.sin(n / 9) if 0 <= t < seconds and t % 0.4 < 0.3 else 0
+        return max(-32768, min(32767, int(word + luck.gauss(0, noise))))
     file = io.BytesIO()
     with wave.open(file, "wb") as out:
         out.setparams((1, 2, 16000, 0, "NONE", None))
-        out.writeframes(b"\1\1" * int(16000 * seconds))
+        out.writeframes(array.array("h", map(sample, range(int(16000 * (before + seconds + after))))).tobytes())
     return file.getvalue()
+
+
+CLIP = clip(8)
 
 
 class Sarvam:
@@ -69,15 +81,16 @@ class Sarvam:
 def make(world, name="Mine"):
     """Records one more voice. Returns how the settings call it."""
     world.own.record(name)
+    world.own.make(name)
     return world.own.list()[-1]["id"]
 
 
 class World:
     def __init__(self, folder):
-        self.store, self.sarvam, self.heard, self.clip, self.call, self.gone, self.sent, self.key = Store(folder), Sarvam(), SAID, clip(8), False, 0, [], "key"
-        self.press = True  # Send, Cancel (False), or nothing until the time is over (None)
+        self.store, self.sarvam, self.heard, self.clip, self.call, self.gone, self.sent, self.key = Store(folder), Sarvam(), SAID, CLIP, False, 0, [], "key"
+        self.press, self.played = True, []  # Done, Cancel (False), or nothing until the time is over (None)
         self.own = voices.OwnVoice(self.store, lambda: self.call, on_gone=lambda: setattr(self, "gone", self.gone + 1), record=self.record,
-                                   hear=self.hear, service=self.sarvam, key=lambda: self.key)
+                                   hear=self.hear, service=self.sarvam, key=lambda: self.key, play=self.played.append)
 
     def record(self, enough, seconds):
         assert self.own.recording and seconds <= 30
@@ -96,6 +109,7 @@ class World:
     def refused(self, words):
         with pytest.raises(Refused, match=words):
             self.own.record("Mine")
+            self.own.make("Mine")
         assert not self.own.recording and self.own.lock.acquire(blocking=False)
         self.own.lock.release()
 
@@ -180,7 +194,9 @@ def test_speak_goes_to_the_right_product(monkeypatch):
 # --- Consent ---
 
 @pytest.mark.parametrize("heard, yes", [
-    (SAID, True), ("Um, I agree that ADA may use my voice", True), ("i agree that aida may use my voice today i will", True),
+    (SAID, True), ("I agreed that ADM will use my voice. Today", True), ("I agree that ADMA use my voices", True), ("I agree 80 may use my wise", False),
+    ("I disagree that ADA may use my voice", False), ("No, I will never agree that ADA may use my voice", False), ("I agree. Today I will finish my work first, and then I use my voice", False),
+    ("Um, I agree that ADA may use my voice", True), ("i agree that aida may use my voice today i will", True),
     ("I agree that ADA may not use my voice.", False), ("I don't agree that ADA may use my voice.", False), ("I agree that she can’t use my voice", False),
     ("Today I will finish my work first.", False), ("I agree.", False), ("my voice, I agree", False), ("", False), ("मैं सहमत हूँ", False)])
 def test_the_sentence_must_be_heard(heard, yes):
@@ -242,12 +258,66 @@ def test_the_one_voice_from_before_moves_into_the_list(world):
 
 
 @pytest.mark.parametrize("change, words", [
-    ({"press": False}, "Nothing was sent"), ({"press": None}, "Nothing was sent"), ({"clip": b""}, "heard nothing"), ({"clip": clip(3)}, "too short"),
+    ({"press": False}, "Nothing was sent"), ({"clip": b""}, "heard nothing"), ({"clip": clip(3)}, "too short"), ({"clip": clip(9, loud=0, noise=900)}, "only noise"),
     ({"clip": microphone.NoMicrophone(2)}, "can't use the microphone"), ({"call": True}, "after your call")])
 def test_nothing_leaves_the_laptop(world, change, words):
     vars(world).update(change)
     world.refused(words)
     assert world.sent == [] and world.sarvam.kept == {} and world.own.list() == []
+
+
+def test_nothing_is_sent_until_i_heard_it_and_press_send(world):
+    world.press = None  # the time ran out
+    found = world.own.record("Mine")
+    assert world.sent == [] and world.sarvam.kept == {} and 5 < found["seconds"] < 9 and found["advice"] == ""
+    world.own.listen()
+    world.own.make("Mine")
+    assert world.sent == world.played and world.own.list()[0]["ready"], "I hear what Sarvam gets"
+    for job in (world.own.listen, lambda: world.own.make("Other")):
+        with pytest.raises(Refused, match="Record it first"):
+            job()
+
+
+def test_after_cancel_the_recording_is_gone(world):
+    world.own.record("Mine")
+    world.own.stop(False)
+    with pytest.raises(Refused, match="Record it first"):
+        world.own.make("Mine")
+    assert world.sent == []
+
+
+def test_a_forgotten_recording_goes_by_itself(world, monkeypatch):
+    monkeypatch.setattr(voices, "KEEP_SECONDS", 0.05)
+    world.own.record("Mine")
+    time.sleep(0.3)
+    with pytest.raises(Refused, match="Record it first"):
+        world.own.listen()
+
+
+def test_ada_shows_what_she_heard_and_i_can_send_it_again(world, caplog):
+    world.heard = "Today the energy I have, I want to share"
+    world.own.record("Mine")
+    with pytest.raises(Refused, match="Today the energy I have, I want to share"):
+        world.own.make("Mine")
+    assert "energy" not in caplog.text and "sentence" in caplog.text, "the log says that it happened, but not my words"
+    world.heard = SAID
+    world.own.make("Mine")
+    assert world.own.list()[0]["ready"]
+
+
+@pytest.mark.parametrize("recording, words", [
+    (clip(8), ""), (clip(8, noise=1500), "noise"), (clip(8, loud=60000), "too loud"), (clip(8, loud=250, noise=3), "")])
+def test_advice_about_the_recording(world, recording, words):
+    world.clip = recording
+    advice = world.own.record("Mine")["advice"]
+    assert words in advice and bool(words) == bool(advice), advice
+
+
+def test_silence_before_and_after_is_cut_off(world):
+    world.clip = clip(8, before=4, after=6)
+    world.own.record("Mine")
+    world.own.make("Mine")
+    assert 8 < voices.seconds_of(world.sent[0]) < 9.2
 
 
 def test_the_clip_is_never_a_file(world, tmp_path):
@@ -260,7 +330,8 @@ def test_the_clip_is_never_a_file(world, tmp_path):
 
 # --- When Sarvam doesn't answer, or says no ---
 
-@pytest.mark.parametrize("error, words", [(No(422), "quiet room"), (No(403), "another voice"), (No(402), "credits"), (sarvam.LimitReached(), "limit")])
+@pytest.mark.parametrize("error, words", [(No(422), "quiet room"), (No(403), "another voice"), (No(402), "credits"), (sarvam.LimitReached(), "limit"),
+    (No(422, {"error": {"failed_checks": ["single_speaker"]}}), "one person"), (No(422, {"error": {"failed_checks": ["volume"]}}), "closer")])
 def test_sarvam_says_no(world, error, words):
     world.sarvam.error = error
     world.refused(words)
@@ -334,7 +405,11 @@ def test_the_page_can_record_rename_and_delete(page, world):
     for wrong in ({}, {"consent": True}, {"consent": False, "name": "Me"}, {"name": "Me"}, {"consent": True, "name": "x" * 31}):
         assert page.post("/api/voice/record", json=wrong).status_code == 422
     assert world.sent == []
-    assert page.post("/api/voice/record", json={"consent": True, "name": "Me"}).status_code == 200
+    assert page.post("/api/voice/play").status_code == 409 and page.post("/api/voice/make", json={"consent": True, "name": "Me"}).status_code == 409
+    assert page.post("/api/voice/record", json={"consent": True, "name": "Me"}).json()["advice"] == "" and own() == []
+    assert page.post("/api/voice/play").status_code == 200 and len(world.played) == 1
+    assert page.post("/api/voice/make", json={"name": "Me"}).status_code == 422 and world.sent == [], "not without consent"
+    assert page.post("/api/voice/make", json={"consent": True, "name": "Me"}).status_code == 200
     [voice] = own()
     assert voice["name"] == "Me" and voice["ready"]
     assert page.put("/api/settings", json={"speaker": voice["id"]}).status_code == 200
@@ -443,7 +518,7 @@ def test_a_key_that_cant_clone_is_still_a_good_key(monkeypatch):
 def test_ada_records_one_voice_at_a_time(world):
     """Two presses at once make one voice."""
     wait, inside = threading.Event(), threading.Event()
-    world.own._record = lambda enough, seconds: (inside.set(), wait.wait(5), world.own.stop(True), clip(8))[-1]
+    world.own._record = lambda enough, seconds: (inside.set(), wait.wait(5), world.own.stop(True), CLIP)[-1]
     first = threading.Thread(target=world.own.record, args=("One",))
     first.start()
     inside.wait(5)
@@ -451,4 +526,5 @@ def test_ada_records_one_voice_at_a_time(world):
         world.own.record("Two")
     wait.set()
     first.join(5)
+    world.own.make("One")
     assert len(world.sarvam.kept) == 1

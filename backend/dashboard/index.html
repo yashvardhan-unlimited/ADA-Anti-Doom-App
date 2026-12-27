@@ -452,11 +452,11 @@
     <label>Name of this voice <input id="own-name" maxlength="30" placeholder="My voice" autocomplete="off"></label>
     <p><b>The recording goes to Sarvam.</b> Sarvam makes an AI voice from it and keeps it until you delete it here. ADA doesn't keep the recording on this laptop. Sarvam charges for this.</p>
     <label class="tick"><input id="own-agree" type="checkbox"> The person who reads this aloud agrees that ADA sends it to Sarvam and speaks with this voice.</label>
-    <p>Then press Record, and read all of this aloud:</p>
+    <p>Then press Record and read all of this aloud. Read it the way you talk to a friend, because ADA copies that too. Best in a quiet room, close to the laptop.</p>
     <blockquote><b id="own-sentence"></b> <span id="own-passage"></span></blockquote>
     <p id="own-state" role="status"></p>
     <p id="own-error" class="error" role="alert"></p>
-    <div class="line"><button id="own-record" type="button" disabled>Record</button><button id="own-send" type="button" hidden>Send to Sarvam</button><button id="own-close" type="button" class="quiet">Cancel</button></div>
+    <div class="line"><button id="own-record" type="button" disabled>Record</button><button id="own-done" type="button" hidden>Done</button><button id="own-send" type="button" hidden>Send to Sarvam</button><button id="own-play" type="button" class="quiet" hidden>▶ Listen to it</button><button id="own-again" type="button" class="quiet" hidden>Record again</button><button id="own-close" type="button" class="quiet">Cancel</button></div>
   </dialog>
   <dialog id="voice-edit" aria-labelledby="voice-edit-title">
     <form id="voice-form" autocomplete="off">

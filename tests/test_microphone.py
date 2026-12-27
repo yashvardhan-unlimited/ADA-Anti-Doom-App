@@ -46,6 +46,11 @@ def test_silence_is_nothing(samples):
     assert microphone.record(said(), audio=Windows(samples)) == b""
 
 
+def test_a_voice_can_have_more_detail():
+    with wave.open(io.BytesIO(microphone.record(said(), audio=Windows([5000] * 48), rate=24000))) as file:
+        assert file.getframerate() == 24000 and file.getnframes() == 48
+
+
 def test_it_ends_by_itself():
     windows = Windows([9000] * 10)
     assert microphone.record(threading.Event(), seconds=1, audio=windows)

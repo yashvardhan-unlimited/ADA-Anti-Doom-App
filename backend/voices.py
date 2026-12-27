@@ -1,11 +1,17 @@
 """Whose voice ADA has: one of Sarvam's, or one that a person recorded for her and agreed to."""
+import array
+import contextlib
+import difflib
+import functools
 import io
 import logging
+import math
 import re
 import secrets
 import threading
 import time
 import wave
+import winsound
 from typing import Annotated, Literal
 
 from fastapi import HTTPException
@@ -38,6 +44,14 @@ SENTENCE = "I agree that ADA may use my voice."
 PASSAGE = "Today I will finish my work first. Then I can rest, watch something good, and sleep on time. One task, then the next, and the day is mine."
 SECONDS = 28            # Saaras takes at most 30
 SHORTEST = 5            # Sarvam needs this much
+SPOKEN = 4              # and this much of it spoken, without the pauses
+RATE = 24000            # samples per second. More doesn't make the voice better, says Sarvam
+NOISY = 14              # decibels between words and pauses. Below this, Sarvam misunderstands words
+KEEP_SECONDS = 600      # a recording that I neither send nor cancel
+# What Sarvam finds wrong with a recording -> what to do about it
+FAILED = {"single_speaker": "Sarvam hears more than one person. Only one may speak.", "clipping": "It is too loud. Move away from the microphone a little.",
+          "volume": "It is too quiet. Move closer to the microphone.", "snr": "There is too much noise. Try a quiet room.",
+          "duration": "There is too little speech in it. Read all of the text.", "speech_ratio": "There is too little speech in it. Read without long pauses."}
 STILL_MAKING = 120      # seconds in which a voice can still appear at Sarvam after ADA gave up
 
 
@@ -71,8 +85,15 @@ def speak(text, language_code, speaker):
 def agreed(heard):
     """Did the person say the sentence?"""
     words = " ".join(re.findall(r"[a-z']+", heard.lower().replace("’", "'")))
-    found = re.search(r"\bi agree\b(.{0,40}?)\bmy voice\b", words)
-    return bool(found) and not re.search(r"\b(not|never|cannot|no)\b|n't\b", found[1])
+    words = words.split()
+    close = lambda word, meant: difflib.SequenceMatcher(None, word, meant).ratio() >= 0.8  # "agreed", "voices"
+    for n, word in enumerate(words):
+        if close(word, "agree") and not word.startswith("dis"):
+            for end in range(n + 2, min(n + 10, len(words))):
+                if words[end - 1] == "my" and close(words[end], "voice"):
+                    said = words[max(0, n - 4):end]
+                    return not any(other in ("not", "never", "cannot", "no") or other.endswith("n't") for other in said)
+    return False
 
 
 def seconds_of(clip):
@@ -80,16 +101,44 @@ def seconds_of(clip):
         return file.getnframes() / file.getframerate()
 
 
+def examine(clip):
+    """(the recording without the silence around it, seconds of speech, advice). Raises Refused if nobody speaks."""
+    with wave.open(io.BytesIO(clip)) as file:
+        rate, samples = file.getframerate(), array.array("h", file.readframes(file.getnframes()))
+    size = rate // 33  # 30 ms
+    parts = [samples[n:n + size] for n in range(0, len(samples) - size + 1, size)]
+    loud = [20 * math.log10(max(1, math.sqrt(sum(x * x for x in part) / size))) for part in parts]
+    ranked = sorted(loud)
+    quiet, words = (ranked[len(ranked) // 10], ranked[len(ranked) * 9 // 10]) if ranked else (0, 0)
+    if words - quiet < 5:
+        raise Refused("ADA heard only noise. Check that this is the right microphone, and move closer. Nothing was sent.")
+    spoken = [n for n, level in enumerate(loud) if level > (quiet + words) / 2]
+    around = 10  # parts to leave on both sides
+    kept = samples[max(0, spoken[0] - around) * size:(spoken[-1] + 1 + around) * size]
+    file = io.BytesIO()
+    with wave.open(file, "wb") as out:
+        out.setparams((1, 2, rate, 0, "NONE", None))
+        out.writeframes(kept.tobytes())
+    advice = ""
+    if sum(abs(x) > 32000 for x in kept) > len(kept) / 100:
+        advice = "It is too loud, so it crackles. Move away from the microphone a little and record it again."
+    elif words - quiet < NOISY:
+        advice = "There is a lot of noise in it. A fan or a big room does that. Move closer to the microphone and record it again."
+    return file.getvalue(), len(spoken) * size / rate, advice
+
+
 class OwnVoice:
     """The recorded voices. A clip is only in memory. Kept for each: its id at Sarvam (or "" if ADA doesn't know how it ended), and my name for it."""
-    def __init__(self, store, in_call=lambda: False, quiet=lambda: None, on_gone=lambda: None, record=microphone.record,
-                 hear=saaras.transcribe, service=clone, key=sarvam.read_key):
+    def __init__(self, store, in_call=lambda: False, quiet=lambda: None, on_gone=lambda: None, record=functools.partial(microphone.record, rate=RATE),
+                 hear=functools.partial(saaras.transcribe, language_code=clone.LANGUAGE, keyterms=["ADA"]), service=clone, key=sarvam.read_key,
+                 play=lambda clip: winsound.PlaySound(clip, winsound.SND_MEMORY)):
         """quiet() stops ADA's own voice. on_gone() deletes the files that were spoken with a recorded one."""
         self.store, self.in_call, self.quiet, self.on_gone = store, in_call, quiet, on_gone
-        self._record, self.hear, self.service, self.key = record, hear, service, key
+        self._record, self.hear, self.service, self.key, self.play = record, hear, service, key, play
         self.lock = threading.Lock()      # one recording or deletion at a time
         self.writing = threading.Lock()   # the list
-        self.enough, self.send, self.recording = threading.Event(), False, False
+        self.enough, self.dropped, self.recording = threading.Event(), False, False
+        self.clip = None  # recorded, and not sent yet
         self.asked = ("", False)  # (the key, may it clone voices?)
         self._move_old()
 
@@ -158,32 +207,68 @@ class OwnVoice:
         return bool(key) and self.asked[1]
 
     def record(self, name):
-        """Listens until I press Send, and makes one more voice. Raises Refused with the reason if there is none."""
-        if not self.lock.acquire(blocking=False):
-            raise Refused("ADA is still busy with the last recording.")
-        try:
-            label = self._label(name)
+        """Listens until I press Done. Nothing is sent yet. Returns {"seconds", "advice"}, or raises Refused with the reason."""
+        with self._alone():
+            self._label(name)
             if len(self._kept()) >= MOST:
                 raise Refused(f"You have {MOST} voices. Delete one first.")
             if self.in_call():
                 raise Refused("Another app uses the microphone. Try again after your call.")
             self.quiet()
-            self.enough, self.send, self.recording = threading.Event(), False, True
+            self.clip = None
+            self.enough, self.dropped, self.recording = threading.Event(), False, True
             try:
                 clip = self._record(self.enough, SECONDS)
             except microphone.NoMicrophone:
                 raise Refused("ADA can't use the microphone. Check it in Windows Settings, under Privacy and security.")
             finally:
                 self.recording = False
-            if not self.send:
+            if self.dropped:
                 raise Refused("Nothing was sent. The recording is gone.")
             if not clip:
                 raise Refused("ADA heard nothing. Nothing was sent.")
-            if seconds_of(clip) < SHORTEST:
+            clip, spoken, advice = examine(clip)
+            if seconds_of(clip) < SHORTEST or spoken < SPOKEN:
                 raise Refused("That was too short. Read all of the text. Nothing was sent.")
-            self._make(clip, label)
+            self.clip = clip
+            timer = threading.Timer(KEEP_SECONDS, lambda: self._forget(clip))
+            timer.daemon = True
+            timer.start()
+            return {"seconds": round(seconds_of(clip), 1), "advice": advice}
+
+    @contextlib.contextmanager
+    def _alone(self):
+        if not self.lock.acquire(blocking=False):
+            raise Refused("ADA is still busy with the last recording.")
+        try:
+            yield
         finally:
             self.lock.release()
+
+    def _forget(self, clip):
+        if self.clip is clip:
+            self.clip = None
+
+    def _recorded(self):
+        if not self.clip:
+            raise Refused("Record it first.")
+        return self.clip
+
+    def listen(self):
+        """Plays the recording, as Sarvam would get it."""
+        clip = self._recorded()
+        self.quiet()
+        try:
+            self.play(clip)
+        except RuntimeError:
+            raise Refused("Windows couldn't play it. Check your speakers.")
+
+    def make(self, name):
+        """Sends the recording and makes the voice. If that fails, the recording stays, so that I can listen to it or try again."""
+        with self._alone():
+            clip, label = self._recorded(), self._label(name)
+            self._make(clip, label)
+            self.clip = None
 
     def _make(self, clip, label):
         try:
@@ -191,7 +276,9 @@ class OwnVoice:
         except Exception as error:
             raise Refused(self._why(error))
         if not agreed(heard):
-            raise Refused(f"ADA didn't hear “{SENTENCE}”, so she made no voice. Read that sentence first.")
+            logging.warning("Voice cloning: the sentence wasn't in the %d words of the recording", len(heard.split()))
+            raise Refused(f"ADA made no voice, because she didn't hear “{SENTENCE}” in it. " + (f"She understood: “{heard[:160]}”. " if heard else "She understood nothing. ") +
+                          "Press ▶ to check the recording, or record it again closer to the microphone.")
         key = secrets.token_hex(4)
         name = f"ADA voice {key}"  # Sarvam doesn't get the name that I gave it
         self._put({"key": key, "id": "", "name": name, "label": label, "at": time.time()})  # so that it can be deleted, whatever happens now
@@ -205,20 +292,26 @@ class OwnVoice:
 
     @staticmethod
     def _why(error):
-        logging.warning("Voice cloning: %s", sarvam.describe(error))
-        status = getattr(error, "status_code", None)
+        status, body = getattr(error, "status_code", None), str(getattr(error, "body", ""))
+        failed = [name for name in FAILED if name in body] if status == 422 else []
+        logging.warning("Voice cloning: %s %s", sarvam.describe(error), " ".join(failed))
+        if failed:
+            return f"Sarvam couldn't use this recording. {FAILED[failed[0]]}"
         if status == 422:
             return "Sarvam couldn't use this recording. Try again in a quiet room, and closer to the microphone."
         if status == 403:
             return "Sarvam doesn't let your key make another voice. ADA keeps her normal voice."
         return f"{sarvam.refusal(error)} ADA keeps her normal voice."
 
-    def stop(self, send):
-        self.send = send
+    def stop(self, keep):
+        """I have read it (keep), or I don't want it any more."""
+        if not keep:
+            self.dropped, self.clip = True, None
         self.enough.set()
 
     def delete_all(self):
         """Raises Refused if one of them is still there, but tries all of them."""
+        self.stop(False)
         trouble = None
         for voice in self.list():
             try:
@@ -230,7 +323,6 @@ class OwnVoice:
 
     def delete(self, voice):
         """At Sarvam first, and then here. Raises Refused if Sarvam may still have it, and then ADA still knows it."""
-        self.stop(False)
         if not self.lock.acquire(timeout=3):
             raise Refused("ADA is still making the voice. Try again in a minute.")
         try:
@@ -264,7 +356,7 @@ class Consent(Named):
 
 
 class Stop(BaseModel):
-    send: bool
+    keep: bool
 
 
 class Preview(BaseModel):
@@ -295,12 +387,21 @@ def add_routes(app, own, preview):
 
     @app.post("/api/voice/record")
     def record(consent: Consent):
-        """Answers when the voice is made. No file can be sent here: ADA only takes what she records herself."""
-        tried(own.record, consent.name)
+        """Answers when the recording is over. No file can be sent here: ADA only takes what she records herself."""
+        return tried(own.record, consent.name)
+
+    @app.post("/api/voice/play")
+    def play():
+        tried(own.listen)
+
+    @app.post("/api/voice/make")
+    def make(consent: Consent):
+        """Sends the recording to Sarvam, and answers when the voice is made."""
+        tried(own.make, consent.name)
 
     @app.post("/api/voice/stop")
     def stop(how: Stop):
-        own.stop(how.send)
+        own.stop(how.keep)
 
     @app.put("/api/voice/{voice}")
     def rename(voice: str, named: Named):

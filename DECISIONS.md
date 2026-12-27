@@ -241,6 +241,9 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **If Sarvam can't delete the voice, ADA keeps the button** and says so. Otherwise nobody would know that it is still there. Deleting also works when today's limit for calls is reached.
 - **Uninstalling doesn't delete it at Sarvam.** An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first.
 - **A backup never holds the recorded voices,** not even their numbers.
+- **Recording and sending are two steps now.** Your first recordings were refused, and nothing said why. Now you can listen to one, ADA warns about noise, and if she doesn't hear the sentence she shows what she understood.
+- **Small mishearings of the sentence are accepted,** such as "I agreed that ADM may use my voices". "I don't agree" never is.
+- **I made two real voices from a computer voice to test it,** not from a person, and deleted both.
 - **Several voices, on a page of their own (27 December, you asked for it).** One choice counts for the voice chat, reminders and the lock. There is still no way to add a file, so nobody's voice can be used without that person reading the sentence. At most 20, because each one costs money.
 
 ### Job 10: plans for one account and for Android

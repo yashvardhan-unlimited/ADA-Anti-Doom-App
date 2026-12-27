@@ -1,5 +1,5 @@
 // The Voices page: whose voice ADA has, and recording more of them.
-let voiceList, sending, editing;
+let voiceList, editing;
 
 const LISTEN = 'button[data-listen]';
 
@@ -72,52 +72,75 @@ $('voice-talk').onclick = () => $('talk').click();
 
 // --- Recording. ADA's own part listens, and no file can be chosen ---
 
-const mayRecord = () => { $('own-record').disabled = !$('own-agree').checked || !$('own-name').value.trim(); };
+// What the window shows: 'new', 'recording', 'ready' (I can listen to it and send it) or 'busy'
+let ownStage;
+function ownStep(stage) {
+  ownStage = stage;
+  const shown = { 'own-record': ['new'], 'own-done': ['recording'], 'own-send': ['ready', 'busy'], 'own-play': ['ready', 'busy'], 'own-again': ['ready', 'busy'] };
+  for (const [id, stages] of Object.entries(shown)) $(id).hidden = !stages.includes(stage);
+  for (const id of ['own-send', 'own-play', 'own-again', 'own-close']) $(id).disabled = stage === 'busy';
+  $('own-agree').disabled = stage !== 'new';
+  $('own-name').disabled = !['new', 'ready'].includes(stage);
+  $('own-record').disabled = !$('own-agree').checked || !$('own-name').value.trim();
+}
+const ownSays = (state, error = '') => { $('own-state').textContent = state; $('own-error').textContent = error; };
+const stopOwn = (keep) => call('POST', 'voice/stop', { keep }).catch(() => {});
+
 $('own-open').onclick = () => {
   $('own-sentence').textContent = voiceList.sentence;
   $('own-passage').textContent = voiceList.passage;
   $('own-name').value = '';
   $('own-agree').checked = false;
-  mayRecord();
-  $('own-state').textContent = $('own-error').textContent = '';
+  ownSays('');
+  ownStep('new');
   $('own').showModal();
 };
-$('own-agree').onchange = $('own-name').oninput = mayRecord;
-$('own-record').onclick = async () => {
-  const end = Date.now() + voiceList.seconds * 1000, name = $('own-name').value.trim(), had = voiceList.own.map(({ id }) => id);
-  const left = () => { $('own-state').textContent = `● Recording. Press Send when you have read all of it. ${Math.max(0, Math.ceil((end - Date.now()) / 1000))} s left`; };
-  const timer = setInterval(() => sending || left(), 500);
-  sending = false;
+$('own-agree').onchange = $('own-name').oninput = () => ownStep(ownStage);
+$('own-record').onclick = $('own-again').onclick = async () => {
+  const end = Date.now() + voiceList.seconds * 1000;
+  const left = () => ownSays(`● Recording. Press Done when you have read all of it. ${Math.max(0, Math.ceil((end - Date.now()) / 1000))} s left`);
+  ownStep('recording');
   left();
-  $('own-error').textContent = '';
-  $('own-record').hidden = $('own-agree').disabled = $('own-name').disabled = true;
-  $('own-send').hidden = false;
-  $('own-send').focus();
+  $('own-done').focus();
+  const timer = setInterval(left, 500);
   try {
-    await call('POST', 'voice/record', { consent: true, name });
+    const { seconds, advice } = await call('POST', 'voice/record', { consent: true, name: $('own-name').value.trim() });
+    clearInterval(timer);
+    ownStep('ready');
+    ownSays(`Recorded ${Math.round(seconds)} s. Listen to it first. Does it sound clear? Then send it. Nothing is sent yet.`, advice);
+    $('own-play').focus();
+  } catch (error) {
+    clearInterval(timer);
+    ownStep('new');
+    ownSays('', error.message);
+  }
+};
+$('own-done').onclick = () => stopOwn(true);
+$('own-play').onclick = async () => {
+  ownStep('busy');
+  try { await call('POST', 'voice/play'); } catch (error) { ownSays('', error.message); }
+  ownStep('ready');
+};
+$('own-send').onclick = async () => {
+  const name = $('own-name').value.trim(), had = voiceList.own.map(({ id }) => id);
+  ownStep('busy');
+  ownSays('Sarvam is making the voice. This can take a minute...');
+  try {
+    await call('POST', 'voice/make', { consent: true, name });
     await showVoices();
     await chooseVoice(voiceList.own.find(({ id }) => !had.includes(id)).id);
+    ownStep('new');
     $('own').close();
     $('voice-said').textContent = `ADA speaks with “${name}” now. Press ▶ below it to listen.`;
   } catch (error) {
-    $('own-error').textContent = error.message;
+    ownStep('ready');
+    ownSays('', error.message);
     showVoices();
   }
-  clearInterval(timer);
-  $('own-state').textContent = '';
-  $('own-record').hidden = $('own-agree').disabled = $('own-name').disabled = $('own-close').disabled = $('own-send').disabled = false;
-  $('own-send').hidden = true;
-};
-const stopOwn = (send) => call('POST', 'voice/stop', { send }).catch(() => {});
-$('own-send').onclick = () => {
-  sending = true;
-  $('own-send').disabled = $('own-close').disabled = true;
-  $('own-state').textContent = 'Sarvam is making the voice. This can take a minute...';
-  stopOwn(true);
 };
 $('own-close').onclick = () => $('own').close();
-$('own').oncancel = (e) => { if (sending && !$('own-send').hidden) e.preventDefault(); };
-$('own').onclose = () => { if (!sending && !$('own-send').hidden) stopOwn(false); };
+$('own').oncancel = (e) => { if (ownStage === 'busy') e.preventDefault(); };
+$('own').onclose = () => { if (ownStage !== 'new') stopOwn(false); };   // the recording is gone then
 
 // --- Another name, or deleting it ---
 

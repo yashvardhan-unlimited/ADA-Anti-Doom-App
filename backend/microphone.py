@@ -38,12 +38,12 @@ def _must(result):
         raise NoMicrophone(result)
 
 
-def record(stop, seconds=SECONDS, audio=winmm):
+def record(stop, seconds=SECONDS, audio=winmm, rate=RATE):
     """What I said as a WAV file in memory, or b"" if there was only silence. Ends when `stop` is set, or after `seconds`."""
-    sound = ctypes.create_string_buffer(RATE * 2 * seconds)
+    sound = ctypes.create_string_buffer(rate * 2 * seconds)
     handle, size = ctypes.c_void_p(), ctypes.sizeof(Header)
     head = Header(data=ctypes.addressof(sound), length=len(sound))
-    _must(audio.waveInOpen(ctypes.byref(handle), ANY_MICROPHONE, Format(1, 1, RATE, RATE * 2, 2, 16, 0), None, None, 0))
+    _must(audio.waveInOpen(ctypes.byref(handle), ANY_MICROPHONE, Format(1, 1, rate, rate * 2, 2, 16, 0), None, None, 0))
     try:
         _must(audio.waveInPrepareHeader(handle, head, size))
         try:
@@ -60,6 +60,6 @@ def record(stop, seconds=SECONDS, audio=winmm):
         return b""
     file = io.BytesIO()
     with wave.open(file, "wb") as out:
-        out.setparams((1, 2, RATE, 0, "NONE", None))
+        out.setparams((1, 2, rate, 0, "NONE", None))
         out.writeframes(samples.tobytes())
     return file.getvalue()
