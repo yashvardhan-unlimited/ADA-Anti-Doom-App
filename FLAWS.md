@@ -43,17 +43,16 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 |---|---|---|
 | Reels were only tested on a copy of Instagram's page addresses, never on the real site | High until tested | The real site needs a sign-in |
 | Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is her safe way out. The feed stays locked |
-| ADA may not notice a call on Yash's Windows version (build 26300). She reads Windows' own list of apps that use the microphone, and its newest entry is from 25 November | Medium, not confirmed | Needs a test in a real call: ADA must stay quiet and the robot must hide |
+| ADA doesn't notice calls on Yash's Windows version (build 26300). She reads Windows' own list of apps that use the microphone. Its newest entry is from 8 October, although the microphone was used on 27 December | High | Found in the check for 1.2.0. Windows' sound system can say it instead. Not tested in a real call |
 | Document AI can read a wrong time. It had one wrong end in 16 classes | Medium | You check every class before it is saved |
 | Short names such as DSA can be misheard, for example in Hindi and Odia | Medium | You check every plan, and ADA asks when she isn't sure |
 | Uninstalling doesn't delete a recorded voice at Sarvam | Medium | An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first |
-| An older ADA stops with an error if one of the ten new languages is still chosen | Medium | It knows only English and Hinglish. Choose one of those before going back. Everything else in the data still opens there |
-| No. 27 and 29 are still in `main` | Low | `main` got only the repairs of Job 1. Merging `next` fixes it |
+| ADA doesn't start if a setting has a value that this version doesn't know, such as a new language after going back to an older version | High | Found in the check for 1.2.0. In 1.1.0 and older, choose English or Hinglish before going back |
 | Shorts in a window **beside** the one I'm using can be scrolled with the wheel. ADA counts only the window in front | Medium | My rule is to block input only while Shorts is in front |
 | In a browser that isn't in English, a covered incognito Short may keep its sound | Low | Windows hides its title behind words that depend on the language |
 | Adding a deadline that can't fit pushes flexible tasks to later days | Medium | It follows the rule "deadlines at risk first". ADA shows a warning, and Undo works |
 | Windows warns about an unknown publisher | Medium | A certificate costs money |
-| When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual | Low | ADA tries Sarvam first |
-| Changing the laptop's clock changes the lock | Low | ADA has no other clock when offline |
+| When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual, and up to 20 seconds later if the internet hangs | Low | ADA tries Sarvam first |
+| Changing the laptop's clock changes the lock. If the clock was wrong and is corrected, the feed can stay locked for hours or longer | High | Found in the check for 1.2.0. ADA has no other clock when offline |
 | An alarm doesn't ring while the laptop sleeps or ADA is closed | Medium | Waking a laptop needs a scheduled task in Windows. The alarms page says so |
 | A task dropped in one window can still be renamed in a second one | Low | Nothing is lost |
