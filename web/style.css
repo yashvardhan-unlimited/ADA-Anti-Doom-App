@@ -140,3 +140,16 @@ dl { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; } dt { color: va
 .saving { cursor: progress; }
 @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { #add { grid-template-columns: 1fr 1fr; } .my li > .line { grid-column: 1 / -1; } .brand .soft { display: none; } nav { gap: 0; } nav a, nav button { padding: 9px 8px; } }
+
+/* The guide */
+.jump { flex-wrap: wrap; gap: 8px; margin-left: 0; }
+.jump a { background: var(--grey); color: var(--text); }
+#guide section { scroll-margin-top: 16px; } #guide h3 { margin-top: 26px; }
+#guide h3 + *, #guide p + .points, #guide p + table, #guide details + p, #guide .points + p, #guide .points + .shot, #guide p + .shot, #guide table + p, #guide .pair + p { margin-top: 12px; }
+#guide p, #guide table { max-width: 70ch; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 14px 36px; align-items: center; }
+.pair img { display: block; max-width: 100%; height: auto; justify-self: center; }
+table { width: 100%; border-collapse: collapse; } th, td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: break-word; } th { color: var(--soft); font-weight: 600; }
+#help details { margin-top: 0; border-bottom: 1px solid var(--line); } #help summary { min-height: 44px; padding: 11px 0; font-weight: 600; } #help details p { margin: 0 0 14px; }
+@media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { header { flex-wrap: wrap; } header nav { justify-content: space-between; width: 100%; } header nav a, header nav button { font-size: 15px; } }

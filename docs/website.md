@@ -1,10 +1,11 @@
 # The website and accounts
 
-**https://anti-doom-app.vercel.app/**, three pages, hosted free by Vercel:
+**https://anti-doom-app.vercel.app/**, four pages, hosted free by Vercel:
 
 | Page | What it is for |
 |---|---|
 | Home | What ADA does, with a simulation of the lock |
+| Guide | How to set ADA up and use her, in plain words, with answers to common problems |
 | Download | The newest installer from this project's Releases, with its size and checksum |
 | My ADA | Sign in on any device: your timetable, goals, and whether your feed is locked. Add, finish and drop tasks |
 

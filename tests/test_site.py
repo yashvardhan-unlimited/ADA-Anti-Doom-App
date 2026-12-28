@@ -32,7 +32,7 @@ def test_vercel_can_build_it_with_nothing_installed(tmp_path):
     for name in ("backend/__init__.py", "backend/themes.py"):
         shutil.copy(ROOT / name, tmp_path / name)
     subprocess.run([sys.executable, "-I", "-S", script, folder], cwd=tmp_path, check=True, timeout=30)
-    assert {one.name for one in (tmp_path / folder).iterdir()} == {*PAGES, "logo.svg", "account.json", "app.png", "theme.css"}
+    assert {one.name for one in (tmp_path / folder).iterdir()} == {*PAGES, "logo.svg", "account.json", "app.png", "screen.png", "theme.css"}
 
 
 def test_it_wears_the_dark_theme_of_the_app_and_keeps_classic(site):
@@ -63,3 +63,20 @@ def test_only_a_key_that_may_be_public_is_in_the_code():
     assert set(project) == {"url", "key"} and bool(project["url"]) == bool(project["key"])
     if project["url"]:
         assert re.fullmatch(r"https://[a-z0-9]{10,40}\.supabase\.co", project["url"]) and not sync._is_secret(project["key"])
+
+
+def test_the_guide_is_one_press_away_on_every_page(site):
+    for page in [*site.glob("*.html"), ROOT / "web" / "try.html"]:
+        bar = re.search(r"<nav aria-label=\"Pages\">.*?</nav>", page.read_text(encoding="utf-8"))[0]
+        assert re.search(r'href="(https://anti-doom-app\.vercel\.app/)?guide\.html"', bar), page.name
+
+
+def test_the_guide_only_names_what_is_there(site):
+    guide = (site / "guide.html").read_text(encoding="utf-8")
+    assert 'id="look"' in guide
+    ids = re.findall(r'\sid="([^"]+)"', guide)
+    assert len(ids) == len(set(ids)) and {link for link in re.findall(r'href="#([^"]+)"', guide)} <= set(ids)
+    assert not set(ids) & {"phone", "lock", "try", "form", "add", "end"}   # the shared style gives these another look
+    app = "".join(one.read_text(encoding="utf-8") for one in (ROOT / "backend" / "dashboard").iterdir() if one.suffix in (".html", ".js"))
+    parts = re.findall(r"<b>([^<]+)</b>", guide.split("<main")[1])   # the guide's words for something to press or open
+    assert len(parts) > 15 and [one for one in parts if one not in app] == []

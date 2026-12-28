@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>How to use ADA</title>
+<meta name="description" content="A simple guide to ADA: set her up, plan your day, and see what the Shorts and Reels lock does.">
+<meta name="theme-color" content="#18191b">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<script src="look.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34"><b>ADA</b><span class="soft">Anti Doom App</span></a>
+  <nav aria-label="Pages"><a href="guide.html" aria-current="page">Guide</a><a href="download.html">Download</a><a href="my.html">My ADA</a><button id="look" type="button" hidden>Classic</button></nav>
+</header>
+
+<main id="guide">
+  <section id="hero">
+    <h1>How to use ADA</h1>
+    <p class="lead">Set her up in a few minutes, write down your day, and let her keep you on it. You don't need an account, and most things work without a key.</p>
+    <nav class="jump" aria-label="On this page"><a href="#start">1. Set up</a><a href="#plan">2. Plan your day</a><a href="#feed">3. The feed lock</a><a href="#missed">4. Missed a task?</a><a href="#talk">5. Talk to ADA</a><a href="#pages">All pages</a><a href="#devices">Phone</a><a href="#help">Problems</a></nav>
+  </section>
+
+  <section id="start">
+    <h2>1. Set up ADA</h2>
+    <ol class="points">
+      <li><strong>Download</strong> ADA-Setup.exe from the <a href="download.html">Download page</a> and open it. You need a laptop with Windows 11.</li>
+      <li><strong>If Windows shows a blue warning,</strong> it's because ADA has no paid certificate. If you got the file from this website and want to go on, choose More info, then Run anyway.</li>
+      <li><strong>Type your name and choose your language.</strong> ADA speaks English, Hinglish and ten Indian languages.</li>
+      <li><strong>Leave the Sarvam key empty for now, if you like.</strong> You can add it later in <b>Settings</b>. The table below shows what it is for.</li>
+      <li><strong>Press <b>Let's start</b>.</strong> ADA's window opens on your timetable.</li>
+    </ol>
+    <p>ADA keeps running when you close her window. Look for her icon next to the clock, or behind the small arrow there. Click it to open her again.</p>
+
+    <h3>Do I need a Sarvam key?</h3>
+    <table>
+      <thead><tr><th scope="col">Works without a key</th><th scope="col">Needs a key</th></tr></thead>
+      <tbody>
+        <tr><td>The Shorts and Reels lock</td><td>Planning your whole day from a few sentences</td></tr>
+        <tr><td>The timetable, and moving missed tasks</td><td>ADA's voice, and talking to her</td></tr>
+        <tr><td>Alarms and goals</td><td>Checking if a video helps your task</td></tr>
+        <tr><td>Screen time and study sessions</td><td>Reading your classes from a photo or PDF</td></tr>
+      </tbody>
+    </table>
+    <p>Get a key at <a href="https://indus.sarvam.ai/key-management">Sarvam</a> and paste it in <b>Settings</b>, under <b>Sarvam</b>. It stays on your laptop. ADA is free, but a key uses your own Sarvam credits.</p>
+  </section>
+
+  <section id="plan">
+    <h2>2. Plan your day</h2>
+    <p>Open <b>Timetable</b>. There are two ways to fill it.</p>
+    <h3>Tell ADA everything at once</h3>
+    <ol class="points">
+      <li>Type your day in the box at the top, or press <b>Speak</b> and say it. For example: “Gym at 7 am, OS revision for 2 hours, call Mom at 9 pm”.</li>
+      <li>Press <b>Fill the table</b>.</li>
+      <li>Check the tasks and times. Nothing is saved before you say so.</li>
+    </ol>
+    <h3>Or add one task at a time</h3>
+    <p>Press <b>Add line</b>, type the task and press Enter. ADA guesses the time from your words. Green values are her guesses, and you can change any of them.</p>
+    <table>
+      <thead><tr><th scope="col">You type</th><th scope="col">ADA understands</th></tr></thead>
+      <tbody>
+        <tr><td>wakeup</td><td>Something that happens at one time: 7:00 AM</td></tr>
+        <tr><td>study from 9 am to 3 pm</td><td>Something that goes on for a while: 9:00 AM to 3:00 PM</td></tr>
+        <tr><td>finish your homework by 10 pm</td><td>A deadline. She finds free time for it before 10:00 PM</td></tr>
+      </tbody>
+    </table>
+    <p>Finished something? Press the circle in its row. The bin deletes a task, and the three dots have the rest, such as repeat and alarm.</p>
+    <img class="shot" src="app.png" alt="ADA's timetable: a box for your whole day at the top, a table with four tasks under it, and Undo and Start studying on the left." width="1280" height="860" loading="lazy">
+  </section>
+
+  <section id="feed">
+    <h2>3. What happens with Shorts and Reels</h2>
+    <div class="pair">
+      <ol class="points">
+        <li><strong>The first Short is free.</strong> Each new one after it is one scroll.</li>
+        <li><strong>After 3 scrolls in an hour, the feed locks for an hour.</strong> You can finish the Short you're on. The next ones don't come.</li>
+        <li><strong>ADA shows your next task.</strong> <q>Back to my task</q> opens it.</li>
+      </ol>
+      <img src="card-locked.png" alt="ADA's card: Feed locked, 42 minutes and 12 seconds left. Next: Micrograd. Buttons: Back to my task, Close this tab." width="400" height="235" loading="lazy">
+    </div>
+    <p>Normal videos, posts and messages keep working, and ADA never closes a tab by herself. The lock works in Chrome, Edge and Brave.</p>
+    <p>Too strict, or not strict enough? Change the number of scrolls and the length in <b>Settings</b>, under <b>Shorts and Reels</b>. That doesn't shorten a lock that is already running. <a href="./#lock">Try the lock as a simulation</a></p>
+  </section>
+
+  <section id="missed">
+    <h2>4. If you miss a task</h2>
+    <div class="pair">
+      <p>When a task ends, ADA asks if you finished. Press <q>Yes</q>, <q>Still working</q> for 15 minutes more, or <q>No</q>.</p>
+      <img src="card-finished.png" alt="ADA's card: Did you finish Micrograd? Buttons: Yes, Still working, No." width="457" height="212" loading="lazy">
+      <p>If you didn't, she moves it to the next free time and tells you why. If you don't answer for 5 minutes, she looks at how long you studied and decides from that.</p>
+      <img src="card-moved.png" alt="ADA's card: Your day changed. Micrograd moved to 6:20 PM, the next free time. Buttons: OK, Undo." width="397" height="212" loading="lazy">
+    </div>
+    <p>Don't like the change? Press <b>Undo</b>, on the card or on the left side of ADA's window.</p>
+  </section>
+
+  <section id="talk">
+    <h2>5. Talk to ADA</h2>
+    <ol class="points">
+      <li>Press <b>Talk to ADA</b> at the top left. A red dot shows that the microphone is on.</li>
+      <li>Say what you want, in your own words. The microphone goes off by itself after 20 seconds.</li>
+      <li>Press <q>Send</q>. ADA answers, and shows what she heard and what she changed.</li>
+    </ol>
+    <p>Try: “Gym is done, what's next?” or “Yaar, DSA kal shaam ko 6 baje kar doon?”</p>
+    <p>She can add, move, finish and drop tasks. She asks before she drops one, and she can't open a locked feed. You need a Sarvam key and the internet.</p>
+    <h3>Would you rather type?</h3>
+    <p>Click the small robot on your screen, type a short command and press Enter: <code>study DSA 5 to 7 pm</code>, <code>done DSA</code>, <code>what's next</code> or <code>undo</code>.</p>
+  </section>
+
+  <section id="pages">
+    <h2>What each page is for</h2>
+    <table>
+      <thead><tr><th scope="col">Page</th><th scope="col">What you do there</th></tr></thead>
+      <tbody>
+        <tr><td><b>Timetable</b></td><td>Plan a day or a week, and write down your goals</td></tr>
+        <tr><td><b>All tasks</b></td><td>See every task, sorted by day</td></tr>
+        <tr><td><b>Alarms</b></td><td>Set an alarm. It only rings while ADA is running and the laptop is awake</td></tr>
+        <tr><td><b>Screen time</b></td><td>See where your time went, and set a daily limit for games or social media</td></tr>
+        <tr><td><b>Bot</b></td><td>Change the small robot on your screen, or hide it</td></tr>
+        <tr><td><b>Voices</b></td><td>Choose how ADA sounds and how fast she speaks</td></tr>
+        <tr><td><b>Account</b></td><td>Use the same tasks on another laptop or your phone</td></tr>
+        <tr><td><b>Settings</b></td><td>Change the lock, your free hours, the colours and your key</td></tr>
+      </tbody>
+    </table>
+    <p>About to study? Press <b>Start studying</b> on the left. ADA then measures how long you really studied, and notices when you drift.</p>
+    <img class="shot" src="screen.png" alt="ADA's Screen time page: 5 hours 30 minutes today, a chart by hour, the last 7 days, and a list of apps and websites." width="1280" height="860" loading="lazy">
+  </section>
+
+  <section id="devices">
+    <h2>On your phone or a second laptop <span class="tag">Beta</span></h2>
+    <ol class="points">
+      <li>In ADA, open <b>Account</b> and choose <b>Create account</b>.</li>
+      <li>On your phone, open <a href="my.html">My ADA</a> and sign in with the same email and password.</li>
+      <li>Add a task there. Your laptop finds a time for it as soon as ADA is on.</li>
+    </ol>
+    <p>On a second laptop, install ADA and sign in on the <b>Account</b> page.</p>
+    <p><strong>Keep your password safe.</strong> ADA can't send you a new one yet. The phone shows your day, but it can't lock Shorts or Reels.</p>
+  </section>
+
+  <section id="help">
+    <h2>Questions and problems</h2>
+    <details><summary>I closed ADA. Where is she?</summary><p>She is still running. Look for her icon next to the clock, or behind the small arrow there, and click it. You can also open ADA from the Start menu.</p></details>
+    <details><summary>The feed doesn't lock</summary><p>Use Chrome, Edge or Brave, and check that ADA's icon is next to the clock. The first Short is free, and going back to one you've seen doesn't count. If it still doesn't lock, open <b>Settings</b> and look at <b>Health</b>. It says what is wrong and how to fix it.</p></details>
+    <details><summary>ADA doesn't speak, or doesn't hear me</summary><p>Both need a Sarvam key and the internet. Check the key in <b>Settings</b>, under <b>Sarvam</b>. <b>Health</b> on the same page shows whether the voice works.</p></details>
+    <details><summary>Can I open the feed before the time is over?</summary><p>There is no button for it, and ADA won't do it if you ask. The rest of YouTube and Instagram stays open.</p></details>
+    <details><summary>How do I stop ADA?</summary><p>Right-click her icon next to the clock and choose Quit. While the feed is locked, that takes 2 minutes. It is never impossible.</p></details>
+    <details><summary>How do I remove ADA?</summary><p>Open Windows Settings, then Apps, and uninstall ADA. Windows asks if you want to keep or delete your data. If you recorded a voice, delete it on the <b>Voices</b> page first, so that Sarvam deletes it too.</p></details>
+    <details><summary>What does ADA see?</summary><p>Which app or website is in front and for how long, and the titles of YouTube videos. She never records what you type and never takes screenshots. Without an account, your tasks stay on your laptop. If you add a Sarvam key, your plans, what you say to her, the lines she speaks and the video titles she checks go to Sarvam. <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/PRIVACY.md">Everything about your data</a></p></details>
+    <details><summary>What doesn't work well yet?</summary><p>On some versions of Windows, ADA doesn't notice that you're in a call and may speak, so stop her before an important one. The lock for Reels was tested on a copy of Instagram's pages, not on the real site. An alarm can't wake a sleeping laptop.</p></details>
+    <p>Something else? <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/issues">Tell us on GitHub</a>. <b>Copy a problem report</b> in <b>Settings</b> gives you a text to paste, without your tasks or your name.</p>
+  </section>
+
+  <section>
+    <h2>Ready?</h2>
+    <p class="line"><a class="button" href="download.html">Download for Windows</a></p>
+  </section>
+</main>
+
+<footer class="soft">
+  <p>ADA was made for the Sarvam Year-End Hackathon 2026.</p>
+  <p><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">Source code</a> <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/PRIVACY.md">What ADA does with your data</a></p>
+</footer>
+</body>
+</html>
