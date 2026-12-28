@@ -6,13 +6,24 @@ Written on 28 December 2026. Branch: `release-1.2`. Nothing was merged, publishe
 
 | Job | State |
 |---|---|
-| 1. Plans at any hour | Done. "Gym 7 baje" at 7:55 PM goes to tomorrow at 7 PM, ADA says so, and "phir" keeps the order. The same from ADA's rules and from a pretend 105B at 8 AM, 1 PM, 7:55 PM and 11:30 PM |
+| 1. Plans at any hour | Done, on the website and in the app. The plans are below. GitHub's tests were red for a while after this job, because one new test needed Indian time. Fixed |
 | 2. Token Factory for real | **Partly done. No live call was made:** a safety check of Claude Code stopped my script from using your saved key, and I didn't work around it. I fixed one likely fault and made a check that you can run (step 9 below) |
 | 3. The same demo every time | Done. Three full runs in a row were the same: the start, the plan, the lock after 3 scrolls, the talk, the missed task with its reason, and Undo. Only the clock times differ. Run 3 replaced a demo that was still running. On a hidden desktop, with real Shorts in Chrome and a pretend Sarvam |
 | 4. Website and server | Done, and off. "Try it now" has one switch, checked at 360 and 1280 pixels: off, on, while the server wakes, and with no server |
-| 5. Version 1.2.0 | In work |
+| 5. Version 1.2.0 | Done except the 1-hour run, which is running now. The installer passed a fresh install without a key, the update from 1.1.0 with all data, and uninstalling with both answers, under a test name |
 | 6. Final check | Not started |
 | 7. Submission | Done: [submission.md](submission.md) |
+
+**The plans of Job 1,** the same from ADA's rules and from a pretend 105B. "Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai":
+
+| Typed at | DSA | Lab report | Gym |
+|---|---|---|---|
+| 8 AM | today 9 AM | today 11:10 AM | today 7 PM |
+| 1 PM | today 1 PM | today 3:10 PM | today 7 PM |
+| 7:55 PM | today 7:55 PM | today 10:05 PM | tomorrow 7 PM. ADA says: "7 PM has passed today, so ADA suggests tomorrow at 7 PM" |
+| 11:30 PM | tomorrow 9 AM | tomorrow 11:10 AM | tomorrow 7 PM, with the same words |
+
+From 4 PM on, the examples on the website are about tomorrow.
 
 ## 2. My hand test
 
@@ -43,7 +54,8 @@ Most important first. Steps 1 to 5 are quickest in the demo: quit your own ADA, 
 2. **Gemma 4, the backup, has never answered for real.** If it doesn't work, ADA's own rules take over up to 8 seconds later.
 3. ADA hasn't been in a real call yet, and may not notice that you share your screen without a microphone.
 4. Windows warns about an unknown publisher, because the installer isn't signed.
-5. The free server sleeps after 15 minutes. The first visitor waits about a minute, and the page says so.
+5. Your email address stands in every commit, so it is public. Apart from that and your name, I found no personal data and no key in the code, its whole history, the pictures or the installer. Changing the commits would mean rewriting the history, so I left them.
+6. The free server sleeps after 15 minutes. The first visitor waits about a minute, and the page says so.
 
 [FLAWS.md](../FLAWS.md) has the smaller ones.
 

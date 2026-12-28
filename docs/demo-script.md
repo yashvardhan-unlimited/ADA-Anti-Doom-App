@@ -10,7 +10,8 @@ You record one run of about 5 minutes and cut it to 90 seconds. The demo starts 
 4. Press **Speak** and **Talk to ADA** once each, and allow the microphone if Windows asks.
 5. In Chrome, open one YouTube Shorts page and check that it plays. Close other tabs, mute notifications (**Win + N → Do not disturb**), and hide your bookmarks.
 6. Record the whole screen with its sound, at 1920 × 1080, with OBS or the Snipping Tool. Recording isn't a call for ADA, so she still speaks.
-7. Make one full run without recording.
+7. Record between 9 AM and 4 PM. The demo works at any hour, but in the evening the new tasks land after midnight, which looks odd in a video.
+8. Make one full run without recording.
 
 ## The run
 
