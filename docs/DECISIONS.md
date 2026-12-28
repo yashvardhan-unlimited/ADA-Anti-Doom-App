@@ -88,7 +88,7 @@ Choices I made while building without you. Each one is easy to change.
 - **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Save.
 - **Gemma 4 from Token Factory is the backup.** It gets one try if 105B times out, has a server error, or makes no sense twice. Sarvam's docs call it the model for low-latency answers, it doesn't think unless told to, and it takes the same request with the same tools, so all of ADA's checks stay the same.
 - **The backup isn't asked** if the key is refused, the credits are gone, the daily limit is reached or there is no internet: it would fail too. Also not for the type of a line, because you are waiting to type on.
-- **The backup stays on although it was never tried live.** It is only asked when 105B has failed already, ADA checks its answer like any other, and it can cost at most 8 seconds. If `scripts\check_backup.py` fails, take it out before you claim it.
+- **The backup stayed on before it was tried live.** On 28 December it passed its three live checks. It is only asked when 105B has failed already, ADA checks its answer like any other, and it can cost at most 8 seconds.
 - **All tries together take at most 22 seconds,** 12 for one try of 105B and 8 for the backup. Then ADA's own rules decide.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
 

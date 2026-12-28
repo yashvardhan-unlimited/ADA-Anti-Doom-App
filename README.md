@@ -37,7 +37,7 @@ ADA also knows a lecture from a distraction, shows your screen time and attentio
 | **Document AI** | Reads a photo or PDF of your class timetable |
 | **Mayura** | Translated ADA's lines into ten Indian languages, once, before the release |
 | **Voice Cloning** (beta) | Lets ADA speak with a voice that you record. Tested with a computer voice only |
-| **Token Factory** (Gemma 4) | The backup if 105B is slow or down. Tested with a pretend Sarvam only |
+| **Token Factory** (Gemma 4) | The backup if 105B is slow or down. Tested live on 28 December: planning, a missed task and talking |
 
 The model suggests and ADA decides. Fixed rules check every choice: no overlaps, nothing outside your free hours, a High priority task is never dropped, and a time you chose never moves.
 
