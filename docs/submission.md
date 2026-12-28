@@ -35,7 +35,7 @@ Students plan their day, open one Short in a break, and lose the hour and the pl
 | Document AI | Reads a class timetable from a photo or PDF | Yes, with one photo of a made-up timetable. One wrong end time in 16 classes. No PDF yet |
 | Mayura | Translated ADA's lines into ten languages once, before the release | Yes. No native speaker has checked them |
 | Voice Cloning (beta) | ADA speaks with a voice that you record | Only with a computer voice, not with a person's |
-| Token Factory (Gemma 4) | Backup if 105B is slow or down | **No, only with a mock.** Tick it in the form only after `scripts\check_backup.py` says PASS three times |
+| Token Factory (Gemma 4) | Backup if 105B is slow or down | **No, only with a mock.** Tick it in the form only after `scripts\check_backup.py` says PASS three times (step 2 of [GO_LIVE.md](GO_LIVE.md)) |
 
 In the form, don't tick Voice Agents, Dictate, Content Studio or Cowork. ADA doesn't use them.
 

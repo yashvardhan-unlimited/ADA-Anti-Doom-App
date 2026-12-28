@@ -25,6 +25,11 @@ Do the hand test in [FINAL_REPORT.md](FINAL_REPORT.md#2-my-hand-test). Go on onl
    **You should see** "Fast-forward" and a list of files, and no word "conflict".
 4. Wait 2 minutes and open https://anti-doom-app.vercel.app/. **You should see** the big button **Download for Windows** and no "Try it now". The old page is still there? Press Ctrl+F5.
 5. Double-click `start.bat`. **You should see** your own tasks as before, and version 1.2.0 under **Settings → About ADA**.
+6. Test the backup model once, with your own key. This makes 3 live calls:
+   ```
+   .venv\Scripts\python scripts\check_backup.py
+   ```
+   **You should see** PASS three times. Then you may tick Token Factory in the form. With any FAIL, don't tick it.
 
 ## 3. The server at Render
 

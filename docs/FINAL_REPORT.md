@@ -7,7 +7,7 @@ Written on 28 December 2026. Branch: `release-1.2`. Nothing was merged, publishe
 | Job | State |
 |---|---|
 | 1. Plans at any hour | Done, on the website and in the app. The plans are below. GitHub's tests were red for a while after this job, because one new test needed Indian time. Fixed |
-| 2. Token Factory for real | **Partly done. No live call was made:** a safety check of Claude Code stopped my script from using your saved key, and I didn't work around it. I fixed one likely fault and made a check that you can run (step 9 below) |
+| 2. Token Factory for real | **Partly done. 0 live calls were made.** Your key is in `D:\ADA\.env`, which only the ADA in `D:\ADA` reads. A safety check first stopped my script, and at the last try it found no key in the test folder. I didn't copy the key. I fixed one likely fault and made a check that you can run (step 9 below) |
 | 3. The same demo every time | Done. Three full runs in a row were the same: the start, the plan, the lock after 3 scrolls, the talk, the missed task with its reason, and Undo. Only the clock times differ. Run 3 replaced a demo that was still running. On a hidden desktop, with real Shorts in Chrome and a pretend Sarvam |
 | 4. Website and server | Done, and off. "Try it now" has one switch, checked at 360 and 1280 pixels: off, on, while the server wakes, and with no server |
 | 5. Version 1.2.0 | Done. `ADA-Setup.exe` is in `D:\ADA\build\accounts\dist`, and its SHA-256 in the release notes. Under a test name it passed a fresh install without a key, the update from 1.1.0 with all data, and uninstalling with both answers. **1 hour with test data:** 2,333 requests, none failed, no crash. Memory went from 90 to 95 MB, and ADA used 5% of one core. The log has 49 warnings, all because my pretend voice gave answers that ADA can't use |
@@ -38,8 +38,8 @@ Most important first. Steps 1 to 5 are quickest in the demo: quit your own ADA, 
 | 5 | A full-screen video, then a second Shorts scroll after the lock | No card over the full-screen video. The feed is still locked |
 | 6 | Your own Instagram: 3 Reels | The same lock. Messages and posts still work |
 | 7 | A real call, in WhatsApp or Meet, with ADA running | ADA is silent and the robot goes away. Both come back after the call |
-| 8 | Install `ADA-Setup.exe` over 1.1.0. Restart the laptop. Then quit ADA from her icon | Your tasks are all there. ADA starts with Windows only if you chose that. After **Quit** nothing stays locked |
-| 9 | In `D:\ADA\build\accounts`: `D:\ADA\.venv\Scripts\python scripts\check_backup.py` | PASS three times: tick Token Factory in the form. Any FAIL: don't tick it |
+| 8 | Install `ADA-Setup.exe` over 1.1.0. Restart the laptop. Then quit ADA from her icon | Your tasks are all there. Type your Sarvam key in **Settings** once, because the installed ADA doesn't read `D:\ADA\.env`. ADA starts with Windows only if you chose that. After **Quit** nothing stays locked |
+| 9 | **After the merge,** in `D:\ADA`: `.venv\Scripts\python scripts\check_backup.py` | PASS three times, about 15 seconds: tick Token Factory in the form. Any FAIL: don't tick it |
 
 ## 3. What to do next, in order
 
