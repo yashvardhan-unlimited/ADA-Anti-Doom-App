@@ -405,9 +405,21 @@ def test_words_around_the_json(monkeypatch):
 def test_a_made_up_step_is_asked_again_and_then_refused(monkeypatch, made_up):
     left = answers(monkeypatch, made_up, '{"say": "Fine."}')
     assert companion.reply("hi", TODAYS).say == "Fine." and not left
-    answers(monkeypatch, made_up, made_up)
+    answers(monkeypatch, made_up, made_up, made_up)
     with pytest.raises(ValueError):
         companion.reply("hi", TODAYS)
+
+
+def test_who_answered_is_said_only_if_it_was_the_backup(monkeypatch, world):
+    answers(monkeypatch, "I did it!", "I did it!", '{"say": "Fine.", "by": "me"}')
+    found = companion.reply("hi", TODAYS)
+    assert found.by == "Gemma 4"
+    answers(monkeypatch, '{"say": "Fine.", "by": "me"}')
+    assert companion.reply("hi", TODAYS).by == "Sarvam 105B"
+    world.answer = found.model_dump()
+    world.talk.start()
+    assert world.talk.now().fact == "Answer from Gemma 4"
+    assert world.says().fact == ""
 
 
 def test_upset_means_no_steps(monkeypatch):

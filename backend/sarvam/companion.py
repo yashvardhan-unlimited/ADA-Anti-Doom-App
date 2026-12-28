@@ -7,11 +7,12 @@ import re
 import time
 from datetime import date, datetime
 from datetime import time as clock_time
+from functools import partial
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from .planner_llm import Draft, _ask, _blank, _calendar
+from .planner_llm import Draft, _ask, _blank, _calendar, first_usable
 
 FRIEND = """You are ADA, a small robot on a student's laptop. You help them study and stop scrolling.
 You are a warm, funny, honest friend. Answer what they just said ("said"), in {language}.
@@ -76,6 +77,7 @@ class Reply(BaseModel):
     sure: bool = True
     mood: str = ""  # one that voices.py doesn't know changes nothing
     say: str = Field(min_length=1)
+    by: str = ""  # which model it was. ADA fills this in
 
 
 _words = lambda text: re.findall(r"[\w\u0900-\u0d7f]+", text.lower())
@@ -102,15 +104,13 @@ def reply(said, situation, before=(), language="English", now=None):
     messages = [{"role": "system", "content": FRIEND.replace("{language}", language)},
                 {"role": "user", "content": json.dumps(asked, ensure_ascii=False)}]
     ids = {task["id"] for task in situation["tasks"]}
-    for last_try in (False, True):
-        answer = _ask(messages, temperature=0.7 if last_try else 0.4)
-        try:
-            text = answer.content or ""
-            found = Reply.model_validate(json.JSONDecoder().raw_decode(text[text.find("{"):])[0])  # sometimes there is a } too much
-            for step in found.steps:
-                if step.do == "add_task" and not step.new or step.do not in ("add_task", "start_study", "stop_study") and step.task not in ids:
-                    raise ValueError("a step that isn't possible")
-            return found.model_copy(update={"say": two_sentences(found.say), **({} if wanted(found.asked, said) and not found.upset else {"steps": []})})
-        except ValueError:  # Pydantic's own error is one too
-            if last_try:
-                raise
+
+    def check(answer):
+        text = answer.content or ""
+        found = Reply.model_validate(json.JSONDecoder().raw_decode(text[text.find("{"):])[0])  # sometimes there is a } too much
+        for step in found.steps:
+            if step.do == "add_task" and not step.new or step.do not in ("add_task", "start_study", "stop_study") and step.task not in ids:
+                raise ValueError("a step that isn't possible")
+        return found.model_copy(update={"say": two_sentences(found.say), **({} if wanted(found.asked, said) and not found.upset else {"steps": []})})
+    found, by = first_usable(partial(_ask, messages), check, (0.4, 0.7))
+    return found.model_copy(update={"by": by})

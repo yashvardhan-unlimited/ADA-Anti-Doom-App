@@ -115,6 +115,18 @@ def working():
     return _calls > 0
 
 
+class Answer(list):
+    """What a model answered, and by: which model it was."""
+
+    def __init__(self, found, by):
+        super().__init__(found)
+        self.by = by
+
+
+def who(found):
+    return getattr(found, "by", "Sarvam 105B")
+
+
 def refusal(error):
     """What to tell me when a call failed."""
     if isinstance(error, LimitReached):

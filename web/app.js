@@ -68,7 +68,7 @@ function show(found, news) {
   $('news').focus({ preventScroll: true });
 }
 
-const who = found => make('span', 'soft', found.rules || (found.by.startsWith('Sarvam') ? `${found.by} did this. ADA's rules checked it.` : "ADA's own rules did this."));
+const who = found => make('span', 'soft', found.rules || (found.by !== "ADA's rules" ? `${found.by} did this. ADA's rules checked it.` : "ADA's own rules did this."));
 
 $('form').onsubmit = async event => {
   event.preventDefault();

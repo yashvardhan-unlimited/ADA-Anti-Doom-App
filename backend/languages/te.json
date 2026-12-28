@@ -128,6 +128,7 @@
   "talk.cancel": "రద్దు చేయండి",
   "talk.thinking": "ఆలోచిస్తున్నాను",
   "talk.you": "మీరు: {text}",
+  "talk.by": "జవాబు: {who}",
   "talk.again": "మాట్లాడండి",
   "talk.close": "మూసేయండి",
   "talk.settings": "Settings తెరవండి",

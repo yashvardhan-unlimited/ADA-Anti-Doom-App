@@ -128,6 +128,7 @@
   "talk.cancel": "रद्द करा",
   "talk.thinking": "विचार करते",
   "talk.you": "तुम्ही: {text}",
+  "talk.by": "उत्तर: {who}",
   "talk.again": "बोला",
   "talk.close": "बंद करा",
   "talk.settings": "Settings उघडा",

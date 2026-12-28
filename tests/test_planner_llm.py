@@ -4,12 +4,15 @@ from datetime import date
 from datetime import datetime
 from types import SimpleNamespace as Fake
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.planner.rearrange import miss, rearrange
 from backend.planner.schedule import MOMENT, Task
 from backend.sarvam import planner_llm as llm
+from backend.sarvam import who
+from backend.sarvam.meter import Meter
 from backend.server import create_app
 from backend.store import Store
 from tests.test_schedule import HOURS, SAT, SUN, deadline, plan_of, session, t, times
@@ -32,6 +35,12 @@ def model(monkeypatch):
         return Fake(choices=[Fake(message=Fake(content=text, tool_calls=calls))])
     monkeypatch.setattr(llm, "client", lambda: Fake(chat=Fake(completions_v2=completions_v2)))
     return fake
+
+
+def refused(status):
+    error = RuntimeError("the key is in here")
+    error.status_code = status
+    return error
 
 
 def tasks(*items):
@@ -81,11 +90,77 @@ def test_a_bad_reply_is_tried_once_more(model):
 
 
 @pytest.mark.parametrize("reply", ["", "I am a poem", "{", tasks({"title": "DSA", "kind": "nap"}), tasks({"kind": "session"})])
-def test_a_second_bad_reply_is_an_error(model, reply):
-    model.replies = [reply, reply]
+def test_bad_replies_from_both_models_are_an_error(model, reply):
+    model.replies = [reply, reply, reply]
     with pytest.raises(ValueError):
         llm.understand("DSA", NOW)
-    assert len(model.asked) == 2
+    assert models(model) == ["sarvam-105b", "sarvam-105b", "gemma4"]
+
+
+# --- The backup from Token Factory ---
+
+DSA = tasks({"title": "DSA", "kind": "session"})
+models = lambda model: [request["model"] for request in model.asked]
+
+
+def test_105b_answers_for_itself(model):
+    model.replies = [DSA]
+    assert who(llm.understand("DSA", NOW)) == "Sarvam 105B" and models(model) == ["sarvam-105b"]
+
+
+@pytest.mark.parametrize("trouble", [TimeoutError(), httpx.ReadTimeout("slow"), httpx.RemoteProtocolError("cut off"), refused(500), refused(503)])
+def test_if_105b_is_down_gemma_is_asked_once(model, trouble):
+    model.replies = [trouble, DSA]
+    found = llm.understand("DSA", NOW)
+    assert found[0]["title"] == "DSA" and who(found) == "Gemma 4" and models(model) == ["sarvam-105b", "gemma4"]
+    first, second = model.asked
+    assert first["messages"] == second["messages"] and second["reasoning_effort"] == "none"
+
+
+def test_after_two_answers_without_sense_gemma_is_asked_once(model):
+    model.replies = ["{", "I am a poem", DSA]
+    assert who(llm.understand("DSA", NOW)) == "Gemma 4" and len(model.asked) == 3
+
+
+@pytest.mark.parametrize("no", [refused(401), refused(402), refused(403), refused(429), refused(400), httpx.ConnectError("no internet"), httpx.ConnectTimeout("no internet")])
+def test_gemma_is_not_asked_if_the_key_the_credits_or_the_internet_is_the_problem(model, no):
+    model.replies = [no]
+    with pytest.raises(type(no)):
+        llm.understand("DSA", NOW)
+    assert len(model.asked) == 1
+
+
+def test_gemma_counts_too_and_is_not_asked_at_the_limit(model, monkeypatch):
+    meter = Meter(limit=lambda: 3)
+    monkeypatch.setattr("backend.sarvam.meter", meter)
+    model.replies = [TimeoutError(), DSA, refused(500)]
+    llm.understand("DSA", NOW)
+    assert meter.count() == {"Sarvam 105B": 1, "Gemma 4": 1}
+    with pytest.raises(RuntimeError):  # what was wrong with 105B
+        llm.understand("DSA", NOW)
+    assert len(model.asked) == 3
+
+
+def test_the_wait_is_short_whatever_happens(model, monkeypatch):
+    """Two slow answers without sense, and then the backup: never more than 22 seconds in all."""
+    now, waits = [0.0], []
+    monkeypatch.setattr(llm.time, "monotonic", lambda: now[0])
+
+    def ask(seconds, **more):
+        waits.append(seconds)
+        now[0] += seconds
+        raise ValueError if len(waits) < 3 else TimeoutError
+    with pytest.raises(ValueError):
+        llm.first_usable(ask, lambda reply: reply)
+    assert sum(waits) <= 22 and len(waits) == 3 and waits[-1] == 8
+
+
+def test_gemma_can_rearrange_and_the_rules_still_check_it(model):
+    plan, now = evening()
+    model.replies = [refused(502), [("move_task", {"task": "t1", "start": f"{SUN} 11:10", "reason": "the first free hour tomorrow"})]]
+    choices = llm.choose(plan, now, HOURS)
+    assert who(choices) == "Gemma 4" and model.asked[1]["tools"] and model.asked[1]["tool_choice"] == "required"
+    assert times(rearrange(plan, now, HOURS, choices)[0], "DSA") == ["27 11:10-12:00"]
 
 
 def test_the_forms_can_be_sent_straight_to_the_timetable(model, tmp_path, monkeypatch):
@@ -97,18 +172,12 @@ def test_the_forms_can_be_sent_straight_to_the_timetable(model, tmp_path, monkey
     assert api.post("/api/tasks", json={"tasks": forms}).status_code == 200
 
 
-def refused(status):
-    error = RuntimeError("the key is in here")
-    error.status_code = status
-    return error
-
-
 @pytest.mark.parametrize("key, error, words", [
     ("", TimeoutError(), "needs a Sarvam key"), ("made-up", TimeoutError(), "couldn't help"),
     ("made-up", refused(403), "didn't accept your key"), ("made-up", refused(429), "credits")])
 def test_without_a_key_or_an_answer_i_get_a_reason(model, tmp_path, monkeypatch, key, error, words):
     monkeypatch.setattr("backend.sarvam.read_key", lambda: key)
-    model.replies = [error]
+    model.replies = [error, error]
     api = TestClient(create_app(Store(tmp_path)), base_url="http://127.0.0.1", headers={"X-ADA-Client": "t"})
     reply = api.post("/api/understand", json={"text": "DSA"})
     assert reply.status_code == 422 and words in reply.json()["detail"]
@@ -177,10 +246,10 @@ def test_needless_changes_and_untrue_reasons_are_left_out(model):
     [("move_task", {"task": "t2", "start": f"{SUN} 15:00"})]])
 def test_an_unusable_answer_is_tried_once_more_and_then_an_error(model, bad):
     plan, now = evening()
-    model.replies = [bad, bad]
+    model.replies = [bad, bad, bad]
     with pytest.raises((ValueError, KeyError, TypeError)):
         llm.choose(plan, now, HOURS)
-    assert len(model.asked) == 2
+    assert len(model.asked) == 3 and model.asked[2]["model"] == "gemma4"
 
 
 def test_missed_deadline_work_and_moments(model):

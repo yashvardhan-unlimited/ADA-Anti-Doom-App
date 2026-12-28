@@ -138,6 +138,7 @@
   "talk.cancel": "Cancel",
   "talk.thinking": "Let me think",
   "talk.you": "You: {text}",
+  "talk.by": "Answer from {who}",
   "talk.again": "Talk",
   "talk.close": "Close",
   "talk.settings": "Open Settings",

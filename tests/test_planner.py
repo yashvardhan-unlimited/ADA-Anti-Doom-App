@@ -7,6 +7,7 @@ from backend.focus.engine import Event
 from backend.planner.planner import Planner, Refused
 from backend.planner.rearrange import Choice
 from backend.planner.schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Task)
+from backend.sarvam import Answer
 from backend.store import Store
 from tests.test_schedule import FRI, SAT, SUN, deadline, session, t, times
 
@@ -339,6 +340,14 @@ def test_the_models_choice_is_used_and_shown(tmp_path):
     assert times(world.plan, "DSA") == ["26 20:00-21:00"]
     assert world.planner.look()["rows"][-2]["note"] == "Moved to 8 PM: your notes come first"
     assert (world.planner.message()["by"], world.planner.message()["why"]) == ("Sarvam 105B", "your notes come first")
+
+
+def test_a_choice_by_the_backup_says_so(tmp_path):
+    world = World(tmp_path, t(SAT, "09:00"), lambda *a: Answer([Choice("move", "DSA", "your notes come first", start=t(SAT, "20:00"))], "Gemma 4"))
+    world.planner.add([session("DSA")])
+    world.at(SAT, "11:00")
+    world.planner.answer(world.block("DSA").id, "no")
+    assert world.planner.message()["by"] == "Gemma 4"
 
 
 @pytest.mark.parametrize("answer", [

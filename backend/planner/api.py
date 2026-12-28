@@ -182,7 +182,8 @@ def add_routes(app, planner, understand, transcribe, kind_of, read_timetable):
     @app.post("/api/understand")
     def read(words: Words):
         """Nothing is saved here: I check the tasks first."""
-        return {"tasks": ask("Planning from text", lambda: understand(words.text, day=words.day))}
+        found = ask("Planning from text", lambda: understand(words.text, day=words.day))
+        return {"tasks": found, "by": sarvam.who(found)}
 
     @app.post("/api/hear")
     async def hear(request: Request):

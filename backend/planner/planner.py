@@ -10,7 +10,7 @@ from dataclasses import asdict, fields, replace
 from datetime import timedelta
 
 from .. import background, lines
-from ..sarvam import describe
+from ..sarvam import describe, who
 from ..cards import NOTICE, QUESTION, REMINDER
 from ..timing import (ANSWER_SECONDS, DEMO, MOMENT_SECONDS, MORE_SECONDS, PREPARE_SECONDS, SHORTEST_TASK,
                       SNOOZE_SECONDS)
@@ -571,7 +571,7 @@ class Planner:
         try:
             plan, changes = rearrange(still_open, now, hours, choices)
         except Broken:
-            logging.warning("Sarvam 105B broke a rule, so ADA decided")
+            logging.warning("%s broke a rule, so ADA decided", who(choices))
             choices = []
             plan, changes = rearrange(still_open, now, hours)
         late = [Change(t.id, "missed") for t in still_open.tasks.values() if t.state != before.tasks[t.id].state]
@@ -585,7 +585,7 @@ class Planner:
             return
         first = next((c for c in changes if c.kind in ("moved", "dropped", "shortened")), None)
         why = plan.tasks[first.task].reason.partition(": ")[2] if first else ""
-        saved = self._go_on(plan, self._as_it_was(before), text, "Sarvam 105B" if choices else "", why, what)
+        saved = self._go_on(plan, self._as_it_was(before), text, who(choices) if choices else "", why, what)
         self._set_current()
         if late + changes and saved:
             self.show(NOTICE, self.store.get("plan_message"))

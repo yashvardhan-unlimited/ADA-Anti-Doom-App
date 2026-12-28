@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.planner.rearrange import Choice
+from backend.sarvam import Answer
 from cloud import app as cloud, trial
 
 NOW = datetime(2026, 12, 28, 15, 0).timestamp()  # a Monday
@@ -56,6 +57,10 @@ def test_sarvam_reads_the_plan(site):
     assert asked == [("DSA 1 hour, gym 7 pm", NOW)]
     assert [(r["title"], r["start"], r["end"]) for r in rows(got)] == [("DSA", NOW, at(28, 16)), ("Gym", at(28, 19), at(28, 20))]
     assert got["by"] == "Sarvam 105B" and got["rules"] == ""
+
+
+def test_the_page_says_so_if_the_backup_read_it(site):
+    assert plan(site(understand=lambda *_: Answer([form("DSA")], "Gemma 4"))).json()["by"] == "Gemma 4"
 
 
 @pytest.mark.parametrize("text, titles", [

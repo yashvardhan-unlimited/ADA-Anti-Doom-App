@@ -40,12 +40,13 @@ The pictures show made-up data.
 | **Prism** | Decides whether a video is study, and whether it helps with your current task |
 | **Bulbul** | Speaks: ADA's answers, the lock, reminders and changes, with your name and your task |
 | **Sarvam 105B** | Answers when you talk to ADA, turns your words into tasks, picks the type of a line ADA doesn't know, and chooses how to rearrange a missed one |
+| **Token Factory** (Gemma 4) | The backup: gets one try if 105B is too slow, is down or makes no sense. ADA says when it answered. Tested with a pretend Sarvam only |
 | **Saaras** | Writes down what you say to ADA, or a plan that you speak, and hears which language it is |
 | **Document AI** | Reads a photo or PDF of your class timetable |
 | **Voice Cloning** (beta) | Lets ADA speak with voices that you record, if you want that |
 | **Mayura** | Translated ADA's lines once, before the release. Your copy never calls it |
 
-The model suggests and ADA decides. Every choice from 105B is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam is slow, offline or breaks a rule, ADA rearranges the day by itself.
+The model suggests and ADA decides. Every choice, also from the backup, is checked against fixed rules: no overlaps, nothing outside your free hours, High is never dropped or shortened, and a time you chose never moves. If Sarvam doesn't help or a choice breaks a rule, ADA rearranges the day by itself.
 
 **Without a key or internet**, the lock, the timetable, rearranging and the focus tracker still work. The voice, the video check and planning from words need a key.
 

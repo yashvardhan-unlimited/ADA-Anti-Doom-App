@@ -1,26 +1,32 @@
-"""Sarvam 105B: turns my words into tasks, and suggests how to rearrange a day.
+"""Sarvam 105B: turns my words into tasks, and suggests how to rearrange a day. If it can't, a second model may try once.
 
 Nothing here changes the timetable. I check the tasks before they are saved, and the rules in
 planner/rearrange.py check every suggestion.
 """
 import json
+import logging
 import re
 import time
 from dataclasses import replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from datetime import date, datetime, timedelta
 from datetime import time as clock_time
 from typing import Annotated, Literal
 
+import httpx
 from pydantic import BaseModel, BeforeValidator, Field
 
 from ..planner.rearrange import Choice
 from ..planner.schedule import (DEADLINE, MAX_MOVES, OPEN, PLANNED, RANK, SESSION, day_of, gaps, is_busy,
                                 missing, movable, smallest)
-from . import busy, client, options, time_limit
+from . import Answer, NoKey, busy, client, describe, options, time_limit
 
 MODEL = "sarvam-105b"
-SECONDS = 15  # for one try. It usually takes 2
+BACKUP = "gemma4"  # from Sarvam's Token Factory: an open-weight model that is made for fast answers
+NAMES = {MODEL: "Sarvam 105B", BACKUP: "Gemma 4"}
+SECONDS = 12  # for one try. It usually takes 2
+BACKUP_SECONDS = 8
+ALL_SECONDS = 22  # for all tries together
 
 _blank = BeforeValidator(lambda value: None if value in ("", "null", 0) else value)
 
@@ -100,11 +106,40 @@ Example, if now is Monday, 2026-03-02, 15:00:
 
 
 @busy()
-@time_limit(SECONDS + 5, "Sarvam 105B")
-def _ask(messages, **more):
+def _ask(messages, model=MODEL, seconds=SECONDS, **more):
     # "none" turns thinking off. None would leave it on, and then it can use up max_tokens without an answer.
-    return client().chat.completions_v2(model=MODEL, messages=messages, max_tokens=4000, reasoning_effort="none",
-                                        request_options=options(SECONDS), **more).choices[0].message
+    return time_limit(seconds + 0.5, NAMES[model])(lambda: client().chat.completions_v2(  # a little more, so that the SDK can say what was wrong
+        model=model, messages=messages, max_tokens=4000, reasoning_effort="none", request_options=options(seconds), **more))().choices[0].message
+
+
+def _another_may_help(error):
+    """105B is slow or broken. Not if the key, the credits, my limit, the request or the internet is the problem."""
+    return not (isinstance(error, (NoKey, httpx.ConnectError, httpx.ConnectTimeout)) or 400 <= (getattr(error, "status_code", None) or 0) < 500)
+
+
+def first_usable(ask, check, temperatures=(0.1, 0.5)):
+    """(what check() made of the answer, the name of the model). 105B gets a second try if its answer makes no sense, and then the
+    backup gets one. ask: _ask with the messages. If nothing helps, this raises what was wrong with 105B."""
+    until, wrong = time.monotonic() + ALL_SECONDS - BACKUP_SECONDS, None
+    for temperature in temperatures:
+        left = min(SECONDS, until - time.monotonic())
+        if left < 1:
+            break
+        try:
+            return check(ask(temperature=temperature, seconds=left)), NAMES[MODEL]
+        except (ValueError, KeyError, TypeError, AttributeError) as error:  # Pydantic's own error is one too
+            wrong = error
+        except Exception as error:
+            if not _another_may_help(error):
+                raise
+            wrong = error
+            break
+    logging.warning("Sarvam 105B: %s. Asking %s", describe(wrong), NAMES[BACKUP])
+    try:
+        return check(ask(temperature=temperatures[0], model=BACKUP, seconds=BACKUP_SECONDS)), NAMES[BACKUP]
+    except Exception as error:
+        logging.warning("%s: %s", NAMES[BACKUP], describe(error))
+        raise wrong from None
 
 
 def _calendar(today):
@@ -127,19 +162,14 @@ def understand(text, now=None, day=None):
     today = f"{now:%A, %Y-%m-%d}, {now:%H:%M}, time zone UTC{now.astimezone():%z}\n{_calendar(now.date())}"
     rules = UNDERSTAND.replace(TODAY_RULE, f"- The student is planning {day:%A, %Y-%m-%d}. No day said means that day.") if day else UNDERSTAND
     messages = [{"role": "system", "content": rules}, {"role": "user", "content": f"Now: {today}\n\nPlan: {text}"}]
-    for last_try in (False, True):
-        # Without response_format on purpose: with a JSON schema the model sometimes wrote endless blank lines.
-        reply = _ask(messages, temperature=0.5 if last_try else 0.1)
-        try:
-            return [draft.form(now, day) for draft in Drafts.model_validate_json(_json(reply.content)).tasks]
-        except ValueError:  # Pydantic's own error is one too
-            if last_try:
-                raise
+    # Without response_format on purpose: with a JSON schema the model sometimes wrote endless blank lines.
+    return Answer(*first_usable(partial(_ask, messages), lambda reply: [
+        draft.form(now, day) for draft in Drafts.model_validate_json(_json(reply.content)).tasks]))
 
 
 # --- The type of one new line ---
 
-KIND_SECONDS = 4  # I'm waiting to go on typing
+KIND_SECONDS = 4  # I'm waiting to go on typing, so the backup isn't asked here
 KIND = """A student typed the name of a task into a timetable. It may be English, Hindi, Hinglish or another Indian language. Say what type it is.
 Reply with JSON only: {"kind": ..., "time": ..., "minutes": ...}
 - kind: "moment" for something that only starts at a time and takes no time to speak of (wake up, call someone, take medicine),
@@ -277,16 +307,13 @@ def choose(plan, now, hours, language="English"):
         return []
     messages = [{"role": "system", "content": REARRANGE.replace("{language}", language)},
                 {"role": "user", "content": json.dumps(situation, ensure_ascii=False)}]
-    for last_try in (False, True):
-        reply = _ask(messages, temperature=0.5 if last_try else 0.1, tools=TOOLS, tool_choice="required")
-        try:
-            choices = [_choice(call.function.name, json.loads(call.function.arguments), ids) for call in reply.tool_calls or []]
-            if not choices:
-                raise ValueError("no choice")
-            return _useful(choices, ids, situation)  # raises too if nothing is left
-        except (ValueError, KeyError, TypeError, AttributeError):
-            if last_try:
-                raise
+
+    def check(reply):
+        choices = [_choice(call.function.name, json.loads(call.function.arguments), ids) for call in reply.tool_calls or []]
+        if not choices:
+            raise ValueError("no choice")
+        return _useful(choices, ids, situation)  # raises too if nothing is left
+    return Answer(*first_usable(partial(_ask, messages, tools=TOOLS, tool_choice="required"), check))
 
 
 def _choice(name, given, ids):

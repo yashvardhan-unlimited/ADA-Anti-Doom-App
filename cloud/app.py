@@ -137,7 +137,7 @@ def create_app(limits=None, understand=planner_llm.understand, choose=planner_ll
     def plan(words: Words, request: Request):
         now = clock()
         forms, why = with_sarvam(request, understand, words.text, now)
-        by = "Sarvam 105B" if forms else "ADA's rules"
+        by = sarvam.who(forms) if forms else "ADA's rules"
         made = trial.make(forms or trial.by_rules(words.text, now), now)
         return {**made, "by": by, "rules": WHY.get(why, "")}
 

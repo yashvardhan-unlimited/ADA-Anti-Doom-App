@@ -42,6 +42,7 @@ In an incognito window ADA keeps only "private window" and the time.
 | You record a real voice for ADA and press "Send to Sarvam" | The recording: first to Saaras, to check that you said "I agree that ADA may use my voice", and then to Voice Cloning. Sarvam keeps the recording and the voice made from it until you delete them. ADA keeps only the number of that voice and the name you gave it, never the recording. Sarvam doesn't get that name |
 | ADA speaks with that voice | The same words as with her normal one |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
+| Sarvam 105B is too slow, is down or makes no sense, when you talk to ADA, press "Fill the table" or miss a task | The same words once more, to Gemma 4 in Sarvam's Token Factory. That is an open-weight model that Sarvam runs. Your words go to Sarvam and to nobody else. ADA tells you when it was the one that answered |
 
 **To an online database, only if you sign in** on the Account page: your tasks with times, notes and links, your goals, and settings such as your name, language and free hours. Also your email and password. ADA doesn't keep the password, and the sign-in is in Windows Credential Manager. If you tick "Show today's numbers on the website", also your scrolls left, when the lock ends, and minutes of study, screen time and attention span for today, once a minute. Never your Sarvam key, the names of apps and websites, videos, recordings or alarms.
 

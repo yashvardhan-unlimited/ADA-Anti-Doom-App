@@ -85,6 +85,7 @@ class Talk:
         self.enough = threading.Event()   # set: the microphone goes off
         self.turn = 0                     # an answer to an older turn doesn't count any more
         self.turns, self.last = deque(maxlen=TURNS), 0.0
+        self.by = ""                      # which model answered, if it was the backup
 
     @property
     def listening(self):
@@ -158,7 +159,7 @@ class Talk:
     # --- One turn, in the background ---
 
     def _listen(self, turn, enough):
-        heard = ""
+        heard = self.by = ""
         try:
             audio = self.record(enough)
             if turn != self.turn:
@@ -185,6 +186,8 @@ class Talk:
             if turn != self.turn:
                 return
             self.turns += [{"me": heard}, {"you": answer.say}]
+            if answer.by not in ("", "Sarvam 105B"):
+                self.by = self.line("talk.by", who=answer.by)
             mood = "gentle" if answer.upset else answer.mood
             steps = [step.model_copy(update={"task": ids.get(step.task)}) for step in answer.steps]
             text = answer.say
@@ -201,7 +204,7 @@ class Talk:
             if turn is not None and turn != self.turn:
                 return
             now = self.last = time.monotonic()
-            self.shown = Shown(stage, heard, text, fact, choices, undo, settings, now, now + (seconds or (ASK_SECONDS if choices else ANSWER_SECONDS)))
+            self.shown = Shown(stage, heard, text, "\n".join(filter(None, [fact, self.by])), choices, undo, settings, now, now + (seconds or (ASK_SECONDS if choices else ANSWER_SECONDS)))
 
     # --- What she may do ---
 

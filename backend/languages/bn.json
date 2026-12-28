@@ -128,6 +128,7 @@
   "talk.cancel": "বাতিল",
   "talk.thinking": "একটু ভাবি",
   "talk.you": "আপনি: {text}",
+  "talk.by": "উত্তর দিয়েছে {who}",
   "talk.again": "কথা বলুন",
   "talk.close": "বন্ধ করুন",
   "talk.settings": "Settings খুলুন",

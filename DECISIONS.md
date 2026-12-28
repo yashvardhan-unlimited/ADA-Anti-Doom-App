@@ -86,6 +86,9 @@ Choices I made while building without you. Each one is easy to change.
 - **ADA works out which start times fit, and 105B chooses among them.** When it had to work out free time itself, it chose slots that were too short.
 - **105B may change another task only if the missed one needs its time.** Anything else it suggests is ignored.
 - **"Kal tak" without a time means 11:59 PM tomorrow,** and "Medium" is used if you didn't say a priority. You see both before you press Save.
+- **Gemma 4 from Token Factory is the backup.** It gets one try if 105B times out, has a server error, or makes no sense twice. Sarvam's docs call it the model for low-latency answers, it doesn't think unless told to, and it takes the same request with the same tools, so all of ADA's checks stay the same.
+- **The backup isn't asked** if the key is refused, the credits are gone, the daily limit is reached or there is no internet: it would fail too. Also not for the type of a line, because you are waiting to type on.
+- **All tries together take at most 22 seconds,** 12 for one try of 105B and 8 for the backup. Then ADA's own rules decide.
 - **If Sarvam fails, quick add opens the form with your words as the title,** so nothing you typed is lost.
 
 ## The robot

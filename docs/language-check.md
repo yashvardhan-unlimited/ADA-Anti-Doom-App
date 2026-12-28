@@ -141,6 +141,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | रद्द करें | Cancel | `talk.cancel` |
 | सोचने दीजिए | Let me think | `talk.thinking` |
 | आप: {text} | You: {text} | `talk.you` |
+| जवाब {who} का है | Answer from {who} | `talk.by` |
 | बात करें | Talk | `talk.again` |
 | बंद करें | Close | `talk.close` |
 | Settings खोलें | Open Settings | `talk.settings` |
@@ -327,6 +328,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | বাতিল | Cancel | `talk.cancel` |
 | একটু ভাবি | Let me think | `talk.thinking` |
 | আপনি: {text} | You: {text} | `talk.you` |
+| উত্তর দিয়েছে {who} | Answer from {who} | `talk.by` |
 | কথা বলুন | Talk | `talk.again` |
 | বন্ধ করুন | Close | `talk.close` |
 | Settings খুলুন | Open Settings | `talk.settings` |
@@ -497,6 +499,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ரத்து செய் | Cancel | `talk.cancel` |
 | யோசிக்கிறேன் | Let me think | `talk.thinking` |
 | நீங்க: {text} | You: {text} | `talk.you` |
+| பதில்: {who} | Answer from {who} | `talk.by` |
 | பேசுங்க | Talk | `talk.again` |
 | மூடு | Close | `talk.close` |
 | Settings திறங்க | Open Settings | `talk.settings` |
@@ -667,6 +670,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | రద్దు చేయండి | Cancel | `talk.cancel` |
 | ఆలోచిస్తున్నాను | Let me think | `talk.thinking` |
 | మీరు: {text} | You: {text} | `talk.you` |
+| జవాబు: {who} | Answer from {who} | `talk.by` |
 | మాట్లాడండి | Talk | `talk.again` |
 | మూసేయండి | Close | `talk.close` |
 | Settings తెరవండి | Open Settings | `talk.settings` |
@@ -837,6 +841,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ರದ್ದು ಮಾಡಿ | Cancel | `talk.cancel` |
 | ಯೋಚಿಸ್ತಿದ್ದೀನಿ | Let me think | `talk.thinking` |
 | ನೀವು: {text} | You: {text} | `talk.you` |
+| ಉತ್ತರ: {who} | Answer from {who} | `talk.by` |
 | ಮಾತಾಡಿ | Talk | `talk.again` |
 | ಮುಚ್ಚಿ | Close | `talk.close` |
 | Settings ತೆರೆಯಿರಿ | Open Settings | `talk.settings` |
@@ -1007,6 +1012,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | റദ്ദാക്കൂ | Cancel | `talk.cancel` |
 | ആലോചിക്കട്ടെ | Let me think | `talk.thinking` |
 | നിങ്ങൾ: {text} | You: {text} | `talk.you` |
+| മറുപടി: {who} | Answer from {who} | `talk.by` |
 | സംസാരിക്കൂ | Talk | `talk.again` |
 | അടയ്ക്കൂ | Close | `talk.close` |
 | Settings തുറക്കൂ | Open Settings | `talk.settings` |
@@ -1177,6 +1183,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | रद्द करा | Cancel | `talk.cancel` |
 | विचार करते | Let me think | `talk.thinking` |
 | तुम्ही: {text} | You: {text} | `talk.you` |
+| उत्तर: {who} | Answer from {who} | `talk.by` |
 | बोला | Talk | `talk.again` |
 | बंद करा | Close | `talk.close` |
 | Settings उघडा | Open Settings | `talk.settings` |
@@ -1358,6 +1365,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | રદ કરો | Cancel | `talk.cancel` |
 | વિચારવા દો | Let me think | `talk.thinking` |
 | તમે: {text} | You: {text} | `talk.you` |
+| જવાબ: {who} | Answer from {who} | `talk.by` |
 | વાત કરો | Talk | `talk.again` |
 | બંધ કરો | Close | `talk.close` |
 | Settings ખોલો | Open Settings | `talk.settings` |
@@ -1537,6 +1545,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਰੱਦ ਕਰੋ | Cancel | `talk.cancel` |
 | ਸੋਚਣ ਦਿਓ | Let me think | `talk.thinking` |
 | ਤੁਸੀਂ: {text} | You: {text} | `talk.you` |
+| ਜਵਾਬ: {who} | Answer from {who} | `talk.by` |
 | ਗੱਲ ਕਰੋ | Talk | `talk.again` |
 | ਬੰਦ ਕਰੋ | Close | `talk.close` |
 | Settings ਖੋਲ੍ਹੋ | Open Settings | `talk.settings` |
@@ -1721,6 +1730,7 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ବାତିଲ କରନ୍ତୁ | Cancel | `talk.cancel` |
 | ଟିକେ ଭାବେ | Let me think | `talk.thinking` |
 | ଆପଣ: {text} | You: {text} | `talk.you` |
+| ଉତ୍ତର: {who} | Answer from {who} | `talk.by` |
 | କଥା ହୁଅନ୍ତୁ | Talk | `talk.again` |
 | ବନ୍ଦ କରନ୍ତୁ | Close | `talk.close` |
 | Settings ଖୋଲନ୍ତୁ | Open Settings | `talk.settings` |

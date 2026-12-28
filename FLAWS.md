@@ -46,6 +46,8 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 38 | Importing a damaged file deleted my Undo | Medium | `test_a_damaged_import_keeps_my_undo` |
 | 39 | An error about my settings could write my name into `ada.log` | Privacy | `test_my_name_never_reaches_the_log_with_an_error` |
 | 40 | PRIVACY.md and the README said that there are no accounts | Privacy | `test_no_page_says_that_there_are_no_accounts` |
+| 41 | After damage, ADA went back to a copy from up to a day ago. It is an hour now | High | `test_damage_costs_at_most_an_hour_and_not_a_day` |
+| 42 | The lock's cover cut off the ends of its words in Tamil and Malayalam, and in Hindi at 150% | Medium | `test_the_cover_is_wide_enough_for_its_words` |
 
 ## Still there
 
@@ -62,7 +64,7 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | In a browser that isn't in English, a covered incognito Short may keep its sound | Low | Windows hides its title behind words that depend on the language |
 | Adding a deadline that can't fit pushes flexible tasks to later days | Medium | It follows the rule "deadlines at risk first". ADA shows a warning, and Undo works |
 | Windows warns about an unknown publisher | Medium | A certificate costs money |
-| When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual, and up to 20 seconds later if the internet hangs | Low | ADA tries Sarvam first |
+| When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual, and up to 22 seconds later if the internet hangs | Low | ADA tries Sarvam first |
 | Putting the laptop's clock forward ends a lock. If the clock was weeks ahead and is corrected, tasks that ADA moved meanwhile stay on the later days | Low | ADA has no other clock when offline. Undo takes the last move back |
 | An alarm doesn't ring while the laptop sleeps or ADA is closed | Medium | Waking a laptop needs a scheduled task in Windows. The alarms page says so |
 | A task dropped in one window can still be renamed in a second one | Low | Nothing is lost |

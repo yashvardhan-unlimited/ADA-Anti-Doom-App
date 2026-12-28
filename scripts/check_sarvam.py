@@ -29,6 +29,8 @@ results = [
     check("Prism", lambda: f"study probability {prism.study_probability('Binary search in C++', '', ''):.2f}"),
     check("Bulbul", lambda: f"{len(bulbul.speak('Hi.', 'en-IN')):,} bytes of audio"),
     check("105B", lambda: planner_llm.understand("Kal 6 baje tak notes, high priority")[0]),
+    check("Gemma 4, the backup", lambda: planner_llm._ask([{"role": "system", "content": planner_llm.UNDERSTAND}, {"role": "user", "content": "Plan: DSA for 2 hours"}],
+                                                        model=planner_llm.BACKUP, seconds=planner_llm.BACKUP_SECONDS).content),
     check("Saaras", lambda: saaras.transcribe(bulbul.speak("Kal DSA padhna hai", "hi-IN"), "audio/wav")),
 ]
 sys.exit(not all(results))

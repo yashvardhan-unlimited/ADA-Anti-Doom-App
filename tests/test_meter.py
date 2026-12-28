@@ -85,4 +85,4 @@ def test_every_sarvam_call_is_counted():
     """A new product can't be forgotten: whoever uses client() has to name itself."""
     for path in Path(sarvam.__file__).parent.glob("*.py"):
         text = path.read_text(encoding="utf-8")
-        assert text.count("client().") == len(re.findall(r'^@time_limit\(.*, ".+"\)$', text, re.M)), path.name
+        assert text.count("client().") == len(re.findall(r'^@time_limit\(.*, ".+"\)$|time_limit\(.+, NAMES\[model\]\)\(lambda: client\(\)', text, re.M)), path.name

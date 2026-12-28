@@ -199,8 +199,8 @@ $('quick').onsubmit = async (e) => {
   $('understand').disabled = true;
   $('quick-state').textContent = 'Reading your plan...';
   try {
-    const { tasks } = await call('POST', 'understand', { text, day: PLAN.day > PLAN.today ? PLAN.day : null });
-    $('quick-state').textContent = tasks.length ? '' : 'I found no task in that. Try other words, or add a line yourself.';
+    const { tasks, by } = await call('POST', 'understand', { text, day: PLAN.day > PLAN.today ? PLAN.day : null });
+    $('quick-state').textContent = tasks.length ? `${by} filled in the table. Check it first.` : 'I found no task in that. Try other words, or add a line yourself.';
     addDrafts(tasks);
     if (tasks.length) {
       $('add-drafts').focus({ preventScroll: true });
