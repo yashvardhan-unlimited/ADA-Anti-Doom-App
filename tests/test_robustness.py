@@ -130,12 +130,54 @@ def test_without_an_answer_from_the_sound_system_windows_list_counts(monkeypatch
 def test_an_unknown_choice_becomes_the_normal_one_and_the_others_stay(tmp_path):
     store = Store(tmp_path)
     store.set("settings", {"name": "Yash", "language": "klingon", "scrolls": 5, "theme": "neon"})
-    store.set("robot", {"name": "Bolt", "mask": "gone", "size": 150})
+    store.set("robot", {"name": "Bolt", "eyes": "gone", "size": 150})
     settings, robot = server.get_settings(store), server.get_robot(store)
     assert (settings["name"], settings["scrolls"], settings["language"], settings["theme"]) == ("Yash", 5, "english", "classic")
-    assert (robot["name"], robot["size"], robot["mask"]) == ("Bolt", 150, "none")
+    assert (robot["name"], robot["size"], robot["eyes"]) == ("Bolt", 150, "square")
     store.set("settings", "nonsense")
     assert server.get_settings(store)["scrolls"] == 3
+
+
+# --- Costumes and a voice style that 1.1.0 had ---
+
+OLD_ROBOT = {"show": True, "name": "Bolt", "body": "#b3242c", "trim": "#d9a62e", "pattern": "plain", "glow": "ice", "eyes": "square", "hat": "none",
+             "extra": "cape", "mask": "old_costume", "size": 150, "moves": "playful"}
+CLASSIC = {**server.Robot().model_dump(), "name": "Bolt", "size": 150, "moves": "playful"}
+
+
+def test_a_robot_in_an_old_costume_is_the_classic_one_again(tmp_path):
+    store = Store(tmp_path)
+    store.set("robot", OLD_ROBOT)
+    assert server.get_robot(store) == CLASSIC and "mask" not in CLASSIC
+    store.set("robot", {**OLD_ROBOT, "mask": "none"})
+    assert server.get_robot(store) == {name: value for name, value in OLD_ROBOT.items() if name != "mask"}, "my own colours stay"
+
+
+def test_an_old_voice_style_becomes_her_normal_voice(tmp_path):
+    store = Store(tmp_path)
+    store.set("settings", {"name": "Yash", "speaker": "oldstyle", "gender": "man"})
+    settings = server.get_settings(store)
+    assert (settings["name"], settings["speaker"]) == ("Yash", "") and voice.line(settings, "DSA")[2] == "shubh_enhi_companion"
+
+
+def test_an_old_backup_with_both_can_still_be_restored(tmp_path, monkeypatch):
+    monkeypatch.setattr(server.sarvam, "read_key", lambda: "")
+    page = TestClient(server.create_app(Store(tmp_path)), base_url="http://127.0.0.1", headers={"X-ADA-Client": "t"})
+    saved = page.get("/api/backup").json()
+    saved["settings"] |= {"settings": {"name": "Yash", "speaker": "oldstyle", "scrolls": 5}, "robot": OLD_ROBOT}
+    assert page.post("/api/backup", json=saved).status_code == 200
+    now = page.get("/api/status").json()
+    assert now["robot"] == CLASSIC and (now["settings"]["name"], now["settings"]["scrolls"], now["settings"]["speaker"]) == ("Yash", 5, "")
+
+
+def test_a_laptop_with_an_old_voice_style_doesnt_stop_the_others(laptop, tmp_path, clock):
+    other = Laptop(tmp_path / "b", laptop.sync.http, clock)
+    other.sync.connect(URL, KEY, "me@example.com", "right")
+    other.store.set("settings", {**other.store.get("settings"), "speaker": "oldstyle", "scrolls": 7})
+    for _ in range(2):
+        clock.now += 5
+        other.sync.now(), laptop.sync.now()
+    assert server.get_settings(laptop.store)["scrolls"] == 7 and server.get_settings(laptop.store)["speaker"] == ""
 
 
 def test_an_unknown_choice_here_doesnt_stop_settings_from_the_other_laptop(laptop, tmp_path, clock):

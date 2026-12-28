@@ -77,7 +77,7 @@ Plan:
 8. `docs/robot-sheet.png`, two rounds of improving the drawings, the hidden desktop, CPU.
 
 **Done:** all 8 steps, and every row of the table.
-**Checked with:** all tests, two rounds on the drawings with seven costumes, and the whole app on a hidden desktop with pretend signals. Typing shows after about 0.5 s, music after 0.8 s, the greeting after 0.1 s. The whole app used 0.1 to 0.4% of the laptop's CPU in every reaction. Nothing of the signals was in the database. The lock, cover, Guard, alarms and planner still work. No live calls.
+**Checked with:** all tests, two rounds on the drawings, and the whole app on a hidden desktop with pretend signals. Typing shows after about 0.5 s, music after 0.8 s, the greeting after 0.1 s. The whole app used 0.1 to 0.4% of the laptop's CPU in every reaction. Nothing of the signals was in the database. The lock, cover, Guard, alarms and planner still work. No live calls.
 **Not tested:** a real call, a real shared screen, a real full-screen game, Spotify itself, and a real PDF reader.
 
 ### Job 7: Talk to ADA, on `next`
@@ -112,7 +112,7 @@ Plan:
 
 **Later that day:** the first real recordings were refused. Recording is now in two steps, with a check for noise and a button to listen. Checked with the real Sarvam: 2 voices made from a computer voice, one spoke English and Hindi, the other Hindi. Both deleted. About 20 live calls. **Not tested:** a real person at the real microphone.
 
-**Then "Jarvis style":** a butler for English and Hinglish, with Sarvam's own voices. It counts for the voice chat, reminders and the lock. Checked with 5 new tests, the page in a browser (37 and 15 checks), and the real Sarvam: both languages were heard back word for word, and 105B kept the manner in 4 answers. About 15 live calls. **Not tested:** nobody has listened to it yet.
+**Then a butler's speaking style** for English and Hinglish. It was taken out again on 28 December.
 
 **Then woman or man, emotion and speed:** a new part at the top of the Voices page. Checked with new tests, 13 more checks in a browser, and voice chats in the whole app with a pretend Sarvam. With the real one: "Nova बोल रहा हूँ" and "Nova बोल रही हूँ" were heard back correctly, the same line took 3.1 s at 1.0× and 2.2 s at 1.4×, and 105B chose fitting moods in 9 answers. About 110 live calls, most of them to measure how deep each voice is. **Not tested:** how the emotions sound to a person, and the new Marathi, Gujarati and Punjabi words by someone who speaks them.
 
@@ -169,7 +169,7 @@ Plan:
 | Timetable as a sheet, goals and things to keep in mind (26 December) | Done |
 | Type and time from the words of a line (26 December) | Done. 105B's part is tested with mocks only |
 | Robot on the screen, its panel and the Bot page (26 December) | Done. |
-| 15 hero costumes, head movement and playing with the robot (26 December) | Done. |
+| Head movement and playing with the robot (26 December) | Done. Costumes came with it and were taken out on 28 December |
 | Themes, any size for the robot, backup, update check and shortcuts (27 December) | Done. |
 | Test rounds | Done. See [FLAWS.md](FLAWS.md) |
 

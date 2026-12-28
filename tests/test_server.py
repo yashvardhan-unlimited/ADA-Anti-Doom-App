@@ -43,12 +43,12 @@ def test_status_of_a_new_install(client, monkeypatch):
         "calls": {}, "update": None,
         "new": True, "demo": False, "lock_minutes": 60, "trouble": "", "alarm": None, "ringing": [], "page": "", "theme": "classic-green",
         "robot": {"show": True, "name": "ADA", "body": "steel", "trim": "same", "pattern": "plain", "glow": "emerald",
-                  "eyes": "square", "hat": "arrow", "extra": "none", "mask": "none", "size": 100, "moves": "normal"}}
+                  "eyes": "square", "hat": "arrow", "extra": "none", "size": 100, "moves": "normal"}}
 
 
 def test_my_robot(client, store):
     mine = {"show": False, "name": "  Bolt   9 ", "body": "gold", "trim": "#a0b1c2", "pattern": "spots", "glow": "ice",
-            "eyes": "round", "hat": "crown", "extra": "cape", "mask": "panther", "size": 135, "moves": "playful"}
+            "eyes": "round", "hat": "crown", "extra": "cape", "size": 135, "moves": "playful"}
     store.set("pet", (5, 5))
     assert client.put("/api/robot", headers=ADA, json=mine).status_code == 200
     assert client.get("/api/status", headers=ADA).json()["robot"] == {**mine, "name": "Bolt 9"}
@@ -59,20 +59,13 @@ def test_my_robot(client, store):
     assert client.delete("/api/robot/place", headers=ADA).status_code == 200 and store.get("pet") is None
 
 
-def test_every_skin_can_be_chosen(client, store):
-    skins = client.get("/api/robot/skins", headers=ADA).json()
-    assert len(skins) == 16
-    for skin in skins:
-        assert client.put("/api/robot", headers=ADA, json=skin["design"]).status_code == 200
-
-
-def test_a_robot_from_before_the_skins_keeps_its_look(client, store):
+def test_a_robot_from_an_early_version_keeps_its_look(client, store):
     store.set("robot", {"show": True, "name": "Bolt", "body": "gold", "glow": "ice", "eyes": "glow", "hat": "crown", "size": "small"})
     now = client.get("/api/status", headers=ADA).json()["robot"]
     assert (now["body"], now["hat"], now["trim"], now["moves"], now["size"]) == ("gold", "crown", "same", "normal", 75)
 
 
-@pytest.mark.parametrize("wrong", [{"body": "pink"}, {"body": "#12345"}, {"trim": "#12345g"}, {"body": "#123456;"}, {"moves": "wild"}, {"name": "x" * 21}, {"size": "huge"}, {"size": 49}, {"size": 251}, {"mask": "batman"}])
+@pytest.mark.parametrize("wrong", [{"body": "pink"}, {"body": "#12345"}, {"trim": "#12345g"}, {"body": "#123456;"}, {"moves": "wild"}, {"name": "x" * 21}, {"size": "huge"}, {"size": 49}, {"size": 251}, {"eyes": "lasers"}])
 def test_a_robot_that_cannot_be_is_refused(client, store, wrong):
     assert client.put("/api/robot", headers=ADA, json=wrong).status_code == 422 and store.get("robot") is None
 

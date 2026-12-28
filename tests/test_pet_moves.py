@@ -5,7 +5,7 @@ import pytest
 from backend import pet
 from backend.pet import HOLDS, Act, react
 from backend.pet_art import (
-    BODIES, EXTRAS, EYES, GLOWS, GRID, HATS, HIGH, LEFT, MASKS, PATTERNS, SKINS, TOP, WIDE, Design, Figure, draw, headroom, tones)
+    BODIES, EXTRAS, EYES, GLOWS, GRID, HATS, HIGH, LEFT, PATTERNS, TOP, WIDE, Design, Figure, draw, headroom, tones)
 from backend.pet_moves import BLINK_SECONDS, LEVELS, MOVES, POSES, REST, STUDY, Motion, Mouse, aim, glide, hop, lid_at, steady
 
 FRAME = 1 / 15
@@ -42,15 +42,14 @@ def test_every_choice_looks_different():
     # A pattern needs a second colour to show, and so do ears and limbs
     designs = ([Design(body=b) for b in BODIES] + [Design(trim=t) for t in BODIES] + [Design(pattern=p) for p in PATTERNS if p != "plain"]
                + [Design(glow=g) for g in GLOWS if g != "emerald"] + [Design(eyes=e) for e in EYES if e != "square"]
-               + [Design(hat=h) for h in HATS if h != "arrow"] + [Design(extra=x) for x in EXTRAS if x != "none"] + [Design(mask=m) for m in MASKS if m != "none"])
+               + [Design(hat=h) for h in HATS if h != "arrow"] + [Design(extra=x) for x in EXTRAS if x != "none"])
     assert len({draw(d, 9, Figure(), 2).tobytes() for d in designs}) == len(designs)
-    assert len({draw(d, 9, Figure(), 2).tobytes() for d in SKINS.values()}) == len(SKINS) == 16
 
 
 @pytest.mark.parametrize("k", [2, 3.5, 5 + 1 / 24, 12.5])
 def test_it_can_have_any_size(k):
-    for name, figure in (("Classic", Figure(prop="book", neck=2)), ("Claws", Figure(tilt=0.1, legs="walk", arms=(1, 2))), ("Thunder", Figure(head=(1, 0), fx="notes"))):
-        image = draw(SKINS[name], 9, steady(figure, k), k)
+    for design, figure in ((Design(), Figure(prop="book", neck=2)), (Design(hat="none"), Figure(tilt=0.1, legs="walk", arms=(1, 2))), (Design(extra="cape"), Figure(head=(1, 0), fx="notes"))):
+        image = draw(design, 9, steady(figure, k), k)
         left, top, right, bottom = image.getbbox()
         assert image.size == (round(WIDE * k), round(HIGH * k)) and right - left > 14 * k and bottom > 30 * k
 
@@ -72,16 +71,10 @@ def test_my_task_never_covers_the_hat(hat):
     assert top / 2 >= TOP + 2.5 + 2 - HATS[hat]
 
 
-@pytest.mark.parametrize("name", SKINS)
-def test_my_task_never_covers_a_hero(name):
-    top = draw(SKINS[name], 9, Figure(), 2).getbbox()[1]
-    assert top / 2 >= TOP + 2.5 + 2 - headroom(SKINS[name])
-
-
-@pytest.mark.parametrize("mask", MASKS)
-def test_a_hero_looks_around_blinks_and_speaks(mask):
+@pytest.mark.parametrize("eyes", EYES)
+def test_it_looks_around_blinks_and_speaks(eyes):
     def face(**now):
-        return draw(Design(hat="none", mask=mask), 9, Figure(**now), 4).tobytes()
+        return draw(Design(eyes=eyes), 9, Figure(**now), 4).tobytes()
     still = face()
     for now in ({"look": (1, 0)}, {"lid": 0.6}, {"eyes": "shut"}, {"eyes": "happy"}, {"eyes": "dizzy"}, {"mouth": "talk", "step": 1}, {"mouth": "open"}):
         assert face(**now) != still, now
@@ -89,7 +82,7 @@ def test_a_hero_looks_around_blinks_and_speaks(mask):
 
 
 @pytest.mark.parametrize("name", MOVES)
-@pytest.mark.parametrize("design", [Design(hat="bunny"), Design(hat="headphones"), SKINS["Trickster"], SKINS["Claws"], SKINS["Thunder"], SKINS["Mercenary"]])
+@pytest.mark.parametrize("design", [Design(hat="bunny"), Design(hat="headphones"), Design(hat="party", extra="cape")])
 def test_no_move_leaves_the_picture(name, design):
     motion = Motion()
     motion.play(name, 100.0)
@@ -270,7 +263,7 @@ def test_every_reaction_stays_in_the_picture_and_never_jumps(does, way):
             assert (not a.prop or a.drop > 6) and (not b.prop or b.drop > 4)  # one goes down before the next comes up
         for name, up in b.worn:
             assert up - dict(a.worn).get(name, 5) > -3
-    for design in (Design(), SKINS["Trickster"], SKINS["Mercenary"]):
+    for design in (Design(), Design(hat="party", extra="cape")):
         for _, figure, _, _ in seen[::6]:
             left, top, right, _ = draw(design, 9, figure, 2).getbbox()
             assert left > 0 and top > 0 and right <= WIDE * 2

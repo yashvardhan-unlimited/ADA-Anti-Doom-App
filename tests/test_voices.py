@@ -167,9 +167,8 @@ def test_pace_and_feeling_go_to_sarvam(monkeypatch):
     voices.speak("a", "en-IN", fast)
     voices.speak("a", "en-IN", voices.speaker_of({**me, "emotion": "expressive"}))
     voices.speak("a", "en-IN", voices.speaker_of({**me, "pace": 1.2, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc"}}))
-    voices.speak("a", "en-IN", voices.speaker_of({**me, "pace": 1.5, "speaker": "jarvis"}))
     assert asked == [("simran_enhi_companion", {"pace": 1.3, "temperature": 0.6}), ("simran_enhi_companion", {"pace": 1.0, "temperature": 0.85}),
-                     ("svc", {"pace": 1.2}), ("girish_en_documentary", {"pace": 1.35, "temperature": 0.4})]
+                     ("svc", {"pace": 1.2})]
 
 
 def test_a_mood_changes_how_she_sounds_unless_she_should_be_calm():
@@ -215,38 +214,6 @@ def test_a_line_that_comes_in_english_has_an_english_voice(monkeypatch):
     me = {"name": "", "language": "ta", "speaker": "arun_ta_customer"}
     assert line(me, "")[1:] == ("en-IN", "simran_enhi_companion")
     assert line({**me, "speaker": "own:0000000a", "own_voices": {"own:0000000a": "svc-1"}}, "")[1:] == ("en-IN", "own:svc-1")
-
-
-# --- The Jarvis style: Sarvam's own voices, slower, with a butler's words ---
-
-BUTLER = {"name": "Yash", "language": "english", "speaker": "jarvis"}
-
-
-def test_the_butler_is_polite():
-    assert line(BUTLER, "DSA") == ("Pardon me, Yash. The feed is locked. DSA awaits you.", "en-IN", "jarvis")
-    assert line({**BUTLER, "name": ""}, "")[0] == "Pardon me. The feed is locked. Shall we return to work?"
-    assert reminder_line(BUTLER, "DSA {x}")[0] == "Pardon me, Yash. It is time for DSA {x}."
-    assert nudge_line(BUTLER, "DSA", "12:40")[0] == "Pardon me, Yash. You paused DSA at 12:40. Continue?"
-    text, code, who = line({**BUTLER, "language": "hinglish"}, "DSA")
-    assert "रही" not in text and "DSA" in text and (code, who) == ("hi-IN", "jarvis"), "a man's voice"
-
-
-def test_the_butler_speaks_english_and_hinglish_only():
-    assert line({**BUTLER, "language": "ta"}, "")[2] == "nila_ta_customer"
-    assert "butler" in voices.manner(BUTLER) and "butler" not in voices.manner({**BUTLER, "language": "ta"})
-
-
-def test_the_butler_is_one_of_sarvams_own_voices(monkeypatch):
-    asked = []
-    monkeypatch.setattr(voices.bulbul, "speak", lambda *what, **how: asked.append((what[2], how["pace"])))
-    voices.speak("a", "en-IN", "jarvis"), voices.speak("a", "hi-IN", "jarvis")
-    assert asked == [("girish_en_documentary", 0.9), ("shubh_enhi_companion", 0.9)]
-
-
-def test_the_page_offers_the_butler(page):
-    some = page.get("/api/voices").json()["voices"]
-    assert {language for language, them in some.items() if {"id": "jarvis", "name": "Jarvis style", "man": True} in them} == {"english", "hinglish"}
-    assert page.put("/api/settings", json={"speaker": "jarvis"}).status_code == 200
 
 
 # --- Speaking with the recorded one ---

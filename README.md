@@ -14,7 +14,7 @@ It is a Windows app for students, built for the Sarvam Year-End Hackathon. You s
 
 ![Alarms: wake up on weekdays, and one for tonight](docs/alarms.png)
 
-![The robot: its panel with a new task, and its 15 heroes](docs/robot.png)
+![The robot: its panel with a new task, and 16 of its moods](docs/robot.png)
 
 The pictures show made-up data.
 
@@ -147,7 +147,7 @@ Choose the language of ADA's voice and cards the first time or in Settings: **En
 - **Emotion:** calm, natural or expressive. Unless it is calm, an answer in a voice chat can sound happy, excited, gentle or serious.
 - **Speed,** from 0.7× to 1.5×.
 
-English and Hinglish also have **Jarvis style**: a calm, polite butler. It uses Sarvam's own voices and copies no actor. You can also **keep up to 20 recorded voices** there, give them names and switch between them. The one you choose speaks everywhere, also when you talk to ADA.
+You can also **keep up to 20 recorded voices** there, give them names and switch between them. The one you choose speaks everywhere, also when you talk to ADA.
 
 To record one, the person ticks a box and reads aloud "I agree that ADA may use my voice." and a few more words. ADA says if the recording is noisy, too loud or too short, and you can listen to it. Only when you press **Send to Sarvam** does Voice Cloning (beta) make an AI voice from it. ADA marks it as "AI voice", takes no files, and uses her normal voice if it fails. Deleting one removes it here and at Sarvam. *Tested with the real Sarvam and a computer voice: made in about 3 seconds, and it spoke English and Hindi. A real person's voice hasn't been tested yet.*
 
@@ -205,7 +205,7 @@ It hides during calls, while you share your screen, and behind films and games i
 
 You can also tick off your next tasks there. The robot takes the keyboard only when you click into its text box, and gives it back afterwards. While you type there, a locked feed stays locked.
 
-The **Bot** page has the classic robot and 15 costumes: Iron, Doom, Spider, Cyclops, Panther, Captain, Thunder, Giant, Claws, Mercenary, Sorcerer, Titan, Trickster, Symbiote and Tree. They are ADA's own drawings, inspired by comic book heroes. ADA is a student project and isn't connected with or approved by Marvel or any other owner of those characters. You can also make your own from a costume, body, arm and light colours, patterns, eyes, hats and things to wear. Choose there how much it moves (Lively, Calm or Still), its name, and its size from 50 to 250%. The page also hides it and starts it with Windows.
+The **Bot** page has the classic robot. You can change its body, arm and light colours, patterns, eyes, hats and things to wear, and go back with one button. Choose there how much it moves (Lively, Calm or Still), its name, and its size from 50 to 250%. The page also hides it and starts it with Windows.
 
 ### Screen time
 
@@ -333,7 +333,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/store.py`, `backup.py` | The data, its versions and daily copies, and one file to take along |
 | `backend/health.py` | Starts crashed parts again, says what works, and writes the problem report |
 | `backend/updates.py`, `removal.py` | Looking for a newer ADA, and uninstalling |
-| `backend/pet.py`, `pet_senses.py`, `pet_art.py`, `pet_heroes.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
+| `backend/pet.py`, `pet_senses.py`, `pet_art.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
 | `backend/talk.py`, `microphone.py` | The talk with ADA: what she may do, and the recording |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |

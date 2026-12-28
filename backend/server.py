@@ -8,7 +8,6 @@ import os
 import sqlite3
 import sys
 import time
-from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -16,7 +15,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from PIL import Image
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
@@ -88,10 +87,18 @@ class Robot(BaseModel):
     eyes: Literal[pet_art.EYES] = "square"
     hat: Literal[tuple(pet_art.HATS)] = "arrow"
     extra: Literal[pet_art.EXTRAS] = "none"
-    mask: Literal[tuple(pet_art.MASKS)] = "none"  # the costume of a hero
     size: Annotated[int, BeforeValidator(lambda size: OLD_SIZES.get(size, size) if isinstance(size, str) else size),
                     Field(ge=pet_art.SMALLEST, le=pet_art.LARGEST)] = 100  # percent
     moves: Literal[tuple(LEVELS)] = "normal"  # how lively it is
+
+
+    @model_validator(mode="before")
+    @classmethod
+    def without_a_costume(cls, saved):
+        """1.1.0 had costumes. A robot that wore one is the classic one again. Its name, size and moves stay."""
+        if isinstance(saved, dict) and saved.get("mask", "none") != "none":
+            return {part: value for part, value in saved.items() if part not in ("mask", *pet_art.Design._fields)}
+        return saved
 
 
 class Key(BaseModel):
@@ -171,12 +178,6 @@ def web_picture(image, up=0):
     file = io.BytesIO()
     image.save(file, "PNG")
     return "data:image/png;base64," + base64.b64encode(file.getvalue()).decode()
-
-
-@lru_cache
-def skins():
-    return [{"name": name, "design": design._asdict(), "picture": web_picture(pet_art.draw(design, 15, k=6))}
-            for name, design in pet_art.SKINS.items()]
 
 
 def lock_seconds(settings):
@@ -297,10 +298,6 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         """This design in motion, before or after I choose it. Nothing is saved."""
         return film(robot.model_dump(), mood)
 
-    @app.get("/api/robot/skins")
-    def all_skins():
-        return skins()
-
     @app.delete("/api/robot/place")
     def robot_home():
         store.set("pet", None)
@@ -349,7 +346,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     @app.post("/api/backup")
     def restore_backup(data: Annotated[dict, Body()]):
         def check():
-            Settings(**store.get("settings", {})), Robot(**store.get("robot", {})), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None), guard.look()
+            Settings(**voices.without_old_style(store.get("settings", {}))), Robot(**store.get("robot", {})), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None), guard.look()
         tracker.stop(time.time())
         with sync.start_over(), planner.lock, alarms.lock:
             alarms.forget()

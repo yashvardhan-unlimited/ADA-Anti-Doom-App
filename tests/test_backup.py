@@ -30,7 +30,7 @@ def ada(folder):
 def full(tmp_path):
     page = ada(tmp_path / "one")
     page.put("/api/settings", json={"name": "Yash", "theme": "light", "scrolls": 5, "weekday": ["00:00", "23:59"], "weekend": ["00:00", "23:59"]})
-    page.put("/api/robot", json={"mask": "iron", "size": 180})
+    page.put("/api/robot", json={"hat": "crown", "size": 180})
     assert page.post("/api/tasks", json={"tasks": [{"title": "Micrograd", "day": "2099-01-05", "start": "10:00", "minutes": 60, "link": "https://example.com/a"}]}).status_code == 200
     page.post("/api/alarms", json={"time": "06:30", "label": "Wake up", "days": [0, 1]})
     page.post("/api/goals", json={"kind": "week", "text": "Finish unit 3", "day": "2099-01-05"})
@@ -51,7 +51,7 @@ def test_a_backup_on_another_laptop(full, tmp_path):
     other.post("/api/tasks", json={"tasks": [{"title": "Old", "day": "2099-01-05", "start": "12:00", "minutes": 30}]})
     assert other.post("/api/backup", json=saved).status_code == 200
     status = other.get("/api/status").json()
-    assert (status["settings"]["name"], status["theme"], status["robot"]["mask"], status["robot"]["size"]) == ("Yash", "light-green", "iron", 180)
+    assert (status["settings"]["name"], status["theme"], status["robot"]["hat"], status["robot"]["size"]) == ("Yash", "light-green", "crown", 180)
     assert state(other)["alarms"] == state(full)["alarms"] and state(other)["goals?day=2099-01-05"] == state(full)["goals?day=2099-01-05"]
     assert "Micrograd" in json.dumps(state(other)["tasks"]) and "Old" not in json.dumps(state(other))
     assert other.store.stays(0, 9999) == full.store.stays(0, 9999) and other.store.video("abc")
@@ -75,7 +75,7 @@ def broken(saved, what):
     lambda d: d["tables"].pop("events"), lambda d: d["tables"]["videos"][0].update(study="much"),
     lambda d: d["tables"]["screen"][0].update({"x) VALUES (1); --": 1}), lambda d: d["tables"]["tasks"][0].update(data="{"),
     lambda d: d["tables"]["tasks"][0].update(data=d["tables"]["tasks"][0]["data"].replace("https://example.com/a", "file:///C:/Windows")),
-    lambda d: d["settings"]["settings"].update(scrolls=900), lambda d: d["settings"]["robot"].update(mask="batman"),
+    lambda d: d["settings"]["settings"].update(scrolls=900), lambda d: d["settings"]["robot"].update(eyes="lasers"),
     lambda d: d["settings"]["alarms"][0].update(time="soon"), lambda d: d["settings"]["alarms"][0].pop("next"),
     lambda d: d["settings"]["goals"][0].update(day="never")])
 def test_a_damaged_file_changes_nothing(full, what):

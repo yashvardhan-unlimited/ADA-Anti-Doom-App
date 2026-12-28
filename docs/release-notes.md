@@ -39,7 +39,7 @@ set ADA_DEMO=1
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day
 - **An account, if you want one:** the same tasks and goals on all your laptops, and [My ADA](https://anti-doom-app.vercel.app/my.html) on any other device
 - Alarms, once or on chosen days, with snooze
-- A small robot on your screen, with 15 hero costumes, that shows your scrolls, reacts to what you do and takes your tasks
+- A small robot on your screen, that shows your scrolls, reacts to what you do and takes your tasks
 - A choice of voices, a woman's or a man's, with speed and emotion, or voices that you record yourself (beta)
 - Four themes in five colours, daily copies of your data, and an export in one file
 - Study sessions: effective study time, streaks, recovery time

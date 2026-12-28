@@ -212,9 +212,9 @@ def test_settings_come_along_but_not_those_of_one_laptop(world):
     world.both()
     there = world.two.store.get("settings")
     assert there["language"] == "hinglish" and "speaker" not in there and "calls" not in there and "voice" not in there and world.two.changed == 1
-    world.two.store.set("settings", {**there, "speaker": "jarvis"})
+    world.two.store.set("settings", {**there, "speaker": "girish_en_documentary"})
     world.both()
-    assert world.one.store.get("settings")["speaker"] == "jarvis" and "0a0a0a0a" not in json.dumps(world.online.bodies)
+    assert world.one.store.get("settings")["speaker"] == "girish_en_documentary" and "0a0a0a0a" not in json.dumps(world.online.bodies)
 
 
 def test_a_second_laptop_joins_with_its_own_tasks(world, tmp_path):

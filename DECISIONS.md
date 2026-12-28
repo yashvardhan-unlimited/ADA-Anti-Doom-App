@@ -34,7 +34,7 @@ Choices I made while building without you. Each one is easy to change.
 - **The question card stays for 1 minute.** You can still answer on the dashboard for the full 5 minutes.
 
 ## How it looks
-- **Dark steel, silver edges and emerald, with cut corners.** You asked for a look inspired by Marvel's Doomsday. The shapes and the logo are our own: no Marvel art, logo or name is in the app, because the repo is public. Bright green means "now", the main button or a countdown. The page, the cards, the window and the extension use the same colours.
+- **Dark steel, silver edges and emerald, with cut corners.** The shapes and the logo are our own. Bright green means "now", the main button or a countdown. The page, the cards, the window and the extension use the same colours.
 - **The logo is an arrow pointing up that is also an A**, silver on a green plate. `backend/logo.py` holds its corners, and `python -m backend.logo` draws the icon files again. The tray icon shows the scrolls left on the same plate, because that number is more useful there. The plate is grey while the feed is locked.
 - **Popups show how long they stay.** A green line on the lower edge gets shorter. The lock shows a countdown.
 - **The message with Undo floats at the bottom and goes away after 12 seconds.** It waits while you are in another window, so a change ADA made while you were away is still there. Ctrl+Z undoes it later too.
@@ -95,7 +95,7 @@ Choices I made while building without you. Each one is easy to change.
 - **It is drawn in code with 48 dots each way.** That is fine enough for shading, round corners and hands, and still looks like pixel art. No image files and no new packages. The parts are put together in real pixels, so the head and eyes glide and don't jump from square to square.
 - **At most 15 pictures a second while it moves, and none when nothing changes.** The whole app used 2 to 3% of one core with it.
 - **Its ideas for playing (stroking, hunting, dangling, typing along) come from desktop pets such as Comnyang.** The robot, its pictures and its moves are ADA's own.
-- **The costumes are inspired by comic book heroes.** They are ADA's own pixel drawings, with plain names and without logos, and the README says that ADA isn't connected with the owners. They replaced a set of random skins. "Surprise me" picks one of them, not a random mix.
+- **One robot, no costumes (28 December, you asked for it).** A robot that wore one in 1.1.0 is the classic one again, with its name, size and moves. Old backups with one still open.
 - **It types along without a keyboard hook.** Windows tells when the last input was, not what it was. The price: scrolling with the mouse at rest looks like typing.
 - **While you study it only reads a book now and then,** and "Calm" turns off every move of its own. A pet that dances would be a distraction itself.
 - **A lock comes first only while it walks.** Afterwards it reacts as usual, with an empty battery. If ADA was already locked when it started, it doesn't walk.
@@ -203,7 +203,7 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 | Apache 2.0 | Like MIT, with clear rules about patents |
 | GPL 3.0 | Anyone may use it, but what they build from it must be open source too |
 
-For a student project, MIT is the usual choice. On GitHub: Add file → Create new file → name it `LICENSE` → Choose a license template. ADA's own files are yours to license. The heroes are inspired by characters that belong to Marvel, and no licence of yours changes that.
+For a student project, MIT is the usual choice. On GitHub: Add file → Create new file → name it `LICENSE` → Choose a license template. ADA's own files are yours to license.
 
 ### Job 6: a robot that reacts
 - **Typing is a guess from timing.** It takes 5 inputs in quick succession while the mouse rests. So clicks and the touchpad don't count, but a mouse wheel with steps can look like typing. It shows after about half a second, not 0.3, because one input alone could be a click.
@@ -248,7 +248,7 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 - **Small mishearings of the sentence are accepted,** such as "I agreed that ADM may use my voices". "I don't agree" never is.
 - **I made two real voices from a computer voice to test it,** not from a person, and deleted both.
 - **Several voices, on a page of their own (27 December, you asked for it).** One choice counts for the voice chat, reminders and the lock. There is still no way to add a file, so nobody's voice can be used without that person reading the sentence. At most 20, because each one costs money.
-- **"Jarvis style" is a style, not the voice from the films (27 December, you asked for Jarvis).** That voice belongs to an actor, and ADA only copies people who read the sentence themselves. So it uses two of Sarvam's own voices, Girish for English and Shubh for Hinglish, slower and calmer, with a butler's words that I wrote.
+- **The butler's speaking style is gone (28 December, you asked for it).** Whoever chose it hears her normal voice again, a man's if they chose Man.
 - **Woman or man also changes the words (27 December, you asked for it).** "Bol rahi hoon" becomes "bol raha hoon" in Hindi, Hinglish, Marathi, Gujarati and Punjabi. The other languages don't show it. The voice that speaks decides, and for a recorded voice you do.
 - **Who is a man, I took from the names and from how deep the voices are,** because Sarvam doesn't say it. Arnab, Tarun and Niranjan are higher than the other men. Sarvam has no woman's voice for Punjabi, so ADA is a man there. Before, a deep voice said "rahi haan".
 - **Emotion is Sarvam's "temperature", a little speed, and the words of 105B.** Sarvam has no setting such as "happy". Its "pitch" changed nothing that I could measure, so ADA doesn't offer it. A recorded voice can only be faster or slower.

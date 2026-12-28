@@ -7,11 +7,11 @@ const MOODS = {
     night: 'Stay up late', bounce: 'Click it', dangling: 'Drag it', dizzy: 'Shake it', stroked: 'Stroke it', hunt: 'Tease it with the mouse' },
   'By itself': { watching: 'Watching you', speaking: 'Speaking', thinking: 'Thinking', look: 'Looking around', wave: 'Waving', stretch: 'Stretching', dance: 'Dancing' },
 };
-const LOOK = ['body', 'trim', 'pattern', 'glow', 'eyes', 'hat', 'extra', 'mask'], COLOURS = ['body', 'trim'];
-const PARTS = [...LOOK, 'size', 'moves'];
+const CLASSIC = { body: 'steel', trim: 'same', pattern: 'plain', glow: 'emerald', eyes: 'square', hat: 'arrow', extra: 'none' }, COLOURS = ['body', 'trim'];
+const PARTS = [...Object.keys(CLASSIC), 'size', 'moves'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const bot = $('bot');
-let robot, drawn, changedAt = 0, film = [], mood = 'watching', frame = 0, skins;
+let robot, drawn, changedAt = 0, film = [], mood = 'watching', frame = 0;
 
 function chosen() {
   const parts = PARTS.map((part) => {
@@ -29,21 +29,8 @@ async function drawRobot() {
   } catch (error) { oops(error); }
 }
 
-async function showSkins() {
-  skins = [];   // asked for only once
-  try { skins = await call('GET', 'robot/skins'); } catch (error) { skins = undefined; return oops(error); }
-  $('skins').replaceChildren(...skins.map((skin) => {
-    const button = make('button', '', { type: 'button', onclick: () => setRobot({ ...robot, ...skin.design }) });
-    button.append(make('img', '', { src: skin.picture, alt: '', width: 112, height: 119 }), make('span', skin.name));
-    return button;
-  }));
-  markSkin();
-}
-const markSkin = () => skins?.forEach((skin, n) => $('skins').children[n]?.setAttribute('aria-pressed', LOOK.every((part) => skin.design[part] === robot[part])));
-
 function nextFrame() {
   if ($('bot-page').hidden || document.hidden || !robot) return;
-  if (!skins) showSkins();
   if (robot !== drawn) drawRobot();
   if (!film.length) return;
   if (calm.matches) frame = 0;
@@ -62,7 +49,6 @@ function fillRobot(now) {
   }
   if (document.activeElement !== $('size-number')) $('size-number').value = now.size;
   nameRobot();
-  markSkin();
 }
 
 /** The robot as ADA has it. Its own panel can hide it, so this comes with every look at ADA. */
@@ -111,10 +97,7 @@ $('robot-startup').onchange = () => {
   setStartup($('robot-startup').checked).then(() => { $('startup').checked = $('robot-startup').checked; }, oops);
 };
 $('robot-home').onclick = () => call('DELETE', 'robot/place').then(() => saved('robot-saved', 'It is back in its corner'), oops);
-$('skin-surprise').onclick = () => {
-  const others = (skins || []).filter((skin, n) => $('skins').children[n].getAttribute('aria-pressed') !== 'true');
-  if (others.length) setRobot({ ...robot, ...others[Math.floor(Math.random() * others.length)].design });
-};
+$('robot-classic').onclick = () => setRobot({ ...robot, ...CLASSIC });
 
 $('robot-mood').append(...Object.entries(MOODS).map(([title, group]) => {
   const part = make('optgroup', '', { label: title });

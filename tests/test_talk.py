@@ -65,12 +65,6 @@ def world(tmp_path):
     return w
 
 
-def test_with_the_jarvis_style_she_talks_like_a_butler(world):
-    world.settings["speaker"] = "jarvis"
-    world.says()
-    assert world.asked[-1][3].startswith("English, in the manner of a calm") and world.spoken[-1][2] == "jarvis"
-
-
 def test_her_mood_is_in_her_voice(world):
     world.answer = {"say": "You did it!", "mood": "excited"}
     world.talk.start()

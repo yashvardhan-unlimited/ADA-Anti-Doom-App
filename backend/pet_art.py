@@ -10,7 +10,6 @@ from typing import NamedTuple
 from PIL import Image, ImageChops, ImageDraw
 
 from .logo import DARK, MAIN
-from .pet_heroes import MASKS, MASK_INK, back, chest, headgear, mask_eyes, mask_face, mix
 
 DOTS = 2                   # each way in a square
 GRID = 24                  # the robot's own squares each way, 4 pixels each at 100% scaling: 96 in all
@@ -43,6 +42,10 @@ EXTRAS = ("none", "glasses", "scarf", "bowtie", "cape")
 SMALLEST, LARGEST = 50, 250  # percent
 
 
+def mix(colour, other, part):
+    return "#%02x%02x%02x" % tuple(round(a + (b - a) * part) for a, b in zip(bytes.fromhex(colour[1:]), bytes.fromhex(other[1:])))
+
+
 class Design(NamedTuple):
     body: str = "steel"
     trim: str = "same"      # arms, legs and the pattern
@@ -51,30 +54,6 @@ class Design(NamedTuple):
     eyes: str = "square"
     hat: str = "arrow"
     extra: str = "none"
-    mask: str = "none"      # the face, headgear and costume of a hero, from pet_heroes.py
-
-
-SKINS = {
-    "Classic": Design(),
-    "Iron": Design("#b3242c", "#d9a62e", "plain", "ice", hat="none", mask="iron"),
-    "Doom": Design("#2f6e40", "#8d9b95", "plain", "emerald", hat="none", extra="cape", mask="doom"),
-    "Spider": Design("#c9252d", "#2456a6", "plain", "ice", hat="none", mask="spider"),
-    "Cyclops": Design("#2350a0", "#e8b92e", "plain", "red", hat="none", mask="cyclops"),
-    "Panther": Design("#2b2d36", "#3b3e4a", "plain", "violet", hat="none", mask="panther"),
-    "Captain": Design("#2a5caa", "#c22f36", "plain", "ice", hat="none", mask="captain"),
-    "Thunder": Design("#4b5561", "#98a6ae", "plain", "ice", hat="none", extra="cape", mask="thunder"),
-    "Giant": Design("#5da53c", "#4f9133", "plain", "emerald", "round", "none", mask="giant"),
-    "Claws": Design("#efc22a", "#2a55a5", "plain", "ice", hat="none", mask="claws"),
-    "Mercenary": Design("#b9222a", "#2c2d33", "plain", "red", hat="none", mask="mercenary"),
-    "Sorcerer": Design("#27477f", "#d9a62e", "plain", "amber", hat="none", mask="sorcerer"),
-    "Titan": Design("#30497c", "#d9a62e", "plain", "violet", hat="none", mask="titan"),
-    "Trickster": Design("#256b45", "#d9a62e", "plain", "emerald", hat="none", extra="cape", mask="trickster"),
-    "Symbiote": Design("#1d1f27", "#2b2e39", "plain", "white", hat="none", mask="symbiote"),
-    "Tree": Design("#8a5a33", "#6d4526", "plain", "amber", "round", "none", mask="tree"),
-}
-
-
-CAPES = {"doom": "#3f9a59", "thunder": "#e0353d", "trickster": "#3a9a63"}  # the others have a cape in the colour of their light
 
 
 NIGHTCAP = 5  # squares over the head
@@ -82,7 +61,7 @@ NIGHTCAP = 5  # squares over the head
 
 def headroom(design, worn=()):
     """Squares over the head that its hat needs."""
-    return max(HATS[design.hat], MASKS[design.mask], NIGHTCAP * any(name == "cap" for name, _ in worn))
+    return max(HATS[design.hat], NIGHTCAP * any(name == "cap" for name, _ in worn))
 
 
 class Figure(NamedTuple):
@@ -182,10 +161,9 @@ def _pattern(pen, design):
 
 @_part
 def _cape(pen, design):
-    back(pen, design.mask)
     if design.extra != "cape":
         return
-    glow = CAPES.get(design.mask, GLOWS[design.glow])
+    glow = GLOWS[design.glow]
     cloth, fold = mix(glow, "#000000", 0.2), mix(glow, "#000000", 0.45)
     pen.round(4.5, 14, 19.5, 18, cloth)
     pen.box(4, 16, 20, 19, cloth)
@@ -209,7 +187,6 @@ def _torso(pen, design, battery, full):
     pen.box(7, 21, 17, 21.5, dark)
     pen.box(16, 15.5, 16.5, 16, dark)  # screws
     pen.box(16, 19.5, 16.5, 20, dark)
-    chest(pen, design.mask)
     if full:  # it shines
         pen.round(7, 14, 15.5, 20.5, mix(glow, "#ffffff", 0.35), (0.5,))
     pen.round(7.5, 14.5, 15, 20, mix(dark, "#000000", 0.35), (0.5,))  # a battery that drains from the right
@@ -222,8 +199,7 @@ def _torso(pen, design, battery, full):
         pen.box(x, y, x + (cell < 4) * 0.5, y + 1, shine)
         pen.box(x + 0.5, y + 0.5, x + 1, y + 1, low if cell % 4 == 0 else glow)
     if design.extra in ("scarf", "cape"):
-        own = CAPES.get(design.mask, glow)
-        cloth, fold = mix(own, "#000000", 0.12), mix(own, "#000000", 0.45)
+        cloth, fold = mix(glow, "#000000", 0.12), mix(glow, "#000000", 0.45)
         pen.round(6, 13.5, 18, 15, cloth, (0.5,))
         pen.box(6.5, 14.5, 17.5, 15, fold)
         if design.extra == "scarf":
@@ -280,16 +256,8 @@ def _arms(pen, design, left, right, item, step):
         pen.box(x, y - 0.5, x + 1.5, y, mix(hand, "#ffffff", 0.4))
         thumb = x + 2.5 if way < 0 else x - 1
         pen.box(thumb, y + 0.5 * (angle < 1), thumb + 0.5, y + 1 + 0.5 * (angle < 1), hand)
-        if design.mask == "claws" and not (item and way > 0):
-            for finger in (0, 1, 2):
-                for n in range(2, 6):
-                    pen.box(x + finger * abs(cos(angle)) + way * n / 2 * sin(angle), y + finger * abs(sin(angle)) - 0.25 + n / 2 * cos(angle),
-                            x + finger * abs(cos(angle)) + way * n / 2 * sin(angle) + 0.5, y + finger * abs(sin(angle)) + 0.25 + n / 2 * cos(angle), "#e3ebee")
         if item and way > 0 and angle > 0.7:
             _item(pen, design, item, x, y, step)
-        elif design.mask == "titan" and way > 0:  # the glove with its stones
-            for n, gem in enumerate(("#b48cff", "#ff5548", "#7fd4ff", "#5fdc7a")):
-                pen.box(x - 0.5 + n * 0.75, y + 0.5, x + n * 0.75, y + 1, gem)
 
 
 def _item(pen, design, item, x, y, step):
@@ -570,7 +538,6 @@ def _shell(pen, design):
         pen.round(x, 6.5, x + 2, 10.5, ear, (0.5,))
         pen.box(inner, 7.5, inner + 1, 9.5, mix(ear, "#ffffff", 0.3))
     _hat(pen, design)
-    headgear(pen, design.mask, False)
     pen.round(4, 3, 20, 14, main, (1.5, 1, 0.5))
     _pattern(pen, design)
     half, low = mix(light, main, 0.5), mix(dark, main, 0.5)
@@ -583,7 +550,6 @@ def _shell(pen, design):
     pen.box(19, 5, 19.5, 13, low)
     pen.box(5.5, 13.5, 18.5, 14, dark)
     pen.box(5, 13, 19, 13.5, low)
-    headgear(pen, design.mask, True)
     if design.hat == "headphones":
         _phones(pen, glow)
 
@@ -605,9 +571,6 @@ def _signs(pen, design, fx, step):
 
 # --- The face, in real pixels ---
 
-QUIET = ("iron", "doom", "spider", "panther", "mercenary", "symbiote")  # no mouth to see until they use it
-
-
 def _screen(box, soft, design):
     """A dark screen for a face, with a rim and a reflection."""
     soft(5.5, 4.5, 18.5, 13.5, mix(tones(design.body)[2], "#000000", 0.5), 1)
@@ -621,7 +584,6 @@ def _face(image, design, figure, k):
     pen, glow, extra = ImageDraw.Draw(image), GLOWS[design.glow], design.extra
     # When the head turns, the face moves further than the head
     fx, fy = figure.head[0] * 0.7, max(-0.8, min(0.8, figure.head[1] * 0.5))
-    pupil = PUPILS[design.glow]
 
     def box(x1, y1, x2, y2, colour):  # parts of a square are fine
         x1, y1, x2, y2 = (round(n * k) for n in (x1 + fx + LEFT, y1 + fy + TOP, x2 + fx + LEFT, y2 + fy + TOP))
@@ -634,12 +596,8 @@ def _face(image, design, figure, k):
         box(x1 + corner, y1, x2 - corner, y2, colour)
         box(x1, y1 + corner, x2, y2 - corner, colour)
 
-    ink = MASK_INK.get(design.mask, glow)
-    inside = pupil if ink == glow else mix(ink, "#000000", 0.5)
-    if design.mask != "none":
-        mask_face(box, soft, design.mask, figure)
-    else:
-        _screen(box, soft, design)
+    ink, inside = glow, PUPILS[design.glow]
+    _screen(box, soft, design)
 
     if figure.mouth == "talk":
         wide, high = ((1, 0), (2, 1), (1.5, 1), (2, 0.5))[figure.step]
@@ -659,13 +617,13 @@ def _face(image, design, figure, k):
         box(10, 11.3 + 0.1 * up, 14.05, 12 + 0.1 * up, ink)
     elif figure.mouth == "flat":
         box(10, 11.2, 14.5, 11.9, ink)
-    elif figure.eyes != "shut" and design.mask not in QUIET:
+    elif figure.eyes != "shut":
         soft(11, 11, 13, 12, ink, 0.25)
     if figure.fx == "hearts":  # it blushes
         for x in (6.4, 15.4):
             soft(x, 10.2, x + 2.2, 11.2, "#c25a73", 0.3)
 
-    one = design.eyes == "single" and design.mask == "none"
+    one = design.eyes == "single"
     if figure.glows and figure.lid < 0.85:  # light around the eyes
         for x in (10,) if one else (7, 13):
             soft(x - 0.7 - one, 5.2 - one * 0.5, x + 4.7 + one, 10.8 + one * 0.5, mix(glow, DARK, 0.3), 1)
@@ -673,15 +631,12 @@ def _face(image, design, figure, k):
     if figure.worry > 0.1:
         _worries(box, design, figure.worry, one)
     for up in [0] * (extra == "glasses") or [up for name, up in figure.worn if name == "glasses"]:
-        _glasses(box, one, -up, "#e2bd62" if design.mask in (*DARK_FACES, "spider") else "#2b2018")
-
-
-DARK_FACES = ("none", "panther", "symbiote", "mercenary")
+        _glasses(box, one, -up, "#e2bd62")
 
 
 def _worries(box, design, worry, one):
     """Brows that go up in the middle, and then sweat."""
-    ink = "#f2f6f4" if design.mask in DARK_FACES else "#2a1c14"
+    ink = "#f2f6f4"
     for x, inner in ((8.6, 1), (11.4, 0)) if one else ((7, 1), (13, 0)):
         for n in range(8):
             rise = (n if inner else 7 - n) / 7 * 1.6 * worry
@@ -706,8 +661,6 @@ def _eyes(box, soft, design, figure, ink):
     glow, (aside, up), lid = GLOWS[design.glow], figure.look, figure.lid
     pupil, bright, white = PUPILS[design.glow], mix(glow, "#ffffff", 0.5), mix(glow, "#ffffff", 0.7) if figure.glows else WHITE
     shut = figure.eyes == "shut" or lid > 0.85
-    if design.mask != "none" and mask_eyes(box, soft, design.mask, figure, glow, shut):
-        return
     if design.eyes == "visor" and not figure.eyes:
         top, bottom = 6.3 + 1.4 * lid, 9.7 - 1.4 * lid
         soft(6.7, top, 17.3, bottom, pupil)
@@ -756,7 +709,7 @@ def draw(design, battery, figure=Figure(), k=4):
     image = Image.new("RGBA", (round(WIDE * k), round(HIGH * k)))
     put = lambda part, y=0: image.paste(part, (0, y), part)
     edge = mix(tones(design.body)[2], "#000000", 0.6)
-    if design.extra == "cape" or design.mask in ("mercenary", "sorcerer"):
+    if design.extra == "cape":
         put(_cape(k, edge, design), down)
     legs = _legs(k, edge, design, figure.legs, step if figure.legs in ("walk", "dangle") else 0)
     if figure.legs != "sit":
