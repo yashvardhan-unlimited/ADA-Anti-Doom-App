@@ -1,4 +1,4 @@
-# The website for Render (render.com). docs/deploy.md has the steps. The Sarvam key is typed in there and never stands here.
+# The server behind "Try it now", for Render (render.com). docs/deploy.md has the steps. The Sarvam key is typed in there and never stands here.
 services:
   - type: web
     name: ada-try

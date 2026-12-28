@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://ada-try.onrender.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Try the planner - ADA</title>
 <meta name="description" content="Type your day in English or Hinglish. ADA makes a timetable, and moves what you miss.">
 <meta name="theme-color" content="#18191b">
@@ -10,6 +12,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <script src="look.js"></script>
+<script src="server.js" defer></script>
 </head>
 <body>
 <header>
@@ -19,11 +22,12 @@
 
 <main>
   <section id="try">
-    <h2>Plan your day. Miss something. Watch ADA fix it.</h2>
+    <h1>Plan your day. Miss something. Watch ADA fix it.</h1>
+    <p id="wake" class="soft" role="status"></p>
     <form id="form">
       <label for="text">What do you have to do? English or Hinglish, all in one go.</label>
       <textarea id="text" rows="3" maxlength="600" required placeholder="Aaj DSA padhna hai 2 ghante, phir gym 7 baje…"></textarea>
-      <p id="examples"><span class="soft">Try:</span>
+      <p id="examples"><span class="soft">Or press one of these:</span>
         <button type="button" class="quiet">Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai</button>
         <button type="button" class="quiet">Revise maths for 90 minutes, watch the OS lecture, dinner at 8:30 pm, call mom at 9:30 pm</button></p>
       <button id="make">Make my timetable</button> <span id="busy" class="soft" role="status"></span>
@@ -33,7 +37,7 @@
 
   <section id="plan" hidden aria-labelledby="clock">
     <div id="news" role="status" tabindex="-1"></div>
-    <h3 id="clock"></h3>
+    <h2 id="clock"></h2>
     <div id="days"></div>
     <ul id="notes" class="soft"></ul>
   </section>
@@ -41,9 +45,9 @@
 </main>
 
 <footer class="soft">
-  <p>Your words go to this page's server and to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
+  <p>Your words go to ADA's small server at Render and from there to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
   To keep the page free for everyone, the server counts requests for each internet address until midnight. Times are Indian time.</p>
 </footer>
-<script src="app.js"></script>
+<script src="app.js" defer></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ if hasattr(time, "tzset"):  # hosts run on UTC, and "6 baje" is a time in India.
     time.tzset()
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -25,8 +26,9 @@ from . import trial
 
 WEB = Path(__file__).parents[1] / "web"
 LOGO = WEB.parent / "backend" / "dashboard" / "logo.svg"
+SITE = "https://anti-doom-app.vercel.app"  # its Try page asks this service too. No other website may
 FILES = {"/": ("try.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
-         "/look.js": ("look.js", "text/javascript")}
+         "/look.js": ("look.js", "text/javascript"), "/server.js": ("server.js", "text/javascript")}
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache",
            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
                                       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
@@ -124,6 +126,8 @@ def create_app(limits=None, understand=planner_llm.understand, choose=planner_ll
             answer = await go_on(request)
         answer.headers.update(HEADERS)
         return answer
+
+    app.add_middleware(CORSMiddleware, allow_origins=[SITE], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
     @app.exception_handler(Refused)
     async def refused(request: Request, why: Refused):

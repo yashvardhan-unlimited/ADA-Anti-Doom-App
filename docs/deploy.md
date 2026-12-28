@@ -1,9 +1,7 @@
-# Put the planner trial online
+# The server behind "Try it now"
 
-**This is not the website.** The website with downloads and sign-in is in [website.md](website.md), and it needs none of this. This page is an extra: a trial of the planner that needs a server.
-
-The website lets anyone try ADA's planner in a browser. It is one small Python service: `cloud/` answers, and `web/` is the page.
-**It isn't online yet.** These steps put it on [Render](https://render.com), which has a free plan. They take about 15 minutes.
+The page **Try it now** is part of the [website](website.md) on Vercel. Its planner needs Python and a Sarvam key, so a small service in `cloud/` does that part.
+Only that page may ask it: `SITE` in `cloud/app.py` is the website's address. These steps put it on [Render](https://render.com), which has a free plan. They take about 15 minutes.
 
 ## Before you start
 
@@ -14,8 +12,7 @@ The website lets anyone try ADA's planner in a browser. It is one small Python s
    Open http://localhost:8900, make a plan and press "I missed this". Without a key the page uses ADA's own rules and says so.
    Press Ctrl+C in the terminal to stop it.
 2. Make a **second Sarvam key** in the [Sarvam dashboard](https://indus.sarvam.ai/key-management), only for the website. If something goes wrong, you can delete it and your own ADA keeps working.
-3. The website's code must be on GitHub, on the branch that you choose below. That is `next` until you merge it into `main`.
-4. The button "Windows app" opens the Releases page on GitHub. It is empty until you publish a release.
+3. The code must be on GitHub, on the branch that you choose below.
 
 ## Put it online
 
@@ -25,35 +22,38 @@ The website lets anyone try ADA's planner in a browser. It is one small Python s
 
    | Field | Value |
    |---|---|
-   | Name | `ada-try` (it becomes part of the address) |
+   | Name | `ada-try`. The website looks for it at `https://ada-try.onrender.com` |
    | Region | Singapore |
-   | Branch | `next`, or `main` after you merged |
+   | Branch | `release-1.2`, and `main` after it is merged |
    | Language | Python 3 |
    | Build Command | `pip install -r cloud/requirements.txt` |
    | Start Command | `uvicorn cloud.app:app --host 0.0.0.0 --port $PORT --no-access-log` |
    | Compute plan | **Free** |
 
-4. Open **Advanced**. Add two environment variables, and the health check path:
+4. Open **Advanced**. Add three environment variables, and the health check path:
 
    | Key | Value |
    |---|---|
    | `SARVAM_API_KEY` | the second key. Paste it only here, never into a file or a chat |
    | `ADA_ASKS_PER_DAY` | `200` |
+   | `PYTHON_VERSION` | `3.14.10` |
 
    Health check path: `/health`
 5. Click **Deploy web service** and wait until it says that it is live. The address is at the top of the page.
+   If the name was taken, the address has extra letters. Then change it in `web/server.js`, `web/index.html`, `web/try.html` and `render.yaml`. A test checks that they agree.
 
 The file `render.yaml` holds the same settings. You need it only if you choose **New**, then **Blueprint**, instead of filling in the form.
 
 ## Check it
 
-1. Open the address on your phone. Try the first example and press "Make my timetable". It should say "Sarvam 105B did this".
-2. Press "I missed this" on a task. It should move, with a reason.
-3. Put the address in the README and in the hackathon form.
+1. Open the address with `/health` at the end. It says `{"ok":true}`.
+2. Open the address itself, without `/health`. It shows the same page as the website. Try the first example and press "Make my timetable". It should say "Sarvam 105B did this".
+3. Press "I missed this" on a task. It should move, with a reason.
+4. When the website is online with it, press **Try it now** on its home page, on your phone too.
 
 ## Good to know
 
-- **It sleeps.** After 15 minutes without a visitor the free plan stops the service. The next visitor waits about a minute. Open the page yourself shortly before you show it to a judge.
+- **It sleeps.** After 15 minutes without a visitor the free plan stops the service. The next visitor waits about a minute. The home page wakes it, and the Try page says that it is waking up. Open the website yourself shortly before you show it to a judge.
 - **It has limits.** Each visitor gets 10 Sarvam answers a day, and all visitors together get 200. After that ADA's own rules answer, and the page says so. Change `ADA_ASKS_PER_DAY` to change the 200. The counts are only in memory, so they start again when the service restarts.
 - **Render's free plan** has 750 hours a month, enough for one service that never sleeps.
 - **What it stores:** nothing that visitors type. The plan stays in their browser tab. The service counts requests for each internet address in memory until midnight. It writes no visitor log of its own. Render may keep its own technical logs.

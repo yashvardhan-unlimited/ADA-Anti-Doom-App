@@ -80,3 +80,15 @@ def test_the_guide_only_names_what_is_there(site):
     app = "".join(one.read_text(encoding="utf-8") for one in (ROOT / "backend" / "dashboard").iterdir() if one.suffix in (".html", ".js"))
     parts = re.findall(r"<b>([^<]+)</b>", guide.split("<main")[1])   # the guide's words for something to press or open
     assert len(parts) > 15 and [one for one in parts if one not in app] == []
+
+
+def test_try_it_now_is_on_the_home_page_and_reaches_its_server(site):
+    home, page, script = ((site / name).read_text(encoding="utf-8") for name in ("index.html", "try.html", "server.js"))
+    server = re.search(r"'(https://[a-z0-9-]+\.onrender\.com)/'", script)[1]
+    for one in (home, page):
+        assert 'src="server.js"' in one and server in re.search(r"connect-src ([^;]+);", one)[1].split()
+    assert re.search(r'class="button big" href="try\.html">Try it now<', home)
+    examples = re.findall(r"<button type=\"button\" class=\"quiet\">([^<]+)</button>", page.split('id="examples"')[1].split("</p>")[0])
+    assert re.findall(r'href="try\.html#(\d)">([^<]+)<', home) == [(str(n), words) for n, words in enumerate(examples, 1)] and len(examples) == 2
+    assert f"name: {server[8:].split('.')[0]}\n" in (ROOT / "render.yaml").read_text(encoding="utf-8")
+    assert "use AI" not in home

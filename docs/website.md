@@ -1,15 +1,16 @@
 # The website and accounts
 
-**https://anti-doom-app.vercel.app/**, four pages, hosted free by Vercel:
+**https://anti-doom-app.vercel.app/**, five pages, hosted free by Vercel:
 
 | Page | What it is for |
 |---|---|
 | Home | What ADA does, with a simulation of the lock |
+| Try it now | The planner in the browser: one sentence becomes a timetable, and a missed task moves. It asks the small server from [deploy.md](deploy.md) |
 | Guide | How to set ADA up and use her, in plain words, with answers to common problems |
 | Download | The newest installer from this project's Releases, with its size and checksum |
 | My ADA | Sign in on any device: your timetable, goals, and whether your feed is locked. Add, finish and drop tasks |
 
-The app and the website use the same account. There is no server of our own: both talk to the Supabase project in `backend/dashboard/account.json`. Its publishable key is made to be public. What protects the data is in `sync.sql`: a person can only reach their own rows.
+The app and the website use the same account. They need no server of our own: both talk to the Supabase project in `backend/dashboard/account.json`. Its publishable key is made to be public. What protects the data is in `sync.sql`: a person can only reach their own rows.
 
 ## Put it online
 
@@ -51,7 +52,7 @@ It wears the app's Dark theme. **Classic** at the top changes the look.
 
 ## What the website can't do
 
-It can't lock a feed, ring an alarm, listen, or use Sarvam. A task that you add without a time gets one as soon as ADA is on at one of your laptops.
+It can't lock a feed, ring an alarm or listen. Only Try it now uses Sarvam, and nothing from it is kept. A task that you add in My ADA without a time gets one as soon as ADA is on at one of your laptops.
 
 ## Good to know
 

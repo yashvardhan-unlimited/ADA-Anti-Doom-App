@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://ada-try.onrender.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ADA: Anti Doom App</title>
 <meta name="description" content="ADA stops the endless scroll after three Shorts, and plans your day around what you miss.">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <script src="look.js"></script>
+<script src="server.js" defer></script>
 </head>
 <body>
 <header>
@@ -23,7 +24,10 @@
   <section id="hero">
     <h1>Three scrolls. Then back to your day.</h1>
     <p class="lead">ADA is a Windows app that locks the Shorts and Reels feed after a few scrolls, keeps your timetable, and moves what you miss.</p>
-    <p class="line"><a class="button" href="download.html">Download for Windows</a> <a class="button quiet" href="guide.html">See how it works</a> <a class="button quiet" href="my.html">Sign in to My ADA</a></p>
+    <p class="line"><a class="button big" href="try.html">Try it now</a> <a class="button quiet" href="download.html">Download for Windows</a> <a class="button quiet" href="guide.html">See how it works</a></p>
+    <p class="soft">Nothing to install, no account. One press makes a timetable from one of these:</p>
+    <p class="examples"><a class="button quiet" href="try.html#1">Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai</a>
+      <a class="button quiet" href="try.html#2">Revise maths for 90 minutes, watch the OS lecture, dinner at 8:30 pm, call mom at 9:30 pm</a></p>
     <img class="shot" src="app.png" alt="ADA's timetable for one day: four tasks with their times, a finished list, and goals for the week and the month." width="1280" height="860">
   </section>
 
@@ -59,7 +63,7 @@
   <section>
     <h2>And from any other device</h2>
     <p>Make a free account in the app or here. <a href="my.html">My ADA</a> shows today's timetable, your goals and whether your feed is locked. Add a task on your phone, and your laptop finds a time for it.</p>
-    <p class="soft">The website can't lock anything, listen to you or use AI. Those parts need the Windows app.</p>
+    <p class="soft"><a href="try.html">Try it now</a> plans your day with Sarvam AI, right here. The website can't lock a feed or listen to you: those parts need the Windows app.</p>
   </section>
 </main>
 

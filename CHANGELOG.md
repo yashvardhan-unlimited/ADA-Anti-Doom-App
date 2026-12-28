@@ -14,6 +14,7 @@
 - "Delete my data" can't leave a timetable behind, and a damaged import keeps your Undo.
 
 ### New
+- **Try it now** on the website: the planner in the browser, with nothing to install.
 - A [Guide](https://anti-doom-app.vercel.app/guide.html) on the website.
 - **A backup for Sarvam 105B:** if it is slow or down, Gemma 4 from Sarvam's Token Factory gets one try, and ADA says so. Not tested with the real service yet.
 

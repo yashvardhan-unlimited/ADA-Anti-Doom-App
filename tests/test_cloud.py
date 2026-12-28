@@ -272,3 +272,20 @@ import cloud.app
 """
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+def test_only_adas_own_website_may_ask_from_another_address(site):
+    client = site(understand=lambda *_: [form("DSA")])
+    ask = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    for origin, may in (("https://anti-doom-app.vercel.app", True), ("https://example.com", False), ("http://anti-doom-app.vercel.app", False), ("null", False)):
+        before = client.options("/api/plan", headers={"Origin": origin, **ask})
+        assert (before.status_code == 200 and before.headers.get("access-control-allow-origin") == origin) is may, origin
+        for answer in (plan(client, headers={"Origin": origin}), client.get("/health", headers={"Origin": origin})):
+            assert (answer.headers.get("access-control-allow-origin") == origin) is may
+            assert "access-control-allow-credentials" not in answer.headers
+
+
+def test_the_website_can_read_why_it_was_refused(site):
+    client = site(limits=cloud.Limits(requests=0))
+    answer = plan(client, headers={"Origin": "https://anti-doom-app.vercel.app"})
+    assert answer.status_code == 429 and answer.headers["access-control-allow-origin"] == "https://anti-doom-app.vercel.app"

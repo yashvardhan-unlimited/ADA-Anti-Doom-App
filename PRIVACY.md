@@ -52,6 +52,8 @@ The database is at [Supabase](https://supabase.com/privacy). ADA's developer run
 
 **The website** has no tracking and no cookies. My ADA remembers your sign-in in that browser tab, or on the device if you tick "Stay signed in". The browser also remembers if you chose the Dark or the Classic look. The Download page asks GitHub for the newest version. Vercel hosts the pages and sees your internet address, as every host does.
 
+**Try it now** on the website sends what you write there to ADA's small server at Render, and from there to Sarvam AI. ADA doesn't save it: the plan is only in that browser tab. The server counts requests for each internet address, in memory only, until midnight. It sleeps when nobody visits, so the home page and the Try page call it to wake it. Render then sees your internet address too.
+
 What Sarvam does with it is in [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy).
 
 **To GitHub, once a day.** ADA asks for the number of the newest release. It sends nothing about you, but GitHub sees your internet address, as every website does. You can turn this off in Settings → Updates.
