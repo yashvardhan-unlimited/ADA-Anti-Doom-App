@@ -28,7 +28,7 @@ WEB = Path(__file__).parents[1] / "web"
 LOGO = WEB.parent / "backend" / "dashboard" / "logo.svg"
 SITE = "https://anti-doom-app.vercel.app"  # its Try page asks this service too. No other website may
 FILES = {"/": ("try.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
-         "/look.js": ("look.js", "text/javascript"), "/server.js": ("server.js", "text/javascript")}
+         "/look.js": ("look.js", "text/javascript"), "/server.js": ("server.js", "text/javascript"), "/examples.js": ("examples.js", "text/javascript")}
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache",
            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
                                       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}

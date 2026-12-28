@@ -26,10 +26,10 @@
     <p id="wake" class="soft" role="status"></p>
     <form id="form">
       <label for="text">What do you have to do? English or Hinglish, all in one go.</label>
-      <textarea id="text" rows="3" maxlength="600" required placeholder="Aaj DSA padhna hai 2 ghante, phir gym 7 baje…"></textarea>
+      <textarea id="text" rows="3" maxlength="600" required placeholder="Aaj DSA padhna hai 2 ghante, phir maths…"></textarea>
       <p id="examples"><span class="soft">Or press one of these:</span>
-        <button type="button" class="quiet">Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai</button>
-        <button type="button" class="quiet">Revise maths for 90 minutes, watch the OS lecture, dinner at 8:30 pm, call mom at 9:30 pm</button></p>
+        <button type="button" class="quiet" data-example="1">Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai</button>
+        <button type="button" class="quiet" data-example="2">Revise maths for 90 minutes, watch the OS lecture, dinner at 8:30 pm, call mom at 9:30 pm</button></p>
       <button id="make">Make my timetable</button> <span id="busy" class="soft" role="status"></span>
     </form>
     <p id="error" class="error" role="alert" hidden></p>
@@ -48,6 +48,7 @@
   <p>Your words go to ADA's small server at Render and from there to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
   To keep the page free for everyone, the server counts requests for each internet address until midnight. Times are Indian time.</p>
 </footer>
+<script src="examples.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

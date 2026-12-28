@@ -48,6 +48,7 @@ class TaskForm(BaseModel):
     not_before: Moment = None
     repeat: Literal["never", "daily", "weekdays", "weekly"] = "never"
     alarm: bool = False
+    then: bool = False  # it comes after the task before it in the list
 
     def task(self, hours):
         link = clean_link(self.link)
@@ -164,7 +165,7 @@ def add_routes(app, planner, understand, transcribe, kind_of, read_timetable):
 
     @app.post("/api/tasks")
     def add(new: NewTasks):
-        return {"ids": planner.add([form.task(planner.hours()) for form in new.tasks])}
+        return {"ids": planner.add([form.task(planner.hours()) for form in new.tasks], [n for n, form in enumerate(new.tasks) if n and form.then])}
 
     @app.post("/api/guess")
     def guess_line(line: Line):

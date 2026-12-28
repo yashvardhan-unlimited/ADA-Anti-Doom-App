@@ -63,7 +63,7 @@ function taskForm(values) {
     const kind = reminder ? 'moment' : due && !field.start.value ? (values.due && values.kind) || 'deadline' : 'session';
     return { title: field.title.value, kind, day: field.day.value, start: field.start.value, due,
       minutes: reminder ? null : minutes, priority: field.priority.value, link: field.link.value, notes: field.notes.value,
-      not_before: reminder ? '' : field.not_before.value, repeat: field.repeat.value, alarm: field.alarm.checked };
+      not_before: reminder ? '' : field.not_before.value, repeat: field.repeat.value, alarm: field.alarm.checked, then: Boolean(form.follows) };
   };
   return form;
 }
@@ -74,8 +74,10 @@ function addDrafts(list) {
   for (const values of list) {
     const box = make('div', '', { className: 'draft' });
     const form = taskForm(values);
+    form.follows = values.then;
+    if (values.passed) form.prepend(make('p', values.passed, { className: 'passed' }));
     const remove = make('button', 'Remove', { type: 'button', className: 'link' });
-    remove.onclick = () => { box.remove(); showDrafts(); };
+    remove.onclick = () => { if (box.nextSibling) box.nextSibling.form.follows = false; box.remove(); showDrafts(); };
     box.append(form, remove);
     box.form = form;
     $('draft-list').append(box);
@@ -464,7 +466,7 @@ function addLine(title = '') {
   const explain = () => {
     const { kind, start, due_day } = field;
     const passed = found && !found.said.includes('day') && clock(new Date(`${found.day}T${start.value || '00:00'}`) / 1000);
-    hint.textContent = !name() ? '' : kind.value === 'moment' && !start.value ? 'What time? Fill in Start.'
+    hint.textContent = !name() ? '' : found?.passed && !mine.has('start') && !mine.has('due_time') ? found.passed : kind.value === 'moment' && !start.value ? 'What time? Fill in Start.'
       : kind.value === 'deadline' && !due_day.value ? 'By when? Fill in Deadline.'
         : kind.value === 'session' && !start.value && found?.needs === 'start' ? 'What time? Leave Start empty and ADA finds a free hour.'
           : start.value && found && found.day !== PLAN.day

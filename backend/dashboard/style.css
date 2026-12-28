@@ -119,6 +119,7 @@ nav button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -3px va
 .task-form legend { color: var(--text); }
 .task-form .hint { margin: -4px 0 14px; font-size: 13px; }
 .task-form .hint:empty { display: none; }
+.task-form .passed { grid-column: 1 / -1; margin: 0 110px 12px 0; padding-left: 12px; border-left: 3px solid var(--main); }
 .task-form .name input { padding: 10px 12px; font-size: 18px; font-weight: 600; }
 .task-form .wide { grid-column: 1 / -1; }
 .task-form details { margin-bottom: 14px; }

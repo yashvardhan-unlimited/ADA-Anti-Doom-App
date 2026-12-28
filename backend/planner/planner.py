@@ -17,7 +17,7 @@ from ..timing import (ANSWER_SECONDS, DEMO, MOMENT_SECONDS, MORE_SECONDS, PREPAR
 from . import view
 from .rearrange import Broken, Change, compare, miss, overdue, ready, rearrange, told, when
 from .schedule import (CHECK, DEADLINE, DONE, DROPPED, MISSED, MOMENT, OPEN, PLANNED, SESSION, Block, Hours, Plan, Task,
-                       add_copies, as_day, day_of, day_start, missing, movable, new_id, own_order, settle,
+                       add_copies, as_day, day_of, day_start, in_turn, missing, movable, new_id, own_order, settle,
                        smallest, stamp, work_left)
 from .spare import tightest
 
@@ -176,14 +176,18 @@ class Planner:
         planned = plan.of(task_id, PLANNED)
         return f"{task.title}: {when(planned[0].start, now, hours)}" if planned else f"{task.title} saved"
 
-    def add(self, tasks):
+    def add(self, tasks, then=()):
+        """then: the places in the list of what comes after the task before it, because I said so."""
         with self.lock:
             for task in tasks:
                 self._check(task)
             tasks = [self._series(t) for t in tasks]
             where = lambda plan: ". ".join(self._where(plan, t.id).rstrip(".") for t in tasks[:3])
             more = f" and {len(tasks) - 3} more" if len(tasks) > 3 else ""
-            self._finish_change(self.plan.with_task(*tasks), lambda plan: f"Added {where(plan)}{more}.")
+            plan = self.plan.with_task(*tasks)
+            for n in then:
+                plan = in_turn(plan, tasks[n - 1].id, tasks[n].id, self.clock(), self.hours())
+            self._finish_change(plan, lambda plan: f"Added {where(plan)}{more}.")
             return [t.id for t in tasks]
 
     def _task(self, task_id):

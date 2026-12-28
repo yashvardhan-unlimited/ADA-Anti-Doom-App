@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from backend.planner import view
 from backend.planner.api import Day, TaskForm
-from backend.planner.guess import guess
+from backend.planner.guess import THEN, follows, guess
 from backend.planner.planner import Planner, Refused, unpack
 from backend.planner.rearrange import length, miss
 from backend.planner.schedule import DEADLINE, MOMENT, PLANNED, SESSION, day_of
@@ -30,6 +30,7 @@ class SavedTask(BaseModel):
     minutes: int = Field(0, ge=0, le=6000)
     start: Time | None = None
     due: Time | None = None
+    not_before: Time | None = None
     priority: Literal["high", "medium", "low"] = "medium"
     state: Literal["open", "done", "missed", "dropped"] = "open"
     short: Annotated[int, Field(ge=1, le=6000)] | None = None
@@ -94,7 +95,8 @@ def _planner(memory, now, choose=None):
 
 # --- Words into tasks ---
 
-SPLIT = re.compile(r"[,;\n]+|(?<!\d)\.(?!\w)|(?<=\d)\.(?=\s|$)|\b(?:and then|aur phir|uske baad|after that|phir|then)\b", re.I)
+SENTENCE = re.compile(r"[;\n]+|(?<!\d)\.(?!\w)|(?<=\d)\.(?=\s|$)")
+SPLIT = re.compile(rf",+|{THEN}", re.I)
 AND = re.compile(r"\b(?:and|aur)\b", re.I)
 FILLER = re.compile(r"^(?:i (?:have|need|want) to|mujhe|and|aur|also|to)\b\s*|\s*\b(?:(?:karna|karni|karne|krna|krni)(?: h(?:ai|ain|e))?|h(?:ai|ain))$", re.I)
 
@@ -108,10 +110,10 @@ def _bare(line):
     return FILLER.sub("", FILLER.sub("", line.strip(" .!?-")))
 
 
-def split(text):
-    """The words of a whole plan as one line for each task."""
+def split(sentence):
+    """The words of a sentence as one line for each task."""
     lines = []
-    for part in SPLIT.split(text):
+    for part in SPLIT.split(sentence):
         whole = AND.split(part)  # "maths and gym" are two tasks, "bread and butter" is one
         lines += whole if len(whole) > 1 and all(map(_known, whole)) else [part]
     return [line[:120] for line in map(_bare, lines) if re.search(r"\w", line)]
@@ -119,9 +121,15 @@ def split(text):
 
 def by_rules(text, now):
     """The same forms that Sarvam 105B gives, from the planner's own rules."""
-    today = day_of(now, view.Hours()).isoformat()
-    forms = [guess(line, today, now, view.Hours()) for line in split(text)]
-    return [{**f, "title": _bare(f["title"]) or f["title"], "priority": "medium", "repeat": "never"} for f in forms]
+    today, forms = day_of(now, view.Hours()).isoformat(), []
+    for sentence in SENTENCE.split(text):
+        day = today
+        for line in split(sentence):  # "kal maths, gym 7 baje" is all about tomorrow
+            forms.append(guess(line, day, now, view.Hours()))
+            if "day" in forms[-1]["said"] and forms[-1]["kind"] != DEADLINE:
+                day = forms[-1]["day"]
+    then = follows(text, [f["title"] for f in forms])
+    return [{**f, "title": _bare(f["title"]) or f["title"], "priority": "medium", "repeat": "never", "then": t} for f, t in zip(forms, then)]
 
 
 def _complete(form, now):
@@ -147,10 +155,11 @@ def _complete(form, now):
 
 def make(forms, now):
     """A timetable from filled-in forms, for the browser."""
-    memory, assumed, refused, tasks = Memory(), [], [], []
+    memory, assumed, refused, passed, tasks, then, before = Memory(), [], [], [], [], [], None
     planner = _planner(memory, now)
     for form in forms[:MOST_TASKS]:
         form, note = _complete(form, now)
+        last, before = before, None  # what was refused has nothing after it
         try:
             task = replace(TaskForm(**{k: form[k] for k in ("title", "kind", "day", "start", "minutes", "due", "priority")})
                            .task(planner.hours()), repeat="never")
@@ -158,17 +167,21 @@ def make(forms, now):
         except Refused as why:
             refused.append(str(why))
             continue
+        then += [len(tasks)] * bool(last and form.get("then"))
         tasks.append(task)
+        before = task
         assumed += [note] * bool(note)
+        if form.get("passed"):
+            passed.append(f"{form['title']}: {form['passed']}")
     if not tasks:
         raise Refused(refused[0] if refused else "ADA found no task in that. Try one of the examples.")
-    planner.add(tasks)
+    planner.add(tasks, then)
     notes = refused
     if any(f["repeat"] != "never" for f in forms):
         notes = [*notes, "Here every task happens once. The Windows app repeats them."]
     if len(forms) > MOST_TASKS:
         notes = [*notes, f"This page plans the first {MOST_TASKS} tasks."]
-    return {**show(planner, now), "assumed": assumed, "notes": notes}
+    return {**show(planner, now), "assumed": assumed, "notes": notes, "passed": passed}
 
 
 def missed(saved, block_id, choose=None):

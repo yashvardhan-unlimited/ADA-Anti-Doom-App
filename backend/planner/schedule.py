@@ -324,6 +324,24 @@ def settle(plan, now, hours, order=None, auto=False, keep=None):
                                          for b in settled.blocks))
 
 
+def in_turn(plan, first, second, now, hours):
+    """The plan with `second` after `first`, if my times allow that and nothing else loses its place or its day. Or else the plan as it was."""
+    usual = settle(plan, now, hours)
+    a, b = plan.tasks[first], plan.tasks[second]
+    ends, begins = [x.end for x in usual.of(first, PLANNED)], [x.start for x in usual.of(second, PLANNED)]
+    if not ends or not begins or max(ends) <= min(begins) or a.fixed and b.fixed:
+        return plan
+    if b.fixed:  # find an earlier place for the first
+        a = replace(a, due=min(a.due or b.start, b.start))
+    else:
+        b = replace(b, not_before=max(ends), day=max(b.day, day_of(max(ends), hours).isoformat()))
+    tried = settle(plan.with_task(a, b), now, hours)
+    day = lambda found, task: {day_of(x.start, hours) for x in found.of(task.id, PLANNED)}
+    if any(missing(tried, t) and not missing(usual, t) or t.id != second and day(tried, t) != day(usual, t) for t in tried.tasks.values()):
+        return plan
+    return tried.with_task(replace(tried.tasks[first], due=plan.tasks[first].due))
+
+
 def _settle(plan, now, hours, order, auto, keep):
     for t in list(plan.tasks.values()):  # fixed tasks are where I put them
         if t.state == OPEN and t.fixed and not plan.of(t.id):

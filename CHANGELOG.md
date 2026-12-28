@@ -12,6 +12,7 @@
 - ADA tidies up her memory every minute. It could swing by 90 MB before.
 - If ADA's data is damaged, she goes back at most an hour, and no longer a day.
 - The lock's cover is wide enough for its words in every language. In Tamil, and in Hindi at 150%, the ends were cut off.
+- A time that has passed, such as "gym 7 baje" at 7:55 PM, goes to the next day, and ADA says so. "DSA, phir gym" keeps that order.
 - "Delete my data" can't leave a timetable behind, and a damaged import keeps your Undo.
 
 ### New

@@ -88,8 +88,8 @@ def test_try_it_now_is_on_the_home_page_and_reaches_its_server(site):
     for one in (home, page):
         assert 'src="server.js"' in one and server in re.search(r"connect-src ([^;]+);", one)[1].split()
     assert re.search(r'class="button big" href="try\.html">Try it now<', home)
-    examples = re.findall(r"<button type=\"button\" class=\"quiet\">([^<]+)</button>", page.split('id="examples"')[1].split("</p>")[0])
-    assert re.findall(r'href="try\.html#(\d)">([^<]+)<', home) == [(str(n), words) for n, words in enumerate(examples, 1)] and len(examples) == 2
+    examples = re.findall(r"<button type=\"button\" class=\"quiet\" data-example=\"\d\">([^<]+)</button>", page.split('id="examples"')[1].split("</p>")[0])
+    assert re.findall(r'href="try\.html#(\d)" data-example="\d">([^<]+)<', home) == [(str(n), words) for n, words in enumerate(examples, 1)] and len(examples) == 2
     assert f"name: {server[8:].split('.')[0]}\n" in (ROOT / "render.yaml").read_text(encoding="utf-8")
     assert "use AI" not in home
 

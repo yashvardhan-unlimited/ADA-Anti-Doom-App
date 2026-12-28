@@ -60,9 +60,34 @@ DAYS = [re.compile(rf"\b{_ON}{words}\b", re.I) for words in (
 # "in 2 days", "in half an hour", "2 din mein", "3 ghante baad"
 NUMBERS = {"half an": 0.5, "aadhe": 0.5, "a": 1, "an": 1, "one": 1, "ek": 1, "two": 2, "do": 2, "three": 3, "teen": 3, "four": 4, "char": 4,
            "five": 5, "paanch": 5}
+# "DSA, then gym"
+THEN = r"(?<!\w)(?:and\s+then|aur\s+phir|us\s?ke\s+baad|after\s+that|(?:phir|fir)(?!\s+se\b)|then|फिर|उसके\s+बाद|इसके\s+बाद)(?!\w)"
 UNITS = {"d": 86400, "w": 7 * 86400, "h": 3600, "g": 3600, "m": 60}  # by the first letter. Hafta is a week
 _HOW_FAR = r"(?P<n{0}>\d{{1,3}}(?:\.\d)?|" + "|".join(NUMBERS) + r")\s*(?P<u{0}>days?|din|weeks?|haft[ae]|hours?|hrs?|ghant[ae]|minutes?|mins?)"
 SOON = re.compile(rf"\b(?:(?:in|within)\s+{_HOW_FAR.format(1)}(?:\s+time)?|{_HOW_FAR.format(2)}\s+(?:mein|me|main|(?:ke\s+)?baad))\b", re.I)
+
+
+def follows(text, titles):
+    """For each title: does it come after the one before it, because I said "then" between them?"""
+    text, spots, begin = text.lower(), [], 0
+    for title in titles:
+        words = [w for w in re.split(r"[\s,.:;!?-]+", title.lower()) if w]
+        found = [m for w in [w for w in words if len(w) > 2] or words if (m := re.compile(rf"(?<!\w){re.escape(w)}(?!\w)").search(text, begin))]
+        first = min(found, key=lambda m: m.start(), default=None)
+        spots.append(first and first.span())
+        begin = first.end() if first else begin
+    return [bool(n and spots[n - 1] and here and re.search(THEN, text[spots[n - 1][1]:here[0]], re.I)) for n, here in enumerate(spots)]
+
+
+def has_passed(moment, now):
+    """In seconds. A minute late is still now."""
+    return moment <= now - 60
+
+
+def suggests(clock):
+    """What I read when the time that I wrote was over. clock: 19:00"""
+    said = datetime.strptime(clock, "%H:%M").strftime("%I:%M %p").lstrip("0").replace(":00", "")
+    return f"{said} has passed today, so ADA suggests tomorrow at {said}."
 
 
 def _seconds_away(found):
@@ -151,9 +176,9 @@ def guess(text, day, now, hours, known=(), ai=None, mine=None):
     """The fields of a new line. ai(title) -> {kind, time, minutes} or None, only asked if nothing else knows.
 
     mine: the kind, start and minutes that I chose myself, and if I gave a due date. They win.
-    said: the fields that I wrote myself. needs: the field that I still have to fill in. sure: no need to ask the AI."""
+    said: the fields that I wrote myself. passed: what to tell me if the time I wrote was over, so that it is on the next day now. needs: the field that I still have to fill in. sure: no need to ask the AI."""
     text, today, mine = " ".join(text.split()), day_of(now, hours), mine or {}
-    said, cut, start, due_time = set(), [], None, None
+    said, cut, start, due_time, written = set(), [], None, None, None
     usual = _usual(text)
     kind = usual[0] if usual else None
     usual_time = _minutes(usual[1]) if usual and usual[1] else None
@@ -198,7 +223,7 @@ def guess(text, day, now, hours, known=(), ai=None, mine=None):
             if options and (_marked(found, 1) or (found["at"] and found["end"] is not None)):
                 if by and kind != MOMENT:
                     kind, said = DEADLINE, said | {"kind"}
-                start = _choose(options, text, usual_time, kind)
+                start = written = _choose(options, text, usual_time, kind)
                 cut.append(found.span())
                 break
     if by and said_day and kind != MOMENT and "start" not in said:
@@ -234,26 +259,33 @@ def guess(text, day, now, hours, known=(), ai=None, mine=None):
     if kind == DEADLINE:
         due = ""
         if due_time is not None or said_day or time:
-            clock = DAY_END if due_time in (None, 0) else _clock(due_time)
-            if not said_day and datetime.fromisoformat(f"{line_day}T{clock}").timestamp() <= now:
-                line_day += timedelta(days=1)
+            clock, over = DAY_END if due_time in (None, 0) else _clock(due_time), ""
+            if datetime.fromisoformat(f"{due_day or line_day}T{clock}").timestamp() <= now:
+                line_day, due_day, over = (due_day or line_day) + timedelta(days=1), None, suggests(clock) if written is not None else ""
             due = f"{due_day or line_day}T{clock}"
-        return _answer(title, kind, day if day >= today else today, "", minutes or long or 60, due, said, needs if not due else "", sure, by_ai)
-    if start is None and time:
+        return _answer(title, kind, day if day >= today else today, "", minutes or long or 60, due, said, needs if not due else "", sure, by_ai, over if due else "")
+    usually = start is None and time
+    if usually:
         start = _minutes(time)
         if start < 720 and LATE.search(text):  # an evening walk
             start += 720
     clock = _clock(start) if start is not None else ""
     clock, minutes = mine.get("start") or clock, mine.get("minutes") or minutes
     minutes = None if kind == MOMENT else minutes or long or 60
-    if clock and not said_day and at(line_day, clock, hours) + (minutes or 0) * 60 <= now - 60:
-        line_day += timedelta(days=1)  # it has passed today
-    return _answer(title, kind, line_day, clock, minutes, "", said, "" if clock else needs, sure, by_ai)
+    over = ""
+    if clock and has_passed(at(line_day, clock, hours), now):
+        own = mine.get("start")
+        if has_passed(at(line_day, clock, hours) + (minutes or 0) * 60, now) or written is not None and not own:  # it has passed today
+            if not said_day or not own:
+                line_day, over = line_day + timedelta(days=1), "" if own or usually else suggests(clock)
+        elif usually and not own:  # a usual time that isn't over yet: any free time today is better
+            clock = ""
+    return _answer(title, kind, line_day, clock, minutes, "", said, "" if clock else needs, sure, by_ai, over)
 
 
-def _answer(title, kind, day, start, minutes, due, said, needs, sure, by_ai):
+def _answer(title, kind, day, start, minutes, due, said, needs, sure, by_ai, over):
     return {"title": title, "kind": kind, "day": day.isoformat(), "start": start, "minutes": minutes, "due": due,
-            "said": sorted(said), "needs": needs, "sure": sure, "by": "Sarvam 105B" if by_ai else ""}
+            "said": sorted(said), "passed": over, "needs": needs, "sure": sure, "by": "Sarvam 105B" if by_ai else ""}
 
 
 def _title(text, cut, timed):

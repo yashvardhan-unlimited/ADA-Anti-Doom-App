@@ -16,6 +16,7 @@ from typing import Annotated, Literal
 import httpx
 from pydantic import BaseModel, BeforeValidator, Field
 
+from ..planner.guess import follows, has_passed, suggests
 from ..planner.rearrange import Choice
 from ..planner.schedule import (DEADLINE, MAX_MOVES, OPEN, PLANNED, RANK, SESSION, day_of, gaps, is_busy,
                                 missing, movable, smallest)
@@ -53,13 +54,16 @@ class Draft(BaseModel):
     def form(self, now, usual_day=None):
         """The fields of the task form in the dashboard. usual_day: for a task without a day, if it isn't today."""
         day, due_day, due = _coming(self.day, now.date()) or usual_day or now.date(), _coming(self.due_day, now.date()), ""
-        if self.start and day == now.date() and self.start <= now.time():
-            day += timedelta(days=1)  # plans are about the future
+        over = ""  # plans are about the future
+        if self.start and self.kind != DEADLINE and day == now.date() and has_passed(datetime.combine(day, self.start).timestamp(), now.timestamp()):
+            day, over = day + timedelta(days=1), suggests(f"{self.start:%H:%M}")
         if self.kind == DEADLINE and due_day:  # "by tomorrow" means until the end of tomorrow
+            if self.due_time and datetime.combine(due_day, self.due_time) <= now:
+                due_day, over = due_day + timedelta(days=1), suggests(f"{self.due_time:%H:%M}")
             due = f"{due_day}T{(self.due_time or clock_time(23, 59)):%H:%M}"
         return {"title": self.title[0].upper() + self.title[1:], "kind": self.kind, "day": str(day), "due": due,
                 "start": f"{self.start:%H:%M}" if self.start else "", "minutes": self.minutes,
-                "priority": self.priority or "medium", "repeat": self.repeat or "never"}
+                "priority": self.priority or "medium", "repeat": self.repeat or "never", "passed": over, "then": False}
 
 
 class Drafts(BaseModel):
@@ -88,7 +92,7 @@ Rules:
 - These are plans, so they are about the future: "kal" means tomorrow and "parso" means the day after tomorrow.
 - "in 2 days" and "2 din mein" mean the day after tomorrow. "in 3 hours" and "3 ghante mein" mean 3 hours from now, not a length.
 - Look up every weekday in the calendar. "next Friday" is the Friday under "next week".
-- No day said means today, or tomorrow if that time has already passed today.
+- No day said means today, also if that time has already passed: ADA looks after that.
 - An hour from 1 to 7 without "subah", "morning" or "AM" is in the afternoon or evening: "6 baje" is 18:00.
 - "subah" is morning, "dopahar" noon, "shaam" evening, "raat" night. "raat 9 baje" is 21:00.
 - "11 se 1 baje" gives a start and a length: 11:00 and 120 minutes.
@@ -151,7 +155,7 @@ def _calendar(today):
             f"Next week: {week(monday + timedelta(days=n) for n in range(7))}.")
 
 
-TODAY_RULE = "- No day said means today, or tomorrow if that time has already passed today."
+TODAY_RULE = "- No day said means today, also if that time has already passed: ADA looks after that."
 
 
 def understand(text, now=None, day=None):
@@ -163,8 +167,18 @@ def understand(text, now=None, day=None):
     rules = UNDERSTAND.replace(TODAY_RULE, f"- The student is planning {day:%A, %Y-%m-%d}. No day said means that day.") if day else UNDERSTAND
     messages = [{"role": "system", "content": rules}, {"role": "user", "content": f"Now: {today}\n\nPlan: {text}"}]
     # Without response_format on purpose: with a JSON schema the model sometimes wrote endless blank lines.
-    return Answer(*first_usable(partial(_ask, messages), lambda reply: [
-        draft.form(now, day) for draft in Drafts.model_validate_json(_json(reply.content)).tasks]))
+    return Answer(*first_usable(partial(_ask, messages), lambda reply: in_turn(Drafts.model_validate_json(_json(reply.content)).tasks, text, now, day)))
+
+
+def in_turn(drafts, text, now, usual_day=None):
+    """The forms. What comes "then" is on the day of what came before it, if I named no other day."""
+    then, forms = follows(text, [draft.title for draft in drafts]), []
+    for n, draft in enumerate(drafts):
+        before = drafts[n - 1]
+        if then[n] and before.kind != DEADLINE and not draft.day:
+            drafts[n] = draft = draft.model_copy(update={"day": before.day})
+        forms.append({**draft.form(now, usual_day), "then": then[n]})
+    return forms
 
 
 # --- The type of one new line ---

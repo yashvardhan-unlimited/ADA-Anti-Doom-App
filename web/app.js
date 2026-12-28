@@ -74,7 +74,7 @@ function rowOf(row) {
 function show(found, news) {
   plan = found.plan;
   $('plan').hidden = false;
-  $('news').replaceChildren(...news);
+  $('news').replaceChildren(...news, ...(found.passed ?? []).map(text => make('p', 'passed', text)));
   $('clock').textContent = `${found.pretend ? 'Pretend it is' : 'It is'} ${clock(found.now)}, ${dayName(found.today, found.today).replace('Today, ', '')}`;
   $('days').replaceChildren(...found.days.flatMap(({ day, rows }) => [make('h3', 'day', dayName(day, found.today)), make('ul', '', ...rows.map(rowOf))]));
   $('notes').replaceChildren(...[...(found.assumed ?? []).map(text => `ADA assumed: ${text}`), ...(found.notes ?? []), ...found.dropped.map(text => `Dropped: ${text}`)].map(text => make('li', '', text)));
