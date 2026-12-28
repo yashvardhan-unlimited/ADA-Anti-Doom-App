@@ -1,4 +1,6 @@
 """What app.py must survive, and how it keeps me out of a locked feed. The windows themselves are tested by hand."""
+import gc
+import weakref
 from types import SimpleNamespace
 
 import pytest
@@ -18,6 +20,23 @@ def test_one_error_in_a_window_does_not_stop_the_others_for_good(caplog):
     app.update_windows = broken
     app.follow()
     assert again == [app.follow] and "no such window" in caplog.text
+
+
+def test_leftovers_are_tidied_up_every_minute():
+    """Each closed connection of the page leaves 64 KB in a ring of objects, and Python itself looks for those too rarely."""
+    class Leftover:
+        pass
+    app, again = App.__new__(App), []
+    app.root = SimpleNamespace(after=lambda ms, job: again.append((ms, job)))
+    gc.disable()
+    try:
+        ring = Leftover()
+        ring.itself, gone = ring, weakref.ref(ring)
+        del ring
+        app.tidy()
+        assert gone() is None and again == [(60_000, app.tidy)]
+    finally:
+        gc.enable()
 
 
 @pytest.fixture

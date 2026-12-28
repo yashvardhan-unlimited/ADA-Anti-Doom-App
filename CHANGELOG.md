@@ -9,6 +9,7 @@
 - ADA starts even if a setting has a value that she doesn't know.
 - ADA notices calls on newer versions of Windows too. Not tested in a real call yet.
 - The lock's cover goes away after 3 seconds if the part that looks after it hangs.
+- ADA tidies up her memory every minute. It could swing by 90 MB before.
 - If ADA's data is damaged, she goes back at most an hour, and no longer a day.
 - The lock's cover is wide enough for its words in every language. In Tamil, and in Hindi at 150%, the ends were cut off.
 - "Delete my data" can't leave a timetable behind, and a damaged import keeps your Undo.

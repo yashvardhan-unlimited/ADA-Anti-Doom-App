@@ -3,6 +3,7 @@
 Threads: Tk (this file's run), the watcher, the web server, the tray icon, and the input hooks when locked.
 """
 import ctypes
+import gc
 import logging
 import os
 import queue
@@ -517,6 +518,11 @@ class App:
         self.moved = time.monotonic()
         self.root.after(wait, self.follow)  # whatever happens, or the cover would never come back
 
+    def tidy(self):
+        """Python looks for leftovers too rarely, and each closed connection of the page leaves 64 KB. On this thread, because parts of windows may only go here."""
+        gc.collect()
+        self.root.after(60_000, self.tidy)
+
     def update_windows(self):
         """Keep the windows in step with what the watcher sees."""
         ui.wear(self.wears)
@@ -915,6 +921,7 @@ class App:
         self.root.report_callback_exception = lambda *error: logging.error("window", exc_info=error)
         self.overlay = Overlay(self.root, self.start_task, self.close_tab)
         self.follow()
+        self.tidy()
         if open_dashboard:
             self.wait_for_page()
         self.moved = self.watched = time.monotonic()
