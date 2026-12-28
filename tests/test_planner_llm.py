@@ -1,7 +1,7 @@
 """Sarvam 105B with a pretend client: no live calls here."""
 import json
 from datetime import date
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace as Fake
 
 import httpx
@@ -103,6 +103,13 @@ DSA = tasks({"title": "DSA", "kind": "session"})
 models = lambda model: [request["model"] for request in model.asked]
 
 
+def test_the_backup_gets_no_word_about_thinking(model):
+    """Gemma 4 only knows low, high and max. "none" is for 105B, and leaving it out means the same for Gemma."""
+    model.replies = [refused(503), DSA]
+    assert who(llm.understand("DSA", NOW)) == "Gemma 4"
+    assert model.asked[0]["reasoning_effort"] == "none" and "reasoning_effort" not in model.asked[1]
+
+
 def test_105b_answers_for_itself(model):
     model.replies = [DSA]
     assert who(llm.understand("DSA", NOW)) == "Sarvam 105B" and models(model) == ["sarvam-105b"]
@@ -114,7 +121,7 @@ def test_if_105b_is_down_gemma_is_asked_once(model, trouble):
     found = llm.understand("DSA", NOW)
     assert found[0]["title"] == "DSA" and who(found) == "Gemma 4" and models(model) == ["sarvam-105b", "gemma4"]
     first, second = model.asked
-    assert first["messages"] == second["messages"] and second["reasoning_effort"] == "none"
+    assert first["messages"] == second["messages"] and "reasoning_effort" not in second
 
 
 def test_after_two_answers_without_sense_gemma_is_asked_once(model):
@@ -295,3 +302,21 @@ def test_the_model_gets_a_calendar_so_that_it_never_counts_days_itself(model):
     asked = model.asked[0]["messages"][1]["content"]
     assert "This week: Sat 2026-12-26 (today), Sun 2026-12-27 (tomorrow). Next week: Mon 2026-12-28 (in 2 days)" in asked
     assert "Fri 2027-01-01" in asked
+
+
+def test_the_live_check_of_the_backup_never_asks_105b(model, monkeypatch, capsys):
+    """scripts/check_backup.py is for me, with the real Token Factory. Here Gemma is a pretend one."""
+    from scripts import check_backup
+    monkeypatch.setattr(check_backup.sarvam, "read_key", lambda: "test")
+    for module in (check_backup.planner_llm, check_backup.companion):
+        monkeypatch.setattr(module, "_ask", module._ask)  # the check changes it, and it has to come back
+    noon = check_backup.NOON
+    later = lambda **more: str((noon + timedelta(**more)))[:16]
+    model.replies = [
+        tasks({"title": "DSA", "kind": "session", "minutes": 120}, {"title": "Gym", "kind": "session", "start": "19:00"},
+              {"title": "Lab report", "kind": "deadline", "due_day": later(days=1)[:10], "due_time": "17:00"}),
+        [("move_task", {"task": "t1", "start": later(hours=1, minutes=5), "reason": "the first free hour"})],
+        json.dumps({"asked": "DSA kal karte hain", "steps": [{"do": "move_task", "task": "t1"}], "say": "Tomorrow it is."})]
+    with pytest.raises(SystemExit) as end:
+        check_backup.main()
+    assert not end.value.code and capsys.readouterr().out.count("PASS") == 3 and models(model) == ["gemma4"] * 3

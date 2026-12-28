@@ -50,11 +50,13 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 42 | The lock's cover cut off the ends of its words in Tamil and Malayalam, and in Hindi at 150% | Medium | `test_the_cover_is_wide_enough_for_its_words` |
 | 43 | Each closed connection of the page left 64 KB until Python looked for it, so ADA's memory could swing by 90 MB | Speed | `test_leftovers_are_tidied_up_every_minute` |
 | 44 | At 7:55 PM, "phir gym 7 baje" was put at 7 PM today and shown as "now", and what came before "phir" came after it. Without Sarvam only. The website's examples asked for hours that were over | High | `tests/test_any_hour.py`: 8 AM, 1 PM, 7:55 PM and 11:30 PM, and the examples in every hour |
+| 45 | ADA sent Gemma 4, the backup, a setting that only 105B is documented to know. It may have refused every request | High | `test_the_backup_gets_no_word_about_thinking`. Not tried with the real Gemma 4 yet |
 
 ## Still there
 
 | Flaw | Harm | Why it stays |
 |---|---|---|
+| Gemma 4, the backup for 105B, never answered for real. If it doesn't work, ADA's own rules take over up to 8 seconds later | Medium | It needs a live call. `scripts\check_backup.py` makes three |
 | Reels were only tested on a copy of Instagram's page addresses, never on the real site | High until tested | The real site needs a sign-in |
 | Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is her safe way out. The feed stays locked |
 | ADA may not notice that I share my screen without using the microphone, and she wasn't tried in a real call yet | Medium | Windows' list of apps that show the screen was months old on build 26300 |

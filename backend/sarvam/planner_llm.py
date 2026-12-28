@@ -111,9 +111,10 @@ Example, if now is Monday, 2026-03-02, 15:00:
 
 @busy()
 def _ask(messages, model=MODEL, seconds=SECONDS, **more):
-    # "none" turns thinking off. None would leave it on, and then it can use up max_tokens without an answer.
+    # "none" turns 105B's thinking off. Without it, it can use up max_tokens and give no answer. Gemma doesn't know "none", and only thinks if told to.
+    quick = {"reasoning_effort": "none"} if model == MODEL else {}
     return time_limit(seconds + 0.5, NAMES[model])(lambda: client().chat.completions_v2(  # a little more, so that the SDK can say what was wrong
-        model=model, messages=messages, max_tokens=4000, reasoning_effort="none", request_options=options(seconds), **more))().choices[0].message
+        model=model, messages=messages, max_tokens=4000, request_options=options(seconds), **quick, **more))().choices[0].message
 
 
 def _another_may_help(error):
