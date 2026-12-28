@@ -3,7 +3,7 @@ import json
 import re
 import shutil
 import subprocess
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -30,9 +30,10 @@ LAB = task("Lab report", "deadline", due_day=TOMORROW, due_time="17:00")
 
 
 def examples(now):
-    """The two examples that the website shows at this moment."""
+    """The two examples that the website shows when a clock in India says this. GitHub's computers have another time than mine."""
+    india = datetime.fromtimestamp(now).replace(tzinfo=timezone(timedelta(hours=5.5)))
     run = subprocess.run([shutil.which("node"), "-e", "process.stdout.write(JSON.stringify(require('./web/examples.js').examples(+process.argv[1])))",
-                          str(int(now * 1000))], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+                          str(int(india.timestamp() * 1000))], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, run.stderr
     return json.loads(run.stdout)
 
