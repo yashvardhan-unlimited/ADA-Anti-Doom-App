@@ -20,6 +20,7 @@
 - **A backup for Sarvam 105B:** if it is slow or down, Gemma 4 from Sarvam's Token Factory gets one try, and ADA says so. Not tested with the real service yet.
 
 ### Changed
+- ADA has the MIT licence.
 - The robot's costumes and one speaking style are gone. The classic robot has all its reactions. Whoever used one gets the classic robot and ADA's normal voice.
 - Accounts are marked as Beta. There is no password reset yet.
 

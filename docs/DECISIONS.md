@@ -194,16 +194,7 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **Uninstalling stops ADA at once, also during a lock.** You asked for that, and removing ADA must never be impossible. Without an answer, your data stays.
 - **This version is 1.1.0,** so that it can't be mistaken for the one on `main`.
 
-**The licence is your choice.** I added none. Without one, others may read the code on GitHub, but not use or change it.
-
-| Licence | What it means |
-|---|---|
-| None | Everyone may look, nobody may reuse. Some hackathons don't accept that |
-| MIT | Anyone may do anything, also sell it, if your name stays. The shortest and most common |
-| Apache 2.0 | Like MIT, with clear rules about patents |
-| GPL 3.0 | Anyone may use it, but what they build from it must be open source too |
-
-For a student project, MIT is the usual choice. On GitHub: Add file → Create new file → name it `LICENSE` → Choose a license template. ADA's own files are yours to license.
+**The licence is MIT.** You chose it on 28 December. Anyone may use, change or sell ADA, if your name stays.
 
 ### Job 6: a robot that reacts
 - **Typing is a guess from timing.** It takes 5 inputs in quick succession while the mouse rests. So clicks and the touchpad don't count, but a mouse wheel with steps can look like typing. It shows after about half a second, not 0.3, because one input alone could be a click.

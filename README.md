@@ -72,3 +72,5 @@ The model suggests and ADA decides. Fixed rules check every choice: no overlaps,
 - [For developers](docs/developers.md): tests, building the app, and what each file does
 - [The website](docs/website.md), [the server behind Try it now](docs/deploy.md) and [your own online copy](docs/sync.md)
 - [What is new](CHANGELOG.md), [known problems](FLAWS.md), [security](SECURITY.md) and [why it is built this way](docs/DECISIONS.md)
+
+ADA is free to use and change under the [MIT licence](LICENSE).
