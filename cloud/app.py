@@ -21,11 +21,11 @@ from pydantic import BaseModel, Field
 from backend import sarvam, themes
 from backend.planner.planner import Refused
 from backend.sarvam import planner_llm
+from scripts import make_site
 
 from . import trial
 
-WEB = Path(__file__).parents[1] / "web"
-LOGO = WEB.parent / "backend" / "dashboard" / "logo.svg"
+LOGO = Path(__file__).parents[1] / "backend" / "dashboard" / "logo.svg"
 SITE = "https://anti-doom-app.vercel.app"  # its Try page asks this service too. No other website may
 FILES = {"/": ("try.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
          "/look.js": ("look.js", "text/javascript"), "/server.js": ("server.js", "text/javascript"), "/examples.js": ("examples.js", "text/javascript")}
@@ -97,7 +97,8 @@ class Missed(BaseModel):
 def create_app(limits=None, understand=planner_llm.understand, choose=planner_llm.choose, clock=time.time):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     limits = limits or Limits(asks_in_all=int(os.environ.get("ADA_ASKS_PER_DAY", 200)))
-    files = {path: ((WEB / name).read_bytes(), kind) for path, (name, kind) in FILES.items()}
+    files = {path: (make_site.page(name, on=True).encode(), kind)  # also while the switch is off, to look at it here first
+             for path, (name, kind) in FILES.items()}
     files["/logo.svg"] = LOGO.read_bytes(), "image/svg+xml"
     files["/theme.css"] = themes.website().encode(), "text/css"
 

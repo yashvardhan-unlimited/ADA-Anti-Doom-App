@@ -6,9 +6,8 @@ Built for students, for the Sarvam Year-End Hackathon 2026.
 
 **Demo video:** not recorded yet.
 
-## Try it now
-
-**[Open the planner in your browser](https://anti-doom-app.vercel.app/try.html).** Nothing to install, no account. Press an example, then press "I missed this" and watch ADA move the task. The free server sleeps when nobody visits, so the first answer can take about a minute.
+<!-- try -->
+<!-- /try -->
 
 ## Download
 
@@ -52,7 +51,7 @@ The model suggests and ADA decides. Fixed rules check every choice: no overlaps,
 
 **From the source code:** install Python 3.11 or later, then double-click `start.bat`.
 
-**To see everything in a few minutes:** double-click `demo.bat`. The lock and the reminders are shorter there.
+**To see everything in a few minutes:** quit ADA, then double-click `demo.bat`. It shows a made-up day with short waits, has its own data, and starts the same way each time.
 
 **To remove ADA:** uninstall it in Windows Settings → Apps. It asks whether to keep or delete your data.
 

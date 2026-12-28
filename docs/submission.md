@@ -1,0 +1,65 @@
+# The submission
+
+Copy the parts that the form asks for. **Track: Stop Procrastinating.**
+
+## In one sentence
+
+ADA is a Windows app that plans your day from one spoken Hinglish sentence, locks Shorts and Reels after three scrolls, and moves the tasks you miss.
+
+## In 50 words
+
+ADA helps students who open one Short and lose an hour. Say your day in Hinglish, and Sarvam turns it into a timetable. After three Shorts the feed locks, and ADA names the task that waits. Miss a task, and she finds a new time, says why, and offers Undo.
+
+## In 150 words
+
+A timetable doesn't notice when you stop following it. An app blocker doesn't know what you should be doing. ADA joins the two, for Indian students on Windows laptops.
+
+You say your day the way you talk: "Aaj DSA padhna hai 2 ghante, phir gym 7 baje." Saaras writes it down, and Sarvam 105B turns it into tasks that you check. ADA counts Shorts and Reels. After three, only that feed locks. Lectures, posts and messages keep working, and Bulbul's voice tells you which task is waiting.
+
+If you miss a task, ADA moves it, explains why, and lets you undo it. You can also just tell her: "DSA kal karte hain." Prism tells a lecture from a distraction.
+
+The model suggests, and fixed rules decide: no overlaps, no lost high-priority tasks. The lock and timetable work without a key or internet. ADA never records your typing or takes screenshots.
+
+## The problem, and who it is for
+
+Students plan their day, open one Short in a break, and lose the hour and the plan with it. Blocking all of YouTube doesn't help, because their lectures are there too. ADA is for students in India who study on a Windows laptop and think in more than one language.
+
+## What each Sarvam product does
+
+| Product | In ADA | Tested with the real Sarvam |
+|---|---|---|
+| Sarvam 105B | Turns words into tasks, answers in Talk to ADA, chooses how to move a missed task | Yes |
+| Saaras | Writes down speech and hears the language | Yes, with a computer voice |
+| Bulbul | Speaks the lock, the reminders and the answers | Yes |
+| Prism | Decides whether a video is study, and fits the current task | Yes |
+| Document AI | Reads a class timetable from a photo or PDF | Yes, with one photo of a made-up timetable. One wrong end time in 16 classes. No PDF yet |
+| Mayura | Translated ADA's lines into ten languages once, before the release | Yes. No native speaker has checked them |
+| Voice Cloning (beta) | ADA speaks with a voice that you record | Only with a computer voice, not with a person's |
+| Token Factory (Gemma 4) | Backup if 105B is slow or down | **No, only with a mock.** Tick it in the form only after `scripts\check_backup.py` says PASS three times |
+
+In the form, don't tick Voice Agents, Dictate, Content Studio or Cowork. ADA doesn't use them.
+
+## What is original
+
+- **It locks the feed and not the browser,** in Chrome, Edge and Brave, in every account and in incognito, without an extension.
+- **The lock knows your timetable.** It names the task that is waiting.
+- **Missing a task is normal.** ADA replans, says why, and every change has an Undo.
+- **The model never has the last word.** Fixed rules check each suggestion, and take over if Sarvam can't be reached.
+- **She speaks like her users:** Hinglish, English and ten Indian languages.
+
+## Known limits
+
+- Windows 11 only, and Chrome, Edge or Brave. **ADA starts on the laptop, and Android is next.** On a phone, My ADA shows and changes the timetable in the browser, but can't lock a feed.
+- Reels were tested on a copy of Instagram's page addresses, not on the real site.
+- The installer isn't signed, so Windows warns about an unknown publisher.
+- [FLAWS.md](../FLAWS.md) lists every known problem.
+
+## Links
+
+| What | Link |
+|---|---|
+| Code | https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App |
+| Website | https://anti-doom-app.vercel.app/ |
+| Download | https://anti-doom-app.vercel.app/download.html (works after the release, step 5 of [GO_LIVE.md](GO_LIVE.md)) |
+| Try it now | https://anti-doom-app.vercel.app/try.html (works after the switch, step 4 of [GO_LIVE.md](GO_LIVE.md)) |
+| Video | _paste the link here_ |

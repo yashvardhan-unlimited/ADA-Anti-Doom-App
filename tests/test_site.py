@@ -8,11 +8,14 @@ import sys
 import pytest
 
 from backend import sync, themes
+from scripts import make_site, try_it_now
 from scripts.make_site import PAGES, ROOT, make
 
 
-@pytest.fixture
-def site(tmp_path):
+@pytest.fixture(params=["off", "on"])
+def site(tmp_path, request, monkeypatch):
+    """The whole website, with the switch of Try it now off and on."""
+    monkeypatch.setattr(make_site, "switch", lambda: {"on": request.param == "on", "server": "https://my-try.onrender.com"})
     make(tmp_path)
     return tmp_path
 
@@ -46,6 +49,7 @@ def test_no_script_or_style_stands_in_a_page(site):
     """The pages forbid it, so it wouldn't work. It keeps out a script that somebody hides in a task."""
     for page in site.glob("*.html"):
         words = page.read_text(encoding="utf-8")
+        assert "{{" not in words and "<!--" not in words, page.name
         assert "default-src 'none'; script-src 'self'" in words and not re.search(r"<script>|<style|\son\w+=|\sstyle=", words), page.name
     assert not re.search(r"innerHTML|insertAdjacentHTML|document\.write|eval\(", "".join((site / name).read_text(encoding="utf-8") for name in PAGES if name.endswith(".js")))
 
@@ -82,15 +86,56 @@ def test_the_guide_only_names_what_is_there(site):
     assert len(parts) > 15 and [one for one in parts if one not in app] == []
 
 
-def test_try_it_now_is_on_the_home_page_and_reaches_its_server(site):
-    home, page, script = ((site / name).read_text(encoding="utf-8") for name in ("index.html", "try.html", "server.js"))
+def test_while_the_switch_is_off_nobody_is_sent_to_a_page_that_cannot_work(tmp_path, monkeypatch):
+    monkeypatch.setattr(make_site, "switch", lambda: {"on": False, "server": "https://my-try.onrender.com"})
+    make(tmp_path)
+    pages = {one.name: one.read_text(encoding="utf-8") for one in tmp_path.glob("*.html")}
+    assert not [name for name, words in pages.items() if "try.html" in words or "onrender" in words or "server.js" in words]
+    assert re.search(r'class="button big" href="download\.html">Download for Windows<', pages["index.html"]) and "Try it now" not in pages["index.html"]
+    page = pages["try.html"]   # somebody may still have its address
+    assert "isn't online yet" in page and "<form" not in page and "app.js" not in page
+    assert "/guide.html" in page.split("<main")[1] and "/download.html" in page.split("<main")[1]
+
+
+def test_the_switch_changes_the_website_and_the_readme_together(tmp_path, monkeypatch):
+    (tmp_path / "web").mkdir()
+    shutil.copy(ROOT / "web" / "try.json", tmp_path / "web")
+    shutil.copy(ROOT / "README.md", tmp_path)
+    monkeypatch.setattr(make_site, "ROOT", tmp_path)
+    readme = lambda: (tmp_path / "README.md").read_text(encoding="utf-8")
+    asked = []
+    monkeypatch.setattr(try_it_now, "healthy", lambda server: asked.append(server) or True)
+    assert try_it_now.main(["off"]) == 0 and not make_site.switch()["on"] and "/try.html" not in readme() and asked == []
+    off = readme()
+    assert try_it_now.main(["on", "https://my-try.onrender.com/"]) == 0
+    assert make_site.switch() == {"on": True, "server": "https://my-try.onrender.com"} and "/try.html" in readme() and len(readme().split()) <= 900
+    assert try_it_now.main(["off"]) == 0 and readme() == off and make_site.switch()["server"] == "https://my-try.onrender.com"
+    monkeypatch.setattr(try_it_now, "healthy", lambda server: False)   # a server that doesn't answer can't be switched on
+    assert try_it_now.main(["on"]) == 1 and not make_site.switch()["on"] and readme() == off
+    assert try_it_now.main(["on", "http://somewhere.example/x"]) == 2 and try_it_now.main([]) == 2
+
+
+def test_the_readme_says_what_the_switch_says():
+    assert ("/try.html" in (ROOT / "README.md").read_text(encoding="utf-8")) == make_site.switch()["on"]
+
+
+def test_the_server_shows_its_page_before_the_switch_is_on():
+    """So I can look at it there first."""
+    page = make_site.page("try.html", on=True)
+    assert "<form" in page and "isn't online yet" not in page and "{{" not in page
+
+
+def test_try_it_now_is_on_the_home_page_and_reaches_its_server(tmp_path, monkeypatch):
+    monkeypatch.setattr(make_site, "switch", lambda: {"on": True, "server": "https://my-try.onrender.com"})
+    make(tmp_path)
+    home, page, script = ((tmp_path / name).read_text(encoding="utf-8") for name in ("index.html", "try.html", "server.js"))
     server = re.search(r"'(https://[a-z0-9-]+\.onrender\.com)/'", script)[1]
+    assert server == "https://my-try.onrender.com" and "isn't online yet" not in page
     for one in (home, page):
         assert 'src="server.js"' in one and server in re.search(r"connect-src ([^;]+);", one)[1].split()
     assert re.search(r'class="button big" href="try\.html">Try it now<', home)
     examples = re.findall(r"<button type=\"button\" class=\"quiet\" data-example=\"\d\">([^<]+)</button>", page.split('id="examples"')[1].split("</p>")[0])
     assert re.findall(r'href="try\.html#(\d)" data-example="\d">([^<]+)<', home) == [(str(n), words) for n, words in enumerate(examples, 1)] and len(examples) == 2
-    assert f"name: {server[8:].split('.')[0]}\n" in (ROOT / "render.yaml").read_text(encoding="utf-8")
     assert "use AI" not in home
 
 

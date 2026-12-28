@@ -1,7 +1,9 @@
 # The server behind "Try it now"
 
 The page **Try it now** is part of the [website](website.md) on Vercel. Its planner needs Python and a Sarvam key, so a small service in `cloud/` does that part.
-Only that page may ask it: `SITE` in `cloud/app.py` is the website's address. These steps put it on [Render](https://render.com), which has a free plan. They take about 15 minutes.
+Only that page may ask it: `SITE` in `cloud/app.py` is the website's address. These steps put it on [Render](https://render.com), which has a free plan. They take about 15 minutes. [GO_LIVE.md](GO_LIVE.md) says when to do them.
+
+**It is switched off at first.** While `web/try.json` says `"on": false`, the website and the README don't mention "Try it now". `scripts/try_it_now.py on` asks the server, and switches it on only if it answers.
 
 ## Before you start
 
@@ -12,7 +14,7 @@ Only that page may ask it: `SITE` in `cloud/app.py` is the website's address. Th
    Open http://localhost:8900, make a plan and press "I missed this". Without a key the page uses ADA's own rules and says so.
    Press Ctrl+C in the terminal to stop it.
 2. Make a **second Sarvam key** in the [Sarvam dashboard](https://indus.sarvam.ai/key-management), only for the website. If something goes wrong, you can delete it and your own ADA keeps working.
-3. The code must be on GitHub, on the branch that you choose below.
+3. The code must be on GitHub, on `main`.
 
 ## Put it online
 
@@ -24,7 +26,7 @@ Only that page may ask it: `SITE` in `cloud/app.py` is the website's address. Th
    |---|---|
    | Name | `ada-try`. The website looks for it at `https://ada-try.onrender.com` |
    | Region | Singapore |
-   | Branch | `release-1.2`, and `main` after it is merged |
+   | Branch | `main` |
    | Language | Python 3 |
    | Build Command | `pip install -r cloud/requirements.txt` |
    | Start Command | `uvicorn cloud.app:app --host 0.0.0.0 --port $PORT --no-access-log` |
@@ -38,9 +40,9 @@ Only that page may ask it: `SITE` in `cloud/app.py` is the website's address. Th
    | `ADA_ASKS_PER_DAY` | `200` |
    | `PYTHON_VERSION` | `3.14.10` |
 
-   Health check path: `/health`
+   Health check path: `/health`. If there is a field **Auto-Deploy**, choose **Off**: the server then changes only when you press **Manual Deploy**.
 5. Click **Deploy web service** and wait until it says that it is live. The address is at the top of the page.
-   If the name was taken, the address has extra letters. Then change it in `web/server.js`, `web/index.html`, `web/try.html` and `render.yaml`. A test checks that they agree.
+   If the name was taken, the address has extra letters. Give it to the switch: `scripts/try_it_now.py on https://YOUR-NAME.onrender.com`. It is kept in one place, `web/try.json`.
 
 The file `render.yaml` holds the same settings. You need it only if you choose **New**, then **Blueprint**, instead of filling in the form.
 
@@ -49,7 +51,7 @@ The file `render.yaml` holds the same settings. You need it only if you choose *
 1. Open the address with `/health` at the end. It says `{"ok":true}`.
 2. Open the address itself, without `/health`. It shows the same page as the website. Try the first example and press "Make my timetable". It should say "Sarvam 105B did this".
 3. Press "I missed this" on a task. It should move, with a reason.
-4. When the website is online with it, press **Try it now** on its home page, on your phone too.
+4. Switch it on ([GO_LIVE.md](GO_LIVE.md#4-the-switch)). When the website is online with it, press **Try it now** on its home page, on your phone too.
 
 ## Good to know
 

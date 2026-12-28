@@ -5,7 +5,7 @@
 | Page | What it is for |
 |---|---|
 | Home | What ADA does, with a simulation of the lock |
-| Try it now | The planner in the browser: one sentence becomes a timetable, and a missed task moves. It asks the small server from [deploy.md](deploy.md) |
+| Try it now | The planner in the browser: one sentence becomes a timetable, and a missed task moves. It asks the small server from [deploy.md](deploy.md). Hidden until its switch is on ([GO_LIVE.md](GO_LIVE.md#4-the-switch)) |
 | Guide | How to set ADA up and use her, in plain words, with answers to common problems |
 | Download | The newest installer from this project's Releases, with its size and checksum |
 | My ADA | Sign in on any device: your timetable, goals, and whether your feed is locked. Add, finish and drop tasks |
@@ -24,7 +24,7 @@ The app and the website use the same account. They need no server of our own: bo
 
 ```
 git switch main
-git merge website
+git merge origin/release-1.2
 git push
 ```
 
@@ -42,11 +42,11 @@ Three files link to the website: `backend/dashboard/index.html` (the Account pag
 
 **5. GitHub: something to download**
 
-1. Open **Releases → Draft a new release**. Tag: `v1.1.0`.
-2. Add the installer, `D:\ADA\dist\ADA-Setup.exe`. The file must be called exactly **ADA-Setup.exe**, or the website and ADA's own updates don't find it.
+1. Open **Releases → Draft a new release**. Tag: `v1.2.0`.
+2. Add the installer, `D:\ADA\build\accounts\dist\ADA-Setup.exe`. The file must be called exactly **ADA-Setup.exe**, or the website and ADA's own updates don't find it.
 3. Paste the text from [release-notes.md](release-notes.md) and press **Publish release**.
 
-Until then the Download page says that nothing is published yet.
+Until then the Download page says that there is no installer yet.
 
 It wears the app's Dark theme. **Classic** at the top changes the look.
 

@@ -1,48 +1,61 @@
 # Final report
 
-Kept up to date after each job of 28 December 2026. Branch: `release-1.2`. Nothing was merged, published or changed at Render, Vercel or Supabase.
+Written on 28 December 2026. Branch: `release-1.2`. Nothing was merged, published or changed at Render, Vercel or Supabase, because your table says NO.
 
 ## 1. State
 
 | Job | State |
 |---|---|
-| 1. Plans at any hour | Done. The plans are below |
-| 2. Token Factory for real | **Partly done. No live call was made:** a safety check of Claude Code stopped my script from using your saved key, and I didn't work around it. I found and fixed one likely fault (below), and made a check that you can run |
-| 3. The same demo every time | Not started |
-| 4. Website and server | Not started |
-| 5. Version 1.2.0 | Not started |
+| 1. Plans at any hour | Done. "Gym 7 baje" at 7:55 PM goes to tomorrow at 7 PM, ADA says so, and "phir" keeps the order. The same from ADA's rules and from a pretend 105B at 8 AM, 1 PM, 7:55 PM and 11:30 PM |
+| 2. Token Factory for real | **Partly done. No live call was made:** a safety check of Claude Code stopped my script from using your saved key, and I didn't work around it. I fixed one likely fault and made a check that you can run (step 9 below) |
+| 3. The same demo every time | Done. Three full runs in a row were the same: the start, the plan, the lock after 3 scrolls, the talk, the missed task with its reason, and Undo. Only the clock times differ. Run 3 replaced a demo that was still running. On a hidden desktop, with real Shorts in Chrome and a pretend Sarvam |
+| 4. Website and server | Done, and off. "Try it now" has one switch, checked at 360 and 1280 pixels: off, on, while the server wakes, and with no server |
+| 5. Version 1.2.0 | In work |
 | 6. Final check | Not started |
-| 7. Submission | Not started |
+| 7. Submission | Done: [submission.md](submission.md) |
 
-**The plans of Job 1.** ADA's own rules and a pretend 105B gave the same times in every row.
+## 2. My hand test
 
-"Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai":
+Most important first. Steps 1 to 5 are quickest in the demo: quit your own ADA, then start `demo.bat` in `D:\ADA\build\accounts` and save your key once in its Settings.
 
-| Typed at | DSA | Lab report | Gym | What ADA says |
-|---|---|---|---|---|
-| 8 AM | today 9 AM | today 11:10 AM | today 7 PM | |
-| 1 PM | today 1 PM | today 3:10 PM | today 7 PM | |
-| 7:55 PM | today 7:55 PM | today 10:05 PM | **tomorrow** 7 PM | "7 PM has passed today, so ADA suggests tomorrow at 7 PM" |
-| 11:30 PM | tomorrow 9 AM | tomorrow 11:10 AM | tomorrow 7 PM | the same |
+| | Do this | You should see |
+|---|---|---|
+| 1 | Shorts in Chrome: scroll 3 times with the **touchpad** | The feed locks, ADA speaks, and the card names a task. Normal videos still play |
+| 2 | **Speak** on the Timetable: "Aaj DSA ek ghanta, phir notes tees minute" | Your words in the box, then two tasks after **Fill the table** |
+| 3 | **Talk to ADA**: "DSA kal karte hain", then **Send** | Her answer aloud, and DSA on tomorrow's page |
+| 4 | Wait until 4 minutes and 30 seconds after the start. Don't answer "Did you finish Micrograd?" | "Micrograd moved to …" with a reason. **Undo** brings it back |
+| 5 | A full-screen video, then a second Shorts scroll after the lock | No card over the full-screen video. The feed is still locked |
+| 6 | Your own Instagram: 3 Reels | The same lock. Messages and posts still work |
+| 7 | A real call, in WhatsApp or Meet, with ADA running | ADA is silent and the robot goes away. Both come back after the call |
+| 8 | Install `ADA-Setup.exe` over 1.1.0. Restart the laptop. Then quit ADA from her icon | Your tasks are all there. ADA starts with Windows only if you chose that. After **Quit** nothing stays locked |
+| 9 | In `D:\ADA\build\accounts`: `D:\ADA\.venv\Scripts\python scripts\check_backup.py` | PASS three times: tick Token Factory in the form. Any FAIL: don't tick it |
 
-The website's two examples are about today until 4 PM, Indian time, and about tomorrow after that. They were planned at three moments of every hour, and nothing began in the past.
+## 3. What to do next, in order
 
-The Windows app had the same problem when you typed a line in the table. It is fixed there too.
+1. The hand test above.
+2. [GO_LIVE.md](GO_LIVE.md): the merge, the server at Render, the switch, the release.
+3. [demo-script.md](demo-script.md): record the video.
+4. [submission.md](submission.md): fill in the form. **It closes at 12 AM on 30 December.**
 
-**What Job 2 found.** ADA sent Gemma 4 the setting `reasoning_effort="none"`. Sarvam's SDK lists only low, high and max for Gemma. The backup may never have worked, and the pretend tests couldn't show it. It isn't sent any more. To test it for real, run this in `D:\ADA\build\accounts` (3 live calls, about 15 seconds):
+## 4. Problems that are left, most harmful first
 
-`D:\ADA\.venv\Scripts\python scripts\check_backup.py`
+1. **Instagram Reels were never tried on the real site,** only on a copy of its page addresses.
+2. **Gemma 4, the backup, has never answered for real.** If it doesn't work, ADA's own rules take over up to 8 seconds later.
+3. ADA hasn't been in a real call yet, and may not notice that you share your screen without a microphone.
+4. Windows warns about an unknown publisher, because the installer isn't signed.
+5. The free server sleeps after 15 minutes. The first visitor waits about a minute, and the page says so.
 
-Three times PASS: you may tick Token Factory in the form, and change "Tested with a pretend Sarvam only" in the README. Any FAIL: don't tick it.
+[FLAWS.md](../FLAWS.md) has the smaller ones.
 
 ## 5. Choices made for you
 
-- "Gym 7 baje, phir DSA": if 7 PM has passed, both go to tomorrow, because "phir" keeps the order.
-- "Class 10 to 12", typed at 11, stays today: it is really going on now.
-- The backup stays on. It is only asked when 105B has failed, and costs at most 8 seconds if it fails too.
-- A usual time that ADA only guesses, such as gym at 6 PM, is dropped once it has begun. ADA then finds a free time today.
+- **The merge comes before Render** in GO_LIVE.md. "Try it now" is off, so this is safe, and Render then only needs `main`.
+- **The demo has its own key.** You type it once in the demo's Settings. It asks you to quit your own ADA, because both would lock the same feed.
+- "Class 10 to 12", typed at 11, stays today, because it is going on. A usual time that ADA only guesses, such as gym at 6 PM, is dropped once it has passed.
+- The backup stays on. It is only asked when 105B has failed.
 
 ## 6. Not tested
 
-- Gemma 4 from Token Factory: planning, a missed task and Talk to ADA. Only with a pretend Sarvam
-- The new rule about passed times with the real Sarvam 105B
+- Your microphone, touchpad and loudspeaker, real Instagram, a real call, a restart of Windows, a second monitor, a full drive
+- Render itself, and Try it now with the real Sarvam
+- Gemma 4, and the new rule about passed times, with the real Sarvam

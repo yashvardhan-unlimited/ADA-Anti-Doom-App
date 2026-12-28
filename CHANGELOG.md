@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0, not released yet
+## 1.2.0
 
 ### Safer
 - Signing in again keeps what you did without internet.
@@ -16,16 +16,17 @@
 - "Delete my data" can't leave a timetable behind, and a damaged import keeps your Undo.
 
 ### New
-- **Try it now** on the website: the planner in the browser, with nothing to install.
+- **Try it now:** the planner in the browser, with nothing to install. The website shows it as soon as its server is online.
 - A [Guide](https://anti-doom-app.vercel.app/guide.html) on the website.
 - **A backup for Sarvam 105B:** if it is slow or down, Gemma 4 from Sarvam's Token Factory gets one try, and ADA says so. Not tested with the real service yet.
 
 ### Changed
 - ADA has the MIT licence.
+- `demo.bat` shows the same made-up day each time, at any hour, with its own data. It can't reach yours.
 - The robot's costumes and one speaking style are gone. The classic robot has all its reactions. Whoever used one gets the classic robot and ADA's normal voice.
 - Accounts are marked as Beta. There is no password reset yet.
 
-## 1.1.0, not released yet
+## 1.1.0
 
 ### New
 - **Talk to ADA:** press, speak, and she answers aloud. She can start, move, finish, snooze, add and drop tasks, and asks before dropping. From the sidebar, the tray, or "Reply" on a card.

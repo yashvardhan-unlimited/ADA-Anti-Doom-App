@@ -45,7 +45,7 @@ function wakeUp() {
   const slow = setTimeout(() => { $('wake').textContent = "ADA's free server is waking up. That takes about a minute. Write your day or press an example already: your timetable comes as soon as she is awake."; }, 1500);
   awake.then(up => {
     clearTimeout(slow);
-    $('wake').textContent = up ? '' : "ADA's free server isn't answering right now. Please come back a little later.";
+    $('wake').textContent = up ? '' : "ADA's free server isn't answering right now. Please come back a little later. The Guide at the top shows how ADA works.";
   });
 }
 

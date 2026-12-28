@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://ada-try.onrender.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' {{SERVER}}; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Try the planner - ADA</title>
 <meta name="description" content="Type your day in English or Hinglish. ADA makes a timetable, and moves what you miss.">
@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <script src="look.js"></script>
-<script src="server.js" defer></script>
-</head>
+<!--on--><script src="server.js" defer></script>
+<!--/on--></head>
 <body>
 <header>
   <a class="brand" href="https://anti-doom-app.vercel.app/"><img src="logo.svg" alt="" width="34" height="34"><b>ADA</b><span class="soft">Anti Doom App</span></a>
@@ -21,9 +21,15 @@
 </header>
 
 <main>
-  <section id="try">
+<!--off-->  <section>
+    <h1>Try it now isn't online yet</h1>
+    <p class="lead">Here you will be able to plan a day in the browser. Until then, ADA for Windows does it on your laptop.</p>
+    <p class="line"><a class="button big" href="https://anti-doom-app.vercel.app/download.html">Download for Windows</a> <a class="button quiet" href="https://anti-doom-app.vercel.app/guide.html">See how it works</a></p>
+  </section>
+<!--/off--><!--on-->  <section id="try">
     <h1>Plan your day. Miss something. Watch ADA fix it.</h1>
     <p id="wake" class="soft" role="status"></p>
+    <noscript><p class="error">This page needs JavaScript. Please turn it on, or read the Guide at the top.</p></noscript>
     <form id="form">
       <label for="text">What do you have to do? English or Hinglish, all in one go.</label>
       <textarea id="text" rows="3" maxlength="600" required placeholder="Aaj DSA padhna hai 2 ghante, phir maths…"></textarea>
@@ -41,14 +47,13 @@
     <div id="days"></div>
     <ul id="notes" class="soft"></ul>
   </section>
-
-</main>
+<!--/on--></main>
 
 <footer class="soft">
-  <p>Your words go to ADA's small server at Render and from there to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
+<!--on-->  <p>Your words go to ADA's small server at Render and from there to Sarvam AI, which turns them into tasks. ADA doesn't save them: the plan is only in this tab and is gone when you close it.
   To keep the page free for everyone, the server counts requests for each internet address until midnight. Times are Indian time.</p>
-</footer>
-<script src="examples.js" defer></script>
+<!--/on--></footer>
+<!--on--><script src="examples.js" defer></script>
 <script src="app.js" defer></script>
-</body>
+<!--/on--></body>
 </html>

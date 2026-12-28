@@ -122,6 +122,7 @@ Choices I made while building without you. Each one is easy to change.
 - **ADA opens the dashboard when you start it, but not when Windows starts it.**
 - **"Delete my data" keeps the scroll count and a running lock.** Otherwise it would be a way around the lock. It doesn't touch a `.env` file, which you made yourself.
 - **Demo mode is `demo.bat` or `ADA_DEMO=1`.** Lock 2 minutes, answer 30 seconds, moment 2 minutes, breaks and "In 10 minutes" 1 minute.
+- **The demo has its own folder, `%LOCALAPPDATA%\ADA demo`, its own port and its own key.** Each start empties the folder and makes the same day around the present time. "Micrograd" ends 4 minutes after the start. It asks you to quit your own ADA, because both would lock the same feed.
 - **Without a key, nothing is sent to Sarvam at all,** and every call stops after 12 to 25 seconds in total.
 - **If port 8765 is taken, ADA says so and keeps the lock running.** Choosing another port by itself would break bookmarks.
 - **"Your day changed" comes before a reminder,** because ADA says it aloud at that moment. The reminder comes back after it.
@@ -257,6 +258,7 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 - **An account is never needed.** The lock and the timetable work without one, and also when Supabase is down.
 - **One shared Supabase project now, not one for each person.** Otherwise nobody could just sign up. The price: you keep other people's tasks. The pages say so, and a project of one's own is still possible.
 - **The website is only files.** It talks to the database like the app does. So it is free, never sleeps, and holds no secret.
+- **Try it now has one switch, and it is off (28 December).** Its server isn't online yet, and nobody should land on a page that can't work. `web/try.json` holds the switch and the address. The server shows its own page anyway, so you can look at it first.
 - **Only Try it now asks a server (28 December).** The page is on Vercel, so it opens at once and can say that the free server is waking up. Only this website may ask that server, and the Sarvam key stays there.
 - **The database protects the data, not the page.** Each person reaches only their own rows, whatever a changed page sends.
 - **3 MB for each person and at most 120 people.** Otherwise one bored visitor could fill the free database.

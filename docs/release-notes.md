@@ -20,14 +20,23 @@ SHA-256: `17833d17f0c9e2438736990b28c6e52eb46fc910b60f8687106c2e23d17b98c4`
 
 ### Try it in a few minutes
 
-Demo mode makes the lock, breaks and reminders shorter. Only the timings change. Quit ADA first, then in Command Prompt:
+Demo mode shows a made-up day with a shorter lock and shorter reminders. It has its own data and never opens yours. Each start resets it. Quit ADA first, then in Command Prompt:
 
 ```
 set ADA_DEMO=1
 "%LOCALAPPDATA%\Programs\ADA\ADA.exe"
 ```
 
-### What is in this version
+### New in 1.2.0
+
+- **Safer:** ADA now copes with a full disk, a wrong clock, damaged data and a part of her that hangs.
+- **Plans make sense at any hour.** "Gym 7 baje" at 7:55 PM goes to tomorrow, and ADA says so.
+- **A backup for Sarvam 105B:** Gemma 4 from Sarvam's Token Factory. Not tested with the real service yet.
+- **A demo that is the same each time,** with its own data.
+- The robot's costumes and one speaking style are gone. If you used one, you get the classic robot and ADA's normal voice.
+- ADA has the MIT licence. The [changelog](https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/main/CHANGELOG.md) has everything.
+
+### What is in ADA
 
 - Locks YouTube Shorts and Instagram Reels after 3 scrolls, or the number you choose, in every account and in incognito
 - Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
