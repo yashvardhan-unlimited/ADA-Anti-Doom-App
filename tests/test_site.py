@@ -92,3 +92,19 @@ def test_try_it_now_is_on_the_home_page_and_reaches_its_server(site):
     assert re.findall(r'href="try\.html#(\d)">([^<]+)<', home) == [(str(n), words) for n, words in enumerate(examples, 1)] and len(examples) == 2
     assert f"name: {server[8:].split('.')[0]}\n" in (ROOT / "render.yaml").read_text(encoding="utf-8")
     assert "use AI" not in home
+
+
+def test_every_link_in_the_documents_leads_somewhere():
+    lost = []
+    for page in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
+        words = page.read_text(encoding="utf-8")
+        for link, part in re.findall(r"\]\((?!https?:|mailto:)([^)#\s]*)#?([^)\s]*)\)", words):
+            there = (page.parent / link) if link else page
+            titles = re.findall(r"^#+ (.+)$", there.read_text(encoding="utf-8"), re.M) if part and there.is_file() else []
+            if not there.exists() or part and part not in [re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-") for title in titles]:
+                lost.append((page.name, link, part))
+    assert lost == []
+
+
+def test_the_readme_is_short():
+    assert len((ROOT / "README.md").read_text(encoding="utf-8").split()) <= 900

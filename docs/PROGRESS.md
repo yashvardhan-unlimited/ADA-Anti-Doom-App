@@ -117,12 +117,12 @@ Plan:
 **Then woman or man, emotion and speed:** a new part at the top of the Voices page. Checked with new tests, 13 more checks in a browser, and voice chats in the whole app with a pretend Sarvam. With the real one: "Nova बोल रहा हूँ" and "Nova बोल रही हूँ" were heard back correctly, the same line took 3.1 s at 1.0× and 2.2 s at 1.4×, and 105B chose fitting moods in 9 answers. About 110 live calls, most of them to measure how deep each voice is. **Not tested:** how the emotions sound to a person, and the new Marathi, Gujarati and Punjabi words by someone who speaks them.
 
 ### Accounts and the website, on the branch `website` (it contains `sync` and `next`)
-**Done:** the Account page in ADA, the website (`web/`, `scripts/make_site.py`), `accounts.sql`, settings for Vercel (`vercel.json`), and [docs/website.md](docs/website.md).
+**Done:** the Account page in ADA, the website (`web/`, `scripts/make_site.py`), `accounts.sql`, settings for Vercel (`vercel.json`), and [docs/website.md](website.md).
 **Checked with:** 20 new tests, 30 checks of the website and 17 of the Account page in a browser, each with a running ADA and the real SQL in a real Postgres, 9 checks of the limits, and the whole app on a hidden desktop.
 **Not tested:** making an account in the real Supabase, a real phone, and a release to download. The website is online on Vercel.
 
 ### Sync between laptops, on the branch `sync`
-**Done:** tasks with their times, goals and settings on several laptops. `sync.py`, `sync.sql`, a part in Settings and [docs/sync.md](docs/sync.md).
+**Done:** tasks with their times, goals and settings on several laptops. `sync.py`, `sync.sql`, a part in Settings and [docs/sync.md](sync.md).
 **Checked with:** 35 new tests, 34 checks with two running copies of ADA's server and the real `sync.sql` in a real Postgres (PGlite), 14 checks of the page in a browser, and the whole app on a hidden desktop with a second copy as laptop 2. A task arrived after about 10 seconds.
 **Found on the way:** ADA didn't start at all, because `app.py` lacked an import. No test started the whole app. `tests/test_names.py` now checks every name in every file.
 **Installer:** `dist\ADA-Setup-sync-27-dec.exe`. Two copies of its `ADA.exe` shared tasks in both directions. The installer itself wasn't run.
@@ -130,14 +130,14 @@ Plan:
 **Known:** if both laptops are offline and you add a task to each that starts at that very minute, they overlap, because ADA never moves a task that has begun.
 
 ### Job 10: plans, no code
-**Done:** [docs/sync-plan.md](docs/sync-plan.md) and [docs/android-plan.md](docs/android-plan.md).
+**Done:** [docs/sync-plan.md](sync-plan.md) and [docs/android-plan.md](android-plan.md).
 **Checked with:** the current docs of Supabase and Google. The SQL ran in a small local Postgres with 46 checks, taken straight from the document.
 **Not tested:** Supabase itself, because it needs your account, and anything on a phone.
 
 ### Job 11: check everything, on `next`
 **Plan:** 1. Compare the app with the file. 2. The whole demo with a fresh data folder. 3. At most 3 rounds of trying to break it. 4. Search the whole Git history. 5. All tests on both branches, and both installers. 6. Documents and `MORNING.md`.
 
-**Done:** all 6 steps. Four flaws found and fixed (No. 26 to 29 in [FLAWS.md](FLAWS.md)). No big gaps against the file.
+**Done:** all 6 steps. Four flaws found and fixed (No. 26 to 29 in [FLAWS.md](../FLAWS.md)). No big gaps against the file.
 **Checked with:**
 - **Tests:** `main` 1,363 in Python and 15 in JavaScript, `next` 1,981 and 15. None failed.
 - **The demo:** a typed plan, a real study video, the lock after 3 scrolls, a missed task moved with its reason, and Undo. On a hidden desktop, with a pretend Sarvam.
@@ -171,7 +171,7 @@ Plan:
 | Robot on the screen, its panel and the Bot page (26 December) | Done. |
 | Head movement and playing with the robot (26 December) | Done. Costumes came with it and were taken out on 28 December |
 | Themes, any size for the robot, backup, update check and shortcuts (27 December) | Done. |
-| Test rounds | Done. See [FLAWS.md](FLAWS.md) |
+| Test rounds | Done. See [FLAWS.md](../FLAWS.md) |
 
 **Next:** Yash tests by hand with [MORNING.md](MORNING.md), merges `next`, builds the installer again, creates the phase tags, publishes the release and records the demo. Only bug fixes from here on.
 

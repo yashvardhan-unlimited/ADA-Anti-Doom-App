@@ -2,8 +2,8 @@
 
 Not in this version:
 
-- Android app. The plan: [docs/android-plan.md](docs/android-plan.md)
-- One account for laptop, website and phone. The plan: [docs/sync-plan.md](docs/sync-plan.md)
+- Android app. The plan: [docs/android-plan.md](android-plan.md)
+- One account for laptop, website and phone. The plan: [docs/sync-plan.md](sync-plan.md)
 - Black-and-white Shorts
 - Sleep mode
 - Alarms that wake a sleeping laptop, or ring while ADA is closed

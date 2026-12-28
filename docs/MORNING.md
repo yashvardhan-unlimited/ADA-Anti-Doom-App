@@ -17,7 +17,7 @@ Before you begin: right-click ADA's icon next to the clock → **Quit**. Then do
 | Job | State | How it was checked |
 |---|---|---|
 | 1. Repairs, on `main` | Done | Tests, 13 live calls, a pretend Instagram |
-| 2. Website | Done, **not online**. You do that with [docs/deploy.md](docs/deploy.md) | Tests, a run on Linux, 10 live calls |
+| 2. Website | Done, **not online**. You do that with [docs/deploy.md](deploy.md) | Tests, a run on Linux, 10 live calls |
 | 3. Ten languages | Done | 53 live calls with a computer voice, pictures of every card |
 | 4. The Guard | Done | Tests with a pretend clock, the whole app on a hidden desktop |
 | 5. Real product | Done | Damaged data, crashes, install, update and uninstall. Over an hour: 0.22% CPU, 86 MB |
@@ -53,7 +53,7 @@ The real Instagram, your microphone and voice, a real cloned voice, how the voic
 - Drive C: has less than 1 GB free. Make room before you record the demo video.
 - On GitHub, turn on Settings → Security → "Private vulnerability reporting". `SECURITY.md` depends on it.
 
-The rest is in [FLAWS.md](FLAWS.md).
+The rest is in [FLAWS.md](../FLAWS.md).
 
 ## 6. Is `next` ready to merge?
 
