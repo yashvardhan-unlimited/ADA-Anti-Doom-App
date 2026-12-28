@@ -247,7 +247,7 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 ### Settings and your data
 
 - **Settings → Look** has four themes: **Classic** (steel, with cut corners), a simple **Dark**, a simple **Light**, and **Same as Windows**. Each comes in green, blue, violet, orange or rose. The cards, the lock and the robot's panel change too.
-- **Daily copies:** ADA copies your data once a day and keeps the copies for a week. If the file is ever damaged, she goes back to the last good copy and tells you.
+- **Daily copies:** ADA keeps a copy of your data for each of the last 7 days, and makes today's again every hour. If the file is ever damaged, she goes back to the last good copy and tells you.
 - **Export and import:** your timetable, alarms, goals, history and settings in one file, for here or another laptop. The file never holds your Sarvam key. Importing a file never opens a locked feed, and a damaged file changes nothing.
 - **Sarvam calls:** today's calls for each product, and a limit for one day, 200 at first. When it is reached, ADA goes on without AI and says so once.
 - **Health** says for the Shorts lock, screen time, voice, key and internet whether it works, or how to fix it. If a part of ADA crashes or hangs, it starts again by itself.

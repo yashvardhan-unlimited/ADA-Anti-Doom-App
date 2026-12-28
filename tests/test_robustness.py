@@ -1,6 +1,7 @@
 """The problems from the check for 1.2.0: a full disk, a wrong clock, unknown choices, a hanging watcher and signing in again."""
+import contextlib
 import json
-import logging
+import os
 import queue
 import sqlite3
 import time
@@ -344,3 +345,23 @@ def test_no_page_says_that_there_are_no_accounts():
     for name in ("README.md", "PRIVACY.md"):
         text = (server.DASHBOARD.parents[1] / name).read_text(encoding="utf-8")
         assert "there are no accounts" not in text and "no ADA account" not in text
+
+
+# --- The daily copy ---
+
+def test_damage_costs_at_most_an_hour_and_not_a_day(tmp_path):
+    store = Store(tmp_path)
+    store.back_up("2026-12-28")
+    copy = tmp_path / "backups" / "day-2026-12-28.db"
+
+    def count():
+        with contextlib.closing(sqlite3.connect(copy)) as db:
+            return db.execute("SELECT count(*) FROM settings").fetchone()[0]
+
+    store.set("a", 1)
+    store.back_up("2026-12-28")
+    assert count() == 0  # it is new enough
+    old = time.time() - 3700
+    os.utime(copy, (old, old))
+    store.back_up("2026-12-28")
+    assert count() == 1

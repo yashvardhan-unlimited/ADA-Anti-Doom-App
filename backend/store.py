@@ -20,6 +20,7 @@ KEPT = ("videos", "sessions", "events", "tasks", "blocks", "screen")  # and SPAR
 SPARE = ("undo", "answers")
 HERE = ("shorts", "update", "update_asked", "calls", "own_voice", "own_voices", "sync", "laptop")  # settings about this laptop, not about me. A backup leaves them alone
 KEEP_DAYS, KEEP_OTHERS = 7, 3
+COPY_AGAIN = 3600  # seconds
 
 
 class NewerData(Exception):
@@ -139,9 +140,10 @@ class Store:
                 Path(f"{old}{end}").unlink(missing_ok=True)
 
     def back_up(self, day=None):
-        """One copy a day, for a week. Cheap to call often."""
+        """One copy a day, for a week. Today's is made again every hour. Cheap to call often."""
         name = f"day-{day or time.strftime('%Y-%m-%d')}.db"
-        if (self.backups / name).exists():
+        copy = self.backups / name
+        if copy.exists() and abs(time.time() - copy.stat().st_mtime) < COPY_AGAIN:
             return
         with self.lock:
             _check(self.db)

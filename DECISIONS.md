@@ -179,7 +179,7 @@ You were asleep, so I took the safest choice each time. Each line has its reason
 ### Job 5: from project to product
 - **My mistake: a test changed your "start with Windows" entry, and I put it back.** To test an update, I ran the old 1.0.0 build. It still had the bug that Job 1 fixed, and wrote its own path into your entry. I had noted the entry before, restored it exactly and checked it. Now a copy with `ADA_DATA_DIR` has its own entry and its own key, so a test can't reach yours.
 - **An older ADA doesn't open data from a newer one.** It says so and changes nothing, because it could spoil it.
-- **Going back to a copy can lose up to a day.** The damaged file is kept in `backups`, so nothing is thrown away.
+- **Going back to a copy can lose up to an hour.** It was a day until 1.2.0. The damaged file is kept in `backups`, so nothing is thrown away.
 - **One error isn't a crash.** ADA cleans up and tries again a second later, as before. Five in a row, or a part that hangs, count as a crash. After 3 restarts in 10 minutes she tells you and waits until the 10 minutes are over. The Shorts lock is too useful to stay off for good.
 - **If ADA's windows freeze for a minute, she starts herself again.** Only that takes a frozen cover away.
 - **At the daily limit, ADA behaves as if there were no key.** Every part already works without one, so nothing new can go wrong. The limit is 200 calls, which a normal day doesn't reach.
