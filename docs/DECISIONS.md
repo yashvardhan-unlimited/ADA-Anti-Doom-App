@@ -264,7 +264,8 @@ For a student project, MIT is the usual choice. On GitHub: Add file → Create n
 ### Accounts and the website (27 December, you asked for them), on the branch `website`
 - **An account is never needed.** The lock and the timetable work without one, and also when Supabase is down.
 - **One shared Supabase project now, not one for each person.** Otherwise nobody could just sign up. The price: you keep other people's tasks. The pages say so, and a project of one's own is still possible.
-- **The website is only files, without a server.** It talks to the database like the app does. So it is free, never sleeps, and holds no secret.
+- **The website is only files.** It talks to the database like the app does. So it is free, never sleeps, and holds no secret.
+- **Only Try it now asks a server (28 December).** The page is on Vercel, so it opens at once and can say that the free server is waking up. Only this website may ask that server, and the Sarvam key stays there.
 - **The database protects the data, not the page.** Each person reaches only their own rows, whatever a changed page sends.
 - **3 MB for each person and at most 120 people.** Otherwise one bored visitor could fill the free database.
 - **Today's numbers are off until you tick them.** Screen time was promised to stay on the laptop. Names of apps never go online.

@@ -48,6 +48,7 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 40 | PRIVACY.md and the README said that there are no accounts | Privacy | `test_no_page_says_that_there_are_no_accounts` |
 | 41 | After damage, ADA went back to a copy from up to a day ago. It is an hour now | High | `test_damage_costs_at_most_an_hour_and_not_a_day` |
 | 42 | The lock's cover cut off the ends of its words in Tamil and Malayalam, and in Hindi at 150% | Medium | `test_the_cover_is_wide_enough_for_its_words` |
+| 43 | Each closed connection of the page left 64 KB until Python looked for it, so ADA's memory could swing by 90 MB | Speed | `test_leftovers_are_tidied_up_every_minute` |
 
 ## Still there
 
