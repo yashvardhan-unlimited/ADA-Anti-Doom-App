@@ -33,8 +33,18 @@ def delete_data(folder=None, seconds=10):
     folder = folder or data_dir()
     credentials.delete()
     startup.turn(False)
+    gone = clear(folder, OURS, seconds)
+    try:
+        folder.rmdir()
+    except OSError:
+        pass
+    return gone
+
+
+def clear(folder, names, seconds=10):
+    """Delete these in the folder. True if all of it is gone."""
     end = time.monotonic() + seconds
-    while found := [path for name in OURS for path in folder.glob(name)]:
+    while found := [path for name in names for path in folder.glob(name)]:
         for path in found:
             if path.is_dir() and not path.is_symlink():
                 shutil.rmtree(path, ignore_errors=True)
@@ -46,8 +56,4 @@ def delete_data(folder=None, seconds=10):
         if time.monotonic() > end:
             return False
         time.sleep(0.2)
-    try:
-        folder.rmdir()
-    except OSError:
-        pass
     return True
