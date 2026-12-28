@@ -194,6 +194,12 @@ Plan:
 - Your own Chrome profile, and a real call while ADA wants to speak
 - The Windows warning on another laptop
 
+## The 2-hour run (28 December 2026)
+- ADA ran 121 minutes while the laptop was awake, on test data, with a pretend Sarvam: 4,645 requests, none failed, no crash.
+- Memory rose to about 90 MB in ten minutes and ended at 95 MB. 27 to 31 threads, about 6% of one processor core.
+- That small rise levels off: 417 tasks in 6.5 minutes stayed at about 101 MB and then fell to 97 MB. 8,475 page requests ended at 91 MB.
+- The pretend Sarvam only gave empty answers, so this run tested ADA's fall-backs, not good answers over a long time.
+
 ## How to test
 - `.venv\Scripts\python -m pytest` and `node --test`
 - Set `ADA_DATA_DIR` to an empty folder to try ADA without touching your real data, and `ADA_PORT` to run it next to your own ADA.
