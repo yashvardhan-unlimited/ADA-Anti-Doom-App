@@ -6,9 +6,10 @@ import subprocess
 import sys
 
 import pytest
+from PIL import Image
 
 from backend import sync, themes
-from scripts import make_site, try_it_now
+from scripts import make_robot, make_site, try_it_now
 from scripts.make_site import PAGES, ROOT, make
 
 
@@ -55,7 +56,7 @@ def test_no_script_or_style_stands_in_a_page(site):
 
 
 def test_each_button_that_the_scripts_use_is_there():
-    for page, script in (("my.html", "my.js"), ("download.html", "download.js"), ("index.html", "lock.js"), ("try.html", "app.js")):
+    for page, script in (("my.html", "my.js"), ("download.html", "download.js"), ("index.html", "lock.js"), ("index.html", "robot.js"), ("try.html", "app.js")):
         assert "id=\"look\"" in (ROOT / "web" / page).read_text(encoding="utf-8")
         ids = set(re.findall(r'id="([^"]+)"', (ROOT / "web" / page).read_text(encoding="utf-8")))
         used = set(re.findall(r"\$\('([^']+)'\)", (ROOT / "web" / script).read_text(encoding="utf-8")))
@@ -84,6 +85,21 @@ def test_the_guide_only_names_what_is_there(site):
     app = "".join(one.read_text(encoding="utf-8") for one in (ROOT / "backend" / "dashboard").iterdir() if one.suffix in (".html", ".js"))
     parts = re.findall(r"<b>([^<]+)</b>", guide.split("<main")[1])   # the guide's words for something to press or open
     assert len(parts) > 15 and [one for one in parts if one not in app] == []
+
+
+def test_the_robot_on_the_home_page_has_a_film_for_each_button(site):
+    home = (site / "index.html").read_text(encoding="utf-8").split('id="bot"')[1].split("</section>")[0]
+    buttons = re.findall(r'<button type="button" class="quiet" aria-pressed="(true|false)" data-frames="(\d+)" data-says="([^"]+)">([^<]+)</button>', home)
+    assert [pressed for pressed, *_ in buttons] == ["true"] + ["false"] * (len(make_robot.MOODS) - 1)
+    films = make_robot.films()
+    assert [int(frames) for _, frames, *_ in buttons] == [len(one) for one in films]
+    assert buttons[0][2] in home.split("role=\"status\"")[1]   # the first one is there before a script runs
+    with Image.open(site / "robot.png") as made, make_robot.sheet(films) as fresh:   # it is the robot that the app draws today
+        assert made.size == fresh.size and made.convert("RGBA").tobytes() == fresh.convert("RGBA").tobytes()
+    style, wide, high = (site / "style.css").read_text(encoding="utf-8"), make_robot.WIDE, make_robot.HIGH
+    script = (site / "robot.js").read_text(encoding="utf-8")   # its timer only moves the picture: a new text each time stopped the scrolling of the simulation above
+    assert re.search(r"const draw = \(\) => \{ picture\.style\.backgroundPosition = [^;]+; \};", script) and "textContent" not in script.split("setInterval(")[1]
+    assert "url(robot.png)" in style and f"{fresh.width * 2}px {fresh.height * 2}px" in style and f"const WIDE = {wide * 2}, HIGH = {high * 2};" in script
 
 
 def test_while_the_switch_is_off_nobody_is_sent_to_a_page_that_cannot_work(tmp_path, monkeypatch):

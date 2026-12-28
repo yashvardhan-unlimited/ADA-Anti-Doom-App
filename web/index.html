@@ -61,6 +61,36 @@
     </ul>
   </section>
 
+  <section id="bot" aria-labelledby="bot-title">
+    <div>
+      <h2 id="bot-title">Meet the robot on your screen</h2>
+      <p>A small robot lives above your taskbar and does what you do. Press something to see how it reacts:</p>
+      <div id="robot-does" role="group" aria-label="What you do">
+        <button type="button" class="quiet" aria-pressed="true" data-frames="40" data-says="It types along on a tiny keyboard, faster when you are faster.">Type</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="30" data-says="It puts on headphones and nods along.">Play music</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="40" data-says="It puts on glasses and reads too.">Read a PDF</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="40" data-says="It sits down with a notebook.">Watch a lesson</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="40" data-says="It looks at its watch, because one of your tasks is at risk.">Watch a film for too long</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="40" data-says="Its battery loses a bar with each scroll, and it starts to worry.">Scroll Shorts</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="30" data-says="It throws up its arms.">Finish a task</button>
+        <button type="button" class="quiet" aria-pressed="false" data-frames="30" data-says="It yawns after 2 minutes and sleeps after 5.">Do nothing</button>
+      </div>
+    </div>
+    <div id="stage">
+      <div id="robot-picture" role="img" aria-label="It types along on a tiny keyboard, faster when you are faster."></div>
+      <p id="robot-says" role="status">It types along on a tiny keyboard, faster when you are faster.</p>
+      <button id="robot-pause" type="button" class="link" hidden>Hold it still</button>
+    </div>
+    <div>
+      <ul class="points">
+        <li><strong>Its battery is your scrolls.</strong> When it is empty, the feed locks.</li>
+        <li><strong>Click it and type.</strong> <code>study DSA 5 to 7 pm</code>, <code>done DSA</code> or <code>what's next</code>, without opening ADA.</li>
+        <li><strong>Make it yours.</strong> Change its colours, eyes, hat, size and name, or hide it.</li>
+      </ul>
+      <p class="soft">It notices that you type, never which keys. It goes away during calls and behind full-screen films. <a href="guide.html#robot">More about the robot</a></p>
+    </div>
+  </section>
+
   <section>
     <h2>And from any other device</h2>
     <p>Make a free account in the app or here. <a href="my.html">My ADA</a> shows today's timetable, your goals and whether your feed is locked. Add a task on your phone, and your laptop finds a time for it.</p>
@@ -73,5 +103,6 @@
   <p><a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App">Source code</a> <a href="https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/blob/HEAD/PRIVACY.md">What ADA does with your data</a></p>
 </footer>
 <script src="lock.js"></script>
+<script src="robot.js"></script>
 </body>
 </html>

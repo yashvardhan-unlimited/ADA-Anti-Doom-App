@@ -9,8 +9,8 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 from backend import themes
 
-PAGES = ("index.html", "guide.html", "download.html", "my.html", "try.html", "style.css", "look.js", "server.js", "examples.js", "app.js", "lock.js", "download.js", "my.js",
-         "card-locked.png", "card-finished.png", "card-moved.png")
+PAGES = ("index.html", "guide.html", "download.html", "my.html", "try.html", "style.css", "look.js", "server.js", "examples.js", "app.js", "lock.js", "robot.js", "download.js", "my.js",
+         "card-locked.png", "card-finished.png", "card-moved.png", "robot.png")
 
 
 def switch():

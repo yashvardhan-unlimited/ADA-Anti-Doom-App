@@ -4,7 +4,7 @@
 
 | Page | What it is for |
 |---|---|
-| Home | What ADA does, with a simulation of the lock |
+| Home | What ADA does, with a simulation of the lock, and the robot with eight of its reactions. After a change to the robot, `scripts\make_robot.py` draws it again |
 | Try it now | The planner in the browser: one sentence becomes a timetable, and a missed task moves. It asks the small server from [deploy.md](deploy.md). Hidden until its switch is on ([GO_LIVE.md](GO_LIVE.md#4-the-switch)) |
 | Guide | How to set ADA up and use her, in plain words, with answers to common problems |
 | Download | The newest installer from this project's Releases, with its size and checksum |
