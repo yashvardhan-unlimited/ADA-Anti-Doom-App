@@ -1,6 +1,7 @@
 """Alarms at a time I choose. They ring until I press Stop, as long as ADA is running."""
 import logging
 import os
+import sqlite3
 import threading
 import time
 import uuid
@@ -50,6 +51,7 @@ class Alarms:
         self.lock = threading.RLock()  # my buttons, the clock and the page all come here
         self.rings = {}                # id -> {id, label, at, sound, since}
         self.later = {}                # id -> (when to ring again, the same)
+        self.rang = {}                 # id -> the time it rang for, in case the disk is full and that can't be saved
 
     # --- My list ---
 
@@ -103,12 +105,17 @@ class Alarms:
             for alarm in self.all():
                 if not alarm["on"] or alarm["next"] > now:
                     continue
-                late = now - alarm["next"]
-                self._change(alarm["id"], on=bool(alarm["days"]), next=next_time(alarm["time"], alarm["days"], now))
-                if late <= LATE_SECONDS:
+                late, new = now - alarm["next"], self.rang.get(alarm["id"]) != alarm["next"]
+                self.rang[alarm["id"]] = alarm["next"]
+                if new and late <= LATE_SECONDS:
                     self.ring(alarm["id"], alarm["label"], alarm["next"], alarm["sound"])
-                else:
+                elif new:
                     self.missed(alarm, "alarm.asleep")
+                try:
+                    self._change(alarm["id"], on=bool(alarm["days"]), next=next_time(alarm["time"], alarm["days"], now))
+                except sqlite3.OperationalError as error:  # it is tried again every second
+                    if new:
+                        logging.error("an alarm isn't saved: %s", error)
             for key, (when, ring) in list(self.later.items()):
                 if when <= now:
                     del self.later[key]

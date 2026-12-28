@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0, not released yet
+
+### Safer
+- Signing in again keeps what you did without internet.
+- On a full disk, ADA says so, alarms still ring, and nothing looks saved that isn't.
+- A lock no longer lasts for days after a wrong clock is corrected.
+- ADA starts even if a setting has a value that she doesn't know.
+- ADA notices calls on newer versions of Windows too. Not tested in a real call yet.
+- The lock's cover goes away after 3 seconds if the part that looks after it hangs.
+- "Delete my data" can't leave a timetable behind, and a damaged import keeps your Undo.
+
+### New
+- A [Guide](https://anti-doom-app.vercel.app/guide.html) on the website.
+
+### Changed
+- Accounts are marked as Beta. There is no password reset yet.
+
 ## 1.1.0, not released yet
 
 ### New

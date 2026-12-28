@@ -6,6 +6,7 @@ import ctypes
 import logging
 import os
 import queue
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -63,6 +64,7 @@ HAPPY_SECONDS = 2
 STALE_SECONDS = 3      # the watcher or the Guard hangs, so its cover goes away
 TITLE_BAR = 40         # of the app that is covered. It stays free, so I can always leave or close it
 COPY_EVERY = 600       # seconds between two looks if today's copy of my data is there
+ROOM = 50_000_000      # bytes. With less, the disk counts as full
 FROZEN_SECONDS = 60    # the windows stopped moving, so only a new start helps
 PET_REST_SECONDS = 30  # after an error the robot stays away for so long
 
@@ -137,7 +139,7 @@ class App:
         self.errors = Errors(data_dir() / "errors.json")
         self.updates = Updates(self.store, data_dir())
         self.recording = True     # did the last second of screen time go well?
-        self.next_copy, self.broken = 0.0, False
+        self.next_copy, self.broken, self.full = 0.0, False, False
         self.moved = self.watched = time.monotonic()  # when the windows last moved, and when that was last checked
         self.server = None
         sarvam.meter = Meter(self.store, lambda: get_settings(self.store)["calls"], self.limit_reached)
@@ -195,7 +197,16 @@ class App:
         self.look_at_front()
         self.looked_at = time.monotonic()
 
+    def keep_feed(self):
+        """Save the scrolls and the lock. On a full disk the feed still locks, until ADA ends."""
+        try:
+            self.store.set("shorts", self.feed.state)
+        except sqlite3.OperationalError as error:
+            logging.error("the lock isn't saved: %s", error)
+
     def look_at_front(self):
+        if self.feed.put_back(now_ms()):
+            self.keep_feed()
         hwnd, app, title = self.front_window()
         self.program = app
         if window.is_ours(hwnd):
@@ -269,7 +280,7 @@ class App:
         before = self.feed.state
         decision = self.feed.see(page.tab, page.url, now_ms(), page.typed)
         if self.feed.state is not before:
-            self.store.set("shorts", self.feed.state)
+            self.keep_feed()
             if decision.locked:
                 self.speak(self.voice.say)
 
@@ -407,6 +418,7 @@ class App:
             self.planner.tick()
         if time.monotonic() >= self.next_copy:
             self.next_copy = time.monotonic() + COPY_EVERY
+            self.look_at_disk()
             if get_settings(self.store)["updates"]:
                 self.updates.daily()
             try:
@@ -416,6 +428,13 @@ class App:
                 if isinstance(error, sqlite3.DatabaseError) and not isinstance(error, sqlite3.OperationalError) and not self.broken:
                     self.broken = True
                     self.tell("data.title", "data.now")
+
+    def look_at_disk(self):
+        """Say it before anything is lost, and once."""
+        full = shutil.disk_usage(data_dir()).free < ROOM
+        if full and not self.full:
+            self.tell("disk.title", "disk.text")
+        self.full = full
 
     # The alarms have a thread of their own, because an alarm mustn't wait for the timetable or for Sarvam.
 
@@ -510,7 +529,8 @@ class App:
         talking = self.show_talk(view)
         if talking:
             self.deck.hide()  # the cards wait
-        if view and view.covered and state["locked_until"]:
+        awake = time.monotonic() - self.looked_at < STALE_SECONDS  # a cover that nobody looks after would stay
+        if view and view.covered and state["locked_until"] and awake:
             self.deck.hide()
             self.overlay.show_cover(view, task, state["locked_until"])
         elif guarded := self.guard_cover(view):

@@ -168,14 +168,14 @@ class Store:
             self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             shutil.rmtree(self.backups, ignore_errors=True)
 
-    def dump(self):
-        """Everything that a backup holds."""
+    def dump(self, all_of_it=False):
+        """Everything that a backup holds. all_of_it: also my Undo, to put everything back as it was."""
         with self.lock:
             settings = {row["key"]: json.loads(row["value"]) for row in self.db.execute(f"SELECT * FROM settings WHERE key NOT IN {HERE}")}
-            tables = {table: [dict(row) for row in self.db.execute(f"SELECT * FROM {table}")] for table in KEPT}
+            tables = {table: [dict(row) for row in self.db.execute(f"SELECT * FROM {table}")] for table in (*KEPT, *SPARE * all_of_it)}
         return {"settings": settings, "tables": tables}
 
-    def load(self, data):
+    def load(self, data, all_of_it=False):
         """The opposite of dump(). It replaces all or nothing, and a locked feed stays locked."""
         kinds = {"TEXT": str, "INTEGER": int, "REAL": (int, float)}
         with self.lock, self.db:
@@ -184,7 +184,7 @@ class Store:
                                 [(key, json.dumps(value)) for key, value in data["settings"].items() if key not in HERE])
             for table in SPARE:
                 self.db.execute(f"DELETE FROM {table}")
-            for table in KEPT:
+            for table in (*KEPT, *SPARE * all_of_it):
                 columns = {row["name"]: kinds[row["type"]] for row in self.db.execute(f"PRAGMA table_info({table})")}
                 self.db.execute(f"DELETE FROM {table}")
                 for row in data["tables"][table]:
@@ -291,8 +291,10 @@ class Store:
             blocks = self.db.execute("SELECT data FROM blocks").fetchall()
         return [json.loads(row[0]) for row in tasks], [json.loads(row[0]) for row in blocks]
 
-    def save_plan(self, tasks, blocks):
-        """Replaces the whole timetable at once, so it is never half saved."""
+    def save_plan(self, tasks, blocks, before=None, message=None, back_to=None, keep=20):
+        """Replaces the whole timetable at once, so it is never half saved.
+
+        before: the timetable to go back to, for Undo. message: what changed. back_to: the row that Undo has just used."""
         # ponytail: rewrites every row. Save only the changed ones if there are ever thousands of tasks.
         with self.lock, self.db:
             self.db.execute("DELETE FROM tasks")
@@ -300,21 +302,20 @@ class Store:
             self.db.executemany("INSERT INTO tasks VALUES (?, ?, ?)",
                                 [(t["id"], n, json.dumps(t)) for n, t in enumerate(tasks)])
             self.db.executemany("INSERT INTO blocks VALUES (?, ?)", [(b["id"], json.dumps(b)) for b in blocks])
+            row = None
+            if before is not None:
+                row = self.db.execute("INSERT INTO undo (data) VALUES (?)", (json.dumps(before),)).lastrowid
+                self.db.execute("DELETE FROM undo WHERE id <= ?", (row - keep,))
+            if back_to is not None:
+                self.db.execute("DELETE FROM undo WHERE id = ?", (back_to,))
+            if message is not None:
+                self.db.execute("INSERT OR REPLACE INTO settings VALUES ('plan_message', ?)", (json.dumps({**message, "undo": row}),))
 
-    def push_undo(self, data, keep=20):
-        with self.lock, self.db:
-            row = self.db.execute("INSERT INTO undo (data) VALUES (?)", (json.dumps(data),)).lastrowid
-            self.db.execute("DELETE FROM undo WHERE id <= ?", (row - keep,))
-            return row
-
-    def pop_undo(self, row):
+    def undo(self, row):
         """The earlier timetable, if it is still the latest one."""
-        with self.lock, self.db:
+        with self.lock:
             last = self.db.execute("SELECT id, data FROM undo ORDER BY id DESC LIMIT 1").fetchone()
-            if not last or last["id"] != row:
-                return None
-            self.db.execute("DELETE FROM undo WHERE id = ?", (row,))
-            return json.loads(last["data"])
+        return json.loads(last["data"]) if last and last["id"] == row else None
 
     def change_undo(self, change):
         """change(an earlier timetable) -> the same one with the news from another laptop"""

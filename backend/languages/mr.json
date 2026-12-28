@@ -95,6 +95,8 @@
   "data.none": "कोणतीही copy नव्हती, म्हणून ADA रिकामी सुरू होत आहे.",
   "data.kept": "खराब file अजूनही ADA च्या folder मध्ये आहे.",
   "data.now": "ADA बंद करून पुन्हा उघडा, म्हणजे ती स्वतःला दुरुस्त करेल.",
+  "disk.title": "तुमची disk जवळजवळ भरली आहे",
+  "disk.text": "थोडी जागा मोकळी करा, नाहीतर ADA ला तुमचे बदल save करता येणार नाहीत.",
   "part.title": "ADA चा एक भाग सारखा थांबत आहे",
   "part.lock": "Shorts lock काम करत नाही.",
   "part.timetable": "Timetable काम करत नाही.",

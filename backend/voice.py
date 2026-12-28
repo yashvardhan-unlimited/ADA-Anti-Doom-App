@@ -41,8 +41,27 @@ OWN = _own_name()  # while I talk to ADA, she isn't in a call
 
 
 def mic_in_use(root=MIC_USE):
-    """Is any other app using the microphone now, as in a call? Windows notes for each app when it stopped: 0 = not yet.
-    With SCREEN_USE: does any app share my screen?
+    """Is any other app using the microphone now, as in a call? With SCREEN_USE: does any app share my screen?
+
+    Windows' own list isn't kept up to date everywhere: on build 26300 it was months old. So ADA asks the sound system too."""
+    if root == MIC_USE:
+        try:
+            if any(not any(app in name for app in RECORDERS) for name in _sound_system()):
+                return True
+        except Exception as error:
+            logging.debug("the sound system: %s", type(error).__name__)
+    return _in_list(root)
+
+
+def _sound_system():
+    """The other programs that hear the microphone at this moment."""
+    from . import windows  # here, because importing it already starts COM in this thread
+    windows.start_com()
+    return windows.listeners()
+
+
+def _in_list(root):
+    """Windows notes for each app when it stopped: 0 = not yet.
 
     After a power cut the 0 stays, so an older start doesn't count.
     """
@@ -58,7 +77,7 @@ def mic_in_use(root=MIC_USE):
                 pass  # a folder of apps, or an app that never used it
     except OSError:
         return False
-    return any(mic_in_use(rf"{root}\{name}") for name in names)
+    return any(_in_list(rf"{root}\{name}") for name in names)
 
 
 def _spoken(settings, key, **blanks):

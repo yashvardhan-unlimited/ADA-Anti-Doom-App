@@ -368,7 +368,7 @@ def test_the_cover_still_comes_when_the_robot_is_broken(app, monkeypatch, talk):
     app.overlay = SimpleNamespace(card=None, cover=None, alarm=None, show_alarm=lambda *a: None, show_talk=lambda *a: None,
                                   show_cover=lambda *a: covered.append(a))
     app.cards, app.deck, app.quit_at = app_module.queue.Queue(), app_module.Deck(), None
-    app.view = SimpleNamespace(covered=(0, 0, 9, 9), on_shorts=True)
+    app.view, app.looked_at = SimpleNamespace(covered=(0, 0, 9, 9), on_shorts=True), app.now[0]
     monkeypatch.setattr(app_module.rules, "fresh", lambda state, now: {"locked_until": now + 1000})
     monkeypatch.setattr(FakePet, "broken", True)
     app.update_windows()

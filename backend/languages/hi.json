@@ -95,6 +95,8 @@
   "data.none": "कोई copy नहीं थी, इसलिए ADA खाली शुरू हो रही है।",
   "data.kept": "खराब file अभी भी ADA के folder में है।",
   "data.now": "ADA को बंद करके फिर से खोलिए, ताकि वह खुद को ठीक कर सके।",
+  "disk.title": "आपकी disk लगभग भर गई है",
+  "disk.text": "थोड़ी जगह खाली कीजिए, ताकि ADA आपके बदलाव save कर सके।",
   "part.title": "ADA का एक हिस्सा बार-बार रुक रहा है",
   "part.lock": "Shorts lock काम नहीं कर रहा है।",
   "part.timetable": "Timetable काम नहीं कर रहा है।",

@@ -20,13 +20,13 @@ def restore(store, data, check):
         raise Refused(WRONG)
     if data.get("format") != FORMAT:
         raise Refused("That backup is from a newer ADA. Update ADA first.")
-    mine = store.dump()
+    mine = store.dump(all_of_it=True)
     try:
         store.load(data)
         _look_through(store)
         check()
     except Exception as error:
-        store.load(mine)
+        store.load(mine, all_of_it=True)
         check()
         raise Refused(WRONG) from error
 

@@ -2,8 +2,10 @@
 import base64
 import io
 import math
+import logging
 import mimetypes
 import os
+import sqlite3
 import sys
 import time
 from functools import lru_cache
@@ -14,7 +16,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from PIL import Image
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
@@ -47,6 +49,7 @@ class Task(BaseModel):
 
 
 class Settings(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)  # an error may end up in the log, and my name mustn't
     name: str = Field("", max_length=40)
     language: Literal[tuple(lines.LANGUAGES)] = lines.ENGLISH
     voice: bool = True
@@ -75,6 +78,7 @@ OLD_SIZES = {"small": 75, "normal": 100, "large": 150}  # before the size was a 
 
 class Robot(BaseModel):
     """The Bot page. The robot's place is kept apart, because it changes whenever I drag it."""
+    model_config = ConfigDict(hide_input_in_errors=True)
     show: bool = True
     name: str = Field("ADA", max_length=20)
     body: Literal[tuple(pet_art.BODIES)] | OwnColour = "steel"
@@ -106,12 +110,23 @@ class Session(BaseModel):
     on: bool
 
 
+def _load(kind, saved):
+    """A choice that this ADA doesn't know becomes the normal one, for example one from another version. The others stay."""
+    saved = saved if isinstance(saved, dict) else {}
+    try:
+        found = kind(**saved)
+    except ValidationError as error:
+        wrong = {one["loc"][0] for one in error.errors()}
+        found = kind(**{name: value for name, value in saved.items() if name not in wrong})
+    return found.model_dump()
+
+
 def get_settings(store):
-    return Settings(**store.get("settings", {})).model_dump()
+    return _load(Settings, store.get("settings", {}))
 
 
 def get_robot(store):
-    return Robot(**store.get("robot", {})).model_dump()
+    return _load(Robot, store.get("robot", {}))
 
 
 # What the Bot page can show: the signals for pet.react
@@ -203,6 +218,12 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     async def refuse(request, error):
         # FastAPI's own message repeats what was sent, which could be the key.
         return JSONResponse({"detail": "That doesn't look right."}, status_code=422)
+
+    @app.exception_handler(sqlite3.OperationalError)
+    async def not_saved(request, error):
+        logging.error("not saved: %s", error)
+        return JSONResponse({"detail": "Your disk is full, so ADA couldn't save that. Free some space and try again." if "full" in str(error)
+                             else "ADA couldn't save that. Please try again."}, status_code=507)
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -310,9 +331,10 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
             left = "Everything on this laptop is deleted. But Sarvam didn't answer, so a recorded voice may still be there. You can delete it in your Sarvam account."
         sync.turn_off()  # first, or the other laptops would delete their tasks too
         tracker.stop(time.time())
-        store.forget()
-        planner.forget()
-        alarms.forget()
+        with planner.lock, alarms.lock, goals.lock:  # or one of them could write something back in between
+            store.forget()
+            planner.forget()
+            alarms.forget()
         credentials.delete()
         sarvam.last["trouble"] = ""
         startup.turn(False)
@@ -327,7 +349,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     @app.post("/api/backup")
     def restore_backup(data: Annotated[dict, Body()]):
         def check():
-            get_settings(store), get_robot(store), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None), guard.look()
+            Settings(**store.get("settings", {})), Robot(**store.get("robot", {})), planner.reload(), planner.look(), planner.tasks(), tracker.today(time.time()), screen.day(time.time(), None), guard.look()
         tracker.stop(time.time())
         with sync.start_over(), planner.lock, alarms.lock:
             alarms.forget()

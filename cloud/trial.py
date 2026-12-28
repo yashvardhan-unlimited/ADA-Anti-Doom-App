@@ -74,8 +74,10 @@ class Memory:
     def load_plan(self):
         return self.plan
 
-    def save_plan(self, tasks, blocks):
+    def save_plan(self, tasks, blocks, before=None, message=None):
         self.plan = tasks, blocks
+        if message:
+            self.values["plan_message"] = {**message, "undo": None}
 
     def get(self, name, default=None):
         return self.values.get(name, default)
@@ -83,7 +85,7 @@ class Memory:
     def set(self, name, value):
         self.values[name] = value
 
-    push_undo = last_undo = lambda self, plan=None: None  # the website has no Undo
+    last_undo = lambda self: None  # the website has no Undo
 
 
 def _planner(memory, now, choose=None):

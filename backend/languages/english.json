@@ -104,6 +104,8 @@
   "data.none": "There was no copy, so ADA starts empty.",
   "data.kept": "The damaged file is still in ADA's folder.",
   "data.now": "Quit ADA and open it again, so that it can repair itself.",
+  "disk.title": "Your disk is almost full",
+  "disk.text": "Free some space, or ADA can't save your changes.",
   "part.title": "A part of ADA keeps failing",
   "part.lock": "The Shorts lock isn't working.",
   "part.timetable": "The timetable isn't working.",

@@ -42,6 +42,7 @@ PROJECT = json.loads((Path(__file__).parent / "dashboard" / "account.json").read
 
 # The microphone, screen time, Sarvam's limit and updates are about one laptop
 SETTINGS = ("name", "language", "speaker", "gender", "pace", "emotion", "weekday", "weekend", "gap", "scrolls", "lock_minutes", "theme", "accent")
+MEMORY = ("epoch", "since", "base", "changed", "odd")  # what this laptop knows about the online copy
 MINE = ("title", "kind", "minutes", "due", "priority", "link", "notes", "not_before", "repeat", "alarm", "deleted")  # of a task: only I change these
 
 NO_INTERNET = "No connection just now. ADA keeps your changes and sends them later."
@@ -158,12 +159,15 @@ class Sync:
         if not key or any(c.isspace() for c in key):
             raise Refused("That doesn't look like a publishable key.")
         with self.working:
-            before, self.state = self.state, {"url": url, "key": key, "email": email.strip(), "since": 0, "base": {}, "changed": {}, "odd": []}
+            before, who = self.state, _short([url, email.strip().lower()])
+            self.state = {"url": url, "key": key, "email": email.strip(), "since": 0, "base": {}, "changed": {}, "odd": [], "who": who}
             try:
                 if new:
                     self._sign_up(email.strip(), password)
                 self._sign_in("password", {"email": email.strip(), "password": password})
-                self._ask("ada_sync", {"since": 2**62, "known": None, "changes": []})  # are the tables there?
+                found = self._ask("ada_sync", {"since": 2**62, "known": None, "changes": []})  # are the tables there?
+                if before.get("who", before.get("email") and _short([before.get("url"), before["email"].lower()])) == who and before.get("epoch") == found["epoch"]:
+                    self.state |= {part: before[part] for part in MEMORY if part in before}  # the same account: what I did in between counts
             except Refused:
                 self.state = before
                 raise
@@ -190,16 +194,19 @@ class Sync:
                 self._keep()
         self.now()
 
-    def turn_off(self, why=""):
-        """Everything stays on this laptop, and online too."""
+    def turn_off(self, remember=False):
+        """Everything stays on this laptop, and online too. remember: what was the same everywhere, for when I sign in again."""
         with self.working:
-            self._off(why)
+            self._off(remember=remember)
 
-    def _off(self, why=""):
+    def _off(self, why="", remember=False):
         if self.on:
             self.secrets.delete(SECRET)
-        self.state, self.token, self.trouble, self.last = {}, "", why, 0.0
-        self.store.set("sync", None)
+            if remember and "who" not in self.state:
+                self.state["who"] = _short([self.state["url"], self.state["email"].lower()])
+        self.state = {part: self.state[part] for part in ("who", *MEMORY) if part in self.state} if remember else {}
+        self.token, self.trouble, self.last = "", why, 0.0
+        self.store.set("sync", self.state or None)
 
     def delete_online(self):
         with self.working:
@@ -217,7 +224,9 @@ class Sync:
             yield
             if self.on:
                 self.state.update(since=0, base={}, changed={}, odd=[])
-                self._keep()
+            else:
+                self.state = {}
+            self._keep()
 
     # --- The clock ---
 
@@ -354,7 +363,7 @@ class Sync:
                 elif kind == "goal":
                     goals[own_id] = data and _check_goal(data, own_id)
                 elif own_id in SETTINGS and data is not None:
-                    self.check_settings({**(self.store.get("settings") or {}), own_id: data})
+                    self.check_settings({own_id: data})
                     settings[own_id] = data
                 self.state["odd"] = [other for other in self.state["odd"] if other != key]
             except Exception as error:  # from a newer ADA
@@ -454,7 +463,7 @@ def add_routes(app, sync):
 
     @app.delete("/api/sync")
     def turn_off():
-        sync.turn_off()
+        sync.turn_off(remember=True)
 
     @app.delete("/api/sync/online")
     def delete_online():

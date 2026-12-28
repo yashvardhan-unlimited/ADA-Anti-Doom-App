@@ -95,6 +95,8 @@
   "data.none": "কোনো copy ছিল না, তাই ADA খালি অবস্থায় শুরু হচ্ছে।",
   "data.kept": "নষ্ট file-টি এখনও ADA-র folder-এ আছে।",
   "data.now": "ADA বন্ধ করে আবার খুলুন, তাহলে এটি নিজেকে ঠিক করতে পারবে।",
+  "disk.title": "আপনার disk প্রায় ভরে গেছে",
+  "disk.text": "কিছু জায়গা খালি করুন, নইলে ADA আপনার পরিবর্তন save করতে পারবে না।",
   "part.title": "ADA-র একটি অংশ বারবার থেমে যাচ্ছে",
   "part.lock": "Shorts lock কাজ করছে না।",
   "part.timetable": "Timetable কাজ করছে না।",

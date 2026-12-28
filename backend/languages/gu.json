@@ -95,6 +95,8 @@
   "data.none": "કોઈ copy નહોતી, તેથી ADA ખાલી શરૂ થાય છે.",
   "data.kept": "બગડેલી file હજી ADA ના folder માં છે.",
   "data.now": "ADA બંધ કરીને ફરી ખોલો, જેથી તે પોતાને ઠીક કરી શકે.",
+  "disk.title": "તમારી disk લગભગ ભરાઈ ગઈ છે",
+  "disk.text": "થોડી જગ્યા ખાલી કરો, નહીં તો ADA તમારા ફેરફાર save નહીં કરી શકે.",
   "part.title": "ADA નો એક ભાગ વારંવાર અટકી જાય છે",
   "part.lock": "Shorts lock કામ કરતું નથી.",
   "part.timetable": "Timetable કામ કરતું નથી.",

@@ -25,6 +25,11 @@ class Feed:
     def scrolls_left(self, now):
         return rules.scrolls_left(self.state, now, self.limit)
 
+    def put_back(self, now):
+        """Call it often. True if the laptop's clock was put back, so that the state is another one now."""
+        before, self.state = self.state, rules.put_back(self.state, now)
+        return self.state is not before
+
     def see(self, tab, url, now, typed=False):
         """This tab is showing `url`. Safe to call any number of times with the same page."""
         was_locked = rules.is_locked(self.state, now)

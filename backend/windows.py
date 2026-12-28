@@ -6,6 +6,7 @@ import sys
 sys.coinit_flags = 0  # lets COM work without a window loop. Must be set before comtypes is imported.
 
 import ctypes
+import os
 import re
 import time
 from ctypes import wintypes
@@ -103,6 +104,59 @@ def power():
     if not kernel32.GetSystemPowerStatus(ctypes.byref(now)) or now.plugged > 1 or now.percent > 100:
         return None, None
     return now.plugged == 1, now.percent
+
+
+# --- Who hears the microphone. Windows' sound system knows (Core Audio). ADA only reads its list and never opens a microphone for this. ---
+
+def _skip(count):
+    return [comtypes.COMMETHOD([], comtypes.HRESULT, f"unused{n}") for n in range(count)]  # methods that ADA doesn't need, in their place
+
+
+def _gives(name, kind, *more):
+    return comtypes.COMMETHOD([], comtypes.HRESULT, name, *more, (["out"], ctypes.POINTER(kind)))
+
+
+class SoundSession(comtypes.IUnknown):
+    _iid_ = comtypes.GUID("{BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D}")  # IAudioSessionControl2
+    _methods_ = [_gives("GetState", ctypes.c_int), *_skip(10), _gives("GetProcessId", wintypes.DWORD)]
+
+
+class SoundSessions(comtypes.IUnknown):
+    _iid_ = comtypes.GUID("{E2F5BB11-0570-40CA-ACDD-3AA01277DEE8}")  # IAudioSessionEnumerator
+    _methods_ = [_gives("GetCount", ctypes.c_int), _gives("GetSession", ctypes.POINTER(comtypes.IUnknown), (["in"], ctypes.c_int))]
+
+
+class SoundManager(comtypes.IUnknown):
+    _iid_ = comtypes.GUID("{77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F}")  # IAudioSessionManager2
+    _methods_ = [*_skip(2), _gives("GetSessionEnumerator", ctypes.POINTER(SoundSessions))]
+
+
+class SoundDevice(comtypes.IUnknown):
+    _iid_ = comtypes.GUID("{D666063F-1587-4E43-81F1-B948E807363F}")  # IMMDevice
+    _methods_ = [_gives("Activate", ctypes.POINTER(comtypes.IUnknown), (["in"], ctypes.POINTER(comtypes.GUID)), (["in"], wintypes.DWORD), (["in"], ctypes.c_void_p))]
+
+
+class SoundDevices(comtypes.IUnknown):
+    _iid_ = comtypes.GUID("{0BD7A1BE-7A1A-44DB-8397-CC5392387B5E}")  # IMMDeviceCollection
+    _methods_ = [_gives("GetCount", wintypes.UINT), _gives("Item", ctypes.POINTER(SoundDevice), (["in"], wintypes.UINT))]
+
+
+class SoundSystem(comtypes.IUnknown):
+    _iid_ = comtypes.GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}")  # IMMDeviceEnumerator
+    _methods_ = [_gives("EnumAudioEndpoints", ctypes.POINTER(SoundDevices), (["in"], ctypes.c_int), (["in"], wintypes.DWORD))]
+
+
+def listeners(flow=1):
+    """The names of the other programs that use a microphone right now. flow 0: the speakers, only to try this out."""
+    system = comtypes.CoCreateInstance(comtypes.GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}"), interface=SoundSystem)
+    devices, found = system.EnumAudioEndpoints(flow, 1), set()  # 1: those that are plugged in
+    for n in range(devices.GetCount()):
+        sessions = devices.Item(n).Activate(ctypes.byref(SoundManager._iid_), 23, None).QueryInterface(SoundManager).GetSessionEnumerator()
+        for k in range(sessions.GetCount()):
+            session = sessions.GetSession(k).QueryInterface(SoundSession)
+            if session.GetState() == 1 and session.GetProcessId() not in (0, os.getpid()):  # 1: it runs. 0: Windows' own sounds
+                found.add(program_name(session.GetProcessId()))
+    return found
 
 
 class Page(NamedTuple):

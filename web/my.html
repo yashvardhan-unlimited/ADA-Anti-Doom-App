@@ -22,13 +22,13 @@
 <main>
   <noscript><p class="error">My ADA needs JavaScript.</p></noscript>
   <section id="sign" hidden>
-    <h1>My ADA</h1>
-    <p class="lead">Your timetable, goals and laptops, from any device.</p>
+    <h1>My ADA <span class="tag">Beta</span></h1>
+    <p class="lead">Your timetable, goals and laptops, from any device. Keep your password safe: ADA can't send you a new password yet.</p>
     <form id="form">
       <div class="tabs" role="group" aria-label="What to do"><button id="in" type="button" aria-pressed="true">Sign in</button><button id="new" type="button" aria-pressed="false">Create account</button></div>
       <label>Email <input id="email" type="email" autocomplete="username" maxlength="200" required></label>
       <label>Password <input id="password" type="password" autocomplete="current-password" maxlength="72" required></label>
-      <p id="new-note" class="soft" hidden>At least 8 characters, and one you use nowhere else. ADA can't send you a new one yet, so keep it safe. Your tasks and goals are kept in ADA's online database, and whoever runs it could read them.</p>
+      <p id="new-note" class="soft" hidden>At least 8 characters, and one you use nowhere else. Your tasks and goals are kept in ADA's online database, and whoever runs it could read them.</p>
       <label class="tick"><input id="stay" type="checkbox"> Stay signed in on this device</label>
       <button id="go">Sign in</button> <span id="busy" class="soft" role="status"></span>
       <p id="error" class="error" role="alert"></p>

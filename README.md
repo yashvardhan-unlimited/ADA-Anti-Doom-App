@@ -137,7 +137,7 @@ It needs your Sarvam key and the internet, and stays off while you are in a call
 
 Choose the language of ADA's voice and cards the first time or in Settings: **English, Hinglish, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia**. Plans may be in any of them, whatever you chose, and your task names stay in your own words and script. ADA's menus are in English.
 
-**Two laptops, or a phone?** Make an account on the **Account** page. Tasks, goals and settings are then the same on all your laptops, and [My ADA on the website](docs/website.md) shows them on any device. You don't need an account: without one, everything stays on your laptop. *Tested with two copies of ADA, a browser and a real Postgres database. Making an account in the real Supabase isn't tested yet.*
+**Two laptops, or a phone?** Make an account on the **Account** page. This is **Beta**, and ADA can't send you a new password yet. Tasks, goals and settings are then the same on all your laptops, and [My ADA on the website](docs/website.md) shows them on any device. You don't need an account: without one, everything stays on your laptop. *Tested with two copies of ADA, a browser and a real Postgres database. Making an account in the real Supabase isn't tested yet.*
 
 **Choose her voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
 
@@ -277,7 +277,7 @@ The short version. [PRIVACY.md](PRIVACY.md) has all of it.
 | You talk to ADA | Your voice recording, then your words, the last 6 turns, today's tasks, free time and study time, and the type of the app in front, such as "games" |
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
-Videos in incognito windows are never sent. Nothing else is sent, and there are no accounts or analytics. Once a day ADA asks GitHub for the number of the latest release, unless you turn that off.
+Videos in incognito windows are never sent. Without an account, nothing else is sent. There are no analytics. If you sign in on the Account page, your tasks, goals and some settings are also in an online database. Once a day ADA asks GitHub for the number of the latest release, unless you turn that off.
 
 **On your laptop:** everything is in `%LOCALAPPDATA%\ADA`. Your key is in Windows Credential Manager, and the dashboard never shows it. Only your own laptop can open the dashboard, and other websites can't use it. **Settings → Delete my data** deletes your timetable, history, daily copies, voice files, settings, robot and key. ADA starts with Windows only if you say so.
 

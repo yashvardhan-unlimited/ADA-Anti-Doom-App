@@ -14,6 +14,7 @@ from .timing import LOCK_SECONDS
 LIMIT = 3
 WINDOW_MS = 60 * 60 * 1000
 LOCK_MS = LOCK_SECONDS * 1000
+CLOCK_MS = 60 * 1000  # Windows corrects its clock by seconds all the time
 EMPTY = {"scrolls": 0, "window_start": None, "locked_until": None, "seen": []}
 
 
@@ -23,6 +24,15 @@ def fresh(state, now):
         return EMPTY
     end = state["locked_until"] or state["window_start"] + WINDOW_MS
     return state if now < end else EMPTY
+
+
+def put_back(state, now):
+    """The state after the laptop's clock was put back, or a lock from a wrong clock could last for days. Everything in it moves along."""
+    begun = state and state["window_start"]
+    if not begun or begun <= now + CLOCK_MS:
+        return state
+    until = state["locked_until"]
+    return {**state, "window_start": now, "locked_until": until and until - begun + now}
 
 
 def is_locked(state, now):

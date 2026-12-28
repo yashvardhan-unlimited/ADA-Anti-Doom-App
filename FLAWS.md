@@ -36,6 +36,16 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 28 | In "Talk to ADA", a button with a very long task name made the window over 1,300 pixels wide | Medium | `test_a_long_name_is_cut_on_a_button`, and pictures in every language |
 | 29 | Screen time gave an error for a day in the year 9999 | Low | In `tests/test_server.py` |
 | 30 | Recording a voice failed without a useful reason: a noisy recording was refused, and nobody could hear or see what was wrong | High | `test_ada_shows_what_she_heard_and_i_can_send_it_again`, `test_advice_about_the_recording`, and the real Sarvam with a computer voice |
+| 31 | Signing in again after the sign-in ran out threw away what I had done offline: a finished task was open again, and a note was gone | High | `test_signing_in_again_keeps_what_i_did_offline` and three more |
+| 32 | ADA didn't notice calls on Windows build 26300, because Windows' list of apps that use the microphone was months old there. She asks the sound system too now | High | `test_a_call_is_noticed_when_windows_list_is_old`. On the real sound system it was tried with silence on the speakers, not in a real call |
+| 33 | ADA didn't start if a setting had a value that she didn't know | High | `test_an_unknown_choice_becomes_the_normal_one_and_the_others_stay` |
+| 34 | When a wrong clock was corrected, the feed could stay locked for days | High | `test_a_wrong_clock_that_is_corrected_doesnt_lock_for_days` |
+| 35 | On a full disk an alarm didn't ring, a task that wasn't saved looked saved, and a reminder could come every second | High | Six tests in `test_robustness.py` |
+| 36 | If the watcher hung, the lock's cover could stay for 20 seconds. It is 3 now | High | `test_the_locks_cover_goes_away_when_the_watcher_hangs` |
+| 37 | "Delete my data" could leave the timetable behind if it was saved in the same moment | Privacy | `test_deleting_my_data_waits_for_the_timetable` |
+| 38 | Importing a damaged file deleted my Undo | Medium | `test_a_damaged_import_keeps_my_undo` |
+| 39 | An error about my settings could write my name into `ada.log` | Privacy | `test_my_name_never_reaches_the_log_with_an_error` |
+| 40 | PRIVACY.md and the README said that there are no accounts | Privacy | `test_no_page_says_that_there_are_no_accounts` |
 
 ## Still there
 
@@ -43,16 +53,17 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 |---|---|---|
 | Reels were only tested on a copy of Instagram's page addresses, never on the real site | High until tested | The real site needs a sign-in |
 | Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is her safe way out. The feed stays locked |
-| ADA doesn't notice calls on Yash's Windows version (build 26300). She reads Windows' own list of apps that use the microphone. Its newest entry is from 8 October, although the microphone was used on 27 December | High | Found in the check for 1.2.0. Windows' sound system can say it instead. Not tested in a real call |
+| ADA may not notice that I share my screen without using the microphone, and she wasn't tried in a real call yet | Medium | Windows' list of apps that show the screen was months old on build 26300 |
 | Document AI can read a wrong time. It had one wrong end in 16 classes | Medium | You check every class before it is saved |
 | Short names such as DSA can be misheard, for example in Hindi and Odia | Medium | You check every plan, and ADA asks when she isn't sure |
 | Uninstalling doesn't delete a recorded voice at Sarvam | Medium | An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first |
-| ADA doesn't start if a setting has a value that this version doesn't know, such as a new language after going back to an older version | High | Found in the check for 1.2.0. In 1.1.0 and older, choose English or Hinglish before going back |
+| Going back to 1.1.0 or older with a setting it doesn't know, such as a newer language: that ADA doesn't start | Low | 1.2.0 can't change the older one. Choose English first |
 | Shorts in a window **beside** the one I'm using can be scrolled with the wheel. ADA counts only the window in front | Medium | My rule is to block input only while Shorts is in front |
 | In a browser that isn't in English, a covered incognito Short may keep its sound | Low | Windows hides its title behind words that depend on the language |
 | Adding a deadline that can't fit pushes flexible tasks to later days | Medium | It follows the rule "deadlines at risk first". ADA shows a warning, and Undo works |
 | Windows warns about an unknown publisher | Medium | A certificate costs money |
 | When Sarvam is offline, a missed task moves 2 to 5 seconds later than usual, and up to 20 seconds later if the internet hangs | Low | ADA tries Sarvam first |
-| Changing the laptop's clock changes the lock. If the clock was wrong and is corrected, the feed can stay locked for hours or longer | High | Found in the check for 1.2.0. ADA has no other clock when offline |
+| Putting the laptop's clock forward ends a lock. If the clock was weeks ahead and is corrected, tasks that ADA moved meanwhile stay on the later days | Low | ADA has no other clock when offline. Undo takes the last move back |
 | An alarm doesn't ring while the laptop sleeps or ADA is closed | Medium | Waking a laptop needs a scheduled task in Windows. The alarms page says so |
 | A task dropped in one window can still be renamed in a second one | Low | Nothing is lost |
+| If a friend signs in with their own account on my laptop, my tasks go into it too | Medium | The Account page says so. Use another Windows account for another person |

@@ -3,6 +3,7 @@
 schedule.py and rearrange.py decide. This file remembers, watches the clock and talks to the rest of ADA.
 """
 import logging
+import sqlite3
 import threading
 import time
 from dataclasses import asdict, fields, replace
@@ -50,6 +51,7 @@ class Planner:
         self.on_done = on_done  # on_done(task): I ticked it off
         self.lock = threading.RLock()
         self.plan = unpack(*store.load_plan())
+        self.unsaved = False    # the disk is full, so the timetable is newer than the file
         self.thinking = False   # a rearrangement is on its way
         self.prepared = set()   # blocks whose spoken reminder is ready
         self.gone = []          # titles of moments missed since the last summary
@@ -63,12 +65,21 @@ class Planner:
                      s.get("gap", base.gap))
 
     def _save(self, plan, undo=None, text="", by="", why="", told=()):
-        """undo: the timetable to go back to. text: one line about what changed. told: the same for a card in my language."""
-        if undo is not None:
-            row = self.store.push_undo(pack(undo))
-            self.store.set("plan_message", {"text": text, "undo": row, "by": by, "why": why, "told": told})
-        self.plan = plan
-        self.store.save_plan(**pack(plan))
+        """undo: the timetable to go back to. text: one line about what changed. told: the same for a card in my language.
+        All of it or, on a full disk, nothing."""
+        more = {} if undo is None else {"before": pack(undo), "message": {"text": text, "by": by, "why": why, "told": told}}
+        self.store.save_plan(**pack(plan), **more)
+        self.plan, self.unsaved = plan, False
+
+    def _go_on(self, plan, *more):
+        """_save() for what ADA does by herself. On a full disk she goes on without saving, and tries again every second. Returns: is it saved?"""
+        try:
+            self._save(plan, *more)
+        except sqlite3.OperationalError as error:
+            if not self.unsaved:
+                logging.error("the timetable isn't saved: %s", error)
+            self.plan, self.unsaved = plan, True
+        return not self.unsaved
 
     def message(self):
         found = self.store.get("plan_message")
@@ -79,15 +90,15 @@ class Planner:
     def undo(self, row):
         """Go back to the timetable before the last change."""
         with self.lock:
-            before = self.store.pop_undo(row)
+            before = self.store.undo(row)
             if before is None:
                 raise Refused("Something else changed since then, so that can't be undone.")
             plan, now = unpack(before["tasks"], before["blocks"]), self.clock()
             # What has ended by now would be missed again at once, so I check those rows myself.
             plan = plan.with_block(*(replace(b, state=CHECK) for b in plan.blocks
                                      if b.state == PLANNED and b.end <= now and plan.tasks[b.task].kind != MOMENT))
-            self.store.set("plan_message", {"text": "The earlier timetable is back.", "undo": None, "by": ""})
-            self._save(plan)
+            self.store.save_plan(**pack(plan), message={"text": "The earlier timetable is back.", "by": ""}, back_to=row)
+            self.plan = plan
             self._set_current()
 
     def forget(self):
@@ -484,8 +495,8 @@ class Planner:
             if plan is not self.plan:
                 plan = settle(plan, now, hours)
             plan = self._remind(self._ended(plan, now), now)
-            if plan != self.plan:
-                self._save(plan)
+            if plan != self.plan or self.unsaved:
+                self._go_on(plan)
             self._set_current()
             if self.gone or any(t.missed for t in plan.tasks.values()) or overdue(plan, now) is not plan:
                 self._think()
@@ -550,7 +561,7 @@ class Planner:
         except Exception:
             logging.exception("rearranging")
             with self.lock:  # never try the same thing every second
-                self._save(self.plan.with_task(*(replace(t, missed=False, state=MISSED) for t in self.plan.tasks.values() if t.missed)))
+                self._go_on(self.plan.with_task(*(replace(t, missed=False, state=MISSED) for t in self.plan.tasks.values() if t.missed)))
         finally:
             self.thinking = False
 
@@ -574,9 +585,9 @@ class Planner:
             return
         first = next((c for c in changes if c.kind in ("moved", "dropped", "shortened")), None)
         why = plan.tasks[first.task].reason.partition(": ")[2] if first else ""
-        self._save(plan, self._as_it_was(before), text, "Sarvam 105B" if choices else "", why, what)
+        saved = self._go_on(plan, self._as_it_was(before), text, "Sarvam 105B" if choices else "", why, what)
         self._set_current()
-        if late + changes:
+        if late + changes and saved:
             self.show(NOTICE, self.store.get("plan_message"))
         if first:
             at = when(first.start, now, hours) if first.start else ""

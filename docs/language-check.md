@@ -108,6 +108,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | कोई copy नहीं थी, इसलिए ADA खाली शुरू हो रही है। | There was no copy, so ADA starts empty. | `data.none` |
 | खराब file अभी भी ADA के folder में है। | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA को बंद करके फिर से खोलिए, ताकि वह खुद को ठीक कर सके। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| आपकी disk लगभग भर गई है | Your disk is almost full | `disk.title` |
+| थोड़ी जगह खाली कीजिए, ताकि ADA आपके बदलाव save कर सके। | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA का एक हिस्सा बार-बार रुक रहा है | A part of ADA keeps failing | `part.title` |
 | Shorts lock काम नहीं कर रहा है। | The Shorts lock isn't working. | `part.lock` |
 | Timetable काम नहीं कर रहा है। | The timetable isn't working. | `part.timetable` |
@@ -292,6 +294,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | কোনো copy ছিল না, তাই ADA খালি অবস্থায় শুরু হচ্ছে। | There was no copy, so ADA starts empty. | `data.none` |
 | নষ্ট file-টি এখনও ADA-র folder-এ আছে। | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA বন্ধ করে আবার খুলুন, তাহলে এটি নিজেকে ঠিক করতে পারবে। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| আপনার disk প্রায় ভরে গেছে | Your disk is almost full | `disk.title` |
+| কিছু জায়গা খালি করুন, নইলে ADA আপনার পরিবর্তন save করতে পারবে না। | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA-র একটি অংশ বারবার থেমে যাচ্ছে | A part of ADA keeps failing | `part.title` |
 | Shorts lock কাজ করছে না। | The Shorts lock isn't working. | `part.lock` |
 | Timetable কাজ করছে না। | The timetable isn't working. | `part.timetable` |
@@ -460,6 +464,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | எந்த copy-யும் இல்லை, அதனால் ADA காலியாகத் தொடங்குகிறது. | There was no copy, so ADA starts empty. | `data.none` |
 | சேதமடைந்த file இன்னும் ADA-வின் folder-இல் உள்ளது. | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA-வை மூடி மீண்டும் திறங்கள், அப்போது அது தன்னைச் சரிசெய்துகொள்ளும். | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| உங்கள் disk கிட்டத்தட்ட நிரம்பிவிட்டது | Your disk is almost full | `disk.title` |
+| கொஞ்சம் இடத்தைக் காலி செய்யுங்கள், இல்லையென்றால் ADA-வால் உங்கள் மாற்றங்களை save செய்ய முடியாது. | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA-வின் ஒரு பகுதி அடிக்கடி நின்றுவிடுகிறது | A part of ADA keeps failing | `part.title` |
 | Shorts lock வேலை செய்யவில்லை. | The Shorts lock isn't working. | `part.lock` |
 | Timetable வேலை செய்யவில்லை. | The timetable isn't working. | `part.timetable` |
@@ -628,6 +634,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ఏ copy లేదు, కాబట్టి ADA ఖాళీగా మొదలవుతోంది. | There was no copy, so ADA starts empty. | `data.none` |
 | పాడైన file ఇంకా ADA folder లో ఉంది. | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA ని మూసి మళ్లీ తెరవండి, అప్పుడు అది తనను తాను సరిచేసుకుంటుంది. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| మీ disk దాదాపు నిండిపోయింది | Your disk is almost full | `disk.title` |
+| కొంత ఖాళీ చేయండి, లేకపోతే ADA మీ మార్పులను save చేయలేదు. | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA లో ఒక భాగం పదే పదే ఆగిపోతోంది | A part of ADA keeps failing | `part.title` |
 | Shorts lock పని చేయడం లేదు. | The Shorts lock isn't working. | `part.lock` |
 | Timetable పని చేయడం లేదు. | The timetable isn't working. | `part.timetable` |
@@ -796,6 +804,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ಯಾವುದೇ copy ಇರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ADA ಖಾಲಿಯಾಗಿ ಶುರುವಾಗುತ್ತಿದೆ. | There was no copy, so ADA starts empty. | `data.none` |
 | ಹಾಳಾದ file ಇನ್ನೂ ADA ದ folder ನಲ್ಲಿದೆ. | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA ಅನ್ನು ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಿರಿ, ಆಗ ಅದು ತನ್ನನ್ನು ತಾನೇ ಸರಿಪಡಿಸಿಕೊಳ್ಳುತ್ತದೆ. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ನಿಮ್ಮ disk ಬಹುತೇಕ ತುಂಬಿದೆ | Your disk is almost full | `disk.title` |
+| ಸ್ವಲ್ಪ ಜಾಗ ಖಾಲಿ ಮಾಡಿ, ಇಲ್ಲದಿದ್ದರೆ ADA ಗೆ ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು save ಮಾಡಲು ಆಗುವುದಿಲ್ಲ. | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA ದ ಒಂದು ಭಾಗ ಪದೇ ಪದೇ ನಿಲ್ಲುತ್ತಿದೆ | A part of ADA keeps failing | `part.title` |
 | Shorts lock ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. | The Shorts lock isn't working. | `part.lock` |
 | Timetable ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. | The timetable isn't working. | `part.timetable` |
@@ -964,6 +974,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ഒരു copy-യും ഇല്ലായിരുന്നു, അതിനാൽ ADA ശൂന്യമായി തുടങ്ങുന്നു. | There was no copy, so ADA starts empty. | `data.none` |
 | കേടായ file ഇപ്പോഴും ADA-യുടെ folder-ൽ ഉണ്ട്. | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA അടച്ച് വീണ്ടും തുറക്കൂ, അപ്പോൾ അത് സ്വയം ശരിയാക്കും. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| നിങ്ങളുടെ disk ഏകദേശം നിറഞ്ഞു | Your disk is almost full | `disk.title` |
+| കുറച്ച് സ്ഥലം ഒഴിവാക്കൂ, അല്ലെങ്കിൽ ADA-യ്ക്ക് നിങ്ങളുടെ മാറ്റങ്ങൾ save ചെയ്യാൻ കഴിയില്ല. | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA-യുടെ ഒരു ഭാഗം വീണ്ടും വീണ്ടും നിന്നുപോകുന്നു | A part of ADA keeps failing | `part.title` |
 | Shorts lock പ്രവർത്തിക്കുന്നില്ല. | The Shorts lock isn't working. | `part.lock` |
 | Timetable പ്രവർത്തിക്കുന്നില്ല. | The timetable isn't working. | `part.timetable` |
@@ -1132,6 +1144,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | कोणतीही copy नव्हती, म्हणून ADA रिकामी सुरू होत आहे. | There was no copy, so ADA starts empty. | `data.none` |
 | खराब file अजूनही ADA च्या folder मध्ये आहे. | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA बंद करून पुन्हा उघडा, म्हणजे ती स्वतःला दुरुस्त करेल. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| तुमची disk जवळजवळ भरली आहे | Your disk is almost full | `disk.title` |
+| थोडी जागा मोकळी करा, नाहीतर ADA ला तुमचे बदल save करता येणार नाहीत. | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA चा एक भाग सारखा थांबत आहे | A part of ADA keeps failing | `part.title` |
 | Shorts lock काम करत नाही. | The Shorts lock isn't working. | `part.lock` |
 | Timetable काम करत नाही. | The timetable isn't working. | `part.timetable` |
@@ -1311,6 +1325,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | કોઈ copy નહોતી, તેથી ADA ખાલી શરૂ થાય છે. | There was no copy, so ADA starts empty. | `data.none` |
 | બગડેલી file હજી ADA ના folder માં છે. | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA બંધ કરીને ફરી ખોલો, જેથી તે પોતાને ઠીક કરી શકે. | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| તમારી disk લગભગ ભરાઈ ગઈ છે | Your disk is almost full | `disk.title` |
+| થોડી જગ્યા ખાલી કરો, નહીં તો ADA તમારા ફેરફાર save નહીં કરી શકે. | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA નો એક ભાગ વારંવાર અટકી જાય છે | A part of ADA keeps failing | `part.title` |
 | Shorts lock કામ કરતું નથી. | The Shorts lock isn't working. | `part.lock` |
 | Timetable કામ કરતું નથી. | The timetable isn't working. | `part.timetable` |
@@ -1488,6 +1504,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਕੋਈ copy ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ADA ਖਾਲੀ ਸ਼ੁਰੂ ਹੋ ਰਹੀ ਹੈ। | There was no copy, so ADA starts empty. | `data.none` |
 | ਖਰਾਬ file ਅਜੇ ਵੀ ADA ਦੇ folder ਵਿੱਚ ਹੈ। | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA ਨੂੰ ਬੰਦ ਕਰਕੇ ਫਿਰ ਖੋਲ੍ਹੋ, ਤਾਂ ਜੋ ਉਹ ਆਪਣੇ ਆਪ ਨੂੰ ਠੀਕ ਕਰ ਸਕੇ। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ਤੁਹਾਡੀ disk ਲਗਭਗ ਭਰ ਗਈ ਹੈ | Your disk is almost full | `disk.title` |
+| ਥੋੜ੍ਹੀ ਜਗ੍ਹਾ ਖਾਲੀ ਕਰੋ, ਤਾਂ ਜੋ ADA ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ save ਕਰ ਸਕੇ। | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA ਦਾ ਇੱਕ ਹਿੱਸਾ ਵਾਰ-ਵਾਰ ਰੁਕ ਰਿਹਾ ਹੈ | A part of ADA keeps failing | `part.title` |
 | Shorts lock ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। | The Shorts lock isn't working. | `part.lock` |
 | Timetable ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। | The timetable isn't working. | `part.timetable` |
@@ -1670,6 +1688,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | କୌଣସି copy ନଥିଲା, ତେଣୁ ADA ଖାଲି ଆରମ୍ଭ ହେଉଛି। | There was no copy, so ADA starts empty. | `data.none` |
 | ଖରାପ file ଏବେ ବି ADA ର folder ରେ ଅଛି। | The damaged file is still in ADA's folder. | `data.kept` |
 | ADA କୁ ବନ୍ଦ କରି ପୁଣି ଖୋଲନ୍ତୁ, ତାହେଲେ ସେ ନିଜକୁ ଠିକ କରିପାରିବ। | Quit ADA and open it again, so that it can repair itself. | `data.now` |
+| ଆପଣଙ୍କ disk ପ୍ରାୟ ଭର୍ତ୍ତି ହୋଇଗଲାଣି | Your disk is almost full | `disk.title` |
+| କିଛି ଜାଗା ଖାଲି କରନ୍ତୁ, ନହେଲେ ADA ଆପଣଙ୍କ ପରିବର୍ତ୍ତନ save କରିପାରିବ ନାହିଁ। | Free some space, or ADA can't save your changes. | `disk.text` |
 | ADA ର ଗୋଟିଏ ଅଂଶ ବାରମ୍ବାର ବନ୍ଦ ହୋଇଯାଉଛି | A part of ADA keeps failing | `part.title` |
 | Shorts lock କାମ କରୁନାହିଁ। | The Shorts lock isn't working. | `part.lock` |
 | Timetable କାମ କରୁନାହିଁ। | The timetable isn't working. | `part.timetable` |

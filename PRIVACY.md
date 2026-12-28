@@ -1,6 +1,6 @@
 # Privacy
 
-ADA runs on your laptop and keeps what it knows there. There is no ADA account, no ADA server, no advertising and no analytics.
+ADA runs on your laptop and keeps what it knows there. There is no advertising and no analytics. An account is optional: without one, your tasks stay on your laptop. With one, your tasks, goals and some settings are also in an online database, see below.
 
 ## What ADA looks at
 
@@ -12,7 +12,7 @@ ADA runs on your laptop and keeps what it knows there. There is no ADA account, 
 | Which app plays a video or music, or is paused | So a lecture doesn't count as "away", and for the robot's headphones. ADA never listens to the sound | Not kept |
 | When you last touched the keyboard or mouse | To know if you are there, and that you are typing. Windows gives only the time, not the key | Not kept |
 | Where the mouse is | The robot looks at it | Not kept |
-| Whether any app uses the microphone or shows your screen | So ADA doesn't talk into a call, and the robot hides | Not kept |
+| Whether any app uses the microphone or shows your screen, from Windows' own lists. ADA doesn't listen for this | So ADA doesn't talk into a call, and the robot hides | Not kept |
 | Whether the app in front is a reader, or an address ends in `.pdf` | The robot reads along. It doesn't look at the book's title or text | Not kept |
 | The laptop's battery, and whether it is plugged in | The robot shows it | Not kept |
 
@@ -44,6 +44,8 @@ In an incognito window ADA keeps only "private window" and the time.
 | You miss a task | Your open tasks (names, times, lengths, priorities) and your free time |
 
 **To an online database, only if you sign in** on the Account page: your tasks with times, notes and links, your goals, and settings such as your name, language and free hours. Also your email and password. ADA doesn't keep the password, and the sign-in is in Windows Credential Manager. If you tick "Show today's numbers on the website", also your scrolls left, when the lock ends, and minutes of study, screen time and attention span for today, once a minute. Never your Sarvam key, the names of apps and websites, videos, recordings or alarms.
+
+After you sign out, ADA keeps a list of short codes on this laptop that tell her what changed since then. Your email isn't in it, and "Delete my data" deletes it.
 
 The database is at [Supabase](https://supabase.com/privacy). ADA's developer runs it and could read it. With a [Supabase project of your own](docs/sync.md), only you can. "Delete my account" in My ADA deletes everything online. "Delete the online copy" in the app deletes your tasks there, but not the account. "Delete my data" only deletes what is on this laptop.
 
