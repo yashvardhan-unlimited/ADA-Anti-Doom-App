@@ -10,8 +10,8 @@ Written on 28 December 2026. Branch: `release-1.2`. Nothing was merged, publishe
 | 2. Token Factory for real | **Partly done. No live call was made:** a safety check of Claude Code stopped my script from using your saved key, and I didn't work around it. I fixed one likely fault and made a check that you can run (step 9 below) |
 | 3. The same demo every time | Done. Three full runs in a row were the same: the start, the plan, the lock after 3 scrolls, the talk, the missed task with its reason, and Undo. Only the clock times differ. Run 3 replaced a demo that was still running. On a hidden desktop, with real Shorts in Chrome and a pretend Sarvam |
 | 4. Website and server | Done, and off. "Try it now" has one switch, checked at 360 and 1280 pixels: off, on, while the server wakes, and with no server |
-| 5. Version 1.2.0 | Done except the 1-hour run, which is running now. The installer passed a fresh install without a key, the update from 1.1.0 with all data, and uninstalling with both answers, under a test name |
-| 6. Final check | Not started |
+| 5. Version 1.2.0 | Done. `ADA-Setup.exe` is in `D:\ADA\build\accounts\dist`, and its SHA-256 in the release notes. Under a test name it passed a fresh install without a key, the update from 1.1.0 with all data, and uninstalling with both answers. **1 hour with test data:** 2,333 requests, none failed, no crash. Memory went from 90 to 95 MB, and ADA used 5% of one core. The log has 49 warnings, all because my pretend voice gave answers that ADA can't use |
+| 6. Final check | Done, all lines ticked. 2,218 Python and 15 JavaScript tests pass here, and GitHub Actions is green. **Not merged, because your table says NO** |
 | 7. Submission | Done: [submission.md](submission.md) |
 
 **The plans of Job 1,** the same from ADA's rules and from a pretend 105B. "Aaj DSA padhna hai 2 ghante, phir gym 7 baje. Kal 5 baje tak lab report submit karni hai":
@@ -47,6 +47,8 @@ Most important first. Steps 1 to 5 are quickest in the demo: quit your own ADA, 
 2. [GO_LIVE.md](GO_LIVE.md): the merge, the server at Render, the switch, the release.
 3. [demo-script.md](demo-script.md): record the video.
 4. [submission.md](submission.md): fill in the form. **It closes at 12 AM on 30 December.**
+
+These links work only after you go live: the file on the Download page (after the release), and `try.html` (after the switch). The key page of Sarvam refuses automatic checks, so I couldn't test that link.
 
 ## 4. Problems that are left, most harmful first
 
