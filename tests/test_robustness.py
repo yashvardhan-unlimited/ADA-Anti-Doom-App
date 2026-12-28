@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend import app as app_module
-from backend import rules, server, voice
+from backend import rules, server, ui, voice
 from backend.alarms import Alarms
 from backend.feed import Feed
 from backend.planner.planner import Planner
@@ -365,3 +365,13 @@ def test_damage_costs_at_most_an_hour_and_not_a_day(tmp_path):
     os.utime(copy, (old, old))
     store.back_up("2026-12-28")
     assert count() == 1
+
+
+def test_the_cover_is_wide_enough_for_its_words(monkeypatch):
+    """Tamil needs more room than the width for English, and so does Hindi at 150%. The ends of the buttons were cut off."""
+    placed = []
+    monkeypatch.setattr(ui, "open_window", lambda *a, **more: NS(needs=733, geometry=placed.append, deiconify=lambda: None))
+    overlay = ui.Overlay(None, None, None)
+    monkeypatch.setattr(overlay, "run_cover", lambda cover: None)
+    overlay.show_cover(NS(hwnd=0, covered=(700, 100, 1200, 900)), "OS", 10**13)
+    assert placed == ["734x800+583+100"]

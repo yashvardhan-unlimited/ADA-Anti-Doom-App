@@ -185,7 +185,7 @@ def open_window(root, scale, title, big, detail, note, buttons, cover=False):
         button.pack(side="left", padx=(0, px(8)))
 
     window.update_idletasks()
-    size = card.winfo_reqwidth(), card.winfo_reqheight()
+    window.needs, _ = size = card.winfo_reqwidth(), card.winfo_reqheight()
     frame = tk.Label(card, image=picture(panel(size, px(16), (look.box, look.box), look.edge, behind)), bd=0)
     frame.place(x=0, y=0)
     frame.lower()
@@ -341,7 +341,7 @@ class Overlay:
                 self.run_cover(self.cover)
         if area != self.cover_area:
             x1, y1, x2, y2 = self.cover_area = area
-            wider = max(0, round(COVER_WIDTH * scale) - (x2 - x1)) // 2  # room for the words over a small video
+            wider = -(min(0, x2 - x1 - max(round(COVER_WIDTH * scale), self.cover.needs)) // 2)  # room for the words over a small video
             x1, x2 = x1 - wider, x2 + wider
             self.cover.geometry(f"{x2 - x1}x{y2 - y1}+{x1}+{y1}")
             self.cover.deiconify()

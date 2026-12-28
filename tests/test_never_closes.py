@@ -84,7 +84,7 @@ def test_without_a_link_the_timetable_opens(monkeypatch):
 
 def cover_buttons(monkeypatch, world):
     found = []
-    monkeypatch.setattr(ui, "open_window", lambda *a, **more: found.extend(a[6]) or SimpleNamespace(geometry=lambda *a: None, deiconify=lambda: None))
+    monkeypatch.setattr(ui, "open_window", lambda *a, **more: found.extend(a[6]) or SimpleNamespace(needs=0, geometry=lambda *a: None, deiconify=lambda: None))
     overlay = ui.Overlay(None, world.app.start_task, world.app.close_tab)
     monkeypatch.setattr(overlay, "run_cover", lambda cover: None)
     overlay.show_cover(VIEW._replace(covered=(0, 0, 500, 800)), "OS", 10**13)
