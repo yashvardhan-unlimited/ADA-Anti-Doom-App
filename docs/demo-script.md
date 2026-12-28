@@ -47,6 +47,10 @@ Cut out the waiting: 30 seconds of "Did you finish?" can become 3. Don't cut ins
 | The Sarvam products | GitHub is slow | Take a screenshot of the table beforehand |
 | The end | The website is slow or offline | Take a screenshot of the home page beforehand. Open the website 2 minutes earlier, because the free server sleeps |
 
+## Afterwards
+
+In the demo, press **Settings → Delete my data**. That removes the demo's data and the key you typed there, and nothing of your own ADA. Then quit the demo and start your own ADA.
+
 ## What was checked
 
 The run was played three times on a hidden desktop, with real YouTube Shorts in Chrome and a pretend Sarvam. [FINAL_REPORT.md](FINAL_REPORT.md) has the result. **Not tested:** your microphone, your touchpad, ADA's voice aloud, and these sentences with the real Sarvam. That is what your run without recording is for.

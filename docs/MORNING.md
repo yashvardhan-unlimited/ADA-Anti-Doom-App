@@ -1,5 +1,7 @@
 # Good morning, Yash
 
+**This page is from 27 December and is history now.** The newest report is [FINAL_REPORT.md](FINAL_REPORT.md).
+
 All 11 jobs are done and pushed. Job 1 is on `main`, Jobs 2 to 10 are on `next`. Nothing is published, and the installed or running ADA wasn't replaced. The ADA next to your clock still runs **older code** until you restart it.
 
 ## 1. Test these 5 things first

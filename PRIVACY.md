@@ -67,6 +67,7 @@ ADA keeps the last 6 turns of a talk only in memory, for 10 minutes. She never s
 Everything is in `%LOCALAPPDATA%\ADA` on your laptop, with a copy for each of the last 7 days. It isn't encrypted, so anyone who can use your Windows account can read it. Your Sarvam key is kept apart, in Windows Credential Manager.
 
 - **Take it with you:** Settings → Export my data. The file never holds your key.
+- **The demo** (`demo.bat`) has made-up data and a key of its own, in the folder `ADA demo` next to ADA's. "Delete my data" in the demo removes both.
 - **Delete it:** Settings → Delete my data. This also deletes the daily copies, voice files and your key, and your recorded voices at Sarvam. If Sarvam can't be reached then, ADA says so. **Uninstalling doesn't delete a recorded voice at Sarvam:** open Voices, press "Change" below each one and delete it first. When you uninstall ADA, it asks whether to keep or delete your data. Files that you exported stay where you saved them.
 
 ## Problem reports

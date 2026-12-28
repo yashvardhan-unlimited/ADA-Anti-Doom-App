@@ -20,7 +20,7 @@ You need Windows 11. **[Download ADA](https://anti-doom-app.vercel.app/download.
 ## A day with ADA
 
 1. **Say your day.** "Aaj Micrograd khatam karna hai, phir DSA." ADA turns it into a timetable, and you check it before it is saved.
-2. **Scroll too far.** After 3 Shorts or Reels the feed locks for an hour, and ADA says "Yash, ADA here. Micrograd is waiting." Normal videos, posts and messages keep working.
+2. **Scroll too far.** After 3 Shorts or Reels the feed locks for an hour, and ADA says "Yash, ADA here. Micrograd is waiting." Normal videos, posts and messages keep working. (Reels: tested on a copy of Instagram's pages, not on the real site yet.)
 3. **Miss a task.** ADA finds the next free time, tells you why, and lets you undo it.
 4. **Talk to her.** "I'm tired, move DSA to tomorrow." ADA does it and answers aloud. She asks before she drops anything.
 
