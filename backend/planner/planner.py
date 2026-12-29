@@ -359,6 +359,20 @@ class Planner:
             else:
                 self.restore(task_id)
 
+    def put(self, make, text=""):
+        """For the goal plans. make(plan, now, hours) -> the timetable with their work. It is one change with one Undo, and every rule still holds."""
+        with self.lock:
+            now, hours, before = self.clock(), self.hours(), self.plan
+            plan = make(before, now, hours)
+            if plan != before:
+                self._save(settle(plan, now, hours), before, text)
+                self._set_current()
+
+    def tell(self, text):
+        """One line about the last change. Its Undo stays."""
+        with self.lock:
+            self.store.set("plan_message", {"text": text, "by": "", "why": "", "told": (), "undo": self.store.last_undo()})
+
     def replan(self):
         """My free hours changed."""
         with self.lock:

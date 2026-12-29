@@ -122,12 +122,13 @@ def _another_may_help(error):
     return not (isinstance(error, (NoKey, httpx.ConnectError, httpx.ConnectTimeout)) or 400 <= (getattr(error, "status_code", None) or 0) < 500)
 
 
-def first_usable(ask, check, temperatures=(0.1, 0.5)):
+def first_usable(ask, check, temperatures=(0.1, 0.5), seconds=None, backup=None, total=None):
     """(what check() made of the answer, the name of the model). 105B gets a second try if its answer makes no sense, and then the
-    backup gets one. ask: _ask with the messages. If nothing helps, this raises what was wrong with 105B."""
-    until, wrong = time.monotonic() + ALL_SECONDS - BACKUP_SECONDS, None
+    backup gets one. ask: _ask with the messages. If nothing helps, this raises what was wrong with 105B. A long answer may need more seconds."""
+    seconds, backup = seconds or SECONDS, backup or BACKUP_SECONDS
+    until, wrong = time.monotonic() + (total or ALL_SECONDS) - backup, None
     for temperature in temperatures:
-        left = min(SECONDS, until - time.monotonic())
+        left = min(seconds, until - time.monotonic())
         if left < 1:
             break
         try:
@@ -141,7 +142,7 @@ def first_usable(ask, check, temperatures=(0.1, 0.5)):
             break
     logging.warning("Sarvam 105B: %s. Asking %s", describe(wrong), NAMES[BACKUP])
     try:
-        return check(ask(temperature=temperatures[0], model=BACKUP, seconds=BACKUP_SECONDS)), NAMES[BACKUP]
+        return check(ask(temperature=temperatures[0], model=BACKUP, seconds=backup)), NAMES[BACKUP]
     except Exception as error:
         logging.warning("%s: %s", NAMES[BACKUP], describe(error))
         raise wrong from None

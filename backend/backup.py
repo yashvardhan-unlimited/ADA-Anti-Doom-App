@@ -4,6 +4,7 @@ import time
 from .alarms import AlarmForm
 from .goals import NewGoal
 from .planner.planner import Refused
+from .roadmap import Road
 from .rules import clean_link
 
 FORMAT = 1
@@ -39,6 +40,8 @@ def _look_through(store):
             raise ValueError("alarm")
     for goal in store.get("goals", []):
         NewGoal(**{part: goal[part] for part in ("kind", "text", "day")})
+    for road in store.get("roadmaps", []):
+        Road(**road)
     links = [task.get("link", "") for task in store.load_plan()[0]] + [store.get("task", {}).get("link", "")]
     if any(link and clean_link(link) != link for link in links):
         raise ValueError("link")

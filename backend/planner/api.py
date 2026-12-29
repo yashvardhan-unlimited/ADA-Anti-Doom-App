@@ -135,17 +135,20 @@ def for_sarvam(file):
     return out.getvalue(), "image/jpeg"
 
 
+def ask_sarvam(what, job, *args):
+    if not sarvam.read_key():
+        raise Refused(f"{what} needs a Sarvam key. Add one in Settings.")
+    try:
+        return job(*args)
+    except Exception as error:
+        logging.warning("%s: %s", what, sarvam.describe(error))
+        raise Refused(sarvam.refusal(error)) from None
+
+
 def add_routes(app, planner, understand, transcribe, kind_of, read_timetable):
     """understand(text, day=...) -> filled-in forms. transcribe(audio, its type) -> text. kind_of(title) -> its type and usual time.
     read_timetable(file, its type) -> forms. All of them ask Sarvam."""
-    def ask(what, job, *args):
-        if not sarvam.read_key():
-            raise Refused(f"{what} needs a Sarvam key. Add one in Settings.")
-        try:
-            return job(*args)
-        except Exception as error:
-            logging.warning("%s: %s", what, sarvam.describe(error))
-            raise Refused(sarvam.refusal(error)) from None
+    ask = ask_sarvam
 
     @app.exception_handler(Refused)
     async def refused(request: Request, why: Refused):

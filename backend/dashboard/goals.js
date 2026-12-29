@@ -69,6 +69,7 @@ function goalItem(kind, goal) {
   };
   item.append(tick, text);
   if (kind !== 'mind' && !goal.done) {
+    item.append(button('\uE7C1', 'Make a plan for it', () => planFor(goal.text)));
     item.append(button('\uE787', 'Put it in the timetable', () => {
       if (PLAN.week || PLAN.day < PLAN.today) goTo(PLAN.today);
       addLine(goal.text.slice(0, 120));

@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import alarms as alarm_clock
 from . import goals as my_goals
+from . import roadmap
 from . import guard as my_guard
 from . import __version__, backup, credentials, lines, pet, pet_art, rules, sarvam, startup, themes, updates, voices
 from . import sync as laptops
@@ -38,7 +39,7 @@ from .videos import ASIDE, is_aside, label_of
 
 PORT = int(os.environ.get("ADA_PORT") or 8765)  # another port lets a second ADA run for testing
 DASHBOARD = Path(__file__).parent / "dashboard"
-FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "alarms.js", "screen.js", "bot.js", "voice.js", "sync.js", "sync.sql", "logo.svg")
+FILES = ("style.css", "app.js", "plan.js", "tasks.js", "goals.js", "roadmap.js", "alarms.js", "screen.js", "bot.js", "voice.js", "sync.js", "sync.sql", "logo.svg")
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -186,7 +187,7 @@ def lock_seconds(settings):
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
                transcribe=dictate.write, on_forget=lambda: None, alarms=None, screen=None, goals=None,
-               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: [], own=None, preview=lambda language, speaker: "", sync=None):
+               kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: [], own=None, preview=lambda language, speaker: "", sync=None, roadmaps=None):
     """on_change is called after I save my settings, and on_forget after I delete my data.
     wanted() -> the page that I asked the robot to open, once. talk() turns on the microphone. health() and errors(): see health.py.
     own and preview: see voices.py."""
@@ -402,6 +403,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
     alarm_clock.add_routes(app, alarms)
     my_guard.add_routes(app, guard)
     my_goals.add_routes(app, goals)
+    roadmap.add_routes(app, roadmaps or roadmap.Roadmaps(planner))
     laptops.add_routes(app, sync)
     voices.add_routes(app, own, preview)
     add_routes(app, planner, understand, transcribe, kind_of, read_timetable)

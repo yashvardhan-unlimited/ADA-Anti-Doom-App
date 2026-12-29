@@ -35,6 +35,7 @@ function openTab(tab, focus) {
   }
   window.refresh?.();   // these aren't there yet while the page loads
   window.showAlarms?.();
+  window.showRoads?.();
   window.showScreen?.();
   window.showHealth?.();
   window.showVoices?.();
