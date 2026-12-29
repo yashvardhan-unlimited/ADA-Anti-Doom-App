@@ -129,7 +129,7 @@ def test_a_long_pdf_is_refused_because_each_page_costs_money():
 def world(tmp_path, monkeypatch):
     monkeypatch.setattr(sarvam, "read_key", lambda: "key")
     got, store = [], Store(tmp_path)
-    page = TestClient(create_app(store, read_timetable=lambda file, kind: got.append(kind) or document.forms([one("OS", "Tue", "09:00", "10:00")], NOW)),
+    page = TestClient(create_app(store, read_timetable=lambda file, kind: got.append(kind) or document.forms([one("OS", "Tue", "09:00", "10:00")], datetime.now())),
                       base_url="http://127.0.0.1:8765", headers=ADA)
     return SimpleNamespace(page=page, got=got, store=store, folder=tmp_path)
 
