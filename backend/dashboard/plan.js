@@ -96,56 +96,6 @@ function clearDrafts() {
   showDrafts();
 }
 
-// --- Speaking a plan ---
-
-function speaking(on) {
-  $('speak-text').textContent = on ? 'Stop' : 'Speak';
-  $('speak').firstChild.textContent = on ? '\uE71A' : '\uE720';
-  $('speak').classList.toggle('live', on);
-}
-const MOST_SECONDS = 28;   // Sarvam takes clips of up to 30 seconds
-let recorder = null;
-
-window.stopListening = () => recorder?.stop();
-$('speak').onclick = async () => {
-  if (recorder) { recorder.stop(); return; }
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch {
-    $('quick-state').textContent = 'ADA needs the microphone for this. Allow it when Windows asks, or type your plan.';
-    return;
-  }
-  const parts = [];
-  let left = MOST_SECONDS;
-  recorder = new MediaRecorder(stream);
-  recorder.ondataavailable = (e) => parts.push(e.data);
-  const tellTime = () => { $('quick-state').textContent = `Listening... ${left} s left. Press Stop when you're done.`; };
-  const timer = setInterval(() => { left -= 1; tellTime(); if (left <= 0) recorder?.stop(); }, 1000);
-  recorder.onstop = async () => {
-    clearInterval(timer);
-    stream.getTracks().forEach((track) => track.stop());
-    const type = recorder.mimeType;
-    recorder = null;
-    speaking(false);
-    $('speak').disabled = true;
-    $('quick-state').textContent = 'Writing down what you said...';
-    try {
-      const { text } = await call('POST', 'hear', new Blob(parts, { type }));
-      $('quick-text').value = [$('quick-text').value.trim(), text].filter(Boolean).join(' ');
-      $('quick-state').textContent = text ? 'Change anything that is wrong, then press Fill the table.' : 'I heard no words. Try again.';
-      $('quick-text').focus();
-    } catch (error) {
-      $('quick-state').textContent = `${error.message} You can type your plan instead.`;
-    } finally {
-      $('speak').disabled = false;
-    }
-  };
-  recorder.start();
-  speaking(true);
-  tellTime();
-};
-
 $('cancel-drafts').onclick = () => { clearDrafts(); $('quick-state').textContent = ''; };
 $('add-drafts').onclick = async () => {
   const tasks = [...$('draft-list').children].map((box) => box.form.read());
@@ -154,7 +104,6 @@ $('add-drafts').onclick = async () => {
   try {
     await call('POST', 'tasks', { tasks });
     clearDrafts();
-    $('quick-text').value = '';
     $('quick-state').textContent = '';
     await refresh();
   } catch (error) {
@@ -190,32 +139,6 @@ $('photo-file').onchange = async () => {
     $('photo-choose').disabled = false;
   }
 };
-
-for (const example of $('examples').querySelectorAll('button')) {
-  example.onclick = () => { $('quick-text').value = example.textContent; $('quick-text').focus(); };
-}
-$('quick').onsubmit = async (e) => {
-  e.preventDefault();
-  const text = $('quick-text').value.trim();
-  if (!text) { $('quick-text').focus(); return; }
-  $('understand').disabled = true;
-  $('quick-state').textContent = 'Reading your plan...';
-  try {
-    const { tasks, by } = await call('POST', 'understand', { text, day: PLAN.day > PLAN.today ? PLAN.day : null });
-    $('quick-state').textContent = tasks.length ? `${by} filled in the table. Check it first.` : 'I found no task in that. Try other words, or add a line yourself.';
-    addDrafts(tasks);
-    if (tasks.length) {
-      $('add-drafts').focus({ preventScroll: true });
-      $('drafts').scrollIntoView({ block: 'nearest' });
-    }
-  } catch (error) {
-    $('quick-state').textContent = `${error.message} You can fill it in by hand.`;
-    addDrafts([{ title: text.slice(0, 120) }]);
-  } finally {
-    $('understand').disabled = false;
-  }
-};
-$('quick-text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('quick').requestSubmit(); } };
 
 // --- The timetable ---
 
@@ -591,7 +514,7 @@ function addLine(title = '') {
   if (title) guess();
 }
 $('add-line').onclick = () => addLine();
-$('plan-tomorrow').onclick = () => { goTo(dayAfter(PLAN.today, 1)); $('quick-text').focus(); };
+$('plan-tomorrow').onclick = () => goTo(dayAfter(PLAN.today, 1));
 
 async function showPlan() {
   let plan;
@@ -610,11 +533,9 @@ async function showPlan() {
   let number = 0;
   $('todo').replaceChildren(...plan.rows.filter((row) => !row.free).map((row) => taskRow(row, ++number)));
   $('add-part').hidden = $('planning').hidden = plan.day < plan.today;
-  $('plan').classList.toggle('blank', !plan.rows.some((row) => !row.free) && !plan.done.length);   // then the box for my whole day is the main thing
   const free = plan.rows.filter((row) => row.free).map((row) => `${clock(row.start)} to ${clock(row.end)}`);
   $('free-text').textContent = free.length ? `Free: ${free.slice(0, 2).join(', ')}${free.length > 2 ? `, and ${free.length - 2} more` : ''}` : 'No free time left';
   $('late').hidden = plan.day !== plan.today || free.length > 0;
-  $('quick-for').textContent = plan.day === plan.today ? '' : plan.day === dayAfter(plan.today, 1) ? 'for tomorrow' : `for ${longDay(plan.day)}`;
   $('done').replaceChildren(...plan.done.map((row) => taskRow(row)));
   $('done-part').hidden = !plan.done.length;
   $('done-title').textContent = `Completed (${plan.done.length})`;

@@ -39,9 +39,7 @@ Everything that ADA does, and how. The [Guide](https://anti-doom-app.vercel.app/
 
 ## The timetable
 
-**Say or write your whole day** at the top of the Timetable. Press Speak or type, and Sarvam fills the table. You check it before anything is saved. Late at night, when no free time is left, ADA offers to plan tomorrow.
-
-**Add your classes from a photo or PDF** of the timetable, with the link below that box. Sarvam Document AI reads it, and you check every class before it is saved. Each one repeats every week. In a test with a tilted photo of a made-up timetable, all 16 classes were found with the right day and start, and one had a wrong end. The file goes to Sarvam, who keeps it for up to 8 days, and it costs about ₹1 per page.
+**Add your classes from a photo or PDF** of the timetable, with the link at the top of the Timetable. Late in the evening, when no free time is left, ADA offers to plan tomorrow. Sarvam Document AI reads it, and you check every class before it is saved. Each one repeats every week. In a test with a tilted photo of a made-up timetable, all 16 classes were found with the right day and start, and one had a wrong end. The file goes to Sarvam, who keeps it for up to 8 days, and it costs about ₹1 per page.
 
 The timetable itself is a sheet. Press **Add line**, type into the columns and press Enter. The next line opens by itself. Tab goes to the next column, and leaving the line saves it too.
 

@@ -171,7 +171,6 @@ async function show() {
     $('count').textContent = 'ADA is not running';
     $('detail').textContent = 'Start it again to see your day.';
     $('trouble').hidden = false;
-    window.stopListening?.();   // the microphone mustn't stay on for an ADA that is gone
     $('trouble').textContent = 'ADA has stopped, so nothing is saved, no alarm rings and Shorts and Reels are open. Start ADA again. This page then goes on by itself.';
     return;
   }
