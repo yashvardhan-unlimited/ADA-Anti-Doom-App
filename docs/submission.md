@@ -38,7 +38,7 @@ Students plan their day, open one Short in a break, and lose the hour and the pl
 | Voice Cloning (beta) | ADA speaks with a voice that you record | Only with a computer voice, not with a person's |
 | Token Factory (Gemma 4) | Backup if 105B is slow or down | **Yes, on 28 December.** It planned a day, moved a missed task and answered in a chat, once each. 105B was told to fail for this; a real failure of 105B hasn't been seen. You may tick it in the form |
 
-In the form, don't tick Voice Agents, Content Studio or Cowork. ADA doesn't use them. Content Studio and Cowork are websites for people, and not something an app calls.
+In the form, don't tick Voice Agents or Cowork: ADA doesn't use them. **Tick Content Studio only after `scripts/dub_video.py` has dubbed the demo video.** Until then it was tested only with a pretend Sarvam. It is a tool for the video, and not a part of the app.
 
 ## What is original
 

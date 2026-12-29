@@ -35,6 +35,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/dashboard/` | The page: plain HTML, CSS and JavaScript |
 | `web/` | The [website](website.md) |
 | `scripts/try_it_now.py` | The switch for "Try it now" on the website and in the README |
+| `scripts/dub_video.py` | Dubs the demo video into other Indian languages, with the dubbing of Sarvam's Content Studio. It costs money and asks first |
 | `cloud/` | The small server behind "Try it now", see [deploy.md](deploy.md) |
 
 `ADA_DATA_DIR` keeps test data apart from your own. [CHANGELOG.md](../CHANGELOG.md) says what is new, [SECURITY.md](../SECURITY.md) how to report a security problem, and [DECISIONS.md](DECISIONS.md) explains the choices. [FLAWS.md](../FLAWS.md) lists what is still wrong. `extension/` is an earlier Chrome extension that always locks after 3 scrolls. ADA doesn't need it. Remove it from Chrome if you choose another limit.

@@ -31,6 +31,16 @@ Cut out the waiting: 30 seconds of "Did you finish?" can become 3. Don't cut ins
 
 **If "Try it now" isn't switched on,** say only: "Download ADA for Windows."
 
+## The same video in other languages
+
+Sarvam's Content Studio dubs the finished video and writes subtitles. It sends the video with your voice to Sarvam, and costs about ₹40 for each minute and language. It asks before it starts.
+
+```
+.venv\Scripts\python scripts\dub_video.py C:\path\to\ada-demo.mp4 hi ta
+```
+
+The new files land next to the video. Watch them before you share them. **Not tested yet with the real Sarvam.**
+
 ## If something goes wrong
 
 | Part | What can happen | What to do |
