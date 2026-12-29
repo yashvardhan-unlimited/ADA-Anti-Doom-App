@@ -35,8 +35,10 @@ Students plan their day, open one Short in a break, and lose the hour and the pl
 | Prism | Decides whether a video is study, and fits the current task | Yes |
 | Document AI | Reads a class timetable from a photo or PDF | Yes, with one photo of a made-up timetable. One wrong end time in 16 classes. No PDF yet |
 | Mayura | Translated ADA's lines into ten languages once, before the release | Yes. No native speaker has checked them |
-| Voice Cloning (beta) | ADA speaks with a voice that you record | Only with a computer voice, not with a person's |
+| Voice Cloning (beta) | ADA speaks with a voice that you record | **Yes, on 29 December,** with Yash's own voice. It narrates the demo video |
 | Token Factory (Gemma 4) | Backup if 105B is slow or down | **Yes, on 28 December.** It planned a day, moved a missed task and answered in a chat, once each. 105B was told to fail for this; a real failure of 105B hasn't been seen. You may tick it in the form |
+
+**Talk to ADA is ADA's own voice agent,** built with Saaras, Sarvam 105B and Bulbul. It isn't Sarvam's product "Voice Agents".
 
 In the form, don't tick Voice Agents or Cowork: ADA doesn't use them. **Tick Content Studio only after `scripts/dub_video.py` has dubbed the demo video.** Until then it was tested only with a pretend Sarvam. It is a tool for the video, and not a part of the app.
 
@@ -55,6 +57,19 @@ In the form, don't tick Voice Agents or Cowork: ADA doesn't use them. **Tick Con
 - The installer isn't signed, so Windows warns about an unknown publisher.
 - [FLAWS.md](../FLAWS.md) lists every known problem.
 
+## The video on YouTube
+
+**Title:** ADA: Anti Doom App | Sarvam Year-End Hackathon 2026
+
+**Description:**
+
+> ADA is an agent for Windows that plans your day from one spoken Hinglish sentence, locks Shorts and Reels after three scrolls, and moves the tasks you miss.
+>
+> Website and download: https://anti-doom-app.vercel.app/
+> Code: https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App
+>
+> Built with Sarvam 105B, Dictate, Saaras, Bulbul, Prism, Document AI, Mayura, Token Factory and Voice Cloning. The narrator is an AI copy of my own voice, made with Sarvam Voice Cloning. The tasks are made up, and the Shorts feed is a simulation.
+
 ## Links
 
 | What | Link |
@@ -62,5 +77,5 @@ In the form, don't tick Voice Agents or Cowork: ADA doesn't use them. **Tick Con
 | Code | https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App |
 | Website | https://anti-doom-app.vercel.app/ |
 | Download | https://anti-doom-app.vercel.app/download.html (works after the release, step 5 of [GO_LIVE.md](GO_LIVE.md)) |
-| Try it now | https://anti-doom-app.vercel.app/try.html (works after the switch, step 4 of [GO_LIVE.md](GO_LIVE.md)) |
+| Try it now | Not online yet, so leave it out |
 | Video | _paste the link here_ |

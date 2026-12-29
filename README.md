@@ -46,7 +46,7 @@ ADA also shows your screen time and attention span, rings alarms, and has a smal
 | **Prism** | Decides whether a video is study, and whether it helps with your current task |
 | **Document AI** | Reads a photo or PDF of your class timetable |
 | **Mayura** | Translated ADA's lines into ten Indian languages, once, before the release |
-| **Voice Cloning** (beta) | Lets ADA speak with a voice that you record. Tested with a computer voice only |
+| **Voice Cloning** (beta) | Lets ADA speak with a voice that you record. My own recorded voice narrates the demo video |
 | **Token Factory** (Gemma 4) | The backup if 105B is slow or down. Tested live on 28 December: planning, a missed task and talking |
 
 The fixed rules: no overlaps, nothing outside your free hours, a High priority task is never dropped, and a time you chose never moves.

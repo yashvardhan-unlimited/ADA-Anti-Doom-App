@@ -67,19 +67,19 @@ Render asks for a card, or it doesn't work after 30 minutes? Skip to step 5. The
 
 1. Check the file. In a terminal:
    ```
-   certutil -hashfile D:\ADA\build\accounts\dist\ADA-Setup.exe SHA256
+   certutil -hashfile D:\ADA\build\ADA-Setup.exe SHA256
    ```
    **You should see** the same number as in [release-notes.md](release-notes.md).
 2. Open https://github.com/yashvardhan-unlimited/ADA-Anti-Doom-App/releases/new. Type the tag `v1.2.0`, choose **Create new tag**, target `main`, title `ADA 1.2.0`.
 3. Paste all of [release-notes.md](release-notes.md) into the text box.
-4. Drag `D:\ADA\build\accounts\dist\ADA-Setup.exe` into the box for files. The name must stay **ADA-Setup.exe**.
+4. Drag `D:\ADA\build\ADA-Setup.exe` into the box for files. The name must stay **ADA-Setup.exe**.
 5. Leave "Set as the latest release" ticked and press **Publish release**.
 6. Open https://anti-doom-app.vercel.app/download.html. **You should see** "Version 1.2.0", a download button and the same number.
 7. Your empty release `v1.1.0` can go: open it and press **Delete**. This is optional.
 
 ## 6. The video and the form
 
-1. Record the video with [demo-script.md](demo-script.md) and upload it.
+1. Upload `D:\ADA\build\ADA-demo.mp4` to YouTube as **Unlisted**. The title and description are in [submission.md](submission.md).
 2. In `README.md`, replace "not recorded yet" with the link. Commit and push it like in step 4.
 3. Fill in the form with [submission.md](submission.md). **The hackathon ends at 12 AM on 30 December,** so submit on the evening of the 29th at the latest.
 
