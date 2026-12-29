@@ -38,6 +38,17 @@ Supabase sometimes moves a page or gives it another name. Its search box finds t
 
 The Shorts lock is separate too: a feed that is locked on laptop 1 isn't locked on laptop 2.
 
+## Friends
+
+The **Friends** page needs two more files in the same project, each run once in the SQL Editor: [accounts.sql](../backend/dashboard/accounts.sql), then [friends.sql](../backend/dashboard/friends.sql). Your friends must use the same project as you, so in a project of your own you are alone unless you add them there.
+
+- **Two laptops with one account:** a minute that you studied on both counts once. Finished tasks count once too, and the scrolls of both are added up.
+- **Without internet:** ADA sends the numbers later, for up to 7 days back.
+- **Delete the online copy** and **Delete my account** delete Friends too. **Sign out** doesn't: your friends keep seeing the last numbers until the week ends.
+- If Friends fails, the lock, the timetable and this sync go on without it.
+
+**Tested so far:** `friends.sql` in a real Postgres database (PGlite), with a friend, a stranger and a blocked person, and three copies of ADA on one computer. **Not tested yet:** the real Supabase project, two real laptops, and two people pressing at exactly the same moment.
+
 ## If you change something on both
 
 - **Two different tasks:** both changes count.

@@ -10,13 +10,14 @@
 | Download | The newest installer from this project's Releases, with its size and checksum |
 | My ADA | Sign in on any device: your timetable, goals, and whether your feed is locked. Add, finish and drop tasks |
 
-The app and the website use the same account. They need no server of our own: both talk to the Supabase project in `backend/dashboard/account.json`. Its publishable key is made to be public. What protects the data is in `sync.sql`: a person can only reach their own rows.
+The app and the website use the same account. They need no server of our own: both talk to the Supabase project in `backend/dashboard/account.json`. Its publishable key is made to be public. What protects the data is in `sync.sql`: a person can only reach their own rows. In `friends.sql`, an accepted friend also gets a few totals, and nothing else.
 
 ## Put it online
 
 **1. Supabase: let people make accounts**
 
 1. Open **SQL Editor**, paste all of [accounts.sql](../backend/dashboard/accounts.sql) and press **Run**, once. It comes after `sync.sql`. It gives each person 3 MB, stops at 120 people so that the free database can't fill up, and lets people delete their account.
+   For the **Friends** page, do the same once with [friends.sql](../backend/dashboard/friends.sql), after `accounts.sql`. It should say "Success". Without it, Friends says "isn't available for this account yet", and everything else works. If it stops with an error, nothing was changed.
 2. Under **Authentication → Sign In / Providers**, turn on **Allow new users to sign up**.
 3. On the same page, open **Email** and turn off **Confirm email**. Supabase's own emails only reach members of your project, so nobody else could confirm. The price: someone can use an email address that isn't theirs.
 

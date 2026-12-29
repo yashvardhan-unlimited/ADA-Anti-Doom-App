@@ -94,6 +94,12 @@
   "goals.month": "This month",
   "goals.mind": "Keep in mind",
   "goals.more": "and {count} more",
+  "friends.title": "Your week",
+  "friends.catch_up": "{name} studied {length} today. {need} more minutes and you catch up.",
+  "friends.scrolled_less": "So far this week: {count} scrolls less than last week.",
+  "friends.studied_more": "So far this week: {length} more study than last week.",
+  "friends.own_week": "{need} more minutes today and you are level with your own last week.",
+  "friends.streak": "{count} days in a row. Nice work.",
 
   "trouble.title": "The dashboard can't open",
   "trouble.text": "Another program uses port {port}.",
@@ -170,6 +176,8 @@
 
   "minutes_one": "{count} minute",
   "minutes_many": "{count} minutes",
+  "hours_one": "{count} hour",
+  "hours_many": "{count} hours",
   "tomorrow": "tomorrow",
   "yesterday": "yesterday",
   "mon": "Mon",

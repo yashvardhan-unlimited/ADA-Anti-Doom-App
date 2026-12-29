@@ -24,5 +24,7 @@ jobs:
           HTTP_PROXY: http://127.0.0.1:9
           NO_PROXY: 127.0.0.1,localhost
         run: python -m pytest -q
+      - name: A Postgres for the tests of friends.sql
+        run: npm install --no-save --ignore-scripts @electric-sql/pglite@0.6.4
       - name: JavaScript tests
         run: node --test

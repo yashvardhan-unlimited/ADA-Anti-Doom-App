@@ -100,6 +100,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | इस महीने | This month | `goals.month` |
 | याद रखें | Keep in mind | `goals.mind` |
 | और {count} और | and {count} more | `goals.more` |
+| आपका हफ़्ता | Your week | `friends.title` |
+| आज {name} की {length} पढ़ाई हुई। {need} मिनट और, तो आप बराबरी पर। | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| इस हफ़्ते अब तक: पिछले हफ़्ते से {count} scroll कम। | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| इस हफ़्ते अब तक: पिछले हफ़्ते से {length} ज़्यादा पढ़ाई। | So far this week: {length} more study than last week. | `friends.studied_more` |
+| आज {need} मिनट और, तो आप अपने पिछले हफ़्ते के बराबर। | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| लगातार {count} दिन। बहुत बढ़िया। | {count} days in a row. Nice work. | `friends.streak` |
 | डैशबोर्ड नहीं खुल रहा | The dashboard can't open | `trouble.title` |
 | कोई और प्रोग्राम पोर्ट {port} इस्तेमाल कर रहा है। | Another program uses port {port}. | `trouble.text` |
 | Shorts और Reels की लिमिट अब भी काम कर रही है। वह प्रोग्राम बंद करें, फिर ADA को बंद करके दोबारा चालू करें। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -172,6 +178,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} मिनट | {count} minute | `minutes_one` |
 | {count} मिनट | {count} minutes | `minutes_many` |
+| {count} घंटा | {count} hour | `hours_one` |
+| {count} घंटे | {count} hours | `hours_many` |
 | कल | tomorrow | `tomorrow` |
 | कल | yesterday | `yesterday` |
 | सोमवार | Mon | `mon` |
@@ -287,6 +295,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | এই মাসে | This month | `goals.month` |
 | মনে রাখবেন | Keep in mind | `goals.mind` |
 | আর আরও {count}টা | and {count} more | `goals.more` |
+| আপনার সপ্তাহ | Your week | `friends.title` |
+| আজ {name} {length} পড়াশোনা করেছেন। আর {need} মিনিট হলেই আপনি সমান সমান। | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| এই সপ্তাহে এখন পর্যন্ত: গত সপ্তাহের চেয়ে {count}টা scroll কম। | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| এই সপ্তাহে এখন পর্যন্ত: গত সপ্তাহের চেয়ে {length} বেশি পড়াশোনা। | So far this week: {length} more study than last week. | `friends.studied_more` |
+| আজ আর {need} মিনিট হলেই আপনি নিজের গত সপ্তাহের সমান। | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| টানা {count} দিন। খুব ভালো। | {count} days in a row. Nice work. | `friends.streak` |
 | ড্যাশবোর্ড খুলছে না | The dashboard can't open | `trouble.title` |
 | অন্য একটা প্রোগ্রাম পোর্ট {port} ব্যবহার করছে। | Another program uses port {port}. | `trouble.text` |
 | Shorts আর Reels-এর লিমিট এখনও কাজ করছে। ওই প্রোগ্রামটা বন্ধ করুন, তারপর ADA বন্ধ করে আবার চালু করুন। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -359,6 +373,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} মিনিট | {count} minute | `minutes_one` |
 | {count} মিনিট | {count} minutes | `minutes_many` |
+| {count} ঘণ্টা | {count} hour | `hours_one` |
+| {count} ঘণ্টা | {count} hours | `hours_many` |
 | কাল | tomorrow | `tomorrow` |
 | গতকাল | yesterday | `yesterday` |
 | সোমবার | Mon | `mon` |
@@ -458,6 +474,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | இந்த மாசம் | This month | `goals.month` |
 | மனசுல வச்சுக்கோங்க | Keep in mind | `goals.mind` |
 | இன்னும் {count} | and {count} more | `goals.more` |
+| உங்கள் வாரம் | Your week | `friends.title` |
+| {name} இன்னைக்கு {length} படிச்சிருக்காங்க. இன்னும் {need} நிமிடம் படிச்சா நீங்களும் சமம். | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| இந்த வாரம் இதுவரை: போன வாரத்தை விட {count} scroll குறைவு. | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| இந்த வாரம் இதுவரை: போன வாரத்தை விட {length} அதிகமா படிச்சிருக்கீங்க. | So far this week: {length} more study than last week. | `friends.studied_more` |
+| இன்னைக்கு இன்னும் {need} நிமிடம் படிச்சா உங்க போன வாரத்துக்கு சமம். | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| தொடர்ந்து {count} நாள். ரொம்ப நல்லா இருக்கு. | {count} days in a row. Nice work. | `friends.streak` |
 | டாஷ்போர்டு திறக்கவில்லை | The dashboard can't open | `trouble.title` |
 | வேறொரு புரோகிராம் போர்ட் {port}-ஐப் பயன்படுத்துகிறது. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels வரம்பு இன்னும் வேலை செய்கிறது. அந்த புரோகிராமை மூடிவிட்டு, ADA-வை மூடி மீண்டும் தொடங்குங்கள். | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -530,6 +552,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} நிமிடம் | {count} minute | `minutes_one` |
 | {count} நிமிடங்கள் | {count} minutes | `minutes_many` |
+| {count} மணி நேரம் | {count} hour | `hours_one` |
+| {count} மணி நேரம் | {count} hours | `hours_many` |
 | நாளை | tomorrow | `tomorrow` |
 | நேற்று | yesterday | `yesterday` |
 | திங்கள் | Mon | `mon` |
@@ -629,6 +653,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ఈ నెల | This month | `goals.month` |
 | గుర్తుపెట్టుకోండి | Keep in mind | `goals.mind` |
 | ఇంకా {count} | and {count} more | `goals.more` |
+| మీ వారం | Your week | `friends.title` |
+| {name} ఈ రోజు {length} చదివారు. ఇంకో {need} నిమిషాలు చదివితే మీరూ సమానం. | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| ఈ వారం ఇప్పటివరకు: పోయిన వారం కంటే {count} scrolls తక్కువ. | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| ఈ వారం ఇప్పటివరకు: పోయిన వారం కంటే {length} ఎక్కువ చదివారు. | So far this week: {length} more study than last week. | `friends.studied_more` |
+| ఈ రోజు ఇంకో {need} నిమిషాలు చదివితే మీ పోయిన వారంతో సమానం. | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| వరుసగా {count} రోజులు. చాలా బాగుంది. | {count} days in a row. Nice work. | `friends.streak` |
 | డాష్‌బోర్డ్ తెరుచుకోవడం లేదు | The dashboard can't open | `trouble.title` |
 | వేరే ప్రోగ్రామ్ పోర్ట్ {port} వాడుతోంది. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels లిమిట్ ఇంకా పనిచేస్తోంది. ఆ ప్రోగ్రామ్ మూసి, ADA ని మూసి మళ్ళీ మొదలుపెట్టండి. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -701,6 +731,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} నిమిషం | {count} minute | `minutes_one` |
 | {count} నిమిషాలు | {count} minutes | `minutes_many` |
+| {count} గంట | {count} hour | `hours_one` |
+| {count} గంటలు | {count} hours | `hours_many` |
 | రేపు | tomorrow | `tomorrow` |
 | నిన్న | yesterday | `yesterday` |
 | సోమవారం | Mon | `mon` |
@@ -800,6 +832,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ಈ ತಿಂಗಳು | This month | `goals.month` |
 | ನೆನಪಲ್ಲಿ ಇಟ್ಕೊಳ್ಳಿ | Keep in mind | `goals.mind` |
 | ಮತ್ತು ಇನ್ನೂ {count} | and {count} more | `goals.more` |
+| ನಿಮ್ಮ ವಾರ | Your week | `friends.title` |
+| {name} ಇವತ್ತು {length} ಓದಿದ್ದಾರೆ. ಇನ್ನು {need} ನಿಮಿಷ ಓದಿದರೆ ನೀವೂ ಸಮ. | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| ಈ ವಾರ ಇಲ್ಲಿಯವರೆಗೆ: ಕಳೆದ ವಾರಕ್ಕಿಂತ {count} scroll ಕಡಿಮೆ. | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| ಈ ವಾರ ಇಲ್ಲಿಯವರೆಗೆ: ಕಳೆದ ವಾರಕ್ಕಿಂತ {length} ಹೆಚ್ಚು ಓದಿದ್ದೀರಿ. | So far this week: {length} more study than last week. | `friends.studied_more` |
+| ಇವತ್ತು ಇನ್ನು {need} ನಿಮಿಷ ಓದಿದರೆ ನಿಮ್ಮ ಕಳೆದ ವಾರಕ್ಕೆ ಸಮ. | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| ಸತತ {count} ದಿನ. ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ. | {count} days in a row. Nice work. | `friends.streak` |
 | ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತಿಲ್ಲ | The dashboard can't open | `trouble.title` |
 | ಬೇರೊಂದು ಪ್ರೋಗ್ರಾಂ ಪೋರ್ಟ್ {port} ಬಳಸುತ್ತಿದೆ. | Another program uses port {port}. | `trouble.text` |
 | Shorts ಮತ್ತು Reels ಮಿತಿ ಈಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ. ಆ ಪ್ರೋಗ್ರಾಂ ಮುಚ್ಚಿ, ನಂತರ ADA ಮುಚ್ಚಿ ಮತ್ತೆ ಶುರು ಮಾಡಿ. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -872,6 +910,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} ನಿಮಿಷ | {count} minute | `minutes_one` |
 | {count} ನಿಮಿಷ | {count} minutes | `minutes_many` |
+| {count} ಗಂಟೆ | {count} hour | `hours_one` |
+| {count} ಗಂಟೆ | {count} hours | `hours_many` |
 | ನಾಳೆ | tomorrow | `tomorrow` |
 | ನಿನ್ನೆ | yesterday | `yesterday` |
 | ಸೋಮವಾರ | Mon | `mon` |
@@ -971,6 +1011,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ഈ മാസം | This month | `goals.month` |
 | ഓർക്കുക | Keep in mind | `goals.mind` |
 | പിന്നെ {count} കൂടി | and {count} more | `goals.more` |
+| നിങ്ങളുടെ ആഴ്ച | Your week | `friends.title` |
+| {name} ഇന്ന് {length} പഠിച്ചു. ഇനി {need} മിനിറ്റ് കൂടി പഠിച്ചാൽ നിങ്ങളും ഒപ്പമെത്തും. | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| ഈ ആഴ്ച ഇതുവരെ: കഴിഞ്ഞ ആഴ്ചയേക്കാൾ {count} scroll കുറവ്. | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| ഈ ആഴ്ച ഇതുവരെ: കഴിഞ്ഞ ആഴ്ചയേക്കാൾ {length} കൂടുതൽ പഠിച്ചു. | So far this week: {length} more study than last week. | `friends.studied_more` |
+| ഇന്ന് {need} മിനിറ്റ് കൂടി പഠിച്ചാൽ നിങ്ങളുടെ കഴിഞ്ഞ ആഴ്ചയ്ക്കൊപ്പമെത്തും. | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| തുടർച്ചയായി {count} ദിവസം. വളരെ നന്നായി. | {count} days in a row. Nice work. | `friends.streak` |
 | ഡാഷ്‌ബോർഡ് തുറക്കുന്നില്ല | The dashboard can't open | `trouble.title` |
 | മറ്റൊരു പ്രോഗ്രാം പോർട്ട് {port} ഉപയോഗിക്കുന്നു. | Another program uses port {port}. | `trouble.text` |
 | Shorts, Reels പരിധി ഇപ്പോഴും പ്രവർത്തിക്കുന്നുണ്ട്. ആ പ്രോഗ്രാം അടയ്ക്കുക, എന്നിട്ട് ADA അടച്ച് വീണ്ടും തുടങ്ങുക. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -1043,6 +1089,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} മിനിറ്റ് | {count} minute | `minutes_one` |
 | {count} മിനിറ്റ് | {count} minutes | `minutes_many` |
+| {count} മണിക്കൂർ | {count} hour | `hours_one` |
+| {count} മണിക്കൂർ | {count} hours | `hours_many` |
 | നാളെ | tomorrow | `tomorrow` |
 | ഇന്നലെ | yesterday | `yesterday` |
 | തിങ്കളാഴ്ച | Mon | `mon` |
@@ -1142,6 +1190,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | या महिन्यात | This month | `goals.month` |
 | लक्षात ठेवा | Keep in mind | `goals.mind` |
 | आणि आणखी {count} | and {count} more | `goals.more` |
+| तुमचा आठवडा | Your week | `friends.title` |
+| आज {name} यांचा {length} अभ्यास झाला. आणखी {need} मिनिटे, आणि तुम्ही बरोबरीत. | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| या आठवड्यात आतापर्यंत: मागच्या आठवड्यापेक्षा {count} scroll कमी. | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| या आठवड्यात आतापर्यंत: मागच्या आठवड्यापेक्षा {length} जास्त अभ्यास. | So far this week: {length} more study than last week. | `friends.studied_more` |
+| आज आणखी {need} मिनिटे, आणि तुम्ही तुमच्या मागच्या आठवड्याच्या बरोबरीत. | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| सलग {count} दिवस. खूप छान. | {count} days in a row. Nice work. | `friends.streak` |
 | डॅशबोर्ड उघडत नाही | The dashboard can't open | `trouble.title` |
 | दुसरा एक प्रोग्राम पोर्ट {port} वापरत आहे. | Another program uses port {port}. | `trouble.text` |
 | Shorts आणि Reels ची मर्यादा अजूनही काम करते. तो प्रोग्राम बंद करा, मग ADA बंद करून पुन्हा सुरू करा. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -1214,6 +1268,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} मिनिट | {count} minute | `minutes_one` |
 | {count} मिनिटे | {count} minutes | `minutes_many` |
+| {count} तास | {count} hour | `hours_one` |
+| {count} तास | {count} hours | `hours_many` |
 | उद्या | tomorrow | `tomorrow` |
 | काल | yesterday | `yesterday` |
 | सोमवार | Mon | `mon` |
@@ -1324,6 +1380,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | આ મહિને | This month | `goals.month` |
 | યાદ રાખો | Keep in mind | `goals.mind` |
 | અને બીજા {count} | and {count} more | `goals.more` |
+| તમારું અઠવાડિયું | Your week | `friends.title` |
+| આજે {name} નો {length} અભ્યાસ થયો. હજી {need} મિનિટ, અને તમે બરાબરી પર. | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| આ અઠવાડિયે અત્યાર સુધી: ગયા અઠવાડિયા કરતાં {count} scroll ઓછા. | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| આ અઠવાડિયે અત્યાર સુધી: ગયા અઠવાડિયા કરતાં {length} વધુ અભ્યાસ. | So far this week: {length} more study than last week. | `friends.studied_more` |
+| આજે હજી {need} મિનિટ, અને તમે તમારા ગયા અઠવાડિયાની બરાબર. | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| સતત {count} દિવસ. ખૂબ સરસ. | {count} days in a row. Nice work. | `friends.streak` |
 | ડેશબોર્ડ ખૂલતું નથી | The dashboard can't open | `trouble.title` |
 | બીજો કોઈ પ્રોગ્રામ પોર્ટ {port} વાપરે છે. | Another program uses port {port}. | `trouble.text` |
 | Shorts અને Reels ની લિમિટ હજી કામ કરે છે. તે પ્રોગ્રામ બંધ કરો, પછી ADA બંધ કરીને ફરી ચાલુ કરો. | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -1396,6 +1458,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} મિનિટ | {count} minute | `minutes_one` |
 | {count} મિનિટ | {count} minutes | `minutes_many` |
+| {count} કલાક | {count} hour | `hours_one` |
+| {count} કલાક | {count} hours | `hours_many` |
 | કાલે | tomorrow | `tomorrow` |
 | ગઈકાલે | yesterday | `yesterday` |
 | સોમવાર | Mon | `mon` |
@@ -1504,6 +1568,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ਇਸ ਮਹੀਨੇ | This month | `goals.month` |
 | ਯਾਦ ਰੱਖੋ | Keep in mind | `goals.mind` |
 | ਅਤੇ {count} ਹੋਰ | and {count} more | `goals.more` |
+| ਤੁਹਾਡਾ ਹਫ਼ਤਾ | Your week | `friends.title` |
+| ਅੱਜ {name} ਦੀ {length} ਪੜ੍ਹਾਈ ਹੋਈ। {need} ਮਿੰਟ ਹੋਰ, ਤਾਂ ਤੁਸੀਂ ਬਰਾਬਰੀ 'ਤੇ। | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| ਇਸ ਹਫ਼ਤੇ ਹੁਣ ਤੱਕ: ਪਿਛਲੇ ਹਫ਼ਤੇ ਨਾਲੋਂ {count} scroll ਘੱਟ। | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| ਇਸ ਹਫ਼ਤੇ ਹੁਣ ਤੱਕ: ਪਿਛਲੇ ਹਫ਼ਤੇ ਨਾਲੋਂ {length} ਵੱਧ ਪੜ੍ਹਾਈ। | So far this week: {length} more study than last week. | `friends.studied_more` |
+| ਅੱਜ {need} ਮਿੰਟ ਹੋਰ, ਤਾਂ ਤੁਸੀਂ ਆਪਣੇ ਪਿਛਲੇ ਹਫ਼ਤੇ ਦੇ ਬਰਾਬਰ। | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| ਲਗਾਤਾਰ {count} ਦਿਨ। ਬਹੁਤ ਵਧੀਆ। | {count} days in a row. Nice work. | `friends.streak` |
 | ਡੈਸ਼ਬੋਰਡ ਨਹੀਂ ਖੁੱਲ੍ਹ ਰਿਹਾ | The dashboard can't open | `trouble.title` |
 | ਕੋਈ ਹੋਰ ਪ੍ਰੋਗਰਾਮ ਪੋਰਟ {port} ਵਰਤ ਰਿਹਾ ਹੈ। | Another program uses port {port}. | `trouble.text` |
 | Shorts ਅਤੇ Reels ਦੀ ਲਿਮਿਟ ਹਾਲੇ ਵੀ ਕੰਮ ਕਰ ਰਹੀ ਹੈ। ਉਹ ਪ੍ਰੋਗਰਾਮ ਬੰਦ ਕਰੋ, ਫਿਰ ADA ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਚਾਲੂ ਕਰੋ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -1576,6 +1646,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} ਮਿੰਟ | {count} minute | `minutes_one` |
 | {count} ਮਿੰਟ | {count} minutes | `minutes_many` |
+| {count} ਘੰਟਾ | {count} hour | `hours_one` |
+| {count} ਘੰਟੇ | {count} hours | `hours_many` |
 | ਕੱਲ੍ਹ | tomorrow | `tomorrow` |
 | ਕੱਲ੍ਹ | yesterday | `yesterday` |
 | ਸੋਮਵਾਰ | Mon | `mon` |
@@ -1689,6 +1761,12 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | ଏହି ମାସରେ | This month | `goals.month` |
 | ମନେ ରଖନ୍ତୁ | Keep in mind | `goals.mind` |
 | ଏବଂ ଆଉ {count}ଟି | and {count} more | `goals.more` |
+| ଆପଣଙ୍କ ସପ୍ତାହ | Your week | `friends.title` |
+| ଆଜି {name} {length} ପଢ଼ିଛନ୍ତି। ଆଉ {need} ମିନିଟ ପଢ଼ିଲେ ଆପଣ ବି ସମାନ। | {name} studied {length} today. {need} more minutes and you catch up. | `friends.catch_up` |
+| ଏହି ସପ୍ତାହରେ ଏପର୍ଯ୍ୟନ୍ତ: ଗତ ସପ୍ତାହଠାରୁ {count} scroll କମ୍। | So far this week: {count} scrolls less than last week. | `friends.scrolled_less` |
+| ଏହି ସପ୍ତାହରେ ଏପର୍ଯ୍ୟନ୍ତ: ଗତ ସପ୍ତାହଠାରୁ {length} ଅଧିକ ପଢ଼ା। | So far this week: {length} more study than last week. | `friends.studied_more` |
+| ଆଜି ଆଉ {need} ମିନିଟ ପଢ଼ିଲେ ଆପଣ ନିଜ ଗତ ସପ୍ତାହ ସହ ସମାନ। | {need} more minutes today and you are level with your own last week. | `friends.own_week` |
+| ଲଗାତାର {count} ଦିନ। ବହୁତ ଭଲ। | {count} days in a row. Nice work. | `friends.streak` |
 | ଡ୍ୟାସବୋର୍ଡ ଖୋଲୁନାହିଁ | The dashboard can't open | `trouble.title` |
 | ଅନ୍ୟ ଏକ ପ୍ରୋଗ୍ରାମ ପୋର୍ଟ {port} ବ୍ୟବହାର କରୁଛି। | Another program uses port {port}. | `trouble.text` |
 | Shorts ଓ Reels ର ସୀମା ଏବେ ବି କାମ କରୁଛି। ସେହି ପ୍ରୋଗ୍ରାମ ବନ୍ଦ କରନ୍ତୁ, ତାପରେ ADA ବନ୍ଦ କରି ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ। | The limit for Shorts and Reels still works. Close that program, then quit ADA and start it again. | `trouble.why` |
@@ -1761,6 +1839,8 @@ Languages: [हिन्दी (Hindi)](#hindi), [বাংলা (Bengali)](#be
 | Other | Other | `type.other` |
 | {count} ମିନିଟ | {count} minute | `minutes_one` |
 | {count} ମିନିଟ | {count} minutes | `minutes_many` |
+| {count} ଘଣ୍ଟା | {count} hour | `hours_one` |
+| {count} ଘଣ୍ଟା | {count} hours | `hours_many` |
 | କାଲି | tomorrow | `tomorrow` |
 | ଗତକାଲି | yesterday | `yesterday` |
 | ସୋମବାର | Mon | `mon` |

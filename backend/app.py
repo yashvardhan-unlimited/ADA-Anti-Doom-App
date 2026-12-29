@@ -26,13 +26,14 @@ from PIL import ImageDraw, ImageFont
 from . import lines, logo, pet, pet_talk, rules, running, sarvam, startup, themes, ui, voices, window
 from .alarms import RING_SECONDS, Alarms
 from .blocker import InputBlocker
-from .cards import ASIDE, DISTRACTION, ENTRY, GOALS, GROUP, GUARD, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
+from .cards import ASIDE, DISTRACTION, ENTRY, FRIENDS, GOALS, GROUP, GUARD, KEEP, LOCK, NOTICE, NUDGE, QUESTION, REMINDER, UNSURE, Card, Deck
 from .day import Day
 from .feed import Decision, Feed
 from .focus.groups import TYPES, is_neutral, site_of
 from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
+from .friends import Friends
 from .goals import Goals
 from .health import WINDOW, Errors, Keeper, Part, checks, online
 from .guard import MORE_MINUTES, SPARE, STOP, WAIT_MINUTES, Guard
@@ -121,6 +122,7 @@ class App:
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
         self.sync = Sync(self.store, self.planner, self.goals, self.settings_changed, lambda settings: Settings(**settings), day=Day(self.store, self.screen, self.tracker).look)
+        self.friends = Friends(self.store, self.sync, self.tracker, self.planner, self.nothing_else_matters, lambda *said: self.cards.put(Card(FRIENDS, None, said)))
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,
                          self.voice_settings, self.voice.tell, self.voice.hush, lambda: self.own.recording or mic_in_use())
@@ -277,11 +279,20 @@ class App:
             where = position_text(paused.position)
             self.speak(self.voice.say, lambda settings, task: nudge_line(settings, task, where))
 
+    def count_scroll(self, before):
+        """For Friends, and only a number in memory. The lock goes on whatever happens here."""
+        try:
+            if self.feed.state["scrolls"] > rules.fresh(before, now_ms())["scrolls"]:
+                self.friends.scrolled()
+        except Exception:
+            logging.exception("friends")
+
     def look_at_page(self, hwnd, title, page):
         before = self.feed.state
         decision = self.feed.see(page.tab, page.url, now_ms(), page.typed)
         if self.feed.state is not before:
             self.keep_feed()
+            self.count_scroll(before)
             if decision.locked:
                 self.speak(self.voice.say)
 
@@ -472,6 +483,15 @@ class App:
 
     def uncover(self):
         self.guard.cover = None
+
+    def nothing_else_matters(self):
+        """May the robot say something about friends? Not in a call, a lock, a study session, at night, or while I'm away. If ADA can't tell: no."""
+        try:
+            return not (self.tracker.session or rules.is_locked(self.feed.state, now_ms()) or self.guard.cover or self.alarms.ringing() or self.talk.now()
+                        or self.away[0] >= 60 or is_night(time.time(), self.planner.hours()) or mic_in_use() or mic_in_use(SCREEN_USE))
+        except Exception:
+            logging.exception("friends")
+            return False
 
     # --- When something goes wrong ---
 
@@ -689,6 +709,8 @@ class App:
             return self.planner.question(card.data) is not None
         if card.kind == REMINDER:
             return self.planner.reminder(card.data) is not None
+        if card.kind == FRIENDS:
+            return self.nothing_else_matters()
         if card.kind in KEEP:
             return True
         kind, now, then = card.kind, self.view, card.view
@@ -759,6 +781,13 @@ class App:
             self.overlay.show_card(view, say("goals.title"), data, "", [(say("ok"), lambda: None), (say("goals.open"), lambda: window.show(DASHBOARD_URL))],
                                    PLANNER_SECONDS)
             return
+        if kind == FRIENDS:
+            line, blanks = data
+            if "minutes" in blanks:
+                blanks = {**blanks, "length": lines.long_length(ui.look.language, blanks["minutes"])}
+            self.overlay.show_card(view, say("friends.title"), say(line, **blanks), "", [(say("ok"), lambda: None), (say("goals.open"), lambda: self.open_page("friends"))],
+                                   PLANNER_SECONDS)
+            return
         if kind in (QUESTION, REMINDER, NOTICE):
             self.show_planner_card(kind, data)
             return
@@ -800,7 +829,7 @@ class App:
     def reply_to(self, card):
         """The button "Reply", or None for cards that only a button can answer."""
         about_ada = card.kind == NOTICE and card.data.get("title")
-        if card.kind in (GROUP, UNSURE) or about_ada or not sarvam.read_key():
+        if card.kind in (GROUP, UNSURE, FRIENDS) or about_ada or not sarvam.read_key():
             return None
 
         def pressed():
@@ -898,7 +927,7 @@ class App:
         self.api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
                               wanted=self.wanted_page, guard=self.guard, new_version=self.updates, talk=self.talk.start, health=self.health, errors=self.errors.recent,
-                              own=self.own, preview=self.preview, sync=self.sync)
+                              own=self.own, preview=self.preview, sync=self.sync, friends=self.friends)
         for part in (Part("page", self.serve, every=0, patience=None),
                      Part("lock", self.watch, POLL_SECONDS, self.open_eyes, self.let_go, patience=20),
                      Part("timetable", self.keep_time),
@@ -928,6 +957,7 @@ class App:
         self.keeper.add(Part("windows", self.watch_windows, every=5))
         threading.Thread(target=self.keeper.watch, daemon=True).start()
         threading.Thread(target=self.sync.run, args=(self.stopping,), daemon=True).start()
+        threading.Thread(target=self.friends.run, args=(self.stopping,), daemon=True).start()
         try:
             self.root.mainloop()
         finally:

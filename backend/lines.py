@@ -37,6 +37,13 @@ def length(language, seconds):
     return say(language, "minutes_one" if minutes == 1 else "minutes_many", count=minutes)
 
 
+def long_length(language, minutes):
+    """2 hours 5 minutes"""
+    hours, rest = divmod(minutes, 60)
+    parts = [say(language, "hours_one" if hours == 1 else "hours_many", count=hours)] if hours else []
+    return " ".join([*parts, *([length(language, rest * 60)] if rest or not hours else [])])
+
+
 def kind(language, what):
     """The name of a type, such as Games, or of an app"""
     return say(language, f"type.{what}") if f"type.{what}" in LANGUAGES[ENGLISH]["lines"] else what.removesuffix(".exe")

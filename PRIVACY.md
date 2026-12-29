@@ -50,6 +50,17 @@ After you sign out, ADA keeps a list of short codes on this laptop that tell her
 
 The database is at [Supabase](https://supabase.com/privacy). ADA's developer runs it and could read it. With a [Supabase project of your own](docs/sync.md), only you can. "Delete my account" in My ADA deletes everything online. "Delete the online copy" in the app deletes your tasks there, but not the account. "Delete my data" only deletes what is on this laptop.
 
+**Friends** is off until you turn it on, and needs an account.
+- **An accepted friend sees only:** your display name, study minutes, scrolls, finished tasks and streak, for today and this week, and the points that come from them. The page shows you this before you turn it on.
+- **A friend never sees** the names of tasks, goals, videos, apps or websites, your email, or at what time you did something.
+- **Someone whose friend code you try** sees your display name in your request, if the code is right. A person you block or don't accept gets no message, and nobody is told whether a code exists.
+- **What ADA sends online,** every 5 minutes while Friends is on: the numbers of the last 8 days, never from before the day you turned it on, a random name for the laptop, and how far your clock is from world time. Also which minutes of the day you studied, so that two laptops don't count the same minute twice. Friends never get those minutes, but the person who runs the database could read them.
+- **How long it stays:** the minutes of the day for 8 days, the daily totals for 60, and when you tried a friend code for an hour. Old entries are deleted when anyone's ADA next connects.
+- **"Hide me this week"** deletes this week's numbers online at once. **"Turn Friends off"**, "Delete the online copy" and "Delete my account" delete your name, code, friends and numbers online. Only two things stay after "Turn Friends off": the times of your tries of the last hour, and that someone else blocked you, with the name you had then. Deleting the account deletes those too. "Delete my data" and signing out only stop sending, so turn Friends off first if the numbers should go too.
+- **On this laptop** ADA counts your scrolls per day for 8 days, only while Friends is on.
+- Sarvam gets nothing of it, not even your friends' names.
+- While Friends is off and you are signed in, ADA asks the database once an hour whether another laptop of yours turned it on.
+
 **The website** has no tracking and no cookies. My ADA remembers your sign-in in that browser tab, or on the device if you tick "Stay signed in". The browser also remembers if you chose the Dark or the Classic look. The Download page asks GitHub for the newest version. Vercel hosts the pages and sees your internet address, as every host does.
 
 **Try it now** on the website sends what you write there to ADA's small server at Render, and from there to Sarvam AI. ADA doesn't save it: the plan is only in that browser tab. The server counts requests for each internet address, in memory only, until midnight. It sleeps when nobody visits, so the home page and the Try page call it to wake it. Render then sees your internet address too.

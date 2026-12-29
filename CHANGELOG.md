@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+### New
+- **Friends** (Beta): a small board with people you accepted. It is off until you turn it on, shows you first what friends will see, and never shows tasks, apps, videos or times of day. Points for study and finished tasks, fewer for scrolling. Hide yourself for a week, remove or block anyone, or turn it off at any time. The database needs [friends.sql](docs/website.md) once.
+
 ## 1.2.0
 
 ### Safer

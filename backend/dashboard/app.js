@@ -39,6 +39,7 @@ function openTab(tab, focus) {
   window.showHealth?.();
   window.showVoices?.();
   window.lookSync?.();
+  window.lookFriends?.();
   history.replaceState(null, '', '#/' + tab.id.slice(4));   // with a /, or the browser scrolls to that section
   if (focus) tab.focus();
 }

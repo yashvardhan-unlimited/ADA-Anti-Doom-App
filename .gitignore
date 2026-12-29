@@ -17,6 +17,10 @@ backend/audio_cache/
 *.wav
 *.mp3
 
+# for the tests of friends.sql
+node_modules/
+package-lock.json
+
 # packaged app
 build/
 dist/

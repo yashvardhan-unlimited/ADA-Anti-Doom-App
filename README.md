@@ -60,7 +60,7 @@ The model suggests and ADA decides. Fixed rules check every choice: no overlaps,
 
 - **ADA sees** which app or website is in front, its title, and when you last used the keyboard or mouse.
 - **She never** records what you type, takes screenshots, listens by herself or saves full web addresses.
-- **Your data stays on your laptop,** unless you make an account. An account keeps your tasks, goals and some settings online.
+- **Your data stays on your laptop,** unless you make an account. An account keeps your tasks, goals and some settings online. **Friends** is off until you turn it on, and shows accepted friends a few totals, never what you did.
 - **Sarvam gets** only what a feature needs, such as the title of a video or your spoken plan, and only if you add a key.
 - **Your key** is in Windows Credential Manager. **Delete my data** in Settings removes it with everything else.
 

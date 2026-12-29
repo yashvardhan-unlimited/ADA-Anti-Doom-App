@@ -30,6 +30,7 @@
       <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
       <button role="tab" id="tab-bot" aria-controls="bot-page"><i aria-hidden="true">&#xE99A;</i>Bot</button>
       <button role="tab" id="tab-voices" aria-controls="voices-page"><i aria-hidden="true">&#xE767;</i>Voices</button>
+      <button role="tab" id="tab-friends" aria-controls="friends-page"><i aria-hidden="true">&#xE716;</i>Friends</button>
       <button role="tab" id="tab-account" aria-controls="account-page"><i aria-hidden="true">&#xE77B;</i>Account</button>
       <button role="tab" id="tab-settings" aria-controls="settings-page"><i aria-hidden="true">&#xE713;</i>Settings<small id="update-badge" hidden>Update</small></button>
     </nav>
@@ -326,6 +327,64 @@
         <button id="voice-talk" type="button" class="quiet"><i aria-hidden="true">&#xE720;</i>Talk to ADA</button>
       </div>
     </section>
+    <section id="friends-page" role="tabpanel" aria-labelledby="tab-friends" hidden>
+      <div class="page-head"><h2>Friends <small class="tag">Beta</small></h2><p class="soft">A small board for you and people you know. It is off until you turn it on. The numbers come from each person's own laptop, so it's a friendly board and not a contest with prizes.</p></div>
+      <p id="friends-trouble" class="error" role="alert"></p>
+      <div id="friends-off" class="panel">
+        <h3>This is what friends will see</h3>
+        <ul id="friends-preview" class="friends-board"></ul>
+        <p class="soft">Only these: your display name, study minutes, scrolls, finished tasks and streak, for today and this week, and the points that come from them. Nothing from before today.</p>
+        <p class="soft"><strong>Friends never see</strong> the names of tasks, goals, videos, apps or websites, your email, or at what time you did something.</p>
+        <p class="soft"><strong>What goes online:</strong> those numbers, and for 8 days which minutes of the day you studied, so that two laptops don't count the same minute twice. Friends never get those minutes. The person who runs ADA's online database could read them.</p>
+        <p id="friends-account">You need an ADA account for this. <button type="button" class="link" data-tab="tab-account">Sign in or make one</button></p>
+        <form id="friends-start" autocomplete="off">
+          <label>Display name <input id="friends-new-name" minlength="2" maxlength="20" required></label>
+          <p class="soft">Friends see it, and so does anyone whose friend code you try.</p>
+          <button>Turn Friends on</button>
+        </form>
+      </div>
+      <div id="friends-on" hidden>
+        <div id="friends-hidden" class="note" hidden><span><strong>You are hidden until Monday.</strong> Nobody sees you, and you don't see the board. Your numbers of this week are deleted online.</span><button id="friends-show" type="button">Show me again</button></div>
+        <div id="friends-visible">
+          <ul id="friends-board" class="friends-board"></ul>
+          <p id="friends-alone" class="soft">Nobody else is here at the moment. Friends who hide this week, or whose ADA was off, aren't on the board.</p>
+          <p id="friends-last" class="soft"></p>
+        </div>
+        <details class="friends-rules"><summary>How the points work</summary>
+          <ul class="plain">
+            <li>1 point for each minute of effective study, for at most 360 minutes a day. Sleep is worth more than minute 361.</li>
+            <li>20 points for each finished task, for at most 5 tasks a day.</li>
+            <li>Minus 2 points for each scroll after the first 10 of a day.</li>
+            <li>A day never goes below 0. The week is Monday to Sunday, and starts again at 0.</li>
+            <li>A streak is days in a row with 25 minutes of study or one finished task.</li>
+          </ul></details>
+        <div id="friends-asks-part" class="panel" hidden><h3>They want to be your friend</h3><ul id="friends-asks" class="friends-list"></ul></div>
+        <div class="panel">
+          <h3>Add a friend</h3>
+          <form id="friends-add" autocomplete="off"><label>Their friend code <input id="friends-code-in" maxlength="20" placeholder="ABCDE-23456" spellcheck="false" required></label>
+            <button>Send request</button></form>
+          <p class="soft">It counts only after they accept. They see your display name.</p>
+          <h3>Your code</h3>
+          <div class="line"><strong id="friends-code" class="friends-code"></strong><button id="friends-copy" type="button">Copy</button><button id="friends-renew" type="button" class="quiet">Make a new one</button></div>
+          <p class="soft">Give it only to people you know. After a new one, the old one no longer works. Your friends stay.</p>
+        </div>
+        <div class="panel">
+          <h3 id="friends-count"></h3>
+          <ul id="friends-list" class="friends-list"></ul>
+          <details id="friends-blocked-part"><summary>Blocked</summary><ul id="friends-blocked" class="friends-list"></ul></details>
+        </div>
+        <div class="panel">
+          <h3>You</h3>
+          <form id="friends-me" autocomplete="off"><label>Display name <input id="friends-name" minlength="2" maxlength="20" required></label><button class="quiet">Save</button></form>
+          <label class="tick"><input id="friends-messages" type="checkbox"> The robot may say something about it, at most once a day</label>
+          <p class="soft">Never during a call, a lock, a study session or at night.</p>
+          <div class="line"><button id="friends-hide" type="button" class="quiet">Hide me this week</button><button id="friends-stop" type="button" class="quiet danger">Turn Friends off</button></div>
+          <p class="soft">Hiding works at once: it deletes this week's numbers online, and you don't see the board either.</p>
+        </div>
+      </div>
+      <p id="friends-said" class="soft" role="status"></p>
+    </section>
+
     <section id="account-page" role="tabpanel" aria-labelledby="tab-account" hidden>
       <div class="page-head"><h2>Account <small class="tag">Beta</small></h2><p class="soft">The same tasks and goals on all your laptops, and on the website. You don't need an account: without one, everything stays on this laptop. Accounts are new: keep your password safe, because ADA can't send you a new password yet.</p></div>
       <div id="sync" class="panel">
@@ -454,8 +513,13 @@
 
   <dialog id="sync-sure" aria-labelledby="sync-sure-title">
     <h2 id="sync-sure-title">Delete the online copy?</h2>
-    <p>Your laptops keep their own data, but they no longer tell each other what changed.</p>
+    <p>Your laptops keep their own data, but they no longer tell each other what changed. If you use Friends, that is deleted too.</p>
     <div class="line"><button id="sync-yes" type="button" class="danger">Delete it</button><button id="sync-no" type="button" class="quiet">Cancel</button></div>
+  </dialog>
+  <dialog id="friends-sure" aria-labelledby="friends-sure-title">
+    <h2 id="friends-sure-title">Turn Friends off?</h2>
+    <p>This deletes your display name, your code, your friends and all your numbers online, at once. Your timetable stays as it is.</p>
+    <div class="line"><button id="friends-yes" type="button" class="danger">Turn it off</button><button id="friends-no" type="button" class="quiet">Cancel</button></div>
   </dialog>
   <dialog id="delete" aria-labelledby="delete-title">
     <h2 id="delete-title"></h2>
@@ -590,5 +654,6 @@
   <script src="bot.js"></script>
   <script src="voice.js"></script>
   <script src="sync.js"></script>
+  <script src="friends.js"></script>
 </body>
 </html>
