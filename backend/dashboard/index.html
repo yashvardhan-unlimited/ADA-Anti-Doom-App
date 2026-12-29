@@ -26,6 +26,7 @@
     <nav role="tablist" aria-label="Pages">
       <button role="tab" id="tab-plan" aria-controls="plan"><i aria-hidden="true">&#xE787;</i>Timetable</button>
       <button role="tab" id="tab-tasks" aria-controls="tasks-page"><i aria-hidden="true">&#xE9D5;</i>All tasks</button>
+      <button role="tab" id="tab-roads" aria-controls="roads-page"><i aria-hidden="true">&#xE7C1;</i>Goal plans</button>
       <button role="tab" id="tab-alarms" aria-controls="alarms-page"><i aria-hidden="true">&#xEA8F;</i>Alarms</button>
       <button role="tab" id="tab-screen" aria-controls="screen-page"><i aria-hidden="true">&#xE916;</i>Screen time</button>
       <button role="tab" id="tab-bot" aria-controls="bot-page"><i aria-hidden="true">&#xE99A;</i>Bot</button>
@@ -144,6 +145,42 @@
         <button type="button" class="ghost" data-tab="tab-screen">Attention span <b id="tile-span">...</b></button>
         <button type="button" class="ghost" data-tab="tab-alarms">Next alarm <b id="tile-alarm">...</b></button>
       </p>
+    </section>
+
+    <section id="roads-page" role="tabpanel" aria-labelledby="tab-roads" hidden>
+      <div class="page-head"><h2>Goal plans</h2>
+        <p class="soft">Type a goal. ADA makes exact tasks for each week, and puts the next 7 days into your timetable.</p></div>
+      <form id="road-form" class="quick" autocomplete="off">
+        <label for="road-goal"><strong>What do you want to reach?</strong></label>
+        <div class="composer">
+          <textarea id="road-goal" rows="1" maxlength="200" placeholder="For example: Finish the TOC syllabus by 31 January"></textarea>
+          <button id="road-next">Next</button>
+        </div>
+        <div id="road-asks" hidden>
+          <div class="fields">
+            <label data-ask="videos">How many videos are there? <input id="road-videos" type="number" min="1" max="500"></label>
+            <label data-ask="videos">Minutes for each video, about <input id="road-length" type="number" min="1" max="600"></label>
+            <label data-ask="know">What do you know already? <input id="road-know" maxlength="1000" placeholder="For example: Python and basic maths"></label>
+            <label data-ask="minutes">Minutes for each day <input id="road-minutes" type="number" min="15" max="480" step="5" value="60"></label>
+            <label data-ask="until">Finish by <input id="road-until" type="date"></label>
+          </div>
+          <details><summary>Paste a syllabus (optional)</summary>
+            <textarea id="road-syllabus" rows="6" aria-label="Syllabus" placeholder="Unit 1: ..."></textarea></details>
+          <p class="soft">Your goal, these answers and the syllabus go to Sarvam 105B, which writes the plan.</p>
+          <div class="line"><button id="road-make">Make my plan</button><button id="road-stop" type="button" class="quiet">Cancel</button></div>
+        </div>
+        <p id="road-state" class="soft" role="status"></p>
+      </form>
+      <div id="road-draft" hidden>
+        <h3>Is this plan right?</h3>
+        <p class="soft">Nothing is in your timetable yet. Change or delete any line first.</p>
+        <label>Short name <input id="road-name" maxlength="60"></label>
+        <div id="road-weeks"></div>
+        <p id="road-sum" class="soft"></p>
+        <div id="road-late" class="note" role="alert" hidden><span id="road-late-text"></span><button id="road-late-use" type="button"></button></div>
+        <div class="line"><button id="road-use" type="button">Use this plan</button><button id="road-drop" type="button" class="quiet">Cancel</button></div>
+      </div>
+      <div id="roads"></div>
     </section>
 
     <section id="alarms-page" role="tabpanel" aria-labelledby="tab-alarms" hidden>
@@ -585,6 +622,7 @@
   <script src="plan.js"></script>
   <script src="tasks.js"></script>
   <script src="goals.js"></script>
+  <script src="roadmap.js"></script>
   <script src="alarms.js"></script>
   <script src="screen.js"></script>
   <script src="bot.js"></script>

@@ -509,3 +509,14 @@ kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px soli
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 #sync-off .joined { width: fit-content; margin-bottom: 18px; } #sync-own { margin-top: 18px; } #sync-own summary { cursor: pointer; } #sync-own p { margin-top: 12px; }
+
+/* Goal plans */
+#road-asks { margin-top: 16px; } #road-asks details { margin: 0 0 14px; } #road-asks summary { cursor: pointer; } #road-asks [hidden] { display: none; }
+#road-draft { max-width: 760px; } #road-name { max-width: 320px; }
+.road-week { margin-bottom: 18px; } .road-week h4, .road h4 { margin: 14px 0 6px; } .road-week h4 small { margin-left: 8px; font-weight: 400; }
+.road-line { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.road-line input { min-width: 0; margin: 0; } .road-line input[type=number] { flex: none; width: 84px; } .road-line button { flex: none; padding: 8px; }
+.road > details { margin-top: 14px; } .road summary { cursor: pointer; } .road > small { display: block; }
+.road-topics li { border: 0; padding: 0; } .road-topics label { display: flex; gap: 12px; align-items: center; width: 100%; margin: 0; padding: 7px 0; color: var(--text); cursor: pointer; }
+.road-topics small { margin-left: auto; white-space: nowrap; } .road-topics .done span { color: var(--soft); text-decoration: line-through; }
+.road details > button { margin-top: 14px; }

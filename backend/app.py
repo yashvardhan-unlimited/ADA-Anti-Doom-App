@@ -34,6 +34,7 @@ from .focus.engine import AWAY_SECONDS
 from .focus.screen import Screen
 from .focus.tracker import Tracker, position_text
 from .goals import Goals
+from .roadmap import Roadmaps
 from .health import WINDOW, Errors, Keeper, Part, checks, online
 from .guard import MORE_MINUTES, SPARE, STOP, WAIT_MINUTES, Guard
 from .pet_senses import Senses, doing_of, is_night, is_pdf
@@ -120,6 +121,7 @@ class App:
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
+        self.roadmaps = Roadmaps(self.planner)
         self.sync = Sync(self.store, self.planner, self.goals, self.settings_changed, lambda settings: Settings(**settings), day=Day(self.store, self.screen, self.tracker).look)
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,
@@ -413,6 +415,15 @@ class App:
         return planner_llm.choose(plan, now, hours, language) if sarvam.read_key() else []
 
     # --- Planner thread ---
+
+    def keep_plans(self):
+        """The plans for my goals have their own thread. Nothing else in ADA waits for it."""
+        if self.sync.fresh():
+            self.roadmaps.tick()
+        if self.windows.idle_seconds() < 60:
+            text = self.roadmaps.news()
+            if text:
+                self.cards.put(Card(GOALS, None, text))
 
     def keep_time(self):
         if self.sync.fresh():
@@ -898,10 +909,11 @@ class App:
         self.api = create_app(self.store, self.tracker, self.settings_changed, self.planner,
                          on_forget=self.forget, alarms=self.alarms, screen=self.screen, goals=self.goals,
                               wanted=self.wanted_page, guard=self.guard, new_version=self.updates, talk=self.talk.start, health=self.health, errors=self.errors.recent,
-                              own=self.own, preview=self.preview, sync=self.sync)
+                              own=self.own, preview=self.preview, sync=self.sync, roadmaps=self.roadmaps)
         for part in (Part("page", self.serve, every=0, patience=None),
                      Part("lock", self.watch, POLL_SECONDS, self.open_eyes, self.let_go, patience=20),
                      Part("timetable", self.keep_time),
+                     Part("goal plans", self.keep_plans, every=60, patience=200),
                      Part("alarms", self.alarms.tick),
                      Part("guard", self.keep_guard, clean=self.uncover)):
             self.keeper.add(part)

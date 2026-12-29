@@ -79,3 +79,24 @@ def test_without_a_video_to_find_the_page_is_covered_after_a_moment(app):
 def test_no_key_goes_into_a_text_box(app):
     app.typing = True
     assert app.at(0, "up") is None and app.pressed == []
+
+
+def test_all_of_ada_can_be_put_together(tmp_path, monkeypatch):
+    """Its parts need each other, so their order matters. Without this, only a real start would show it."""
+    monkeypatch.setenv("ADA_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(app_module.sarvam, "meter", app_module.sarvam.meter)   # ADA puts her own there, and the other tests want theirs back
+    app = App()
+    assert app.roadmaps.planner is app.planner
+
+
+def test_an_error_in_the_goal_plans_reaches_nothing_else(tmp_path, monkeypatch):
+    monkeypatch.setenv("ADA_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(app_module.sarvam, "meter", app_module.sarvam.meter)
+    app = App()
+    monkeypatch.setattr(app.sync, "fresh", lambda: True)
+    app.windows = SimpleNamespace(idle_seconds=lambda: 0)
+    monkeypatch.setattr(app.roadmaps, "_look_after", lambda road: 1 / 0)
+    monkeypatch.setattr(app.roadmaps, "_roads", lambda: ["one"])
+    app.store.set("roadmap_news", ["TOC: You missed yesterday, so today is 20 minutes longer."])
+    app.keep_plans()
+    assert app.cards.get_nowait().data == "TOC: You missed yesterday, so today is 20 minutes longer." and app.store.get("roadmap_news") == []

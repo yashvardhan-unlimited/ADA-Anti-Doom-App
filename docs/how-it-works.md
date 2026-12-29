@@ -114,6 +114,18 @@ To record one, the person ticks a box and reads aloud "I agree that ADA may use 
 - **Native speakers haven't checked the lines yet.** If you speak one, [docs/language-check.md](language-check.md) has every line with its English meaning.
 - Short names such as DSA can be misheard. In the test it became "TSA" in Hindi and "DSC" in Odia. You check every plan before it is saved.
 
+## Goal plans
+
+Open **Goal plans** and type a goal, such as "Finish the TOC syllabus" or "Finish the neural networks playlist by 31 January". The flag next to a goal under the timetable brings you here too.
+
+1. ADA asks at most three things: what you know already, your minutes for each day, and the last day. For a playlist she asks how many videos there are and how long they are, because she never guesses that. You can paste a syllabus.
+2. Sarvam 105B writes 2 to 4 exact tasks for each week. Plain code sends the draft back if a task is vague, comes twice, or has a link or videos that you didn't name. The lines for your videos come from your own numbers.
+3. **You check it first.** Change or delete any line. Only "Use this plan" puts the next 7 days into your timetable, in free time, and nothing else moves. Each morning one more day comes along.
+4. **Progress:** "TOC: 6 of 15 topics, 40%". Finishing the tasks of a topic ticks it. You can also tick it on this page.
+5. **A missed day:** plain code spreads the minutes over the next days, at most 1.5 times your minutes and only in your free hours. "You missed yesterday, so today is 20 minutes longer." If the rest can't fit any more, ADA offers a later end.
+
+Sarvam 105B can be wrong about a subject, so read the plan before you use it. Plans stay on this laptop. With an account, their tasks in the timetable are on your other laptops too, but the plan and its progress aren't.
+
 ## Goals
 
 - **This week's goals** and **This month's goals** belong to the week and month of the day you are looking at, so you can also plan the next one.

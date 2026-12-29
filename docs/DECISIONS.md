@@ -64,7 +64,7 @@ Choices I made while building without you. Each one is easy to change.
 - **Goals are lines of text without a time,** so ADA never moves or drops them. A button copies one into the timetable.
 - **An open goal comes along to the next week or month,** and says since when.
 - **ADA shows open goals once a day,** the first time you use the laptop after 5 AM. It shows at most two from each list, and it doesn't speak.
-- **Goals are never sent to Sarvam.**
+- **Goals are never sent to Sarvam,** except one that you type or open on the Goal plans page, when you press "Make my plan".
 
 ## Type and time from the words, added on 26 December because you asked for it
 - **Every line is a Start, an Event or a Deadline.** ADA picks it from the words, and you can change it.
