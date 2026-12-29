@@ -37,8 +37,8 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 | 29 | Screen time gave an error for a day in the year 9999 | Low | In `tests/test_server.py` |
 | 30 | Recording a voice failed without a useful reason: a noisy recording was refused, and nobody could hear or see what was wrong | High | `test_ada_shows_what_she_heard_and_i_can_send_it_again`, `test_advice_about_the_recording`, and the real Sarvam with a computer voice |
 | 31 | Signing in again after the sign-in ran out threw away what I had done offline: a finished task was open again, and a note was gone | High | `test_signing_in_again_keeps_what_i_did_offline` and three more |
-| 32 | ADA didn't notice calls on Windows build 26300, because Windows' list of apps that use the microphone was months old there. She asks the sound system too now | High | `test_a_call_is_noticed_when_windows_list_is_old`. On the real sound system it was tried with silence on the speakers, not in a real call |
-| 33 | ADA didn't start if a setting had a value that she didn't know | High | `test_an_unknown_choice_becomes_the_normal_one_and_the_others_stay` |
+| 32 | ADA didn't notice calls on Windows build 26300, because Windows' list of apps that use the microphone was months old there. It asks the sound system too now | High | `test_a_call_is_noticed_when_windows_list_is_old`. On the real sound system it was tried with silence on the speakers, not in a real call |
+| 33 | ADA didn't start if a setting had a value that it didn't know | High | `test_an_unknown_choice_becomes_the_normal_one_and_the_others_stay` |
 | 34 | When a wrong clock was corrected, the feed could stay locked for days | High | `test_a_wrong_clock_that_is_corrected_doesnt_lock_for_days` |
 | 35 | On a full disk an alarm didn't ring, a task that wasn't saved looked saved, and a reminder could come every second | High | Six tests in `test_robustness.py` |
 | 36 | If the watcher hung, the lock's cover could stay for 20 seconds. It is 3 now | High | `test_the_locks_cover_goes_away_when_the_watcher_hangs` |
@@ -58,10 +58,10 @@ Found by using every screen, trying to break ADA, and reviewing it as a student,
 |---|---|---|
 | Gemma 4, the backup for 105B, has answered for real only three times, with 105B told to fail. If it doesn't answer, ADA's own rules take over up to 8 seconds later | Low | A real failure of 105B can't be made on purpose |
 | Reels were only tested on a copy of Instagram's page addresses, never on the real site | High until tested | The real site needs a sign-in |
-| Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is her safe way out. The feed stays locked |
-| ADA may not notice that I share my screen without using the microphone, and she wasn't tried in a real call yet | Medium | Windows' list of apps that show the screen was months old on build 26300 |
+| Rarely (1 of 11 runs), ADA covers the video after three quick swipes instead of sliding back | Low | It is ADA's safe way out. The feed stays locked |
+| ADA may not notice that I share my screen without using the microphone, and this wasn't tried in a real call yet | Medium | Windows' list of apps that show the screen was months old on build 26300 |
 | Document AI can read a wrong time. It had one wrong end in 16 classes | Medium | You check every class before it is saved |
-| Short names such as DSA can be misheard, for example in Hindi and Odia | Medium | You check every plan, and ADA asks when she isn't sure |
+| Short names such as DSA can be misheard, for example in Hindi and Odia | Medium | You check every plan, and ADA asks when it isn't sure |
 | Uninstalling doesn't delete a recorded voice at Sarvam | Medium | An uninstaller that waits for the internet can hang. PRIVACY.md says what to do first |
 | Going back to 1.1.0 or older with a setting it doesn't know, such as a newer language: that ADA doesn't start | Low | 1.2.0 can't change the older one. Choose English first |
 | Shorts in a window **beside** the one I'm using can be scrolled with the wheel. ADA counts only the window in front | Medium | My rule is to block input only while Shorts is in front |

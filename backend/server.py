@@ -364,7 +364,7 @@ def create_app(store, tracker=None, on_change=lambda: None, planner=None, unders
         try:
             new_version.download() if what == "download" else new_version.open()
         except (updates.Unsafe, OSError):
-            raise HTTPException(422, "ADA couldn't get a safe copy, so she deleted it. You can use the release page instead.")
+            raise HTTPException(422, "ADA couldn't get a safe copy, so it was deleted. You can use the release page instead.")
 
     @app.get("/api/health")
     def how_it_is():

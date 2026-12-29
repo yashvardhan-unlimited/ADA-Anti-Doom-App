@@ -1,6 +1,6 @@
 # ADA: Anti Doom App
 
-**ADA is an agent for Windows against procrastination. She plans your day from one sentence, locks Shorts and Reels after 3 scrolls, and moves what you miss, in your own language.**
+**ADA is an agent for Windows against procrastination. It plans your day from one sentence, locks Shorts and Reels after 3 scrolls, and moves what you miss, in your own language.**
 
 For the Sarvam Year-End Hackathon 2026. Track: **Stop Procrastinating**.
 
@@ -21,8 +21,8 @@ You need Windows 11. **[Download ADA](https://anti-doom-app.vercel.app/download.
 
 A timetable doesn't notice when you stop following it, and an app blocker doesn't know what you should be doing. ADA knows both.
 
-- **She acts.** Miss a task, and she has already found a new time.
-- **She locks the feed, not the browser,** and needs no extension.
+- **ADA acts.** Miss a task, and it has already found a new time.
+- **ADA locks the feed, not the browser,** and needs no extension.
 - **The model never has the last word.** Sarvam 105B suggests, and fixed rules check it.
 
 ## A day with ADA
@@ -31,7 +31,7 @@ A timetable doesn't notice when you stop following it, and an app blocker doesn'
 2. **Scroll too far.** After 3 Shorts or Reels the feed locks for an hour, and ADA says "Yash, ADA here. Micrograd is waiting." Normal videos, posts and messages keep working. (Reels: tested on a copy of Instagram's pages, not on the real site.)
 3. **Turn a resolution into a plan.** "Finish the TOC syllabus by 31 January." Sarvam 105B writes exact tasks for each week. The next 7 days go into your free time.
 4. **Miss a task.** ADA finds the next free time, tells you why, and lets you undo it.
-5. **Talk to her.** "I'm tired, move DSA to tomorrow." ADA does it and answers aloud. She asks before she drops anything.
+5. **Talk to ADA.** "I'm tired, move DSA to tomorrow." ADA does it and answers aloud. It asks before it drops anything.
 
 ADA also shows your screen time and attention span, rings alarms, and has a small robot. [How ADA works](docs/how-it-works.md) has all of it.
 
@@ -55,9 +55,9 @@ The fixed rules: no overlaps, nothing outside your free hours, a High priority t
 
 ## Setup
 
-1. Open ADA. She asks for your name and your language.
+1. Open ADA. It asks for your name and your language.
 2. Add a [Sarvam key](https://indus.sarvam.ai/key-management), now or later. ADA's voice and planning from words need it.
-3. ADA sits next to the clock. Click her icon to open the window. To stop her, right-click it: **Quit**.
+3. ADA sits next to the clock. Click its icon to open the window. To stop ADA, right-click it: **Quit**.
 
 **From the source code:** install Python 3.11 or later, then double-click `start.bat`.
 
@@ -68,7 +68,7 @@ The fixed rules: no overlaps, nothing outside your free hours, a High priority t
 ## Privacy in short
 
 - **ADA sees** which app or website is in front, its title, and when you last typed or moved the mouse.
-- **She never** records what you type, takes screenshots, listens by herself or saves full web addresses.
+- **ADA never** records what you type, takes screenshots, listens by itself or saves full web addresses.
 - **Your data stays on your laptop,** unless you make an account. An account keeps your tasks, goals and some settings online.
 - **Sarvam gets** only what a feature needs, such as the title of a video or your spoken plan, and only if you add a key.
 - **Your key** is in Windows Credential Manager. **Delete my data** in Settings removes it with everything else.

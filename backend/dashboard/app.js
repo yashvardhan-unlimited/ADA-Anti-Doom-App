@@ -159,7 +159,7 @@ async function showToday() {
   showTimeline(t.timeline.length ? t.timeline[t.timeline.length - 1] : []);
 }
 
-$('talk').onclick = () => call('POST', 'talk').catch(oops);   // she listens on her own card
+$('talk').onclick = () => call('POST', 'talk').catch(oops);   // ADA listens on its own card
 $('session').onclick = () => call('POST', 'session', { on: !sessionOn }).then(showToday, oops);
 
 // --- The top of the page ---
@@ -360,7 +360,7 @@ function showUpdate(found) {
   $('update-get').hidden = !found.safe;
   $('update-get').textContent = found.ready ? 'Open the installer' : 'Download it';
   $('update-state').textContent = found.ready ? 'Downloaded and checked. Windows installs it when you open it, and your data stays.'
-    : found.safe ? '' : 'ADA can\'t check this one by herself, so download it from the release page.';
+    : found.safe ? '' : 'ADA can\'t check this one by itself, so download it from the release page.';
 }
 $('update-get').onclick = async () => {
   $('update-get').disabled = true;

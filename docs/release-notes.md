@@ -30,7 +30,7 @@ set ADA_DEMO=1
 ### New in 1.2.0
 
 - **Goal plans:** type a goal such as "Finish the TOC syllabus by 31 January". Sarvam 105B writes exact tasks for each week, you check them, and the next 7 days go into your timetable. What you miss is spread over the next days.
-- **Safer:** ADA now copes with a full disk, a wrong clock, damaged data and a part of her that hangs.
+- **Safer:** ADA now copes with a full disk, a wrong clock, damaged data and a part of ADA that hangs.
 - **Plans make sense at any hour.** "Gym 7 baje" at 7:55 PM goes to tomorrow, and ADA says so.
 - **Speak** understands "umm" and corrections, with Sarvam Dictate: "6 baje, nahi nahi, 7 baje" becomes 7.
 - **A backup for Sarvam 105B:** Gemma 4 from Sarvam's Token Factory. Tested live on 28 December: planning, a missed task and talking.
@@ -44,7 +44,7 @@ set ADA_DEMO=1
 - Tasks with a start, a deadline or both, reminders, and repeats such as a class every week
 - A timetable that works like a sheet: press Add line and type. ADA picks the type (Start, Event or Deadline) and the likely time from your words. You can also fill it from text or speech in English, Hinglish and ten Indian languages, or add your classes from a photo or PDF
 - Rearranges the day when you miss something, tells you why, and lets you undo it
-- **Talk to ADA:** press, speak, and she answers aloud and does it. She asks before she drops anything
+- **Talk to ADA:** press, speak, and ADA answers aloud and does it. It asks before it drops anything
 - **The Guard:** daily limits, and a warning when no spare time is left for a task
 - Screen time and attention span, by hour, day, app and website
 - Goals for the week and the month, and things to keep in mind, with a reminder once a day

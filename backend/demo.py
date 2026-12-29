@@ -39,7 +39,7 @@ def ready():
     """My own ADA would lock the same feed and speak too, so I have to quit it. An older demo makes room by itself."""
     from . import running, window
     if "scrolls_left" in (running.ask(REAL_PORT) or {}):
-        tell("Your own ADA is running. Right-click her icon next to the clock, choose Quit, and start the demo again.\n\nYour data stays as it is.")
+        tell("Your own ADA is running. Right-click its icon next to the clock, choose Quit, and start the demo again.\n\nYour data stays as it is.")
         return False
     if (running.ask(PORT) or {}).get("demo"):
         pid = running.listener(PORT)

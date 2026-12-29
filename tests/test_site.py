@@ -169,3 +169,14 @@ def test_every_link_in_the_documents_leads_somewhere():
 
 def test_the_readme_is_short():
     assert len((ROOT / "README.md").read_text(encoding="utf-8").split()) <= 900
+
+
+def test_nobody_calls_ada_she():
+    """ADA is "ADA" or "it", in every text that people read. (docs/DECISIONS.md and docs/PROGRESS.md are my old notes.)"""
+    pages = [*(ROOT / "web").glob("*.html"), ROOT / "backend" / "dashboard" / "index.html", ROOT / "README.md", ROOT / "PRIVACY.md", ROOT / "CHANGELOG.md", ROOT / "FLAWS.md",
+             *(ROOT / "docs" / f"{name}.md" for name in ("release-notes", "submission", "how-it-works", "demo-script", "developers", "website", "android-plan"))]
+    texts = {page.name: re.sub(r'\w+="[^"]*hers-title"', "", page.read_text(encoding="utf-8")) for page in pages}
+    for code in [*(ROOT / "backend" / "dashboard").glob("*.js"), *(ROOT / "web").glob("*.js"), *(ROOT / "backend").rglob("*.py")]:   # there only what stands in quotes
+        lines = (line for line in code.read_text(encoding="utf-8").splitlines() if '"""' not in line)
+        texts[code.name] = "\n".join(re.split(r"\s(?://|#) ", line)[0] for line in lines).replace("hers", "") if code.suffix == ".js" else "\n".join(re.split(r"\s+# ", line)[0] for line in lines)
+    assert not [(name, found) for name, text in texts.items() for found in re.findall(r".{0,40}\b(?:[Ss]he|[Hh]ers?|[Hh]erself)\b.{0,30}", text)]

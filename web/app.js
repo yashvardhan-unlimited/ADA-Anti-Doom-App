@@ -42,7 +42,7 @@ async function ask(path, body, waiting) {
 
 // The free server sleeps when nobody visits. Say so if it isn't there at once.
 function wakeUp() {
-  const slow = setTimeout(() => { $('wake').textContent = "ADA's free server is waking up. That takes about a minute. Write your day or press an example already: your timetable comes as soon as she is awake."; }, 1500);
+  const slow = setTimeout(() => { $('wake').textContent = "ADA's free server is waking up. That takes about a minute. Write your day or press an example already: your timetable comes as soon as it is awake."; }, 1500);
   awake.then(up => {
     clearTimeout(slow);
     $('wake').textContent = up ? '' : "ADA's free server isn't answering right now. Please come back a little later. The Guide at the top shows how ADA works.";
@@ -61,7 +61,7 @@ function rowOf(row) {
   const live = row.block && ['upcoming', 'now', 'moved'].includes(row.status) && !(row.status === 'moved' && row.end < plan.now);
   const facts = [row.minutes && lengthText(row.minutes), row.priority !== 'medium' && `${row.priority} priority`, row.due,
     { done: 'Done', missed: 'Missed' }[row.status]].filter(Boolean).join(' · ');
-  const note = row.status === 'decide' ? 'ADA moved it three times. In the app she would now ask: do it now, make it smaller, or drop it?' : row.note;
+  const note = row.status === 'decide' ? 'ADA moved it three times. In the app it would now ask: do it now, make it smaller, or drop it?' : row.note;
   const button = make('button', 'quiet', 'I missed this');
   button.type = 'button';
   button.setAttribute('aria-label', `I missed ${row.title}`);

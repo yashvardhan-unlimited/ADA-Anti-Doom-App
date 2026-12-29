@@ -329,7 +329,7 @@ class OwnVoice:
             raise Refused(self._why(error))
         if not agreed(heard):
             logging.warning("Voice cloning: the sentence wasn't in the %d words of the recording", len(heard.split()))
-            raise Refused(f"ADA made no voice, because she didn't hear “{SENTENCE}” in it. " + (f"She understood: “{heard[:160]}”. " if heard else "She understood nothing. ") +
+            raise Refused(f"ADA made no voice, because it didn't hear “{SENTENCE}” in it. " + (f"It understood: “{heard[:160]}”. " if heard else "It understood nothing. ") +
                           "Press ▶ to check the recording, or record it again closer to the microphone.")
         key = secrets.token_hex(4)
         name = f"ADA voice {key}"  # Sarvam doesn't get the name that I gave it
@@ -352,8 +352,8 @@ class OwnVoice:
         if status == 422:
             return "Sarvam couldn't use this recording. Try again in a quiet room, and closer to the microphone."
         if status == 403:
-            return "Sarvam doesn't let your key make another voice. ADA keeps her normal voice."
-        return f"{sarvam.refusal(error)} ADA keeps her normal voice."
+            return "Sarvam doesn't let your key make another voice. ADA keeps its normal voice."
+        return f"{sarvam.refusal(error)} ADA keeps its normal voice."
 
     def stop(self, keep):
         """I have read it (keep), or I don't want it any more."""

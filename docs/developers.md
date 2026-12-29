@@ -28,7 +28,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/pet.py`, `pet_senses.py`, `pet_art.py`, `pet_moves.py`, `pet_window.py`, `pet_talk.py` | The robot: what it does and when, its pictures, its movements, its windows, and what you can tell it |
 | `backend/demo.py` | The made-up day for `demo.bat`, apart from your real data |
 | `backend/running.py` | Starting ADA again replaces an older one that still runs |
-| `backend/talk.py`, `microphone.py` | The talk with ADA: what she may do, and the recording |
+| `backend/talk.py`, `microphone.py` | The talk with ADA: what ADA may do, and the recording |
 | `backend/planner/` | The timetable. `schedule.py` and `rearrange.py` are pure functions |
 | `backend/focus/` | Screen time and study sessions |
 | `backend/sarvam/` | One small file for each Sarvam product, and the only place that uses the key |

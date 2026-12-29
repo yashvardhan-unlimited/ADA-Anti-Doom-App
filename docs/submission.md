@@ -8,7 +8,7 @@ ADA is an agent for Windows that plans your day from one spoken Hinglish sentenc
 
 ## In 50 words
 
-ADA helps students who open one Short and lose an hour. Say your day in Hinglish, and Sarvam turns it into a timetable. After three Shorts the feed locks, and ADA names the task that waits. Miss a task, and she finds a new time, says why, and offers Undo.
+ADA helps students who open one Short and lose an hour. Say your day in Hinglish, and Sarvam turns it into a timetable. After three Shorts the feed locks, and ADA names the task that waits. Miss a task, and ADA finds a new time, says why, and offers Undo.
 
 ## In 150 words
 
@@ -16,7 +16,7 @@ A timetable doesn't notice when you stop following it. An app blocker doesn't kn
 
 You say your day the way you talk: "Aaj DSA padhna hai 2 ghante, phir gym 7 baje." Dictate writes it down, and Sarvam 105B turns it into tasks that you check. ADA counts Shorts and Reels. After three, only that feed locks. Lectures and messages keep working, and Bulbul's voice names the waiting task.
 
-A bigger goal, such as "Finish the TOC syllabus by 31 January", becomes a plan of weeks. Miss a task, and ADA moves it, says why, and offers Undo. Or tell her: "DSA kal karte hain." Prism tells a lecture from a distraction.
+A bigger goal, such as "Finish the TOC syllabus by 31 January", becomes a plan of weeks. Miss a task, and ADA moves it, says why, and offers Undo. Or tell ADA: "DSA kal karte hain." Prism tells a lecture from a distraction.
 
 The model suggests, and fixed rules decide: no overlaps, for example. The lock and timetable work without a key or internet. ADA never records your typing or takes screenshots.
 
@@ -46,7 +46,7 @@ In the form, don't tick Voice Agents or Cowork: ADA doesn't use them. **Tick Con
 - **The lock knows your timetable.** It names the task that is waiting.
 - **Missing a task is normal.** ADA replans, says why, and every change has an Undo.
 - **The model never has the last word.** Fixed rules check each suggestion, and take over if Sarvam can't be reached.
-- **She speaks like her users:** Hinglish, English and ten Indian languages.
+- **ADA speaks like its users:** Hinglish, English and ten Indian languages.
 
 ## Known limits
 

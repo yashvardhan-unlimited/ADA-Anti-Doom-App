@@ -1,7 +1,7 @@
 """Is there a newer ADA? ADA asks GitHub once a day, unless I turn that off, or when I press the button.
 
 GitHub learns nothing but that somebody asked. Nothing is downloaded until I press a button, only from this
-project's own releases, and it is opened only if it is exactly the file that GitHub describes. ADA never installs it herself.
+project's own releases, and it is opened only if it is exactly the file that GitHub describes. ADA never installs it itself.
 """
 import hashlib
 import json

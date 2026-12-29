@@ -241,7 +241,7 @@ class Voice:
         except Exception as error:
             own = speaker.startswith(voices.MARK)
             logging.warning("%s: %s", "Recorded voice" if own else "Bulbul", sarvam.describe(error))
-            self.trouble = "Your recorded voice didn't work just now, so ADA uses her normal one." if own else sarvam.refusal(error)
+            self.trouble = "Your recorded voice didn't work just now, so ADA uses its normal one." if own else sarvam.refusal(error)
             return None
 
     def _file(self, text, language_code, speaker):

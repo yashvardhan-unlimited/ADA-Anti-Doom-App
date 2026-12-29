@@ -4,12 +4,12 @@ You record one run of about 5 minutes and cut it to 90 seconds. The demo starts 
 
 ## Once, before you record
 
-1. **Quit your own ADA:** right-click her icon next to the clock → **Quit**. The demo asks for this too. Your data stays as it is.
+1. **Quit your own ADA:** right-click its icon next to the clock → **Quit**. The demo asks for this too. Your data stays as it is.
 2. Double-click `demo.bat`. The first start takes a few minutes, because it sets up Python.
 3. In the demo, open **Settings → Sarvam**, type your key and press **Save key**. The demo keeps it, also after a restart. It doesn't use the key of your own ADA.
 4. Press **Speak** and **Talk to ADA** once each, and allow the microphone if Windows asks.
 5. In Chrome, open one YouTube Shorts page and check that it plays. Close other tabs, mute notifications (**Win + N → Do not disturb**), and hide your bookmarks.
-6. Record the whole screen with its sound, at 1920 × 1080, with OBS or the Snipping Tool. Recording isn't a call for ADA, so she still speaks.
+6. Record the whole screen with its sound, at 1920 × 1080, with OBS or the Snipping Tool. Recording isn't a call for ADA, so ADA still speaks.
 7. Start the run before 9 PM. The demo works at any hour, but later the new tasks land after midnight, which looks odd in a video.
 8. Make one full run without recording.
 
@@ -51,7 +51,7 @@ The new files land next to the video. Watch them before you share them. **Not te
 | The lock | Fewer than 3 scrolls were counted | Click once inside the video, then scroll slowly, one Short at a time. The number is in ADA's window |
 | | ADA stays silent | The card and the cover still come. Read the card aloud. **Settings → Health** says what is wrong with the voice |
 | | YouTube changed its page | Show the simulation on the website's home page and say that it is one |
-| Talk to ADA | She understands something else | Press **Undo**, then **Talk to ADA** again |
+| Talk to ADA | ADA understands something else | Press **Undo**, then **Talk to ADA** again |
 | | No microphone or no internet | Record this part later, or leave it out. The missed task shows a move too |
 | The missed task | You came too late | Wait: the change stays in the sidebar with **Undo**, and the reason stays in the table |
 | | You pressed **Yes** by accident | Start `demo.bat` again and record only this part: wait 4 minutes and 30 seconds |

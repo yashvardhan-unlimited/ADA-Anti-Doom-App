@@ -10,11 +10,11 @@
 - Signing in again keeps what you did without internet.
 - On a full disk, ADA says so, alarms still ring, and nothing looks saved that isn't.
 - A lock no longer lasts for days after a wrong clock is corrected.
-- ADA starts even if a setting has a value that she doesn't know.
+- ADA starts even if a setting has a value that it doesn't know.
 - ADA notices calls on newer versions of Windows too. Not tested in a real call yet.
 - The lock's cover goes away after 3 seconds if the part that looks after it hangs.
-- ADA tidies up her memory every minute. It could swing by 90 MB before.
-- If ADA's data is damaged, she goes back at most an hour, and no longer a day.
+- ADA tidies up its memory every minute. It could swing by 90 MB before.
+- If ADA's data is damaged, ADA goes back at most an hour, and no longer a day.
 - The lock's cover is wide enough for its words in every language. In Tamil, and in Hindi at 150%, the ends were cut off.
 - A time that has passed, such as "gym 7 baje" at 7:55 PM, goes to the next day, and ADA says so. "DSA, phir gym" keeps that order.
 - "Delete my data" can't leave a timetable behind, and a damaged import keeps your Undo.
@@ -34,22 +34,22 @@
 ## 1.1.0
 
 ### New
-- **Talk to ADA:** press, speak, and she answers aloud. She can start, move, finish, snooze, add and drop tasks, and asks before dropping. From the sidebar, the tray, or "Reply" on a card.
+- **Talk to ADA:** press, speak, and ADA answers aloud. It can start, move, finish, snooze, add and drop tasks, and asks before dropping. From the sidebar, the tray, or "Reply" on a card.
 - **The Guard:** daily limits for social media, games and films, and a warning when no spare time is left for a task. It can be gentle, firm or strict.
 - **Ten more languages** for ADA's voice and cards: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
 - **Your classes from a photo or PDF** of the timetable, repeating every week.
 - **Accounts:** sign in on the new Account page, and tasks, goals and settings are the same on all your laptops. ADA works without one, as before. You can also use a [Supabase project of your own](docs/sync.md)
 - **[A website](https://anti-doom-app.vercel.app/):** download ADA, or sign in to My ADA on any device to see your timetable, goals and lock, and to add and finish tasks. [How to put it online](docs/website.md)
-- **Choose her voice:** women's and men's voices from Sarvam, with a preview, how fast ADA speaks and with how much emotion. Or record real ones, with consent, through Sarvam's Voice Cloning (beta): keep up to 20, name them and switch between them on the new Voices page. You can listen to a recording before it is sent.
+- **Choose ADA's voice:** women's and men's voices from Sarvam, with a preview, how fast ADA speaks and with how much emotion. Or record real ones, with consent, through Sarvam's Voice Cloning (beta): keep up to 20, name them and switch between them on the new Voices page. You can listen to a recording before it is sent.
 - **The robot reacts to what you do:** typing, music, reading, lessons, films, games, scrolling, late nights and finished tasks. It moves little while you study.
 - **History** on the Screen time page: which app or website, from when to when.
 - **Health** in Settings: what works, and how to fix what doesn't.
 - **A daily limit for Sarvam calls,** and today's calls for each product.
-- **Update available:** ADA looks once a day, which you can turn off. She downloads only when you press the button, and checks the file before opening it.
+- **Update available:** ADA looks once a day, which you can turn off. It downloads only when you press the button, and checks the file before opening it.
 - **Copy a problem report,** without anything private in it.
 
 ### Safer
-- ADA copies your data every day and keeps the copies for a week. If the file is ever damaged, she goes back to the last good one and tells you.
+- ADA copies your data every day and keeps the copies for a week. If the file is ever damaged, ADA goes back to the last good one and tells you.
 - A part of ADA that crashes or hangs starts again by itself. A cover or blocked input never stays behind.
 - Uninstalling stops ADA, removes the start entry, and asks whether to keep or delete your data.
 

@@ -32,6 +32,7 @@ def client(store):
 
 def test_status_of_a_new_install(client, monkeypatch):
     monkeypatch.setattr(sarvam, "meter", Meter())
+    monkeypatch.setitem(sarvam.last, "trouble", "")   # another test may have left one
     status = client.get("/api/status", headers=ADA).json()
     assert status.pop("has_key") in (True, False) and status.pop("startup") in (True, False)
     assert status.pop("version") and status.pop("release")

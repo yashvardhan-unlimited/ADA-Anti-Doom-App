@@ -9,7 +9,7 @@ On a phone, most Shorts and Reels are watched in the YouTube and Instagram **app
 | | Usage access | Accessibility service |
 |---|---|---|
 | ADA can see | which app is open, and for how long | that this screen is Shorts or Reels, and each swipe |
-| So she can do | a limit in **minutes** for all of YouTube or Instagram | the real rule: 3 **scrolls**, then only the feed is locked |
+| So ADA can do | a limit in **minutes** for all of YouTube or Instagram | the real rule: 3 **scrolls**, then only the feed is locked |
 | How hard to allow | one switch in Android's settings | one switch, with a strong warning from Android |
 | Danger | low | it could read everything on the screen, so people must trust ADA |
 | Google Play | needs a good reason | needs a form, a clear notice in the app, and Google can say no |
@@ -18,9 +18,9 @@ On a phone, most Shorts and Reels are watched in the YouTube and Instagram **app
 
 Know this before starting:
 - Google keeps the "accessibility tool" label for apps that help people with disabilities. ADA isn't one and must not claim it.
-- Such an app may not act by itself in other apps. So on the phone ADA only **covers** the video. She doesn't swipe back, as she does on Windows, and never closes an app.
+- Such an app may not act by itself in other apps. So on the phone ADA only **covers** the video. It doesn't swipe back, as it does on Windows, and never closes an app.
 - With Android 17's Advanced Protection on, only real accessibility tools may use that service. ADA then falls back to minutes and says so.
-- YouTube and Instagram can rename the parts of their screens at any time. If ADA doesn't recognise the feed any more, she falls back to minutes too. She never locks by guessing.
+- YouTube and Instagram can rename the parts of their screens at any time. If ADA doesn't recognise the feed any more, it falls back to minutes too. It never locks by guessing.
 
 ## What it does
 
@@ -36,7 +36,7 @@ Know this before starting:
 
 ## Permissions
 
-ADA asks for each one only when it is needed, with one sentence why, and works without it as well as she can.
+ADA asks for each one only when it is needed, with one sentence why, and works without it as well as it can.
 
 | Permission | What for | Without it |
 |---|---|---|

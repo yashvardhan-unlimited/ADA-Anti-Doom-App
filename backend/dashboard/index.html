@@ -216,7 +216,7 @@
         <table class="limits"><thead><tr><th>What</th><th>Today</th><th>Heads-up (minutes)</th><th>Limit (minutes)</th><th>ADA is</th><td></td></tr></thead><tbody id="limits"></tbody></table>
         <div class="line"><label class="hidden" for="limit-app">An app or website</label><select id="limit-app"></select><button id="limit-add" type="button" class="quiet">Add a limit for it</button><span id="guard-saved" class="soft" role="status"></span></div>
       </form>
-      <p class="soft"><b>Gentle</b> is a card. <b>Firm</b> is a card and her voice. <b>Strict</b> also pauses the app and covers it after the limit. You can take 5 more minutes twice a day, and unlock it in an emergency.</p>
+      <p class="soft"><b>Gentle</b> is a card. <b>Firm</b> is a card and ADA's voice. <b>Strict</b> also pauses the app and covers it after the limit. You can take 5 more minutes twice a day, and unlock it in an emergency.</p>
       <p class="soft">ADA never closes an app, and never covers a call. An empty box means no limit.</p>
 
       <h3 class="part" id="history-title">History</h3>
@@ -424,12 +424,12 @@
         <h3>You</h3>
         <div class="fields">
           <label>Your name <input id="name" maxlength="40" autocomplete="off"></label>
-          <label>ADA speaks, and writes on her cards
+          <label>ADA speaks, and writes on its cards
             <select id="language"><option value="english">English</option><option value="hinglish">Hinglish</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option><option value="ta">தமிழ் (Tamil)</option><option value="te">తెలుగు (Telugu)</option><option value="kn">ಕನ್ನಡ (Kannada)</option><option value="ml">മലയാളം (Malayalam)</option><option value="mr">मराठी (Marathi)</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="pa">ਪੰਜਾਬੀ (Punjabi)</option><option value="or">ଓଡ଼ିଆ (Odia)</option></select>
           </label>
         </div>
         <label class="tick"><input id="voice" type="checkbox"> Let ADA speak</label>
-        <p class="soft">Whose voice she has: <button type="button" class="link" data-tab="tab-voices">Voices</button></p>
+        <p class="soft">Which voice ADA has: <button type="button" class="link" data-tab="tab-voices">Voices</button></p>
         <h3>Free time</h3>
         <p class="soft">ADA plans only in these hours. They may go past midnight, such as 5 PM to 1 AM.</p>
         <div class="fields">
@@ -445,7 +445,7 @@
         <p class="soft">Each call costs Sarvam credits. At the limit, ADA goes on without AI until midnight. 0 means no AI at all.</p>
         <h3>Updates</h3>
         <label class="tick"><input id="updates" type="checkbox"> Look for a new version once a day</label>
-        <p class="soft">ADA asks GitHub, and sends nothing about you. She never downloads or installs anything by herself.</p>
+        <p class="soft">ADA asks GitHub, and sends nothing about you. It never downloads or installs anything by itself.</p>
         <button id="settings-save" disabled>Save changes</button><span id="settings-saved" class="soft" role="status"></span>
       </form>
       <form id="key-form" class="panel" autocomplete="off">
@@ -464,7 +464,7 @@
       <div class="panel">
         <h3>Export and import</h3>
         <p class="soft">One file with your timetable, alarms, goals, history and settings. It never holds your Sarvam key. Keep it safe: anyone who has it can read it.</p>
-        <p class="soft">ADA also keeps a copy on this laptop for each of the last 7 days, and makes today's again every hour. If her data is ever damaged, she goes back to the last good copy.</p>
+        <p class="soft">ADA also keeps a copy on this laptop for each of the last 7 days, and makes today's again every hour. If the data is ever damaged, ADA goes back to the last good copy.</p>
         <div class="line"><button id="backup" type="button" class="quiet">Export my data</button>
           <button id="restore" type="button" class="quiet">Import</button><input id="restore-file" type="file" accept=".json,application/json" hidden></div>
       </div>

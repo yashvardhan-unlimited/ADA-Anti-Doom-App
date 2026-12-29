@@ -34,7 +34,7 @@ Everything that ADA does, and how. The [Guide](https://anti-doom-app.vercel.app/
 - While locked, a Short opened from search or a link still plays, but it can't be scrolled on from. If you open the Shorts feed itself, "Feed locked" stands where the video would be. The rest of YouTube works as usual.
 - **Instagram Reels** follow the same rules. A Reel from a link or a message plays, and scrolling on counts. While locked, ADA pauses the next Reel and covers only the Reel. Posts, stories and messages always work.
 - Normal YouTube videos are not affected, and you can always switch tabs or close them.
-- **ADA never closes a tab, a window or an app by herself.** "Start task" and "Back to my task" pause the video and open your task's link in a new tab, or the timetable. Only "Close this tab" closes one.
+- **ADA never closes a tab, a window or an app by itself.** "Start task" and "Back to my task" pause the video and open your task's link in a new tab, or the timetable. Only "Close this tab" closes one.
 - Quitting ADA during a lock takes 2 minutes.
 
 ## The timetable
@@ -83,11 +83,11 @@ What ADA does with each kind of line:
 Press **Talk to ADA** in the sidebar or in the menu of the tray icon, or **Reply** on a card. A red dot and a countdown show that the microphone is on. Say what you want and press **Send**. It goes off by itself after 20 seconds.
 
 - "Gym is done, what's next?" · "Yaar, DSA kal shaam ko 6 baje kar doon?" · "I don't feel like studying."
-- **She can** start, move, finish, snooze, add and drop a task, and start or stop a study session. The rules of the timetable check every change, and **Undo** takes it back.
-- **She asks first** before dropping anything, and when she isn't sure what you mean. No answer changes nothing.
-- **She can't** unlock the feed, change a limit or see your other days.
-- **Talk** and **Close** stop her voice at once.
-- She is an AI and can misunderstand you. The card shows the words she heard and what really changed.
+- **ADA can** start, move, finish, snooze, add and drop a task, and start or stop a study session. The rules of the timetable check every change, and **Undo** takes it back.
+- **ADA asks first** before dropping anything, and when it isn't sure what you mean. No answer changes nothing.
+- **ADA can't** unlock the feed, change a limit or see your other days.
+- **Talk** and **Close** stop the voice at once.
+- ADA is an AI and can misunderstand you. The card shows the words it heard and what really changed.
 
 It needs your Sarvam key and the internet, and stays off while you are in a call.
 
@@ -99,7 +99,7 @@ Choose the language of ADA's voice and cards the first time or in Settings: **En
 
 **Two laptops, or a phone?** Make an account on the **Account** page. This is **Beta**, and ADA can't send you a new password yet. Tasks, goals and settings are then the same on all your laptops, and [My ADA on the website](website.md) shows them on any device. You don't need an account: without one, everything stays on your laptop. *Tested with two copies of ADA, a browser and a real Postgres database. Making an account in the real Supabase isn't tested yet.*
 
-**Choose her voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
+**Choose ADA's voice** on the **Voices** page: women's and men's voices from Sarvam for each language (for Punjabi only men's), with a button to listen first. You also choose there:
 
 - **The language,** the same as in Settings.
 - **Woman or man.** The words change too: "Nova bol rahi hoon" or "Nova bol raha hoon".
@@ -108,7 +108,7 @@ Choose the language of ADA's voice and cards the first time or in Settings: **En
 
 You can also **keep up to 20 recorded voices** there, give them names and switch between them. The one you choose speaks everywhere, also when you talk to ADA.
 
-To record one, the person ticks a box and reads aloud "I agree that ADA may use my voice." and a few more words. ADA says if the recording is noisy, too loud or too short, and you can listen to it. Only when you press **Send to Sarvam** does Voice Cloning (beta) make an AI voice from it. ADA marks it as "AI voice", takes no files, and uses her normal voice if it fails. Deleting one removes it here and at Sarvam. *Tested with the real Sarvam and a computer voice: made in about 3 seconds, and it spoke English and Hindi. A real person's voice hasn't been tested yet.*
+To record one, the person ticks a box and reads aloud "I agree that ADA may use my voice." and a few more words. ADA says if the recording is noisy, too loud or too short, and you can listen to it. Only when you press **Send to Sarvam** does Voice Cloning (beta) make an AI voice from it. ADA marks it as "AI voice", takes no files, and uses its normal voice if it fails. Deleting one removes it here and at Sarvam. *Tested with the real Sarvam and a computer voice: made in about 3 seconds, and it spoke English and Hindi. A real person's voice hasn't been tested yet.*
 
 - **How they were tested:** in each of the ten, Bulbul spoke a plan with "tomorrow at 6 PM", "in the morning" and "2 hours", Saaras wrote it down and 105B found the right times. No person has spoken to ADA in them yet.
 - **Native speakers haven't checked the lines yet.** If you speak one, [docs/language-check.md](language-check.md) has every line with its English meaning.
@@ -118,7 +118,7 @@ To record one, the person ticks a box and reads aloud "I agree that ADA may use 
 
 Open **Goal plans** and type a goal, such as "Finish the TOC syllabus" or "Finish the neural networks playlist by 31 January". The flag next to a goal under the timetable brings you here too.
 
-1. ADA asks at most three things: what you know already, your minutes for each day, and the last day. For a playlist she asks how many videos there are and how long they are, because she never guesses that. You can paste a syllabus.
+1. ADA asks at most three things: what you know already, your minutes for each day, and the last day. For a playlist it asks how many videos there are and how long they are, because it never guesses that. You can paste a syllabus.
 2. Sarvam 105B writes 2 to 4 exact tasks for each week. Plain code sends the draft back if a task is vague, comes twice, or has a link or videos that you didn't name. The lines for your videos come from your own numbers.
 3. **You check it first.** Change or delete any line. Only "Use this plan" puts the next 7 days into your timetable, in free time, and nothing else moves. Each morning one more day comes along.
 4. **Progress:** "TOC: 6 of 15 topics, 40%". Finishing the tasks of a topic ticks it. You can also tick it on this page.
@@ -200,7 +200,7 @@ The same page has the **history** of the day: which app or website, when you ope
 - **Daily limits:** Social 30 minutes for the heads-up and 45 for the limit, Games 45 and 60. Change them, or add one for another type or a single app.
 - **How ADA is,** for each type: **Gentle** shows a card, **Firm** also speaks. **Strict** also pauses the app and covers it after the limit, with 5 more minutes twice a day and an emergency unlock after 30 seconds. Strict is off until you choose it.
 - ADA speaks up at most once in 10 minutes. **Not today** ends it for that task or limit.
-- ADA never closes an app. She never covers a call, an exam browser, Windows itself or an app she doesn't know. The title bar of a covered app stays free, so you can always leave.
+- ADA never closes an app. It never covers a call, an exam browser, Windows itself or an app it doesn't know. The title bar of a covered app stays free, so you can always leave.
 
 ## Study sessions
 
@@ -219,12 +219,12 @@ Press **Start studying**. Until you stop, ADA notes once per second what is in f
 ## Settings and your data
 
 - **Settings → Look** has four themes: **Classic** (steel, with cut corners), a simple **Dark**, a simple **Light**, and **Same as Windows**. Each comes in green, blue, violet, orange or rose. The cards, the lock and the robot's panel change too.
-- **Daily copies:** ADA keeps a copy of your data for each of the last 7 days, and makes today's again every hour. If the file is ever damaged, she goes back to the last good copy and tells you.
+- **Daily copies:** ADA keeps a copy of your data for each of the last 7 days, and makes today's again every hour. If the file is ever damaged, ADA goes back to the last good copy and tells you.
 - **Export and import:** your timetable, alarms, goals, history and settings in one file, for here or another laptop. The file never holds your Sarvam key. Importing a file never opens a locked feed, and a damaged file changes nothing.
 - **Sarvam calls:** today's calls for each product, and a limit for one day, 200 at first. When it is reached, ADA goes on without AI and says so once.
 - **Health** says for the Shorts lock, screen time, voice, key and internet whether it works, or how to fix it. If a part of ADA crashes or hangs, it starts again by itself.
 - **Copy a problem report** shows a text for the developers, without your tasks, apps, titles, name or key. ADA sends it nowhere.
-- **Updates:** ADA asks GitHub once a day, which you can turn off. She downloads a new version only when you press the button, compares its SHA-256, and leaves the installing to you.
+- **Updates:** ADA asks GitHub once a day, which you can turn off. It downloads a new version only when you press the button, compares its SHA-256, and leaves the installing to you.
 - **Press ?** in ADA's window for the keyboard shortcuts.
 
 ## Speed
@@ -248,7 +248,7 @@ ADA ran in the background with a browser open, on a second desktop that nobody u
 - The Guard sees only the app in front. A game played with a controller counts as "away" after 5 minutes, because Windows reports no input. Some games in exclusive full screen may hide ADA's cards and cover.
 - Without a key, ADA can't tell a lesson from a film on YouTube, so the Guard leaves YouTube videos alone.
 - Screen time starts on the day you install this version. It can't see what you did before.
-- ADA's window works with the keyboard alone and with a screen reader. Her cards and the robot don't take the keyboard, and a screen reader can't read them.
+- ADA's window works with the keyboard alone and with a screen reader. Its cards and the robot don't take the keyboard, and a screen reader can't read them.
 - You can always stop ADA. It helps you keep a promise to yourself, and doesn't lock you out of your laptop.
 - A spoken plan can be up to 28 seconds long.
 
