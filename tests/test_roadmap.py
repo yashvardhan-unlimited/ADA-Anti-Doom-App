@@ -161,6 +161,16 @@ def test_never_more_than_one_and_a_half_times_whatever_i_miss(world):
             world.do(n)
 
 
+@pytest.mark.parametrize("clock", ["09:40", "09:45", "09:50"])
+def test_opening_the_laptop_late_doesnt_make_the_day_too_long(world, clock):
+    """Today's part is just over, and the timetable puts what I missed yesterday at this very minute. Then I change the plan."""
+    road = world.use(*TEN)["id"]
+    world.go(1, clock)
+    world.check(60)
+    world.api.put(f"/api/roadmaps/{road}", json={"topic": world.look()["topics"][5]["id"], "done": False})
+    world.check(60)
+
+
 def test_the_offer_of_a_later_end(world):
     world.use(*TEN, until=19)
     world.go(15)

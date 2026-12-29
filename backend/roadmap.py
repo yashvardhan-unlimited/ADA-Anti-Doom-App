@@ -147,7 +147,7 @@ def _on_day(plan, task, hours):
 def _stays(plan, task, now, first, hours):
     """I chose its time, it is running, ADA waits for my answer about it, or it is on a day before `first`, which is not over yet."""
     blocks = plan.of(task.id, PLANNED)
-    if plan.of(task.id, CHECK) or any(b.start <= now for b in blocks) or task.start is not None and any(b.end > now for b in blocks):
+    if plan.of(task.id, CHECK) or any(b.start < now for b in blocks) or task.start is not None and any(b.end > now for b in blocks):
         return True
     return bool(blocks) and day_of(now, hours) <= day_of(blocks[0].start, hours) < first
 
