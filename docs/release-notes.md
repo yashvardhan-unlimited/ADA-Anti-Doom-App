@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `58b61576373c739382fe3955b67cd81a5f8d703ab0cd0719c3ee7b9607183d64`
+SHA-256: `7f5444e4c6891600c860dc991617e93d0d71df8b71194f486b5e72cd9dc49f0a`
 
 ### Try it in a few minutes
 
@@ -31,6 +31,7 @@ set ADA_DEMO=1
 
 - **Safer:** ADA now copes with a full disk, a wrong clock, damaged data and a part of her that hangs.
 - **Plans make sense at any hour.** "Gym 7 baje" at 7:55 PM goes to tomorrow, and ADA says so.
+- **Speak** understands "umm" and corrections, with Sarvam Dictate: "6 baje, nahi nahi, 7 baje" becomes 7.
 - **A backup for Sarvam 105B:** Gemma 4 from Sarvam's Token Factory. Tested live on 28 December: planning, a missed task and talking.
 - **A demo that is the same each time,** with its own data.
 - The robot's costumes and one speaking style are gone. If you used one, you get the classic robot and ADA's normal voice.

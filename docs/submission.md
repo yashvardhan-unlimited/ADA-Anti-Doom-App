@@ -14,7 +14,7 @@ ADA helps students who open one Short and lose an hour. Say your day in Hinglish
 
 A timetable doesn't notice when you stop following it. An app blocker doesn't know what you should be doing. ADA joins the two, for Indian students on Windows laptops.
 
-You say your day the way you talk: "Aaj DSA padhna hai 2 ghante, phir gym 7 baje." Saaras writes it down, and Sarvam 105B turns it into tasks that you check. ADA counts Shorts and Reels. After three, only that feed locks. Lectures, posts and messages keep working, and Bulbul's voice tells you which task is waiting.
+You say your day the way you talk: "Aaj DSA padhna hai 2 ghante, phir gym 7 baje." Dictate writes it down, and Sarvam 105B turns it into tasks that you check. ADA counts Shorts and Reels. After three, only that feed locks. Lectures, posts and messages keep working, and Bulbul's voice tells you which task is waiting.
 
 If you miss a task, ADA moves it, explains why, and lets you undo it. You can also just tell her: "DSA kal karte hain." Prism tells a lecture from a distraction.
 
@@ -29,7 +29,8 @@ Students plan their day, open one Short in a break, and lose the hour and the pl
 | Product | In ADA | Tested with the real Sarvam |
 |---|---|---|
 | Sarvam 105B | Turns words into tasks, answers in Talk to ADA, chooses how to move a missed task | Yes |
-| Saaras | Writes down speech and hears the language | Yes, with a computer voice |
+| Dictate | Writes down the plan you speak, without the "umm". "6 baje, nahi nahi, 7 baje" becomes 7 | **Yes, on 29 December,** with a computer voice, in Hinglish and English |
+| Saaras | Writes down what you say in Talk to ADA, and takes over from Dictate | Yes, with a computer voice |
 | Bulbul | Speaks the lock, the reminders and the answers | Yes |
 | Prism | Decides whether a video is study, and fits the current task | Yes |
 | Document AI | Reads a class timetable from a photo or PDF | Yes, with one photo of a made-up timetable. One wrong end time in 16 classes. No PDF yet |
@@ -37,7 +38,7 @@ Students plan their day, open one Short in a break, and lose the hour and the pl
 | Voice Cloning (beta) | ADA speaks with a voice that you record | Only with a computer voice, not with a person's |
 | Token Factory (Gemma 4) | Backup if 105B is slow or down | **Yes, on 28 December.** It planned a day, moved a missed task and answered in a chat, once each. 105B was told to fail for this; a real failure of 105B hasn't been seen. You may tick it in the form |
 
-In the form, don't tick Voice Agents, Dictate, Content Studio or Cowork. ADA doesn't use them.
+In the form, don't tick Voice Agents, Content Studio or Cowork. ADA doesn't use them. Content Studio and Cowork are websites for people, and not something an app calls.
 
 ## What is original
 

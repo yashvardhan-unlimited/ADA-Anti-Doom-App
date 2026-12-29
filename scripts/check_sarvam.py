@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from backend import sarvam
-from backend.sarvam import bulbul, planner_llm, prism, saaras
+from backend.sarvam import bulbul, dictate, planner_llm, prism, saaras
 
 
 def check(name, call):
@@ -32,5 +32,6 @@ results = [
     check("Gemma 4, the backup", lambda: planner_llm._ask([{"role": "system", "content": planner_llm.UNDERSTAND}, {"role": "user", "content": "Plan: DSA for 2 hours"}],
                                                         model=planner_llm.BACKUP, seconds=planner_llm.BACKUP_SECONDS).content),
     check("Saaras", lambda: saaras.transcribe(bulbul.speak("Kal DSA padhna hai", "hi-IN"), "audio/wav")),
+    check("Dictate", lambda: dictate._finished(bulbul.speak("Umm, kal DSA padhna hai, 5 baje, nahi nahi, 6 baje", "hi-IN"), "audio/wav")),
 ]
 sys.exit(not all(results))

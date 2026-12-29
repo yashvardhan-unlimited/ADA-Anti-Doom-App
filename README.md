@@ -31,7 +31,8 @@ ADA also knows a lecture from a distraction, shows your screen time and attentio
 | Product | In ADA |
 |---|---|
 | **Sarvam 105B** | Turns your words into tasks, answers when you talk to ADA, and chooses how to move a missed task |
-| **Saaras** | Writes down what you say, and hears which language it is |
+| **Dictate** | Writes down the plan you speak, without the "umm" and with your corrections. Tested live with a computer voice |
+| **Saaras** | Writes down what you say to ADA in a talk, and takes over if Dictate can't |
 | **Bulbul** | Speaks ADA's answers, the lock and the reminders, with your name and your task |
 | **Prism** | Decides whether a video is study, and whether it helps with your current task |
 | **Document AI** | Reads a photo or PDF of your class timetable |

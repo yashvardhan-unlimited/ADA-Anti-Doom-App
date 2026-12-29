@@ -17,6 +17,7 @@
 
 ### New
 - **Try it now:** the planner in the browser, with nothing to install. The website shows it as soon as its server is online.
+- **Speak** on the Timetable uses Sarvam Dictate. It leaves out the "umm" and keeps only your correction: "6 baje, nahi nahi, 7 baje" becomes 7. If it fails, Saaras takes over.
 - A [Guide](https://anti-doom-app.vercel.app/guide.html) on the website, and the robot with eight of its reactions on the home page.
 - **A backup for Sarvam 105B:** if it is slow or down, Gemma 4 from Sarvam's Token Factory gets one try, and ADA says so. Tested live on 28 December: planning, a missed task and talking.
 

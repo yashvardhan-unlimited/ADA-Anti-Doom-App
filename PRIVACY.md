@@ -35,7 +35,7 @@ In an incognito window ADA keeps only "private window" and the time.
 | ADA speaks a new line | The line, which can hold your name, the robot's name and a task |
 | You press "Fill the table" | The text you wrote |
 | You add a line with words ADA doesn't know | The name of that task |
-| You press "Speak" | Your voice recording |
+| You press "Speak" | Your voice recording, to Sarvam Dictate. If that fails, the same recording once more, to Saaras |
 | You choose a photo or PDF of your class timetable | A photo is drawn again first, so that the place and time stored in it don't go along. A PDF goes as it is. Sarvam keeps files for up to 8 days, and I found no way to delete them earlier. ADA keeps nothing |
 | You talk to ADA | Your voice recording. Then the words, the last 6 turns of the talk (also the card that you reply to), today's tasks (names, times, priorities, whether they are done), your free time and study time today, and the type of the app in front, such as "games". Not its name, no titles and no notes |
 | She answers | Her answer, to turn it into her voice. ADA doesn't keep that file |

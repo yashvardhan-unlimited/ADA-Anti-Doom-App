@@ -32,7 +32,7 @@ from .planner.planner import Planner
 from .planner.schedule import Hours
 from .running import VERSION
 from .store import data_dir
-from .sarvam import document, planner_llm, saaras
+from .sarvam import dictate, document, planner_llm
 from .timing import DEMO, LOCK_SECONDS
 from .videos import ASIDE, is_aside, label_of
 
@@ -185,7 +185,7 @@ def lock_seconds(settings):
 
 
 def create_app(store, tracker=None, on_change=lambda: None, planner=None, understand=planner_llm.understand,
-               transcribe=saaras.transcribe, on_forget=lambda: None, alarms=None, screen=None, goals=None,
+               transcribe=dictate.write, on_forget=lambda: None, alarms=None, screen=None, goals=None,
                kind_of=planner_llm.kind_of, wanted=lambda: "", guard=None, new_version=None, talk=lambda: None, read_timetable=document.read_timetable, health=lambda: [], errors=lambda: [], own=None, preview=lambda language, speaker: "", sync=None):
     """on_change is called after I save my settings, and on_forget after I delete my data.
     wanted() -> the page that I asked the robot to open, once. talk() turns on the microphone. health() and errors(): see health.py.
