@@ -108,7 +108,6 @@ class App:
         self.screen = Screen(self.store)
         self.alarms = Alarms(self.store, missed=self.missed_alarm)
         self.goals = Goals(self.store)
-        self.roadmaps = Roadmaps(self.planner)
         self.view = None            # set by the watcher
         self.cards = queue.Queue()  # new cards from other threads, on their way to the deck
         self.deck = Deck()
@@ -122,6 +121,7 @@ class App:
             say=lambda *what: self.speak_plan(self.voice.say, *what),
             prepare=lambda *what: self.speak_plan(self.voice.prepare, *what),
             on_task=lambda: self.speak(self.voice.prepare), choose=self.choose, on_done=self.cheer)
+        self.roadmaps = Roadmaps(self.planner)
         self.sync = Sync(self.store, self.planner, self.goals, self.settings_changed, lambda settings: Settings(**settings), day=Day(self.store, self.screen, self.tracker).look)
         self.guard = Guard(self.store, self.planner, show=self.show_advice, in_call=mic_in_use)
         self.talk = Talk(self.planner, self.tracker, self.begin_now, self.type_in_front,

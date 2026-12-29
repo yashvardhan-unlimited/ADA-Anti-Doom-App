@@ -19,6 +19,7 @@ The tests never call Sarvam, and GitHub runs them on Windows for each push. To c
 | `backend/rules.py`, `feed.py`, `blocker.py`, `windows.py` | The lock for Shorts and Reels |
 | `backend/guard.py`, `planner/spare.py` | The Guard: its rules, and how much time is to spare |
 | `backend/alarms.py`, `goals.py` | Alarms and goals |
+| `backend/roadmap.py`, `sarvam/roadmap_llm.py` | Goal plans: the timetable, progress and missed days in plain code, and the draft from Sarvam 105B |
 | `backend/themes.py`, `ui.py` | Every colour of the page and the windows, and the cards |
 | `backend/sync.py`, `backend/dashboard/sync.sql` | The same tasks on several laptops: ADA's part and the online part |
 | `backend/store.py`, `backup.py` | The data, its versions and daily copies, and one file to take along |

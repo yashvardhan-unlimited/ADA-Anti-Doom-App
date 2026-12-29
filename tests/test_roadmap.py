@@ -236,6 +236,51 @@ def test_undo_and_a_deleted_task_do_no_harm(world):
     world.check(60)
 
 
+def open_minutes(world):
+    """For each topic: (its open minutes in the timetable, its length)"""
+    plan = world.planner.plan
+    return [(sum(p["minutes"] for p in topic["parts"] if p["task"] in plan.tasks and plan.tasks[p["task"]].state == OPEN), topic["minutes"])
+            for road in world.store.get("roadmaps") for topic in road["topics"]]
+
+
+def test_an_undo_after_catching_up_never_doubles_the_work(world):
+    road = world.use(*TEN)["id"]
+    world.go(1)
+    first = world.look()["topics"][0]["id"]
+    for done in (True, False):
+        world.api.put(f"/api/roadmaps/{road}", json={"topic": first, "done": done})
+        world.planner.undo(world.planner.message()["undo"])
+        world.roads.tick()
+        world.check(60)
+        assert all(planned <= length for planned, length in open_minutes(world)), open_minutes(world)
+
+
+def test_an_undo_in_the_morning_never_makes_a_day_too_long(world):
+    """It takes back the catching up of this morning, and what I missed comes to today as well."""
+    road = world.use(*TEN)["id"]
+    world.go(1)
+    world.now = t(day(1), "22:50")
+    world.api.put(f"/api/roadmaps/{road}", json={"topic": world.look()["topics"][0]["id"], "done": False})
+    world.go(2)
+    world.planner.undo(world.planner.message()["undo"])
+    world.planner.tick(), world.roads.tick()
+    world.check(60)
+    assert all(planned <= length for planned, length in open_minutes(world)), open_minutes(world)
+
+
+def test_what_i_planned_myself_never_makes_ada_plan_again_every_minute(world):
+    """I put three days of work on one day. That is my choice, and nothing moves back and forth because of it."""
+    from dataclasses import replace
+    world.use(*TEN)
+    for n, clock in ((2, "12:00"), (3, "14:00"), (4, "16:00")):
+        [task] = [world.planner.plan.tasks[b.task] for b in world.planner.plan.blocks if b.state == PLANNED and str(day_of(b.start, world.planner.hours())) == day(n)]
+        world.planner.edit(task.id, replace(task, day=day(5), start=t(day(5), clock)))
+    world.roads.tick()
+    before = world.planner.plan
+    world.roads.tick(), world.roads.tick()
+    assert world.planner.plan == before
+
+
 def test_deleting_the_plan_keeps_what_is_done_and_everything_else(world):
     world.planner.add([Task("Gym", SESSION, day(2), 60)])
     road = world.use(*TEN)["id"]

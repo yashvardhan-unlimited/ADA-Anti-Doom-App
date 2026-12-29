@@ -370,10 +370,11 @@ class Roadmaps:
         plan, now, hours = self.planner.plan, self.clock(), self.planner.hours()
         today = day_of(now, hours)
         _learn(road, plan, hours)
+        off = self._off(road, plan, now, hours)
         if road.looked < str(today):
             behind = _behind(road, today)
             road.looked = str(today)
-            self._write(road, max(today, road.since), behind > 0 or self._too_much(road, plan, hours, today))
+            self._write(road, max(today, road.since), behind > 0 or off is not None)
             road.note = _sentence(road, self.planner.plan, now, hours, behind)
             later = _fits(road, self.planner.plan, now, hours, max(today, road.since))
             if later != "":
@@ -383,15 +384,19 @@ class Roadmaps:
                 text = road.note if road.note.startswith(road.name) else f"{road.name}: {road.note}"
                 self.planner.tell(text)
                 self.store.set("roadmap_news", [*self.store.get("roadmap_news", []), text][-3:])
-        elif self._too_much(road, plan, hours, today + timedelta(days=1)):  # the timetable moved what I missed today to a day that is full
-            self._write(road, today + timedelta(days=1), True)
+        elif off is not None:  # the timetable moved what I missed today to a day that is full, or I pressed Undo
+            self._write(road, off, True)
 
-    def _too_much(self, road, plan, hours, first):
-        days = {}
-        for _, part, task in _open(road, plan):
-            day = _on_day(plan, task, hours)
-            days[day] = days.get(day, 0) + part.minutes
-        return any(minutes > road.minutes + _half(road) for day, minutes in days.items() if day >= first)
+    def _off(self, road, plan, now, hours):
+        """The first day from today that ADA has to fill again, or None: it has more than 1.5 times my minutes, or a topic stands there twice after an Undo.
+        What I put there myself doesn't count, or ADA would plan again every minute."""
+        today, days, topics = day_of(now, hours), {}, {}
+        for topic, part, task in _open(road, plan):
+            day, moves = _on_day(plan, task, hours), not _stays(plan, task, now, today, hours)
+            for found, key, most in ((days, day, road.minutes + _half(road)), (topics, topic.id, topic.minutes - _did(topic))):
+                one = found.setdefault(key, [0, False, day, most])
+                found[key] = [one[0] + part.minutes, one[1] or moves, min(one[2], day), most]
+        return min((max(day, today) for minutes, moves, day, most in [*days.values(), *topics.values()] if minutes > most and moves), default=None)
 
     def news(self):
         """What to tell me once, or None."""
