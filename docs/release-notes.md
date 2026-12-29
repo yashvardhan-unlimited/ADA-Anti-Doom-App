@@ -16,7 +16,7 @@ You can check that your download is the same file:
 certutil -hashfile ADA-Setup.exe SHA256
 ```
 
-SHA-256: `7f5444e4c6891600c860dc991617e93d0d71df8b71194f486b5e72cd9dc49f0a`
+SHA-256: `e2722c60bd2362ce416584aec1166399c5231eef3de46c2899bd2d257da87230`
 
 ### Try it in a few minutes
 
@@ -29,6 +29,7 @@ set ADA_DEMO=1
 
 ### New in 1.2.0
 
+- **Goal plans:** type a goal such as "Finish the TOC syllabus by 31 January". Sarvam 105B writes exact tasks for each week, you check them, and the next 7 days go into your timetable. What you miss is spread over the next days.
 - **Safer:** ADA now copes with a full disk, a wrong clock, damaged data and a part of her that hangs.
 - **Plans make sense at any hour.** "Gym 7 baje" at 7:55 PM goes to tomorrow, and ADA says so.
 - **Speak** understands "umm" and corrections, with Sarvam Dictate: "6 baje, nahi nahi, 7 baje" becomes 7.

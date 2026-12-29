@@ -1,11 +1,10 @@
 # Changelog
 
-## Not released yet
+## 1.2.0
 
+### Goal plans
 - **Goal plans:** type a goal such as "Finish the TOC syllabus by 31 January". ADA asks at most three things, and Sarvam 105B writes exact tasks for each week. You check every line first. Then the next 7 days go into your timetable, and the rest waits in the plan.
 - Finishing a task ticks its topic: "TOC: 6 of 15 topics, 40%". What you miss is spread over the next days, never more than 1.5 times your minutes. If it can't fit any more, ADA offers a later end.
-
-## 1.2.0
 
 ### Safer
 - Signing in again keeps what you did without internet.

@@ -4,7 +4,7 @@ Copy the parts that the form asks for. **Track: Stop Procrastinating.**
 
 ## In one sentence
 
-ADA is a Windows app that plans your day from one spoken Hinglish sentence, locks Shorts and Reels after three scrolls, and moves the tasks you miss.
+ADA is an agent for Windows that plans your day from one spoken Hinglish sentence, locks Shorts and Reels after three scrolls, and moves the tasks you miss.
 
 ## In 50 words
 
@@ -12,13 +12,13 @@ ADA helps students who open one Short and lose an hour. Say your day in Hinglish
 
 ## In 150 words
 
-A timetable doesn't notice when you stop following it. An app blocker doesn't know what you should be doing. ADA joins the two, for Indian students on Windows laptops.
+A timetable doesn't notice when you stop following it. An app blocker doesn't know what you should be doing. ADA joins the two.
 
-You say your day the way you talk: "Aaj DSA padhna hai 2 ghante, phir gym 7 baje." Dictate writes it down, and Sarvam 105B turns it into tasks that you check. ADA counts Shorts and Reels. After three, only that feed locks. Lectures, posts and messages keep working, and Bulbul's voice tells you which task is waiting.
+You say your day the way you talk: "Aaj DSA padhna hai 2 ghante, phir gym 7 baje." Dictate writes it down, and Sarvam 105B turns it into tasks that you check. ADA counts Shorts and Reels. After three, only that feed locks. Lectures and messages keep working, and Bulbul's voice names the waiting task.
 
-If you miss a task, ADA moves it, explains why, and lets you undo it. You can also just tell her: "DSA kal karte hain." Prism tells a lecture from a distraction.
+A bigger goal, such as "Finish the TOC syllabus by 31 January", becomes a plan of weeks. Miss a task, and ADA moves it, says why, and offers Undo. Or tell her: "DSA kal karte hain." Prism tells a lecture from a distraction.
 
-The model suggests, and fixed rules decide: no overlaps, no lost high-priority tasks. The lock and timetable work without a key or internet. ADA never records your typing or takes screenshots.
+The model suggests, and fixed rules decide: no overlaps, for example. The lock and timetable work without a key or internet. ADA never records your typing or takes screenshots.
 
 ## The problem, and who it is for
 
@@ -28,7 +28,7 @@ Students plan their day, open one Short in a break, and lose the hour and the pl
 
 | Product | In ADA | Tested with the real Sarvam |
 |---|---|---|
-| Sarvam 105B | Turns words into tasks, answers in Talk to ADA, chooses how to move a missed task | Yes |
+| Sarvam 105B | Turns words into tasks, breaks a goal into weeks, answers in Talk to ADA, chooses how to move a missed task | Yes |
 | Dictate | Writes down the plan you speak, without the "umm". "6 baje, nahi nahi, 7 baje" becomes 7 | **Yes, on 29 December,** with a computer voice, in Hinglish and English |
 | Saaras | Writes down what you say in Talk to ADA, and takes over from Dictate | Yes, with a computer voice |
 | Bulbul | Speaks the lock, the reminders and the answers | Yes |

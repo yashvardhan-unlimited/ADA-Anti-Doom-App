@@ -10,7 +10,7 @@ import pytest
 
 from backend import credentials, demo, running, startup
 from backend.planner.planner import Planner
-from backend.planner.schedule import MISSED, PLANNED, day_of
+from backend.planner.schedule import MISSED, PLANNED, SESSION, Task, day_of
 from backend.server import get_settings
 from backend.store import Store
 
@@ -38,7 +38,7 @@ def test_the_day_is_the_same_at_any_hour(tmp_path, clock):
     demo.make_day(store, now)
     day = look(store, now)
     assert day == [(-150, -100, "Linear algebra notes", "done"), (-41, 4, "Micrograd", PLANNED), (9, 49, "OS revision", PLANNED),
-                   (54, 114, "Lab report", PLANNED), (180, 240, "Gym", PLANNED)]
+                   (54, 84, "Lab report", PLANNED)]
     late = Store(tmp_path / "late")
     demo.make_day(late, now + 47)  # it ends four minutes after the start, not after the minute began
     assert [b.end for b in Planner(late, clock=lambda: now + 47).plan.blocks if b.reminded] == [now + 47 + 240]
@@ -50,8 +50,18 @@ def test_the_day_is_the_same_at_any_hour(tmp_path, clock):
         planner.tick()
     micrograd = [b for b in planner.plan.blocks if planner.plan.tasks[b.task].title == "Micrograd"]
     assert [b.state for b in micrograd] == [MISSED, PLANNED]
-    assert round((micrograd[1].start - now) / minute) == 119 and "Moved to" in planner.plan.tasks[micrograd[1].task].reason
+    assert round((micrograd[1].start - now) / minute) == 89 and "Moved to" in planner.plan.tasks[micrograd[1].task].reason
     assert planner.message()["undo"]
+
+
+def test_what_i_say_in_the_video_lands_today_even_at_nine_in_the_evening(tmp_path):
+    now = datetime.fromisoformat("2026-12-29T21:00").timestamp()
+    store = Store(tmp_path)
+    demo.make_day(store, now)
+    planner = Planner(store, clock=lambda: now + 60)
+    planner.add([Task("DSA", SESSION, "2026-12-29", 60), Task("Notes", SESSION, "2026-12-29", 30)])
+    starts = {planner.plan.tasks[b.task].title: f"{datetime.fromtimestamp(b.start):%d %H:%M}" for b in planner.plan.blocks}
+    assert starts["DSA"] == "29 22:29" and starts["Notes"] == "29 23:34"
 
 
 def test_resetting_brings_back_the_same_start(tmp_path, monkeypatch):

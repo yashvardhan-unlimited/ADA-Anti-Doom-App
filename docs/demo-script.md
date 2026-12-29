@@ -5,12 +5,12 @@ You record one run of about 5 minutes and cut it to 90 seconds. The demo starts 
 ## Once, before you record
 
 1. **Quit your own ADA:** right-click her icon next to the clock → **Quit**. The demo asks for this too. Your data stays as it is.
-2. Double-click `demo.bat`. Before the merge it is in `D:\ADA\build\accounts`, after it in `D:\ADA`. The first start takes a few minutes, because it sets up Python.
+2. Double-click `demo.bat`. The first start takes a few minutes, because it sets up Python.
 3. In the demo, open **Settings → Sarvam**, type your key and press **Save key**. The demo keeps it, also after a restart. It doesn't use the key of your own ADA.
 4. Press **Speak** and **Talk to ADA** once each, and allow the microphone if Windows asks.
 5. In Chrome, open one YouTube Shorts page and check that it plays. Close other tabs, mute notifications (**Win + N → Do not disturb**), and hide your bookmarks.
 6. Record the whole screen with its sound, at 1920 × 1080, with OBS or the Snipping Tool. Recording isn't a call for ADA, so she still speaks.
-7. Record between 9 AM and 4 PM. The demo works at any hour, but in the evening the new tasks land after midnight, which looks odd in a video.
+7. Start the run before 9 PM. The demo works at any hour, but later the new tasks land after midnight, which looks odd in a video.
 8. Make one full run without recording.
 
 ## The run

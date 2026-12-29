@@ -79,7 +79,7 @@ def make_day(store, now):
     planner = Planner(store, clock=lambda: now)
     planner.plan = Plan().with_task(notes, missed).with_block(
         Block(notes.id, at(-150), at(-100), state=DONE), Block(missed.id, at(-41), end, reminded=True))
-    planner.add([task("OS revision", minutes=40), task("Lab report", DEADLINE, minutes=60, due=at(26 * 60)), task("Gym", minutes=60, start=at(180))])
+    planner.add([task("OS revision", minutes=40), task("Lab report", DEADLINE, minutes=30, due=at(26 * 60))])
     store.set("plan_message", None)
     goals = Goals(store, clock=lambda: now)
     for kind, text in (("week", "Finish 40 DSA problems"), ("month", "Submit the hackathon project"), ("mind", "The lab file is with Rohan")):
